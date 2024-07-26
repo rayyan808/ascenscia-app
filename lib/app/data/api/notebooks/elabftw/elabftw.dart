@@ -277,7 +277,7 @@ class ElabFTW implements NotebookInterface {
           if (tableIndex == tableNumber - 1) {
             print("Updating table number $tableIndex");
             // Update the table as needed
-            Element newTable = generateHtmlTable(tableModel.matrix.expand((element) => element).toList(), tableModel.numberOfColumns);
+            Element newTable = generateHtmlTable(tableModel.matrix.expand((element) => element).toList(), tableModel.numberOfColumns, tableModel.changedCells);
             element.replaceWith(newTable);
           }
           tableIndex++;
@@ -285,7 +285,7 @@ class ElabFTW implements NotebookInterface {
       }
     }
 
-  Element generateHtmlTable(List<dynamic> data, int columns) {
+  Element generateHtmlTable(List<dynamic> data, int columns, List<int> highlightIndexes) {
     Element table = Element.tag('table');
     Element row = Element.tag('tr');
     for (int i = 0; i < data.length; i++) {
@@ -296,6 +296,10 @@ class ElabFTW implements NotebookInterface {
       } else {
         cell = Element.tag('td')..text = data[i].toString();
       }
+      if (highlightIndexes.contains(i)) {
+        cell.attributes['style'] = 'background-color: yellow;';
+      }
+
       row.append(cell);
       // If the current row is complete, append it to the table and start a new row
       if ((i + 1) % columns == 0) {

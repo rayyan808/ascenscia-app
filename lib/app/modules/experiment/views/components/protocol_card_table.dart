@@ -37,7 +37,10 @@ class _ProtocolCardTableState extends State<ProtocolCardTable> {
   @override
   Widget build(BuildContext context) {
     return GetBuilder<ExperimentController>(
-          builder: (controller) => SingleChildScrollView(
+          builder: (controller) => Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SizedBox(height: 10,), SingleChildScrollView(
         scrollDirection: Axis.horizontal, // Horizontal scrolling
         child: GestureDetector(
           onLongPress: () {
@@ -52,10 +55,7 @@ class _ProtocolCardTableState extends State<ProtocolCardTable> {
             constraints: BoxConstraints(maxHeight: 200),
             child: SingleChildScrollView(
               scrollDirection: Axis.vertical, // Vertical scrolling
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  SizedBox(height: 10,),
+              child: 
                   DataTable(
                    border: TableBorder.all(color: Colors.black),
                    headingRowColor: MaterialStateProperty.all(HexColor("#f7f7f7")),
@@ -70,7 +70,7 @@ class _ProtocolCardTableState extends State<ProtocolCardTable> {
                           ),
                         )
                         .toList(),
-                  ),
+                  ))))),
                   Padding(
                             padding: const EdgeInsets.only(top: 10),
                               child: Container(
@@ -120,10 +120,7 @@ class _ProtocolCardTableState extends State<ProtocolCardTable> {
                                     ),
                                   )),
                             ),
-                ],
-              ),
-            ),
-          ),
-        )));
+            ])
+              );
   }
 }

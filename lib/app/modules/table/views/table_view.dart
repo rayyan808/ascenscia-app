@@ -307,7 +307,7 @@ class _TableViewState extends State<TableView> {
             // "Tap on a cell to select or deselect it "
           ],
           guidanceText: [
-            Text("Current cell: "),
+            Text("Current position: ", style: Theme.of(context).textTheme.bodyMedium,),
             tableController.currentCellStatus().isNotEmpty
                 ? Wrap(
                     spacing: 2,

@@ -267,6 +267,8 @@ class ProtocolAPIService extends GetxService {
           if(experimentController.lastIntent == "openTable"){
           experimentController.openTable(experimentController.protocolModel.descriptions[experimentController.selectedStep].tableData);
         }
+      } else{
+       speakTTS("Allright, staying here");
       }
   }
 

@@ -12,6 +12,7 @@ class TableModel {
   dynamic elnReference;
   List<dynamic> matrix;
   List<int> activeIndices = []; //used for selected cells i.e Fill in Mode
+  List<int> changedCells = [];
   int indexPointer = 0;
   String currentRowName = "Unassigned Row";
   String currentColumnName = "Unassigned Column";

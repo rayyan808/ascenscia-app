@@ -112,7 +112,9 @@ class VoiceService : Service(), Player.Listener {
     "Ya hay un temporizador en marcha", "Es läuft bereits ein Timer", "Une minuterie est déjà en cours",
     "Désolé, je n'ai pas compris.", "Entschuldigung, das habe ich nicht verstanden.", "Perdón, no lo entendí", 
     "Tu nota ha sido guardada", "Ihre Notiz wurde gespeichert", "Votre note a été enregistrée", 
-    "Stopped your timer", "Apagar el temporizador", "Ich stoppe deinen Timer.", "Arrêt du minuteur")
+    "Stopped your timer", "Apagar el temporizador", "Ich stoppe deinen Timer.", "Arrêt du minuteur",
+    "Allright, staying here"
+    )
     private var nuetralPhrases: Set<String> = setOf("Your timer has ended", "Su temporizador ha terminado", " Ihr Timer ist abgelaufen", "Votre minuterie est terminée")
     private var lastSpoken = ""
     private val logTag = javaClass.simpleName
@@ -122,6 +124,8 @@ class VoiceService : Service(), Player.Listener {
     private var wakewordOverride : Boolean = false
     private var pendingSpinnerUpdateValue : Boolean? = null
     private var pendingStopButtonUpdateValue : Boolean = false
+    public var voiceAssistantMode : String = "protocolMode"
+
     /*===================== BEEP TONES ==================*/
     private var positiveTone: ToneGenerator = ToneGenerator(AudioManager.STREAM_ALARM, 50)
     private var negativeTone: ToneGenerator = ToneGenerator(AudioManager.STREAM_ALARM, 50)
@@ -1082,8 +1086,28 @@ class VoiceService : Service(), Player.Listener {
     private fun updateSpinnerUI(value: Boolean) {
         if(attachedToUI) {
             try {
+                if(voiceAssistantMode == "tableMode"){
+                    runOnUiThread {
+                        uiChannel.invokeMethod("toggleSpinnerTable", value)
+                    }
+                } else{
+                    runOnUiThread {
+                        uiChannel.invokeMethod("toggleSpinner", value)
+                    }
+                }
+            } catch (e: FlutterException) {
+                logger.e(logTag, e.toString())
+            }
+        } else {
+            pendingSpinnerUpdateValue = value
+        }
+    }
+
+    private fun updateSpinnerTableUI(value: Boolean) {
+        if(attachedToUI) {
+            try {
                 runOnUiThread {
-                    uiChannel.invokeMethod("toggleSpinner", value)
+                    uiChannel.invokeMethod("toggleSpinnerTable", value)
                 }
             } catch (e: FlutterException) {
                 logger.e(logTag, e.toString())

@@ -34,6 +34,7 @@ extension TableHelper on TableService {
         }
         break;
       case "exitTable":
+        speakTTS("Leaving table");
         tableController.exitTableMode();
         break;
       case "noteValue":

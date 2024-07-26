@@ -158,6 +158,7 @@ class TableController extends GetxController {
       numberOfColumns = _tableModel?.numberOfColumns ?? 0;
       numberOfRows = _tableModel?.numberOfRows ?? 0;
       tableMatrix = getTable(tableList);
+      _tableModel!.changedCells = [];
       return true;
     } catch (e) {
       print("ERROR LOADING TABLE IN TABLE MODE" +
@@ -198,8 +199,9 @@ class TableController extends GetxController {
   void exitTableMode() async {
     spinnerState = false;
     await platformService.stopTableMode();
+    platformService.startProtocolMode(settingsService.getLanguage(),
+                "e76c5d71-abeb-4968-ac13-f92471a2a127");
     Get.back();
-    experimentController.voiceAssistantSwitcher(true);
   }
 
   void setTableModel(TableModel tableModel) {
@@ -530,8 +532,9 @@ class TableController extends GetxController {
 
   // Editing table
   void changeCellValue(String value) {
-    controllers[currentCell].text = removeTrailingPeriod(value);
+    controllers[currentCell].text = cleanText(value);
     setTableHasBeenChanged();
+    _tableModel!.changedCells.add(currentCell);
     saveTable();
     update();
   }
@@ -547,7 +550,19 @@ class TableController extends GetxController {
         tableDirection == TableDirection.rightToLeft;
   }
 
-  String removeTrailingPeriod(String input) {
+  String cleanText(String input) {
+    if(input.contains("microliter") || input.contains("microliters")){
+      input = input.replaceAll("microliters", "μl").replaceAll("microliter", "μl");
+    }
+    if(input.contains("microgram") || input.contains("micrograms")){
+      input = input.replaceAll("micrograms", "μg").replaceAll("microgram", "μg");
+    }
+     if(input.contains("milliliter") || input.contains("milliliters")){
+      input = input.replaceAll("milliliters", "ml").replaceAll("milliliter", "ml");
+     }
+      if(input.contains("milligram") || input.contains("milligrams")){
+      input = input.replaceAll("milligrams", "mg").replaceAll("milligram", "mg");
+    }
     if (input.isNotEmpty && input.endsWith('.')) {
       return input.substring(0, input.length - 1);
     }
