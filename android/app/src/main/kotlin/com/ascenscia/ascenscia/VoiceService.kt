@@ -1147,33 +1147,33 @@ class VoiceService : Service(), Player.Listener {
             if(stopTimer){
                 if(timerNumber == 1){
                     runOnUiThread{
-                        activityChannel.invokeMethod("updateTimer", 0)
+                        uiChannel.invokeMethod("updateTimer", 0)
                     }
 
                 } else if(timerNumber == 2){
                     runOnUiThread{
-                        activityChannel.invokeMethod("updateTimerTwo", 0)
+                        uiChannel.invokeMethod("updateTimerTwo", 0)
                     }
 
                 } else if(timerNumber == 3){
                     runOnUiThread{
-                        activityChannel.invokeMethod("updateTimerThree", 0)
+                        uiChannel.invokeMethod("updateTimerThree", 0)
                     }
                 }
             } else {
                 if(timerNumber == 1){
                     runOnUiThread{
-                        activityChannel.invokeMethod("updateTimer", timeLeft/1000)
+                        uiChannel.invokeMethod("updateTimer", timeLeft/1000)
                     }
 
                 } else if(timerNumber == 2){
                     runOnUiThread{
-                        activityChannel.invokeMethod("updateTimerTwo", timeLeftTwo/1000)
+                        uiChannel.invokeMethod("updateTimerTwo", timeLeftTwo/1000)
                     }
 
                 } else if(timerNumber == 3){
                     runOnUiThread{
-                        activityChannel.invokeMethod("updateTimerThree", timeLeftThree/1000)
+                        uiChannel.invokeMethod("updateTimerThree", timeLeftThree/1000)
                     }
                 }
             }
