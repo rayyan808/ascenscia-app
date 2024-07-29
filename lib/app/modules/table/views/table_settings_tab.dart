@@ -22,7 +22,6 @@ class _SettingsTabWithState extends State<TableSettingsTab> {
   TableController tableController = Get.find<TableController>();
   var isAutoMode = false;
   var isOnlyNumbers = false;
-  var isAutoSkip = false;
 
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -65,10 +64,6 @@ class _SettingsTabWithState extends State<TableSettingsTab> {
                                 children: [
                                   buildSelectTableMode(),
                                   buildTableDirection(),
-                                  tableController.tableMode !=
-                                          TableMode.readMode
-                                      ? buildAutoSkip()
-                                      : Container(),
                                   tableController.tableMode !=
                                           TableMode.readMode
                                       ? buildAutoMode()
@@ -214,32 +209,6 @@ class _SettingsTabWithState extends State<TableSettingsTab> {
         },
       );
 
-  Widget buildAutoSkipSettings() => SettingsSimpleTile(
-        title: TableSettingsTitle.autoSkip,
-        leading: Icon(
-          Icons.skip_next,
-          color: Theme.of(context).iconTheme.color,
-        ),
-        child: SettingsScreen(
-          title: TableSettingsSubtitle.direction,
-          children: <Widget>[
-            buildAutoSkip(),
-          ],
-        ),
-      );
-
-  Widget buildAutoSkip() {
-    return SettingsSwitchTile(
-      title: TableSettingsTitle.autoSkip,
-      subtitle: TableSettingsSubtitle.autoSkip,
-      value: tableController.getAutoSkip(),
-      onChanged: (bool value) async {
-        setState(() {
-          tableController.setAutoSkip(value);
-        });
-      },
-    );
-  }
 
   Widget buildShowColumn() {
     return SettingsSwitchTile(

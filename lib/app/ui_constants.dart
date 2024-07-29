@@ -907,7 +907,6 @@ final class TableSettingsTitle {
   static final String direction = "Direction";
   static final String autoMode = "Auto mode";
   static final String onlyNumbers = "Only numbers";
-  static final String autoSkip = "Auto skip";
 }
 
 final class TableSettingsSubtitle {
@@ -916,7 +915,6 @@ final class TableSettingsSubtitle {
   static final String autoMode = "Move to the next cell automatically";
   static final String onlyNumbers =
       "The cells to be filled should only contain numbers";
-  static final String autoSkip = "Skip already filled in cells automatically";
 }
 
 final class TableHelpTitle {

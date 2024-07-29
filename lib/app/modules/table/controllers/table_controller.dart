@@ -65,7 +65,6 @@ class TableController extends GetxController {
   int tableModeIndex = 2; // 2:'Check mode', 3:'Read mode', 4:'Filling in mode'
   int tableDirectionIndex = 2;
   // Check & filling mode
-  bool isAutoSkip = false;
   bool isAutoMode = false;
   // Read-only mode
   bool showColumnGuidanceCells = false;
