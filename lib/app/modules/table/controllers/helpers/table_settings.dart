@@ -15,7 +15,6 @@ extension TableSettings on TableController {
         this.tableModeIndex = 3;
         this.tableMode = TableMode.readMode;
         setAutoMode(false);
-        setAutoSkip(false);
         setShowRowGuidanceCells(true);
         setShowColumnGuidanceCells(false);
         break;
@@ -57,14 +56,7 @@ extension TableSettings on TableController {
     return this.tableDirectionIndex;
   }
 
-  void setAutoSkip(bool autoSkip) {
-    this.isAutoSkip = autoSkip;
-    box.write('autoSkip', autoSkip);
-  }
 
-  bool getAutoSkip() {
-    return this.isAutoSkip;
-  }
 
   void setAutoMode(bool autoMode) {
     this.isAutoMode = autoMode;
