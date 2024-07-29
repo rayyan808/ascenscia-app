@@ -10,7 +10,7 @@ class TableModel {
   int numberOfColumns;
   int numberOfRows;
   dynamic elnReference;
-  List<dynamic> matrix;
+  List<List<dynamic>> matrix;
   List<int> activeIndices = []; //used for selected cells i.e Fill in Mode
   List<int> changedCells = [];
   int indexPointer = 0;
@@ -66,7 +66,7 @@ class TableModel {
     matrix[matrixPointer] = value;
   }
 
-  setMatrix(List<dynamic> table) {
+  setMatrix(List<List<dynamic>> table) {
     this.matrix = table;
   }
 
