@@ -39,7 +39,8 @@ class SettingsService extends GetxService {
       onPremiseMode: false,
       elementaRefreshToken: "empty",
       refreshToken: '',
-      luisAppID: '');
+      luisAppID: '',
+      organizationName: '');
 
   SettingsModel loadSettings() {
     this.currentSettings.luisAppID = box.read('luisAppID') != null
@@ -99,6 +100,10 @@ class SettingsService extends GetxService {
     this.currentSettings.onPremiseMode = box.read('onPremiseMode') ?? false;
     this.currentSettings.onPremiseURL =
         box.read('onPremiseURL') != null ? box.read('onPremiseURL') : "";
+    this.currentSettings.organizationName = box.read('organizationName') != null
+        ? box.read('organizationName')
+        : "";
+
     return this.currentSettings;
   }
 
@@ -140,6 +145,10 @@ class SettingsService extends GetxService {
     box
         .write('API', apiName)
         .then((_) => {debugPrint("New API value saved: $apiName")});
+  }
+
+  String getAPI() {
+    return this.currentSettings.currentAPI;
   }
 
   void setDataPrivacy(bool val) {
@@ -297,8 +306,13 @@ class SettingsService extends GetxService {
     return this.currentSettings.wakeword;
   }
 
-  String getAPI() {
-    return this.currentSettings.currentAPI;
+  void setOrganizationname(String name) {
+    this.currentSettings.organizationName = name;
+    box.write('organizationName', this.currentSettings.organizationName);
+  }
+
+  String? getOrganizationname() {
+    return this.currentSettings.organizationName;
   }
 
   String getLuisAppID() {

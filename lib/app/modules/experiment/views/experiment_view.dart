@@ -67,7 +67,7 @@ class _ExperimentViewWithState extends State<ExperimentView> {
     'Custom'
   ];
   var sciNoteTextList = [
-    'Steps',
+    'Protocols',
     'Samples',
     'Notes',
     'Timeline',
@@ -426,10 +426,16 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                                                   if (confirmTableMode) {
                                                     // Passing the value
 
-                                                   TableModel tableModel = experimentController.getTableModel(index);
+                                                    TableModel tableModel =
+                                                        experimentController
+                                                            .getTableModel(
+                                                                index);
                                                     Get.toNamed(Routes.TABLE,
-                                                        arguments: [tableModel, false]);
-                                                        
+                                                        arguments: [
+                                                          tableModel,
+                                                          false
+                                                        ]);
+
                                                     await platformService
                                                         .stopProtocolMode();
                                                   }
@@ -974,6 +980,7 @@ class _ExperimentViewWithState extends State<ExperimentView> {
         transcriptionState: experimentController.transcriptionState,
         selectingState: experimentController.selectingState,
         summarizingState: experimentController.summarizingState,
+        protocolizingState: experimentController.protocolizingState,
         cancelMultiSelect: experimentController.cancelMultiSelect,
       );
     }
@@ -981,5 +988,88 @@ class _ExperimentViewWithState extends State<ExperimentView> {
       events: timelineService.events,
       transcriptionState: experimentController.transcriptionState,
     );
+  }
+
+  // _timer(String timerTitle, String timerTimeString, BuildContext context){
+  //   return Container(
+  //      padding: EdgeInsets.fromLTRB(10, 5, 10, 5),
+  //      margin: EdgeInsets.fromLTRB(5, 0, 5, 0),
+  //      alignment: Alignment.center,
+  //                           decoration: BoxDecoration(
+  //                              color: Theme.of(context).colorScheme.primary,
+  //                               borderRadius: BorderRadius.circular(10)),
+  //                           // width: 110,
+  //                           // height: 40,
+  //     child: Column(
+  //       children:
+  //         [
+  //           Container(child: Text(timerTitle, style: Theme.of(context).textTheme.bodyMedium!.copyWith(color: Colors.white),)),
+  //           Container( child:
+  //                                   Text(timerTimeString,
+  //                                       style: GoogleFonts.openSans(
+  //                                           color: Colors.white,
+  //                                           fontSize: 20,
+  //                                           fontWeight: FontWeight.w600)),
+  //                         )]),
+  //   );
+  // }
+
+  _timer(
+      String timerTitle, String timerTimeString, int index, bool _isExpanded) {
+    return GetBuilder<ExperimentController>(
+        builder: (controller) => Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                GestureDetector(
+                  onLongPress: () {
+                    controller.setTimerExpansion(index);
+                  },
+                  child: AnimatedContainer(
+                    duration: Duration(milliseconds: 200),
+                    padding: EdgeInsets.fromLTRB(10, 5, 10, 5),
+                    margin: EdgeInsets.fromLTRB(0, 0, 5, 0),
+                    decoration: BoxDecoration(
+                        color: _isExpanded
+                            ? UiConstants.redAccent
+                            : Theme.of(context).colorScheme.primary,
+                        borderRadius: BorderRadius.circular(10)),
+                    child: Row(children: [
+                      _isExpanded
+                          ? GestureDetector(
+                              onTap: () => {
+                                    controller.cancelTimer(index),
+                                  },
+                              child: Icon(
+                                Icons.cancel,
+                                color: Colors.white,
+                              ))
+                          : Container(),
+                      _isExpanded
+                          ? SizedBox(
+                              width: 5,
+                            )
+                          : Container(),
+                      Column(children: [
+                        Container(
+                            child: Text(
+                          timerTitle,
+                          style: Theme.of(context)
+                              .textTheme
+                              .bodyMedium!
+                              .copyWith(color: Colors.white),
+                        )),
+                        Container(
+                          child: Text(timerTimeString,
+                              style: GoogleFonts.openSans(
+                                  color: Colors.white,
+                                  fontSize: 20,
+                                  fontWeight: FontWeight.w600)),
+                        )
+                      ]),
+                    ]),
+                  ),
+                )
+              ],
+            ));
   }
 }

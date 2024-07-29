@@ -1,7 +1,7 @@
 import 'dart:async';
-import 'package:ascenscia/app/data/models/protocol_step_model.dart';
 import 'package:html/parser.dart' show parse;
 import 'package:html/dom.dart';
+import 'package:ascenscia/app/data/models/protocol_step_model.dart';
 
 import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/app_errors.dart';
@@ -84,7 +84,8 @@ class ElabFTW implements NotebookInterface {
     }
     List<dynamic> listOfProjects = response.data;
     if (experimentCollection == null) {
-       experimentCollection = ExperimentCollection.fromElabftwJson(listOfProjects);
+      experimentCollection =
+          ExperimentCollection.fromElabftwJson(listOfProjects);
     } else {
       experimentCollection!
           .addPage(ExperimentCollection.fromElabftwJson(response.data).data);
@@ -108,41 +109,42 @@ class ElabFTW implements NotebookInterface {
         sprintf(rootURL + ElabFTWAPI.experiment, [experimentID]),
         headers: {'Authorization': token});
 
-     // Parse the HTML content
-  Document document = parse(x.data['body']);
+    // Parse the HTML content
+    Document document = parse(x.data['body']);
 
-  List<String> sections = [];
-  StringBuffer currentSection = StringBuffer();
-  bool collecting = false;
+    List<String> sections = [];
+    StringBuffer currentSection = StringBuffer();
+    bool collecting = false;
 
-  // Function to add the current section to the list if it's not empty
-  void addCurrentSection() {
-    if (currentSection.isNotEmpty) {
-      sections.add(currentSection.toString());
-      currentSection = StringBuffer();
-    }
-  }
-
-  // Traverse the document and process elements
-  for (Element element in document.body!.children) {
-    if (element.text.contains('⇒')) {
-      if (collecting) {
-        addCurrentSection();  // Start a new section
+    // Function to add the current section to the list if it's not empty
+    void addCurrentSection() {
+      if (currentSection.isNotEmpty) {
+        sections.add(currentSection.toString());
+        currentSection = StringBuffer();
       }
-      collecting = true;  // Start collecting elements
     }
-    if (element.text.contains('⊗')) {
-      addCurrentSection();  // End the current section
-      collecting = false;  // Stop collecting elements
-    }
-    if (collecting) {
-      currentSection.write(element.outerHtml);  // Add element to the current section
-    }
-  }
 
-  print(sections.length);
+    // Traverse the document and process elements
+    for (Element element in document.body!.children) {
+      if (element.text.contains('⇒')) {
+        if (collecting) {
+          addCurrentSection(); // Start a new section
+        }
+        collecting = true; // Start collecting elements
+      }
+      if (element.text.contains('⊗')) {
+        addCurrentSection(); // End the current section
+        collecting = false; // Stop collecting elements
+      }
+      if (collecting) {
+        currentSection
+            .write(element.outerHtml); // Add element to the current section
+      }
+    }
 
-  List<ProtocolStepModel> protocolSteps = analyzeSections(sections);
+    print(sections.length);
+
+    List<ProtocolStepModel> protocolSteps = analyzeSections(sections);
     var z = new ProtocolModel(descriptions: protocolSteps);
     protocolList.add(z);
     return protocolList;
@@ -160,7 +162,13 @@ class ElabFTW implements NotebookInterface {
           tableCount++;
           step.writeln("step includes a table");
           var rawTableMatrix = getTableData(element);
-          protocolStep.tableData = new TableModel(matrix: rawTableMatrix, name: 'Protocol step table $tableCount', isReadOnly: false, numberOfColumns: rawTableMatrix[0].length, numberOfRows: rawTableMatrix.length, serverState: TableModelServerState.unsent);
+          protocolStep.tableData = new TableModel(
+              matrix: rawTableMatrix,
+              name: 'Protocol step table $tableCount',
+              isReadOnly: false,
+              numberOfColumns: rawTableMatrix[0].length,
+              numberOfRows: rawTableMatrix.length,
+              serverState: TableModelServerState.unsent);
           print("CURRENT TABLE ${protocolStep.tableData.name}");
         } else {
           String textContent = element.text.replaceAll('⇒', '').trim();
@@ -195,19 +203,19 @@ class ElabFTW implements NotebookInterface {
     return [];
   }
 
-  List<List<String>> getTableData(Element element){
-     if (element.localName == 'table') {
-          print("TABLE FOUND IN TABLE SECTION");
-          print(element);
-          final rows = element.querySelectorAll('tr');
-          var tableData = rows.map((row) {
-          final cells = row.querySelectorAll('th, td');
-          return cells.map((cell) => cell.text).toList();
-        }).toList();
-        return tableData;
-     } else {
-        return [];
-     }
+  List<List<String>> getTableData(Element element) {
+    if (element.localName == 'table') {
+      print("TABLE FOUND IN TABLE SECTION");
+      print(element);
+      final rows = element.querySelectorAll('tr');
+      var tableData = rows.map((row) {
+        final cells = row.querySelectorAll('th, td');
+        return cells.map((cell) => cell.text).toList();
+      }).toList();
+      return tableData;
+    } else {
+      return [];
+    }
   }
 
   int checkLengthNotesElabftw() {
@@ -222,70 +230,78 @@ class ElabFTW implements NotebookInterface {
     return count;
   }
 
-   Future<bool> sendTableToServer(ExperimentModel experimentModel, TableModel tableModel) async {
+  Future<bool> sendTableToServer(
+      ExperimentModel experimentModel, TableModel tableModel) async {
     print("lets go");
     print(tableModel.matrix);
-      try {
-        // Get the complete HTML
-        var response = await networkService.get(
-          sprintf(rootURL + ElabFTWAPI.experiment, [experimentModel.experimentID]),
-          headers: {'Authorization': token},
-        );
-        if(response.statusCode != 200){
-          debugPrint("Could not get experiment");
-          return false;
-        }
-
-        // Extract and print table number
-        int tableNumber = _getTableNumber(tableModel);
-
-        // Parse the document and update the table
-        Document document = parse(response.data['body']);
-        _updateTableInDocument(document, tableModel, tableNumber);
-
-        // Convert the updated document back to HTML
-        String updatedHtml = document.outerHtml;
-
-        // Send the updated HTML back to the server
-        var updateResponse = await networkService.patch(
-        sprintf(rootURL + ElabFTWAPI.experiment, [experimentModel.experimentID]),
-        body: {"body": updatedHtml},
+    try {
+      // Get the complete HTML
+      var response = await networkService.get(
+        sprintf(
+            rootURL + ElabFTWAPI.experiment, [experimentModel.experimentID]),
         headers: {'Authorization': token},
-        );
-        
-        if(updateResponse.statusCode != 200){
-          debugPrint("Something went wrong with syncing");
-          return false;
-        }
-
-        return true;
-      } catch (e) {
-        print('Error: $e');
+      );
+      if (response.statusCode != 200) {
+        debugPrint("Could not get experiment");
         return false;
       }
-    }
 
-    int _getTableNumber(TableModel tableModel) { 
-      print(tableModel.name);
-      return int.parse(tableModel.name[tableModel.name.length - 1]);
-    }
+      // Extract and print table number
+      int tableNumber = _getTableNumber(tableModel);
 
-    void _updateTableInDocument(Document document, TableModel tableModel, int tableNumber) {
-      int tableIndex = 0;
-      for (Element element in document.body!.children) {
-        if (element.localName == 'table') {
-          if (tableIndex == tableNumber - 1) {
-            print("Updating table number $tableIndex");
-            // Update the table as needed
-            Element newTable = generateHtmlTable(tableModel.matrix.expand((element) => element).toList(), tableModel.numberOfColumns, tableModel.changedCells);
-            element.replaceWith(newTable);
-          }
-          tableIndex++;
+      // Parse the document and update the table
+      Document document = parse(response.data['body']);
+      _updateTableInDocument(document, tableModel, tableNumber);
+
+      // Convert the updated document back to HTML
+      String updatedHtml = document.outerHtml;
+
+      // Send the updated HTML back to the server
+      var updateResponse = await networkService.patch(
+        sprintf(
+            rootURL + ElabFTWAPI.experiment, [experimentModel.experimentID]),
+        body: {"body": updatedHtml},
+        headers: {'Authorization': token},
+      );
+
+      if (updateResponse.statusCode != 200) {
+        debugPrint("Something went wrong with syncing");
+        return false;
+      }
+
+      return true;
+    } catch (e) {
+      print('Error: $e');
+      return false;
+    }
+  }
+
+  int _getTableNumber(TableModel tableModel) {
+    print(tableModel.name);
+    return int.parse(tableModel.name[tableModel.name.length - 1]);
+  }
+
+  void _updateTableInDocument(
+      Document document, TableModel tableModel, int tableNumber) {
+    int tableIndex = 0;
+    for (Element element in document.body!.children) {
+      if (element.localName == 'table') {
+        if (tableIndex == tableNumber - 1) {
+          print("Updating table number $tableIndex");
+          // Update the table as needed
+          Element newTable = generateHtmlTable(
+              tableModel.matrix.expand((element) => element).toList(),
+              tableModel.numberOfColumns,
+              tableModel.changedCells);
+          element.replaceWith(newTable);
         }
+        tableIndex++;
       }
     }
+  }
 
-  Element generateHtmlTable(List<dynamic> data, int columns, List<int> highlightIndexes) {
+  Element generateHtmlTable(
+      List<dynamic> data, int columns, List<int> highlightIndexes) {
     Element table = Element.tag('table');
     Element row = Element.tag('tr');
     for (int i = 0; i < data.length; i++) {
@@ -312,8 +328,7 @@ class ElabFTW implements NotebookInterface {
       table.append(row);
     }
     return table;
-}
-
+  }
 
   List<List<String>> createListOfLists(List<dynamic> singleList, int columns) {
     if (columns <= 0) {
@@ -334,7 +349,6 @@ class ElabFTW implements NotebookInterface {
     }
     return listOfLists;
   }
-  
 
   Future<bool> sendNotesToServer(ExperimentModel experimentModel) async {
     dynamic experimentID = experimentModel.experimentID;

@@ -9,6 +9,7 @@ class ProtocolModel {
   dynamic expJournalID = "";
   dynamic id = "";
   int selectedProtocolStep = -1;
+  List<dynamic> stepIDs = [];
   ProtocolModel({
     required this.descriptions
   });

@@ -30,6 +30,7 @@ class SettingsModel {
   String secret = "empty";
   String applicationID = "empty";
   String elnOrganization = "empty";
+  String organizationName = '';
 
   SettingsModel(
       {required this.isDataPrivate,
@@ -60,7 +61,8 @@ class SettingsModel {
       required this.secret,
       required this.elnOrganization,
       required this.elementaRefreshToken,
-      required this.refreshToken});
+      required this.refreshToken,
+      required this.organizationName});
 
   SettingsModel.fromJson(Map<String, dynamic> json) {
     this.elnOrganization = json['elnOrganization'];

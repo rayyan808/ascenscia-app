@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:ascenscia/app/modules/agreement/controllers/agreement_controller.dart';
 import 'package:ascenscia/app/widgets/in_app_web_viewer.dart';
 import 'package:flutter/material.dart';
@@ -38,7 +40,9 @@ class _AgreementViewState extends State<AgreementView> {
                   child: Stack(
                     children: <Widget>[
                       InAppWebViewer(
-                          url: 'https://docs.google.com/gview?embedded=true&url=https://ascenscia.github.io/privacy/privacy_policy.pdf'),
+                          url: Platform.isIOS
+                              ? 'https://ascenscia.github.io/privacy/privacy_policy.pdf'
+                              : 'https://docs.google.com/gview?embedded=true&url=https://ascenscia.github.io/privacy/privacy_policy.pdf'),
                     ],
                   ),
                 ),

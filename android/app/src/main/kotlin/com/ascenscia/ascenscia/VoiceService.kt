@@ -96,26 +96,40 @@ class VoiceService : Service(), Player.Listener {
     private var makingNote = false
     private var speechActive : MutableLiveData<Boolean> = MutableLiveData(false)
     private var timerNotification : Boolean = false
+    private var timerNotificationTwo : Boolean = false
+    private var timerNotificationThree : Boolean = false
     private var labOperatorMode : Boolean = false
     private var noProtocolMode : Boolean = false
     private lateinit var timer: CountDownTimer
+    private lateinit var timerTwo: CountDownTimer
+    private lateinit var timerThree: CountDownTimer
     private var timeLeft : Int = 0
+    private var timeLeftTwo : Int = 0
+    private var timeLeftThree : Int = 0
     private var timerRunning : Boolean = false
+    private var timerTwoRunning : Boolean = false
+    private var timerThreeRunning : Boolean = false
     private var intentOverride : Boolean = false
     //private var abbreviationsList : List<String> = listOf("A1", "A2", "A3", "A4", "A5", "A6", "A6", "A7", "A8", "A9", "A10", "A11", "A12", "B1", "B2", " B3", "B4", "B5", "B6", "B7", "B8", "B9", "B10", "B11", "B12", "C1", "C2", "C3", "C4", "C5", "C6", "C7", "C8", "C9", "C10", "C11", "C12", "D1", "D2", "D3", "D4", "D5", "D6", "D7", "D8", "D9", "D10", "D11", "D12", "E1", "E2", "E3", "E4", "E5", "E6", "E7", "E8", "E9", "E10", "E11", "E12", "F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8", "F9", "F10", "F11", "F12", "G1", "G2", "G3", "G4", "G5", "G6", "G7", "G8", "G9", "G10", "G11", "G12", "H1", "H2", "H3", "H4", "H5", "H6", "H7", "H8", "H9", "H10", "H11", "H12")
     //private var errorMessages = setOf<String>("Sorry I didn't get that", "You can't make a step note until you start the protocol.", "I can't recognize this number.", "I can't find a step with this number", "This experiment doesn't have a protocol", "There are no steps before this one.", "There are no steps after this one.", "Sorry I didn't get that")
     private var questionPhrases : Set<String> = setOf("... This step contains a table, do you want to open it in table mode?", "do you want to sync this table with the ELN and go back to the protocol?")
     private var positivePhrases : Set<String> =
         setOf("How can I help?", "What is your note?", "What is your step note?", "¿Cuál es su nota?", "Wie lautet Ihre Notiz?", "Quelle est votre note?", "¿Cuál es su nota de paso?", "Wie lautet Ihre Schrittnotiz", "Quelle est votre note d'étape ?")
-    private var negativePhrases : Set<String> = setOf("Sorry I didn't get that", "This was not the intent you should speak.", "Starting timer", "Your note has been saved", "Invalid sample number", "There is already a timer running",
+    private var negativePhrases : Set<String> = setOf("Sorry I didn't get that", "This was not the intent you should speak.", "Starting timer", "Your note has been saved", "Invalid sample number", "Maximum number of timers reached",
     "Número de muestra no válido", " Ungültige Musternummer", "Numéro d'échantillon non valide",
-    "Ya hay un temporizador en marcha", "Es läuft bereits ein Timer", "Une minuterie est déjà en cours",
+    "Invalid timer number", "Número de temporizador no válido"," Ungültige timer nummer", "Numéro de minuterie non valide",
+    "Número máximo de temporizadores alcanzado", "Maximale Anzahl von Timern erreicht", "Nombre maximum de temporisations atteint",
     "Désolé, je n'ai pas compris.", "Entschuldigung, das habe ich nicht verstanden.", "Perdón, no lo entendí", 
     "Tu nota ha sido guardada", "Ihre Notiz wurde gespeichert", "Votre note a été enregistrée", 
-    "Stopped your timer", "Apagar el temporizador", "Ich stoppe deinen Timer.", "Arrêt du minuteur",
+    "Timer 1 cancelled", "temporizador 1 cancelado", "Timer 1 abgebrochen", "Minuterie 1 annulée",
+    "Timer 2 cancelled", "temporizador 2 cancelado", "Timer 2 abgebrochen", "Minuterie 2 annulée",
+    "Timer 3 cancelled", "temporizador 3 cancelado", "Timer 3 abgebrochen", "Minuterie 3 annulée",,
     "Allright, staying here"
     )
-    private var nuetralPhrases: Set<String> = setOf("Your timer has ended", "Su temporizador ha terminado", " Ihr Timer ist abgelaufen", "Votre minuterie est terminée")
+    private var nuetralPhrases: Set<String> = setOf("Timer 1 has ended", "Timer 2 has ended", "Timer 3 has ended", 
+    "Temporizador 1 ha terminado", "Temporizador 2 ha terminado", "Temporizador 3 ha terminado",
+     "Timer 1 ist abgelaufen",  "Timer 2 ist abgelaufen",  "Timer 3 ist abgelaufen",
+      "Minuterie 1 est terminée", "Minuterie 2 est terminée", "Minuterie 3 est terminée", )
     private var lastSpoken = ""
     private val logTag = javaClass.simpleName
     private var positiveBeep: MediaItem? = null
@@ -509,6 +523,11 @@ class VoiceService : Service(), Player.Listener {
             else if (call.method == "stopNote") {
                 logger.i(logTag, "[Voice Service] Stopping Note..")
                 manuallyStopNote()
+            } else if (call.method == "cancelTimer") {
+                val args = call.arguments as? HashMap<String, Any>
+                val index = args?.get("index") as? Int 
+                val silentKill = args?.get("silentKill") as? Boolean
+                stopTimer(index!!, silentKill!!)
             }else if(call.method == "stopASR") {
                 logger.i(logTag, "[Voice Service] Stop ASR called. (intentOverride = true)")
                 intentOverride = true
@@ -727,7 +746,13 @@ class VoiceService : Service(), Player.Listener {
                 //Check if timer notification is waiting
                 if(timerNotification){
                     timerNotification = false
-                    speakText(YOUR_TIMER_HAS_ENDED[CURRENT_TTS_LANGUAGE]!!)
+                    speakText(TIMER_ONE_HAS_ENDED[CURRENT_TTS_LANGUAGE]!!)
+                } else if(timerNotificationTwo){
+                    timerNotificationTwo = false
+                    speakText(TIMER_TWO_HAS_ENDED[CURRENT_TTS_LANGUAGE]!!)
+                } else if(timerNotificationThree){
+                    timerNotificationThree = false
+                    speakText(TIMER_THREE_HAS_ENDED[CURRENT_TTS_LANGUAGE]!!)
                 }
             }
         }
@@ -1117,15 +1142,39 @@ class VoiceService : Service(), Player.Listener {
         }
     }
 
-    private fun updateTimerUI(stopTimer : Boolean){
+    private fun updateTimerUI(stopTimer : Boolean, timerNumber: Int){
         if(attachedToUI){
             if(stopTimer){
-                runOnUiThread{
-                    uiChannel.invokeMethod("updateTimer", 0)
+                if(timerNumber == 1){
+                    runOnUiThread{
+                        activityChannel.invokeMethod("updateTimer", 0)
+                    }
+
+                } else if(timerNumber == 2){
+                    runOnUiThread{
+                        activityChannel.invokeMethod("updateTimerTwo", 0)
+                    }
+
+                } else if(timerNumber == 3){
+                    runOnUiThread{
+                        activityChannel.invokeMethod("updateTimerThree", 0)
+                    }
                 }
             } else {
-                runOnUiThread{
-                    uiChannel.invokeMethod("updateTimer", timeLeft/1000)
+                if(timerNumber == 1){
+                    runOnUiThread{
+                        activityChannel.invokeMethod("updateTimer", timeLeft/1000)
+                    }
+
+                } else if(timerNumber == 2){
+                    runOnUiThread{
+                        activityChannel.invokeMethod("updateTimerTwo", timeLeftTwo/1000)
+                    }
+
+                } else if(timerNumber == 3){
+                    runOnUiThread{
+                        activityChannel.invokeMethod("updateTimerThree", timeLeftThree/1000)
+                    }
                 }
             }
         }

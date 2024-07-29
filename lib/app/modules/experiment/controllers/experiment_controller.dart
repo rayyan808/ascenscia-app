@@ -15,6 +15,7 @@ import 'package:ascenscia/app/data/models/protocol_model.dart';
 import 'package:ascenscia/app/data/models/sample_model.dart';
 import 'package:ascenscia/app/data/models/state_model.dart';
 import 'package:ascenscia/app/data/models/table_model.dart';
+import 'package:ascenscia/app/data/models/table_model.dart';
 import 'package:ascenscia/app/data/models/timeline_event_model.dart';
 import 'package:ascenscia/app/modules/experiment/controllers/helpers/helper.dart';
 import 'package:ascenscia/app/modules/experiment/views/components/confirm_eln.dart';
@@ -60,7 +61,11 @@ class ExperimentController extends GetxController {
   int untranscribedNotesBadge = 0;
   bool singleView = false;
   int timerTime = 0;
+  int timerTimeTwo = 0;
+  int timerTimeThree = 0;
   String timerString = "";
+  String timerStringTwo = "";
+  String timerStringThree = "";
   String experimentName = "";
   String currentAPI = "";
   int protocolIndex = 0;
@@ -105,6 +110,10 @@ class ExperimentController extends GetxController {
   String lastIntent = "";
   String intentFilter = "";
 
+  bool timerOneExpanded = false;
+  bool timerTwoExpanded = false;
+  bool timerThreeExpanded = false;
+
   /*==============================================*/
   /*================= LOADING STAES =============*/
 
@@ -112,6 +121,7 @@ class ExperimentController extends GetxController {
   LoadingState sendToElnState = LoadingState.done;
   LoadingState transcriptionState = LoadingState.waiting;
   LoadingState summarizingState = LoadingState.done;
+  LoadingState protocolizingState = LoadingState.done;
   SelectingState selectingState = SelectingState.single;
   /*===============================================*/
   var noteAudio;
@@ -556,13 +566,14 @@ class ExperimentController extends GetxController {
           ConfirmGoBack()); //Confirm Return value syntax of getm.dialog
       if (result == true) {
         //Save & Exit
+        cancelAllTimers();
         await saveExperiment();
         platformService.stopProtocolMode();
         releaseExperimentResources();
         Get.offAndToNamed(Routes.HOME);
       } else if (result == false) {
         //Exit
-
+        cancelAllTimers();
         platformService.stopProtocolMode();
         releaseExperimentResources();
         Get.offAndToNamed(Routes.HOME);
@@ -574,6 +585,7 @@ class ExperimentController extends GetxController {
       //@TODO:
     } else {
       //Exit
+      cancelAllTimers();
       platformService.stopProtocolMode();
       releaseExperimentResources();
       Get.offAndToNamed(Routes.HOME);
@@ -679,6 +691,67 @@ class ExperimentController extends GetxController {
     return ("Your note was added.");
   }
 
+  void cancelTimer(int index) {
+    activityService
+        .invokeMethod("cancelTimer", {"index": index, "silentKill": false});
+    switch (index) {
+      case 1:
+        timerOneExpanded = false;
+        break;
+      case 2:
+        timerTwoExpanded = false;
+        break;
+      case 3:
+        timerThreeExpanded = false;
+        break;
+      default:
+    }
+    update();
+  }
+
+  void cancelAllTimers() {
+    debugPrint("CANCELLING ALL TIMERS..");
+    if (timerTime != 0) {
+      timerOneExpanded = false;
+      activityService
+          .invokeMethod("cancelTimer", {"index": 1, "silentKill": true});
+    }
+    if (timerTimeTwo != 0) {
+      timerOneExpanded = false;
+      activityService
+          .invokeMethod("cancelTimer", {"index": 2, "silentKill": true});
+    }
+    if (timerTimeThree != 0) {
+      timerOneExpanded = false;
+      activityService
+          .invokeMethod("cancelTimer", {"index": 3, "silentKill": true});
+    }
+  }
+
+  void setTimerExpansion(int index) {
+    switch (index) {
+      case 1:
+        timerOneExpanded = !timerOneExpanded;
+        timerTwoExpanded = false;
+        timerThreeExpanded = false;
+        update();
+        break;
+      case 2:
+        timerOneExpanded = false;
+        timerTwoExpanded = !timerTwoExpanded;
+        timerThreeExpanded = false;
+        update();
+        break;
+      case 3:
+        timerOneExpanded = false;
+        timerTwoExpanded = false;
+        timerThreeExpanded = !timerThreeExpanded;
+        update();
+        break;
+      default:
+    }
+  }
+
   resetNote() {
     currentNote = new NoteModel(audioFile: "initial", description: "initial");
     wasStepNote = false;
@@ -740,35 +813,35 @@ class ExperimentController extends GetxController {
   }
 
   void switchProtocols(int index) async {
-    if(index == -1){
+    if (index == -1) {
       print("NO PROTOCOL NUMBER");
       return;
     } else {
-    loadingState = LoadingState.waiting;
-    // Save old selected step in protocol model
-    experimentModel.protocols[protocolIndex].selectedProtocolStep =
-        selectedStep;
-    print(experimentModel.protocols[protocolIndex].selectedProtocolStep);
+      loadingState = LoadingState.waiting;
+      // Save old selected step in protocol model
+      experimentModel.protocols[protocolIndex].selectedProtocolStep =
+          selectedStep;
+      print(experimentModel.protocols[protocolIndex].selectedProtocolStep);
 
-    // Switch to new protocol
-    protocolIndex = index;
+      // Switch to new protocol
+      protocolIndex = index;
 
-    // IF THERE IS NO PROTOCOL SECTION
-    if (experimentModel.protocols[index].descriptions[0].textContent ==
-        "NO PROTOCOL FOUND") {
-      emptyProtocol = true;
-      protocolAPIService.invokeMethod("setNoProtocolMode", true);
-    } else {
-      emptyProtocol = false;
-      protocolAPIService.invokeMethod("setNoProtocolMode", false);
-    }
-    update();
+      // IF THERE IS NO PROTOCOL SECTION
+      if (experimentModel.protocols[index].descriptions[0].textContent ==
+          "NO PROTOCOL FOUND") {
+        emptyProtocol = true;
+        protocolAPIService.invokeMethod("setNoProtocolMode", true);
+      } else {
+        emptyProtocol = false;
+        protocolAPIService.invokeMethod("setNoProtocolMode", false);
+      }
+      update();
 
-    //Switch selected step to new protocol step for code clarity
-    selectedStep = experimentModel.protocols[index].selectedProtocolStep;
-    initVoiceAssistant(experimentModel.protocols[index]);
-    loadingState = LoadingState.done;
-    update();
+      //Switch selected step to new protocol step for code clarity
+      selectedStep = experimentModel.protocols[index].selectedProtocolStep;
+      initVoiceAssistant(experimentModel.protocols[index]);
+      loadingState = LoadingState.done;
+      update();
     }
   }
 

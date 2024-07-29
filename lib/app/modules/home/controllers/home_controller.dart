@@ -523,6 +523,7 @@ class HomeController extends GetxController {
   onExperimentTap(ExperimentModel experimentModel) async {
     loadingState = LoadingState.waiting;
     update();
+    resetPageData();
     experimentModel.removeProtocols();
     try {
       List<ProtocolModel> protocols =

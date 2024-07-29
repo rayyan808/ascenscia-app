@@ -24,6 +24,7 @@ class NotesTab extends StatelessWidget {
   final SelectingState selectingState;
   final LoadingState sendToElnState;
   final LoadingState summarizingState;
+  final LoadingState protocolizingState;
   NotesTab(
       {required this.notes,
       required this.onTap,
@@ -33,7 +34,8 @@ class NotesTab extends StatelessWidget {
       required this.transcriptionState,
       required this.selectingState,
       required this.summarizingState,
-      required this.cancelMultiSelect});
+      required this.protocolizingState,
+      required this.cancelMultiSelect,});
   @override
   Widget build(BuildContext context) {
     if (sendToElnState == LoadingState.waiting) {

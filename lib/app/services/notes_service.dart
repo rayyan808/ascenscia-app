@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io' as io;
-import 'dart:math';
+
 import 'package:ascenscia/app/app_constants.dart';
 import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/data/models/note_model.dart';
@@ -76,7 +76,7 @@ class NotesService extends GetxService {
     // var untranscribedNotes = notes
     //     .where((note) => note.transcriptState != NoteModelTranscriptState.done);
     // untranscribedNotesCount = untranscribedNotes.length;
-    
+
     for (var i = 0; i < notes.length; i++) {
       if (notes[i].isImage == false) {
         if (notes[i].transcriptState != NoteModelTranscriptState.done) {
@@ -87,8 +87,6 @@ class NotesService extends GetxService {
         }
       }
     }
-
-
 
     transcribedNotesCount = 0;
     // untranscribedNotes.forEach((element) async {
@@ -134,9 +132,10 @@ class NotesService extends GetxService {
       debugPrint("Picture captured.");
       experimentController.saveableQueryExecuted(true);
       var imageNote = NoteModel.fromImage(response);
-      if(settingsService.getAPI() == "SciNote"){
-         imageNote.protocolID = experimentController.protocolModel.id;
-        debugPrint("CURRENT PROTOCOL ID! ${experimentController.protocolModel.id};");
+      if (settingsService.getAPI() == "SciNote") {
+        imageNote.protocolID = experimentController.protocolModel.id;
+        debugPrint(
+            "CURRENT PROTOCOL ID! ${experimentController.protocolModel.id};");
       }
       notes.add(imageNote);
     }
@@ -158,26 +157,30 @@ class NotesService extends GetxService {
   }
 
   Future<void> summarizeNotes() async {
-    // experimentController.summarizingState = LoadingState.waiting;
-    // experimentController.update();
+    experimentController.summarizingState = LoadingState.waiting;
+    experimentController.update();
     var notedescriptions = "";
     for (var note in notes) {
       notedescriptions = notedescriptions + note.description;
     }
     var data = {
-      "prompt":
-          'You are a summarizer of text for lab researchers notes. The text is : $notedescriptions. Do not hallucinate and come up with extra text. Keep the text to a minimum.',
-      "temperature": 0.5,
-      "max_tokens": 1000,
-      "top_p": 1,
-      "n": 1,
-      "stop": ["Summary:"],
-      "model": "gpt-3.5-turbo-instruct"
+      "model": "gpt-4-turbo",
+      "messages": [
+    {
+      "role": "system",
+      "content": "'You are a summarizer of text for lab researchers notes. The text is : $notedescriptions. Do not hallucinate and come up with extra text. Keep the text to a minimum.",
+    },
+  ],
+  "temperature": 0.5,
+  "max_tokens": 1000,
+  "top_p": 1,
+  "n": 1,
+  "stop": ["Summary:"]
     };
     try {
       var response = await networkService.postOpenAIRequest(data);
       var jsonResponse = json.decode(response.body);
-      var summary = jsonResponse["choices"][0]["text"].toString().trim();
+      var summary = jsonResponse["choices"][0]["message"]["content"].toString().trim();
       notes.add(NoteModel.fromText("SUMMARY OF NOTES: $summary"));
     } catch (e) {
       throw Exception("Failed to summarize");
@@ -195,12 +198,14 @@ class NotesService extends GetxService {
   }
 
   void deleteMultipleNotes() {
-    notes.forEach((note) => note.isMultiSelected ? deleteNote(note) : {});
+    List<NoteModel> deleteNotes =
+        notes.where((note) => note.isMultiSelected).toList();
+    deleteNotes.forEach((note) => deleteNote(note));
     experimentController.selectingState = SelectingState.single;
     experimentController.update();
   }
 
-    double getTranscribingNotesProgress() {
+  double getTranscribingNotesProgress() {
     return (transcribedNotesCount / untranscribedNotesAmount).toDouble();
   }
 }

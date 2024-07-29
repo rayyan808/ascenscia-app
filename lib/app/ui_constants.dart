@@ -60,7 +60,7 @@ class UiConstants {
   static final Map<int, String> wakewordEncodings = {
     2: "ascenscia.table",
     3: "heyelly.table",
-    4: "keyword.table"
+    4: "jarvis.table"
   };
   static final Map<int, String> voiceSpeedEncodings = {
     2: "-30",
@@ -848,6 +848,7 @@ class DialogActions {
 final class SnackBarMessage {
   static final String loginFailed = "Login failed.";
   static final String loginSucceeded = "Login succeeded.";
+  static final String noteProtocolized = "Note protocolized";
 }
 
 final class SettingsTitle {
