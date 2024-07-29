@@ -22,18 +22,6 @@ extension ActivityHelper on ActivityService {
         tableController.update();
         break;
       //Android only
-      case "updateTimerTwo":
-        experimentController.timerTimeTwo = methodCall.arguments as int;
-        experimentController.timerStringTwo =
-            formatMinutesSeconds(experimentController.timerTimeTwo);
-        experimentController.update();
-        break;
-      case "updateTimerThree":
-        experimentController.timerTimeThree = methodCall.arguments as int;
-        experimentController.timerStringThree =
-            formatMinutesSeconds(experimentController.timerTimeThree);
-        experimentController.update();
-        break;
       case "updateState":
         experimentController.updateState(methodCall.arguments);
         break;

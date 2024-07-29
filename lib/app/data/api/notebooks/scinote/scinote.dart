@@ -324,6 +324,7 @@ class SciNote implements NotebookInterface {
     // Sort the list on position
     protocols.data['data'].sort((a, b) => (a['attributes']['position'] as int)
         .compareTo(b['attributes']['position'] as int));
+    List<ProtocolStepModel> protSteps = [];
     for (var p in protocols.data['data']) {
       var stepID = p['id'];
       var protocolStepHeader = p['attributes']['name'];
@@ -339,21 +340,21 @@ class SciNote implements NotebookInterface {
               'text']; // TAKE THE LAST ELEMENT SINCE THAT WAS THE FIRST IN SCINOTE AND WILL IGNORE THE NOTES
           String cleanedString =
               protocolStepContent.replaceAll(RegExp(r'<[^>]*>'), '');
-          steps.add("$protocolStepHeader: $cleanedString");
+          protSteps.add(ProtocolStepModel(
+              textContent: "$protocolStepHeader: $cleanedString"));
           stepIDs.add(stepID);
         } catch (e) {
           steps.add("error loading step");
           stepIDs.add(stepID);
         }
       } else {
-        var emptyProt = ProtocolModel(descriptions: ["NO PROTOCOL FOUND"]);
-        emptyProt.name = p['attributes']['name'] ?? "empty";
-        emptyProt.id = p['id'] ?? "empty";
-        protocolList.add(emptyProt);
+        protocolList.add(new ProtocolModel(descriptions: [
+          new ProtocolStepModel(textContent: "NO PROTOCOL FOUND")
+        ]));
       }
     }
     // FOR EACH PROTOCOL, TAKE THE ID AND GET THE CHECKLISTS OF THAT STEP ID
-    var prot = ProtocolModel(descriptions: steps);
+    var prot = ProtocolModel(descriptions: protSteps);
     prot.stepIDs = stepIDs;
     prot.id = protocolID;
     prot.name = protocolName;
@@ -371,34 +372,34 @@ class SciNote implements NotebookInterface {
   @override
   Future<List<TableModel>> getTables(ExperimentModel experimentModel) async {
     List<TableModel> tableList = [];
-    try {
-      // TOP LEVEL, ASCENSCIA PROTOCOL (FOR SCINOTE CALLED STEPS)
-      var requestUrl = buildProtocolQuery(
-          true, true, false, false, false, experimentModel, protocolID);
-      var protocols =
-          await apiService.get(requestUrl, headers: {'Api-key': token});
-      for (var p in protocols.data['data']) {
-        if (p['relationships']['tables']['data'].toString() != "[]") {
-          // IT HAS A TABLE
-          var stepID = p['id'];
-          requestUrl = buildTablesQuery(true, true, experimentModel, stepID);
-          var tables =
-              await apiService.get(requestUrl, headers: {'Api-key': token});
-          for (var table in tables.data['data']) {
-            List<List> tableData = [];
-            var tableJson = json.decode(table['attributes']['contents']);
-            tableJson['data'].forEach((row) => {tableData.add(row.toList())});
-            var finalTable = TableModel(
-                name: table['attributes']['name'],
-                isReadOnly: false,
-                cellData: tableData);
-            tableList.add(finalTable);
-          }
-        }
-      }
-    } catch (e) {
-      throw ELNTableLoadingException(e.toString());
-    }
+    // try {
+    //   // TOP LEVEL, ASCENSCIA PROTOCOL (FOR SCINOTE CALLED STEPS)
+    //   var requestUrl = buildProtocolQuery(
+    //       true, true, false, false, false, experimentModel, protocolID);
+    //   var protocols =
+    //       await apiService.get(requestUrl, headers: {'Api-key': token});
+    //   for (var p in protocols.data['data']) {
+    //     if (p['relationships']['tables']['data'].toString() != "[]") {
+    //       // IT HAS A TABLE
+    //       var stepID = p['id'];
+    //       requestUrl = buildTablesQuery(true, true, experimentModel, stepID);
+    //       var tables =
+    //           await apiService.get(requestUrl, headers: {'Api-key': token});
+    //       for (var table in tables.data['data']) {
+    //         List<List> tableData = [];
+    //         var tableJson = json.decode(table['attributes']['contents']);
+    //         tableJson['data'].forEach((row) => {tableData.add(row.toList())});
+    //         var finalTable = TableModel(
+    //             name: table['attributes']['name'],
+    //             isReadOnly: false,
+    //             cellData: tableData, matrix: [], numberOfColumns: null);
+    //         tableList.add(finalTable);
+    //       }
+    //     }
+    //   }
+    // } catch (e) {
+    //   throw ELNTableLoadingException(e.toString());
+    // }
     return tableList;
   }
 

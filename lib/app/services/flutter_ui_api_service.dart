@@ -55,7 +55,7 @@ class FlutterUIService extends GetxService {
         var toggleVal = methodCall.arguments as bool;
         tableController.spinnerState = toggleVal;
         tableController.update();
-        break;    
+        break;
       case "toggleStopButton":
         var toggleVal = methodCall.arguments as bool;
         experimentController.stopButton = toggleVal;
@@ -67,7 +67,23 @@ class FlutterUIService extends GetxService {
             formatMinutesSeconds(experimentController.timerTime);
         experimentController.update();
         break;
+      case "updateTimerTwo":
+        experimentController.timerTimeTwo = methodCall.arguments as int;
+        experimentController.timerStringTwo =
+            formatMinutesSeconds(experimentController.timerTimeTwo);
+        experimentController.update();
+        break;
+      case "updateTimerThree":
+        experimentController.timerTimeThree = methodCall.arguments as int;
+        experimentController.timerStringThree =
+            formatMinutesSeconds(experimentController.timerTimeThree);
+        experimentController.update();
+        break;
     }
+  }
+
+  Future<T?> invokeMethod<T>(String method, [dynamic arguments]) {
+    return methodChannel.invokeMethod(method, arguments);
   }
 
   String formatMinutesSeconds(int totalSeconds) {
