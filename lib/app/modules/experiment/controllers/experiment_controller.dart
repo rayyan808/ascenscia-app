@@ -692,7 +692,7 @@ class ExperimentController extends GetxController {
   }
 
   void cancelTimer(int index) {
-    flutterUIService
+    protocolAPIService
         .invokeMethod("cancelTimer", {"index": index, "silentKill": false});
     switch (index) {
       case 1:
@@ -713,17 +713,17 @@ class ExperimentController extends GetxController {
     debugPrint("CANCELLING ALL TIMERS..");
     if (timerTime != 0) {
       timerOneExpanded = false;
-      flutterUIService
+      protocolAPIService
           .invokeMethod("cancelTimer", {"index": 1, "silentKill": true});
     }
     if (timerTimeTwo != 0) {
       timerOneExpanded = false;
-      flutterUIService
+      protocolAPIService
           .invokeMethod("cancelTimer", {"index": 2, "silentKill": true});
     }
     if (timerTimeThree != 0) {
       timerOneExpanded = false;
-      flutterUIService
+      protocolAPIService
           .invokeMethod("cancelTimer", {"index": 3, "silentKill": true});
     }
   }
