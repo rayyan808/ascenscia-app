@@ -153,11 +153,11 @@ class TableController extends GetxController {
   bool loadTable() {
     try {
       _tableModel = Get.arguments[0] ?? [];
-      tableList = _tableModel!.matrix.expand((element) => element).toList();
+      tableList = _tableModel?.matrix.expand((element) => element).toList() ?? [];
+      tableMatrix = _tableModel?.matrix ?? [];
       autoLoadTable = Get.arguments[1] ?? false;
       numberOfColumns = _tableModel?.numberOfColumns ?? 0;
       numberOfRows = _tableModel?.numberOfRows ?? 0;
-      tableMatrix = getTable(tableList);
       _tableModel!.changedCells = [];
       return true;
     } catch (e) {
@@ -167,7 +167,7 @@ class TableController extends GetxController {
     }
   }
 
-  Future<bool>syncTableWithELN() async {   
+  Future<bool> syncTableWithELN() async {
     try {
       saveTable();
       sendToElnState = LoadingState.waiting;
@@ -176,12 +176,16 @@ class TableController extends GetxController {
           experimentController.experimentModel, _tableModel!);
       if (jobDone == true) {
         tableServerState = TableModelServerState.editedSent;
-        try{
-          experimentController.protocolModel.descriptions[experimentController.selectedStep].tableData.serverState = tableServerState;
-        } catch(e){
+        try {
+          experimentController
+              .protocolModel
+              .descriptions[experimentController.selectedStep]
+              .tableData
+              .serverState = tableServerState;
+        } catch (e) {
           print("no table found");
         }
-        
+
         return true;
       } else {
         notificationService.notifyClientError('Failed to upload');
@@ -215,15 +219,19 @@ class TableController extends GetxController {
     }
     if (_tableModel != null) {
       tableList = newTable;
-      tableMatrix = getTable(tableList); // deze wordt namelijk weergegeven in de table
-      _tableModel!.setMatrix(tableList);
-      print("TABLE MODEL IN SAVE TABLE ${_tableModel!.matrix}");
-      try{
-        experimentController.protocolModel.descriptions[experimentController.selectedStep].tableData.matrix = getTable(tableList);
+      tableMatrix = getTable(tableList);
+      _tableModel!.setMatrix(tableMatrix);
+      try {
+        experimentController
+            .protocolModel
+            .descriptions[experimentController.selectedStep]
+            .tableData
+            .matrix = getTable(tableList);
         experimentController.update();
         print('SAVED');
-        print( experimentController.protocolModel.descriptions[experimentController.selectedStep].tableData.matrix);
-      } catch(e){
+        print(experimentController.protocolModel
+            .descriptions[experimentController.selectedStep].tableData.matrix);
+      } catch (e) {
         print(e);
       }
     }
