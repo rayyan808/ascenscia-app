@@ -52,7 +52,7 @@ class _ElementaLoginViewWithState extends State<ElementaLoginView> {
       });
     });
 
-    controller.inputOrganization = settingsService.getOrganizationname() ?? '';
+    controller.inputOrganization = settingsService.getOrganizationName() ?? '';
   }
 
   @override
@@ -188,7 +188,7 @@ class _ElementaLoginViewWithState extends State<ElementaLoginView> {
                                     TextFormField(
                                       focusNode: _focusNodes[0],
                                       initialValue:
-                                          settingsService.getOrganizationname(),
+                                          settingsService.getOrganizationName(),
                                       style: Theme.of(context)
                                           .textTheme
                                           .labelLarge!

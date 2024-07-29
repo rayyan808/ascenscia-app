@@ -306,12 +306,12 @@ class SettingsService extends GetxService {
     return this.currentSettings.wakeword;
   }
 
-  void setOrganizationname(String name) {
+  void setOrganizationName(String name) {
     this.currentSettings.organizationName = name;
     box.write('organizationName', this.currentSettings.organizationName);
   }
 
-  String? getOrganizationname() {
+  String? getOrganizationName() {
     return this.currentSettings.organizationName;
   }
 

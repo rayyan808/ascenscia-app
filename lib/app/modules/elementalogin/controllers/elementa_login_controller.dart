@@ -124,7 +124,7 @@ class ElementaLoginController extends GetxController {
               inputUrl,
               inputonPremiseMode,
               inputonPremiseURL);
-          settingsService.setOrganizationname(inputOrganization);
+          settingsService.setOrganizationName(inputOrganization);
           redirect();
         } else {
           throw Exception("Server responded with null data");
