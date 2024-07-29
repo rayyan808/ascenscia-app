@@ -104,6 +104,7 @@ import Network
                     print("[Voice System] Calling Pipeline with: " + currentLanguage + "and App ID: " + luisAppID)
                 voiceSystem?.startPipeline(currentLanguage: currentLanguage, luisAppID: luisAppID, audioCallback: protocolMode!.audioPlayerDidFinishPlaying, synthesisCallback: protocolMode!.synthesisCompletedEventHandler)
                 }
+            voiceSystem?.voiceAssistantMode = "protocolMode";
             break;
         case "stopProtocolMode":
             print("Stop Protocol Mode called..")
@@ -116,6 +117,7 @@ import Network
             let currentLanguage = args["currentLanguage"] as? String {
                 voiceSystem?.startPipeline(currentLanguage: currentLanguage, luisAppID: luisAppID, audioCallback: tableMode!.audioPlayerDidFinishPlaying, synthesisCallback: tableMode!.synthesisCompletedEventHandler)
                 }
+            voiceSystem?.voiceAssistantMode = "tableMode";
             break;
         case "stopTableMode":
             print("Stop Table Mode called..")

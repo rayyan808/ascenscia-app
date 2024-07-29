@@ -30,12 +30,14 @@ extension VoiceSystem {
         case "stopTTS":
             try! synthesizer?.stopSpeaking()
             flutterUIChannel.updateSpinner(value: false)
+            flutterUIChannel.updateSpinnerTable(value: false)
             break;
         case "stopASR":
             print("Stop ASR called")
             intentOverride = true
             try! intentRecognizer?.stopContinuousRecognition()
             flutterUIChannel.updateSpinner(value: false)
+            flutterUIChannel.updateSpinnerTable(value: false)
             break;
         case "setAzureConfig":
             if let args = call.arguments as? Dictionary<String, Any> {

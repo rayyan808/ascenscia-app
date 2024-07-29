@@ -42,6 +42,7 @@ class VoiceSystem {
     var playBleep = PipelineState.listenForWakeword;
     var healthyCancel = true
     private var listeningForIntent = false
+    var voiceAssistantMode : String = "protocolMode";
     
     /*========= AZURE SDK CONFIG  =========*/
     var speechRecognitionConfig : SPXSpeechConfiguration?;
@@ -251,11 +252,23 @@ class VoiceSystem {
                 if(connectionStatus){
                     print("Wakeword Activated.");
                     listeningForWakeword = false;
-                    flutterUIChannel.updateSpinner(value: true);
+                    print("voiceassistant mode");
+                    print(voiceAssistantMode);
+                    if(voiceAssistantMode == "tableMode"){
+                        flutterUIChannel.updateSpinnerTable(value: true);
+                    } else {
+                        flutterUIChannel.updateSpinner(value: true);
+                    }
+                    
                     //speakText(inputText: "How can I help?");
                     triggerIntentRecognition();
                 } else {
-                    flutterUIChannel.updateSpinner(value: false);
+                    if(voiceAssistantMode == "tableMode"){
+                        flutterUIChannel.updateSpinnerTable(value: false);
+                    } else {
+                        flutterUIChannel.updateSpinner(value: false);
+                    }
+                    
                 }
             }
             break;
