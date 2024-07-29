@@ -127,10 +127,10 @@ class TableMode : VoiceSystemImplementer {
             audioSystem.playBleep(positive: true, callback: audioPlayerDidFinishPlaying)
             return;
         } else if tableModeConfig.questionPhrases.contains(where: { voiceSystem.lastSpoken.range(of: $0, options: .caseInsensitive) != nil }) {
-            if let foundQuestionPhrase = protocolModeConfig.questionPhrases.first(where: { voiceSystem.lastSpoken.range(of: $0, options: .caseInsensitive) != nil }) {
+            if let foundQuestionPhrase = tableModeConfig.questionPhrases.first(where: { voiceSystem.lastSpoken.range(of: $0, options: .caseInsensitive) != nil }) {
                 if foundQuestionPhrase == "do you want to sync this table with the ELN and go back to the protocol?" {
                     DispatchQueue.main.async {
-                        self.protocolChannel.invokeMethod("intentFilter", arguments: ["lastIntent": "syncTable", "intentFilter": "confirmYesNo"])
+                        self.tableChannel.invokeMethod("intentFilter", arguments: ["lastIntent": "syncTable", "intentFilter": "confirmYesNo"])
                     }
                     voiceSystem.playBleep = PipelineState.listenForIntent;
                     voiceSystem.lastSpoken = "";
