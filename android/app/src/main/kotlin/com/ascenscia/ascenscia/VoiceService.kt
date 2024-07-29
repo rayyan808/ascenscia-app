@@ -104,6 +104,7 @@ class VoiceService : Service(), Player.Listener {
     private var intentOverride : Boolean = false
     //private var abbreviationsList : List<String> = listOf("A1", "A2", "A3", "A4", "A5", "A6", "A6", "A7", "A8", "A9", "A10", "A11", "A12", "B1", "B2", " B3", "B4", "B5", "B6", "B7", "B8", "B9", "B10", "B11", "B12", "C1", "C2", "C3", "C4", "C5", "C6", "C7", "C8", "C9", "C10", "C11", "C12", "D1", "D2", "D3", "D4", "D5", "D6", "D7", "D8", "D9", "D10", "D11", "D12", "E1", "E2", "E3", "E4", "E5", "E6", "E7", "E8", "E9", "E10", "E11", "E12", "F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8", "F9", "F10", "F11", "F12", "G1", "G2", "G3", "G4", "G5", "G6", "G7", "G8", "G9", "G10", "G11", "G12", "H1", "H2", "H3", "H4", "H5", "H6", "H7", "H8", "H9", "H10", "H11", "H12")
     //private var errorMessages = setOf<String>("Sorry I didn't get that", "You can't make a step note until you start the protocol.", "I can't recognize this number.", "I can't find a step with this number", "This experiment doesn't have a protocol", "There are no steps before this one.", "There are no steps after this one.", "Sorry I didn't get that")
+    private var questionPhrases : Set<String> = setOf("... This step contains a table, do you want to open it in table mode?", "do you want to sync this table with the ELN and go back to the protocol?")
     private var positivePhrases : Set<String> =
         setOf("How can I help?", "What is your note?", "What is your step note?", "¿Cuál es su nota?", "Wie lautet Ihre Notiz?", "Quelle est votre note?", "¿Cuál es su nota de paso?", "Wie lautet Ihre Schrittnotiz", "Quelle est votre note d'étape ?")
     private var negativePhrases : Set<String> = setOf("Sorry I didn't get that", "This was not the intent you should speak.", "Starting timer", "Your note has been saved", "Invalid sample number", "There is already a timer running",
@@ -111,7 +112,9 @@ class VoiceService : Service(), Player.Listener {
     "Ya hay un temporizador en marcha", "Es läuft bereits ein Timer", "Une minuterie est déjà en cours",
     "Désolé, je n'ai pas compris.", "Entschuldigung, das habe ich nicht verstanden.", "Perdón, no lo entendí", 
     "Tu nota ha sido guardada", "Ihre Notiz wurde gespeichert", "Votre note a été enregistrée", 
-    "Stopped your timer", "Apagar el temporizador", "Ich stoppe deinen Timer.", "Arrêt du minuteur")
+    "Stopped your timer", "Apagar el temporizador", "Ich stoppe deinen Timer.", "Arrêt du minuteur",
+    "Allright, staying here"
+    )
     private var nuetralPhrases: Set<String> = setOf("Your timer has ended", "Su temporizador ha terminado", " Ihr Timer ist abgelaufen", "Votre minuterie est terminée")
     private var lastSpoken = ""
     private val logTag = javaClass.simpleName
@@ -121,6 +124,8 @@ class VoiceService : Service(), Player.Listener {
     private var wakewordOverride : Boolean = false
     private var pendingSpinnerUpdateValue : Boolean? = null
     private var pendingStopButtonUpdateValue : Boolean = false
+    public var voiceAssistantMode : String = "protocolMode"
+
     /*===================== BEEP TONES ==================*/
     private var positiveTone: ToneGenerator = ToneGenerator(AudioManager.STREAM_ALARM, 50)
     private var negativeTone: ToneGenerator = ToneGenerator(AudioManager.STREAM_ALARM, 50)
@@ -229,12 +234,10 @@ class VoiceService : Service(), Player.Listener {
                 CURRENT_TTS_LANGUAGE = str
             } else if(intent == "recordCellValue") {
                 logger.i(logTag, "[Table Mode] Recording Cell Value")
-                playBleep = PipelineState.recordSpeech
-                playBleep(true)
+                speakText("What is the value?")
             } else if(intent == "TTS"){
                 val speechText = call.arguments as String
                 speakText(speechText)
-
             } else if(intent == "startWakeword"){
                 playBleep = PipelineState.listenForWakeword
                 keywordRecognizer!!.recognizeOnceAsync(wakewordModel)
@@ -824,6 +827,19 @@ class VoiceService : Service(), Player.Listener {
     /*============================== TEXT-TO-SPEECH ===========================*/
  fun speakText(s: String) {
         audioEngine?.requestAudioFocus()
+        val cleanText = s.replace("_", " ").replace("&", "and ").replace(">", "&gt ").replace("<", "&lt ").replace("\"", "&quot ")
+        logger.i(logTag, cleanText);
+        val ssml = """
+            <speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="$CURRENT_PROTOCOL_TTS_LANGUAGE">
+                <voice name="${LANGUAGE_SPEAKER[CURRENT_TTS_LANGUAGE]!!}">
+                    <lexicon uri="https://lexiconssml.blob.core.windows.net/lexicon/lexicon.xml"/>
+                    <prosody rate="${CURRENT_VOICE_SPEED}.00%" pitch="+0Hz">
+                        $cleanText
+                    </prosody>
+                </voice>
+            </speak>
+            """
+        logger.i(logTag, ssml);
         speechActive.postValue(true)
         currentSpeech = s
         speechSynthesisConfig?.speechSynthesisLanguage = CURRENT_TTS_LANGUAGE
@@ -834,7 +850,7 @@ class VoiceService : Service(), Player.Listener {
                 this.synthesisCompletedEventHandler!!.invoke();
             }
             //android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_AUDIO) 
-            synthesizer?.SpeakTextAsync(s)
+            synthesizer?.SpeakSsmlAsync(ssml)
 
     }
     
@@ -882,6 +898,23 @@ class VoiceService : Service(), Player.Listener {
                 lastSpoken = ""
                 return
             }
+            questionPhrases.any{ keyword -> lastSpoken.contains(keyword, ignoreCase = true) } -> {
+                var foundQuestionPhrase = questionPhrases.find { keyword -> lastSpoken.contains(keyword, ignoreCase = true) }
+                    if (foundQuestionPhrase != null) {
+                        if(foundQuestionPhrase == "... This step contains a table, do you want to open it in table mode?"){
+                            runOnUiThread {
+                                protocolChannel.invokeMethod("intentFilter", mapOf("lastIntent" to "openTable", "intentFilter" to "confirmYesNo"))
+                            }
+                            this.playBleep = PipelineState.listenForIntent
+                            lastSpoken = ""
+                            playBleep(true)
+                            return
+                        }
+                    } else {
+                        println("No keywords found in the input string.")
+                    } 
+            }
+            
             positivePhrases.contains(lastSpoken) -> {
                 this.playBleep = PipelineState.listenForIntent
                 lastSpoken = ""
@@ -916,6 +949,30 @@ class VoiceService : Service(), Player.Listener {
         speechActive.postValue(false)
         //synthesizer?.StopSpeakingAsync()
         when {
+            questionPhrases.any{ keyword -> lastSpoken.contains(keyword, ignoreCase = true) } -> {
+                var foundQuestionPhrase = questionPhrases.find { keyword -> lastSpoken.contains(keyword, ignoreCase = true) }
+                    if (foundQuestionPhrase != null) {
+                        if(foundQuestionPhrase == "do you want to sync this table with the ELN and go back to the protocol?"){
+                            runOnUiThread {
+                                tableChannel.invokeMethod("intentFilter", mapOf("lastIntent" to "syncTable", "intentFilter" to "confirmYesNo"))
+                            }
+                            this.playBleep = PipelineState.listenForIntent
+                            lastSpoken = ""
+                            playBleep(true)
+                            return
+                        }
+                    } else {
+                        println("No keywords found in the input string.")
+                    } 
+            }
+
+            lastSpoken == tableModeConfig.what_is_the_value -> {
+                playBleep = PipelineState.recordSpeech
+                lastSpoken = ""
+                logger.i(logTag, "[Table Mode] Input Cell Phrase detected!")
+                playBleep(true)
+                return
+            }
             lastSpoken.contains(tableModeConfig.input_cell_phrase) -> {
                 playBleep = PipelineState.recordSpeech
                 lastSpoken = ""
@@ -1029,8 +1086,28 @@ class VoiceService : Service(), Player.Listener {
     private fun updateSpinnerUI(value: Boolean) {
         if(attachedToUI) {
             try {
+                if(voiceAssistantMode == "tableMode"){
+                    runOnUiThread {
+                        uiChannel.invokeMethod("toggleSpinnerTable", value)
+                    }
+                } else{
+                    runOnUiThread {
+                        uiChannel.invokeMethod("toggleSpinner", value)
+                    }
+                }
+            } catch (e: FlutterException) {
+                logger.e(logTag, e.toString())
+            }
+        } else {
+            pendingSpinnerUpdateValue = value
+        }
+    }
+
+    private fun updateSpinnerTableUI(value: Boolean) {
+        if(attachedToUI) {
+            try {
                 runOnUiThread {
-                    uiChannel.invokeMethod("toggleSpinner", value)
+                    uiChannel.invokeMethod("toggleSpinnerTable", value)
                 }
             } catch (e: FlutterException) {
                 logger.e(logTag, e.toString())

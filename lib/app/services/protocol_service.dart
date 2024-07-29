@@ -45,11 +45,15 @@ class ProtocolAPIService extends GetxService {
         predictLUIS(query);
         break;
       //Android only for some reason
+      case "intentFilter":
+        print("INTENT TRIGGER");
+        experimentController.lastIntent = methodCall.arguments['lastIntent'];
+        experimentController.intentFilter = methodCall.arguments['intentFilter'];
+      break;
       case "labOperatorSendNotes":
         debugPrint('sendingnotes');
         experimentController.sendToEln();
         break;
-
       ///SELECTED STEP IS UNUSED, REMOVE AFTER REFACTOR
       case "selectedStep":
         experimentController.selectedStep = methodCall.arguments;
@@ -67,6 +71,7 @@ class ProtocolAPIService extends GetxService {
     String appID = settingsService.getLuisAppID();
     var number = -1;
     var secondNumber = -1;
+    var customEntity = "empty";
     var onPremiseMode = settingsService.getOnPremiseMode();
     var url = sprintf(
         onPremiseMode
@@ -82,8 +87,13 @@ class ProtocolAPIService extends GetxService {
     var obj2 = json.decode(objEncoded);
     var intent = obj2!['prediction']['topIntent'];
     var entities = obj2!['prediction']['entities'];
+    print(obj2);
 
     if (entities != null && entities.toString() != "{}") {
+      if(entities["YesNo"] != null){
+        print("CONTAINED YESNO");
+        customEntity = entities["YesNo"][0];
+      } else {
       if (entities["number"].length == 1) {
         number =
             entities == null || entities.isEmpty ? {} : entities["number"][0];
@@ -94,25 +104,27 @@ class ProtocolAPIService extends GetxService {
         secondNumber =
             entities == null || entities.isEmpty ? {} : entities["number"][1];
       }
+      }
     }
-    handleLUISResponse(intent, number, secondNumber);
+    handleLUISResponse(intent, number, secondNumber, customEntity);
   }
 
-  void handleLUISResponse(String intent, int? number, int? secondNumber) async {
+  void handleLUISResponse(String intent, int? number, int? secondNumber, dynamic? customEntity) async {
     String currentLanguage = settingsService.getLanguage();
-    /* String? intentFilter = "empty"; //Refactor into flutter
-    if (intentFilter != null) {
-      if (intent != intentFilter) {
-        speakTTS("This was not the intent you should speak.");
-      } else {
-        methodChannel.invokeMethod("intentCaught");
-        if (intent == "makeANote") {
-          //@TODO: Call makeANote on native
-          methodChannel.invokeMethod("makeANote");
+    if(experimentController.intentFilter != ""){
+      if(experimentController.intentFilter != intent){
+        methodChannel.invokeMethod("None");
+        experimentController.intentFilter = "";
+        return;
+      } else{
+        if(intent == "confirmYesNo"){
+          print("confirm yes no intent filter");
+          _perfomConfirmYesNo(customEntity);
+          experimentController.intentFilter = "";
+          return;
         }
       }
-      return;
-    }*/
+    } else {
     print("No intent filter on, parsing intents for $intent");
     switch (intent) {
       case "startProtocol":
@@ -120,13 +132,16 @@ class ProtocolAPIService extends GetxService {
         break;
       case "switchProtocol":
         if (number != null) {
-          io.Platform.isIOS
-              ? _performSwitchProtocol(number)
-              : experimentController.switchProtocols(number);
+          if(number != -1){
+            io.Platform.isIOS
+              ? _performSwitchProtocol(number!)
+              : experimentController.switchProtocols(number!);
+          } else {
+            speakTTS(protocolModeConfig.INVALID_SAMPLE_NUMBER[currentLanguage]!);
+          }  
         } else {
           speakTTS(protocolModeConfig.INVALID_SAMPLE_NUMBER[currentLanguage]!);
         }
-
         break;
       case "help":
         speakTTS("I can help you in a lot of ways.. First you have to start your experiment by saying Start Protocol" +
@@ -204,12 +219,14 @@ class ProtocolAPIService extends GetxService {
         break;
       case "stopTimer":
         methodChannel.invokeMethod("stopTimer");
+      break;
       case "None":
         methodChannel.invokeMethod("None");
         break;
       default:
         methodChannel.invokeMethod("None");
         break;
+    }
     }
   }
 
@@ -243,6 +260,16 @@ class ProtocolAPIService extends GetxService {
       var alarm = await countDown(slotValue);
       return alarm;
     }
+  }
+
+  void _perfomConfirmYesNo(String customEntity){
+      if(customEntity == "Yes"){
+          if(experimentController.lastIntent == "openTable"){
+          experimentController.openTable(experimentController.protocolModel.descriptions[experimentController.selectedStep].tableData);
+        }
+      } else{
+       speakTTS("Allright, staying here");
+      }
   }
 
   Future<String> countDown(int timerSeconds) {
@@ -296,8 +323,13 @@ class ProtocolAPIService extends GetxService {
     experimentController.selectedStep = 0;
     if (experimentController.protocolModel.descriptions.isNotEmpty) {
       timelineService.protocolStarted();
-      return experimentController
-          .protocolModel.descriptions[experimentController.selectedStep].textContent;
+      var speakText = experimentController
+        .protocolModel.descriptions[experimentController.selectedStep].textContent;
+    if(experimentController
+          .protocolModel.descriptions[experimentController.selectedStep].tableData.name.contains("Protocol step table")){
+            speakText += ("... This step contains a table, do you want to open it in table mode?");
+      }
+      return speakText;
     } else {
       notificationService
           .notifyClient("This experiment doesn't have a protocol.");
@@ -331,8 +363,13 @@ class ProtocolAPIService extends GetxService {
         experimentController.scrollToStep();
       }
       experimentController.update();
-      return experimentController
-          .protocolModel.descriptions[experimentController.selectedStep].textContent;
+      var speakText = experimentController
+        .protocolModel.descriptions[experimentController.selectedStep].textContent;
+      if(experimentController
+            .protocolModel.descriptions[experimentController.selectedStep].tableData.name.contains("Protocol step table")){
+              speakText += ("... This step contains a table, do you want to open it in table mode?");
+        }
+      return speakText;
     }
   }
 
@@ -369,8 +406,14 @@ class ProtocolAPIService extends GetxService {
       experimentController.update();
       print(experimentController
           .protocolModel.descriptions[experimentController.selectedStep]);
-      return experimentController
+      
+      var speakText = experimentController
           .protocolModel.descriptions[experimentController.selectedStep].textContent;
+      if(experimentController
+          .protocolModel.descriptions[experimentController.selectedStep].tableData.name.contains("Protocol step table")){
+            speakText += ("... This step contains a table, do you want to open it in table mode?");
+      }
+      return speakText;
     }
   }
 
@@ -400,7 +443,11 @@ class ProtocolAPIService extends GetxService {
       }
       experimentController.update();
       returnVal = experimentController
-          .protocolModel.descriptions[experimentController.selectedStep].textContent;
+        .protocolModel.descriptions[experimentController.selectedStep].textContent;
+    if(experimentController
+          .protocolModel.descriptions[experimentController.selectedStep].tableData.name.contains("Protocol step table")){
+            returnVal += ("... This step contains a table, do you want to open it in table mode?");
+      }
     }
     return returnVal;
   }
@@ -412,8 +459,13 @@ class ProtocolAPIService extends GetxService {
       return AppConstants.you_did_not_start_the_protocol[currentTTSLanguage]!
           .toString();
     }
-    return experimentController
+    var speakText = experimentController
         .protocolModel.descriptions[experimentController.selectedStep].textContent;
+    if(experimentController
+          .protocolModel.descriptions[experimentController.selectedStep].tableData.name.contains("Protocol step table")){
+            speakText += ("... This step contains a table, do you want to open it in table mode?");
+      }
+    return speakText;
   }
 
   /*======= HELP COMMAND =============*/

@@ -24,19 +24,25 @@ class TableController extends GetxController {
   NotebookAPI notebookAPI = Get.find<NotebookAPI>();
   NotificationService notificationService = Get.find<NotificationService>();
 
-  // Table related
+  // Table
   int currentCell = 0;
   int numberOfRows = 0;
   int numberOfColumns = 0;
-  List<dynamic> tableData = [];
+
   TableModel? _tableModel;
-  List<List<String>> table = [];
+  List<dynamic> tableList = [];
+  List<List<dynamic>> tableMatrix = [];
+
+  // Table assistance
   List<int> fillingCells = [];
   List<int> guidanceCells = [];
   List<int> currentGuidanceCells = [];
 
+  // Table cells
   List<FocusNode> focusNodes = [];
   List<TextEditingController> controllers = [];
+
+  bool autoLoadTable = false;
 
   // Tab related
   int selectedIndex = 0;
@@ -46,6 +52,9 @@ class TableController extends GetxController {
   bool spinnerState = false;
   bool stopButton = false;
   bool speechActive = false;
+  String intentFilter = "";
+  String lastIntent = "";
+
   // Automode
   bool isPaused = false;
 
@@ -55,29 +64,69 @@ class TableController extends GetxController {
   late TableMode tableMode;
   int tableModeIndex = 2; // 2:'Check mode', 3:'Read mode', 4:'Filling in mode'
   int tableDirectionIndex = 2;
-  bool isAutoSkip = false;
+  // Check & filling mode
   bool isAutoMode = false;
-  bool isOnlyNumbers = false;
   // Read-only mode
   bool showColumnGuidanceCells = false;
   bool showRowGuidanceCells = false;
+  // Not used
+  bool isOnlyNumbers = false;
 
   // Loading screens
   LoadingState sendToElnState = LoadingState.done;
   LoadingState loadingTable = LoadingState.done;
 
+  // Sync
+  TableModelServerState tableServerState = TableModelServerState.unsent;
+
   @override
   void onInit() {
     super.onInit();
     tabsTitle(selectedIndex);
-    loadSettings();
 
+    loadSettings();
     if (loadTable()) {
       selectedIndex = 0;
-      focusNodes =
-          List.generate(table.length * table.first.length, (i) => FocusNode());
-      controllers = List.generate(
-          table.length * table.first.length, (i) => TextEditingController());
+      focusNodes = List.generate(
+          tableMatrix.length * tableMatrix.first.length, (i) => FocusNode());
+      controllers = List.generate(tableMatrix.length * tableMatrix.first.length,
+          (i) => TextEditingController());
+
+      if (autoLoadTable) {
+        print("AUTOLOAD TABLE");
+        // SET DIRECTION, AND MODE
+        tableDirection = TableDirection.topToBottom;
+        tableMode = TableMode.fillingMode;
+
+        // Find all cells containing '{changeData}' using `where`
+        List<int> foundIndices = tableList
+            .asMap()
+            .entries
+            .where((entry) => entry.value.contains('{changeData}'))
+            .map((entry) => entry.key)
+            .toList();
+
+        List<int> foundGuidanceIndices = tableList
+            .asMap()
+            .entries
+            .where((entry) => !entry.value.contains('{changeData}'))
+            .map((entry) => entry.key)
+            .toList();
+
+        if (foundIndices.isNotEmpty) {
+          print('Filling cells speficied, loading in FillingMode');
+          foundIndices.forEach((index) {
+            handleLongPress(index, -1, CellType.fillingCell);
+          });
+          selectCells(CellType.guidanceCells, foundGuidanceIndices);
+          currentCell = fillingCells[1];
+        } else {
+          print('No filling cells specified, loading with all guidance cells');
+        }
+        // SET MODE
+        navigateTabs(3);
+        tableService.speakTTS("First row" + currentCellStatus().toString());
+      }
       currentCellStatus();
       update();
     }
@@ -96,7 +145,6 @@ class TableController extends GetxController {
   void onClose() {
     super.onClose();
     selectedIndex = 0;
-    tableData = [];
     controllers.clear();
   }
 
@@ -104,43 +152,59 @@ class TableController extends GetxController {
   bool loadTable() {
     try {
       _tableModel = Get.arguments[0] ?? [];
-      tableData = (Get.arguments[1]
-              ? _tableModel?.matrix
-              : _tableModel?.matrix.expand((element) => element).toList()) ??
-          [];
+      tableList = _tableModel?.matrix.expand((element) => element).toList() ?? [];
+      tableMatrix = _tableModel?.matrix ?? [];
+      autoLoadTable = Get.arguments[1] ?? false;
       numberOfColumns = _tableModel?.numberOfColumns ?? 0;
       numberOfRows = _tableModel?.numberOfRows ?? 0;
-      table = getTable(tableData);
+      _tableModel!.changedCells = [];
+      return true;
     } catch (e) {
       print("ERROR LOADING TABLE IN TABLE MODE" +
           e.toString()); // TODO MAKE A WARNING
       return false;
     }
-    return true;
   }
 
-  
-  void syncTableWithELN() async{
-    saveTable();
+  Future<bool> syncTableWithELN() async {
     try {
+      saveTable();
       sendToElnState = LoadingState.waiting;
       update();
-         
-      bool jobDone = await notebookAPI.sendTableToServer(experimentController.experimentModel, _tableModel!);
+      bool jobDone = await notebookAPI.sendTableToServer(
+          experimentController.experimentModel, _tableModel!);
       if (jobDone == true) {
-        notificationService
-          .notifyClientSuccess('Table Synced!');
+        tableServerState = TableModelServerState.editedSent;
+        try {
+          experimentController
+              .protocolModel
+              .descriptions[experimentController.selectedStep]
+              .tableData
+              .serverState = tableServerState;
+        } catch (e) {
+          print("no table found");
+        }
+
+        return true;
       } else {
-        notificationService
-          .notifyClientError('Failed to upload');
+        notificationService.notifyClientError('Failed to upload');
+        return false;
       }
     } catch (e) {
-      notificationService
-          .notifyClientError('Failed to upload: $e');
+      notificationService.notifyClientError('Failed to upload: $e');
     } finally {
       sendToElnState = LoadingState.done;
       update();
     }
+    return true;
+  }
+
+  void exitTableMode() async {
+    spinnerState = false;
+    await platformService.stopTableMode();
+    platformService.startProtocolMode(settingsService.getLanguage(),
+                "e76c5d71-abeb-4968-ac13-f92471a2a127");
+    Get.back();
   }
 
   void setTableModel(TableModel tableModel) {
@@ -153,10 +217,24 @@ class TableController extends GetxController {
       newTable.add(controller.text);
     }
     if (_tableModel != null) {
-      tableData = newTable;
-      table = createListOfLists(newTable, numberOfColumns);
-      _tableModel!.setMatrix(newTable);
+      tableList = newTable;
+      tableMatrix = getTable(tableList);
+      _tableModel!.setMatrix(tableMatrix);
+      try {
+        experimentController
+            .protocolModel
+            .descriptions[experimentController.selectedStep]
+            .tableData
+            .matrix = getTable(tableList);
+        experimentController.update();
+        print('SAVED');
+        print(experimentController.protocolModel
+            .descriptions[experimentController.selectedStep].tableData.matrix);
+      } catch (e) {
+        print(e);
+      }
     }
+    update();
   }
 
   // Tabs navigation
@@ -212,7 +290,8 @@ class TableController extends GetxController {
   }
 
   int nextRow() {
-    List<int> tableColumns = getTableColumns();
+    List<int> tableColumns = getTableColumns(tableList);
+
     int currentIndex = tableColumns.indexOf(currentCell);
     int newIndex = currentIndex + 1;
 
@@ -220,11 +299,17 @@ class TableController extends GetxController {
   }
 
   int previousRow() {
-    List<int> tableColumns = getTableColumns();
+    List<int> tableColumns = getTableColumns(tableList);
     int currentIndex = tableColumns.indexOf(currentCell);
     int newIndex = currentIndex - 1;
 
     return checkIndexOfListSubtraction(newIndex, tableColumns);
+  }
+
+  void setTableHasBeenChanged(){
+    _tableModel!.serverState = TableModelServerState.editedNotSent;
+    tableServerState = TableModelServerState.editedNotSent;
+    update();
   }
 
   // Skip X Cells
@@ -233,7 +318,7 @@ class TableController extends GetxController {
   }
 
   int skipXRowCells(int number) {
-    List<int> tableColumns = getTableColumns();
+    List<int> tableColumns = getTableColumns(tableList);
     int currentIndex = tableColumns.indexOf(currentCell);
     int newIndex = currentIndex + number;
 
@@ -304,17 +389,17 @@ class TableController extends GetxController {
     List<int> rowIndices = [];
     if (tableMode == TableMode.readMode) {
       if (showColumnGuidanceCells) {
-        columnIndices = getColumnIndices(tableData, numberOfColumns,
+        columnIndices = getColumnIndices(tableList, numberOfColumns,
             cellToCheck); // Get the column indices for the selected cell
       }
       if (showRowGuidanceCells) {
-        rowIndices = getRowIndices(tableData, numberOfColumns,
+        rowIndices = getRowIndices(tableList, numberOfColumns,
             cellToCheck); // Get the row indices for the selected cell
       }
     } else {
-      columnIndices = getColumnIndices(tableData, numberOfColumns,
+      columnIndices = getColumnIndices(tableList, numberOfColumns,
           cellToCheck); // Get the column indices for the selected cell
-      rowIndices = getRowIndices(tableData, numberOfColumns,
+      rowIndices = getRowIndices(tableList, numberOfColumns,
           cellToCheck); // Get the row indices for the selected cell
     }
 
@@ -323,6 +408,11 @@ class TableController extends GetxController {
 
     currentCellStatus.addAll([...rowCellStatus, ...columnCellStatus]);
     _currentGuidanceCells.addAll([...rowGuidanceCells, ...columnGuidanceCells]);
+
+    if (autoLoadTable) {
+      _currentGuidanceCells.add(currentCell);
+      currentCellStatus.add(tableList[currentCell]);
+    }
 
     currentGuidanceCells = _currentGuidanceCells;
     return currentCellStatus;
@@ -334,13 +424,17 @@ class TableController extends GetxController {
 
     for (int index in indices) {
       if (guidanceCells.contains(index)) {
-        if (index != currentCell) {
-          currentCellStatus.add(tableData[index]);
+        if (isReadMode()) {
+          currentCellStatus.add(tableList[index]);
           _currentGuidanceCells.add(index);
+        } else {
+          if (index != currentCell) {
+            currentCellStatus.add(tableList[index]);
+            _currentGuidanceCells.add(index);
+          }
         }
       }
     }
-
     return (currentCellStatus, _currentGuidanceCells);
   }
 
@@ -349,7 +443,7 @@ class TableController extends GetxController {
   }
 
   void handleLongPress(int index, int rowIndex, CellType cellType) {
-    List<String> expandedTable = expandTable();
+    List<dynamic> expandedTable = expandTable();
     List<dynamic> checkCells = [];
 
     switch (tableDirection) {
@@ -385,7 +479,7 @@ class TableController extends GetxController {
     return checkCells;
   }
 
-  List<dynamic> handleBottomToTop(List<String> expandedTable, int index) {
+  List<dynamic> handleBottomToTop(List<dynamic> expandedTable, int index) {
     var checkCells = [];
     checkCells.addAll(expandedTable
         .asMap()
@@ -397,7 +491,7 @@ class TableController extends GetxController {
     return checkCells;
   }
 
-  List<dynamic> handleTopToBottom(List<String> expandedTable, int index) {
+  List<dynamic> handleTopToBottom(List<dynamic> expandedTable, int index) {
     var checkCells = [];
     checkCells.addAll(expandedTable
         .asMap()
@@ -438,14 +532,16 @@ class TableController extends GetxController {
         return '';
       case CellType.guidanceCells:
         var dynamicCell =
-            (guidanceCells.isNotEmpty) ? tableData[guidanceCells[0]] : '...';
+            (guidanceCells.isNotEmpty) ? tableList[guidanceCells[0]] : '...';
         return '$dynamicCell, ...';
     }
   }
 
   // Editing table
   void changeCellValue(String value) {
-    controllers[currentCell].text = removeTrailingPeriod(value);
+    controllers[currentCell].text = cleanText(value);
+    setTableHasBeenChanged();
+    _tableModel!.changedCells.add(currentCell);
     saveTable();
     update();
   }
@@ -461,7 +557,22 @@ class TableController extends GetxController {
         tableDirection == TableDirection.rightToLeft;
   }
 
-  String removeTrailingPeriod(String input) {
+  String cleanText(String input) {
+    if(input.contains("microliter") || input.contains("microliters")){
+      input = input.replaceAll("microliters", "μl").replaceAll("microliter", "μl");
+    }
+    if(input.contains("microgram") || input.contains("micrograms")){
+      input = input.replaceAll("micrograms", "μg").replaceAll("microgram", "μg");
+    }
+     if(input.contains("milliliter") || input.contains("milliliters")){
+      input = input.replaceAll("milliliters", "ml").replaceAll("milliliter", "ml");
+     }
+      if(input.contains("milligram") || input.contains("milligrams")){
+      input = input.replaceAll("milligrams", "mg").replaceAll("milligram", "mg");
+    }
+      if(input.contains("micromolar") || input.contains("micromol") || input.contains("micromole")|| input.contains("micro mole") || input.contains("Micromoul")){
+      input = input.replaceAll("micromolar", "μM").replaceAll("micromol", "μM").replaceAll("micromole", "μM").replaceAll("micro mole", "μM").replaceAll("Micromoul", "μM");
+    }
     if (input.isNotEmpty && input.endsWith('.')) {
       return input.substring(0, input.length - 1);
     }
@@ -480,8 +591,8 @@ class TableController extends GetxController {
     return cellType == CellType.fillingCell ? guidanceCells : fillingCells;
   }
 
-  List<String> expandTable() {
-    return table.expand((row) => row).toList();
+  List<dynamic> expandTable() {
+    return tableMatrix.expand((row) => row).toList();
   }
 
   List<int> deduplicateList(List<int> list) {
@@ -553,17 +664,16 @@ class TableController extends GetxController {
     return []; // Return an empty list if the value is not found
   }
 
-  List<List<String>> getTable(List<dynamic> table) {
-    List<List<String>> tableRows = [];
+  List<List<dynamic>> getTable(List<dynamic> table) {
+    List<List<dynamic>> tableRows = [];
     // Build the DataRow widgets
     for (int i = 0; i < numberOfRows; i++) {
-      List<String> cells = [];
+      List<dynamic> cells = [];
       for (int j = 0; j < numberOfColumns; j++) {
         cells.add(table[i * numberOfColumns + j]);
       }
       tableRows.add(cells);
     }
-
     return tableRows;
   }
 
@@ -575,10 +685,10 @@ class TableController extends GetxController {
     return headers;
   }
 
-  List<int> getTableColumns() {
+  List<int> getTableColumns(List<dynamic> checkList) {
     List<List<int>> tableColumns = [];
     for (var i = 0; i < numberOfColumns; i++) {
-      tableColumns.add(tableData
+      tableColumns.add(checkList
           .asMap()
           .entries
           .toList()

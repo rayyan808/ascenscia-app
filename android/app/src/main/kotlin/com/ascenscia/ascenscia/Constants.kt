@@ -168,8 +168,9 @@ class TableModeConfig {
     var LANGUAGE_SPEAKER: Map<String, String> = mapOf("en-US" to "en-US-JennyNeural")
     var sorry_i_didnt_get_that = "Sorry, I didn't get that"
     var positivePhrases = listOf("How can I help?")
-    var negativePhrases = listOf("Sorry, I didn't get that", "Table Complete", "Auto Mode Paused")
+    var negativePhrases = listOf("Sorry, I didn't get that", "Table Complete", "Auto Mode Paused", "Leaving table")
     var input_cell_phrase = "♕"
+    var what_is_the_value = "What is the value?"
 }
 
 var INTENTS_PROTOCOLMODE : List<String> = listOf("Test","makeANote", "makeAStepNote", "startProtocol", "next", "previous", "jump", "repeat", "setTimer", "setTimerSeconds", "help", "secretSalsa", "sampleSearch", "timerUpdate", "stopTimer", "switchProtocol", "None")

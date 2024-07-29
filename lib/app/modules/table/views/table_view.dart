@@ -19,8 +19,6 @@ class TableView extends StatefulWidget {
   State<TableView> createState() => _TableViewState();
 }
 
-TableController tableController = Get.find<TableController>();
-
 class _TableViewState extends State<TableView> {
   @override
   Widget build(BuildContext context) {
@@ -136,9 +134,8 @@ class _TableViewState extends State<TableView> {
                             proceedAction: DialogActions.proceed));
 
                         if (result) {
-                          tableController.spinnerState = false;
-                          tableController.platformService.stopTableMode();
-                          Get.back(); // Close the drawer
+                          Navigator.pop(context); // Close the drawer
+                          tableController.exitTableMode();
                         }
                       },
                     ),
@@ -310,7 +307,7 @@ class _TableViewState extends State<TableView> {
             // "Tap on a cell to select or deselect it "
           ],
           guidanceText: [
-            Text("Current cell: "),
+            Text("Current position: ", style: Theme.of(context).textTheme.bodyMedium,),
             tableController.currentCellStatus().isNotEmpty
                 ? Wrap(
                     spacing: 2,

@@ -95,7 +95,24 @@ class ProtocolMode : VoiceSystemImplementer {
             return;
         } else if(protocolModeConfig.nuetralPhrases.contains(voiceSystem.lastSpoken)){
             return
-        }else {
+        } else if protocolModeConfig.questionPhrases.contains(where: { voiceSystem.lastSpoken.range(of: $0, options: .caseInsensitive) != nil }) {
+            if let foundQuestionPhrase = protocolModeConfig.questionPhrases.first(where: { voiceSystem.lastSpoken.range(of: $0, options: .caseInsensitive) != nil }) {
+                if foundQuestionPhrase == "... This step contains a table, do you want to open it in table mode?" {
+                    DispatchQueue.main.async {
+                        self.protocolChannel.invokeMethod("intentFilter", arguments: ["lastIntent": "openTable", "intentFilter": "confirmYesNo"])
+                    }
+                    voiceSystem.playBleep = PipelineState.listenForIntent;
+                    voiceSystem.lastSpoken = "";
+                    print("Playing Positive Beep..");
+                    audioSystem.playBleep(positive: true, callback: audioPlayerDidFinishPlaying)
+                    return;
+        }
+    }
+     else {
+        print("No keywords found in the input string.")
+    }
+        }
+        else {
             voiceSystem.playBleep = PipelineState.listenForWakeword;
             flutterUIChannel.updateSpinner(value: false)
             try! voiceSystem.startWakeword();

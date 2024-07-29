@@ -229,8 +229,9 @@ class MainActivity: FlutterActivity() {
                     voiceService!!::synthesisCompletedEventHandler_TableMode,
                     voiceService!!::handleIntentSpeechRecognized_TableMode
                 )
+                voiceService!!.voiceAssistantMode = "tableMode"
             } else if(call.method == "stopTableMode"){
-                voiceService!!.stopPipeline()
+                result.success(voiceService!!.stopPipeline())
             } else if(call.method == "startProtocolMode") {
                 val args = call.arguments as? Map<String, Any>
                 val luisAppID = args?.get("luisAppID") as? String
@@ -242,6 +243,7 @@ class MainActivity: FlutterActivity() {
                     voiceService!!::synthesisCompletedEventHandler_ProtocolMode,
                     voiceService!!::handleIntentSpeechRecognized_ProtocolMode
                 )
+                voiceService!!.voiceAssistantMode = "protocolMode"
             }
             else if(call.method == "stopProtocolMode"){
                 result.success(voiceService!!.stopPipeline())

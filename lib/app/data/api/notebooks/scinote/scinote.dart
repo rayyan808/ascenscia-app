@@ -362,6 +362,7 @@ class SciNote implements NotebookInterface {
                 isReadOnly: false,
                 matrix: matrix,
                 numberOfColumns: numberOfColumns,
+                serverState: TableModelServerState.unsent,
                 numberOfRows: numberOfRows);
             tableList.add(finalTable);
           }

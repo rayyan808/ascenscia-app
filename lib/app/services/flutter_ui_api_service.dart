@@ -48,9 +48,14 @@ class FlutterUIService extends GetxService {
         var toggleVal = methodCall.arguments as bool;
         experimentController.spinnerState = toggleVal;
         experimentController.update();
+        // tableController.spinnerState = toggleVal;
+        // tableController.update();
+        break;
+      case "toggleSpinnerTable":
+        var toggleVal = methodCall.arguments as bool;
         tableController.spinnerState = toggleVal;
         tableController.update();
-        break;
+        break;    
       case "toggleStopButton":
         var toggleVal = methodCall.arguments as bool;
         experimentController.stopButton = toggleVal;

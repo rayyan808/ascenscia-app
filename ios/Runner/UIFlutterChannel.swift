@@ -19,6 +19,12 @@ class UIFlutterChannel {
              self.UIChannel.invokeMethod("toggleSpinner", arguments: value);
          }
     }
+
+    func updateSpinnerTable(value: Bool){
+         DispatchQueue.main.async {
+             self.UIChannel.invokeMethod("toggleSpinnerTable", arguments: value);
+         }
+    }
     
     func notifyClient(toast: String) -> Void {
         DispatchQueue.main.async {

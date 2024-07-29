@@ -7,6 +7,7 @@ import 'package:ascenscia/app/modules/experiment/controllers/experiment_controll
 import 'package:ascenscia/app/modules/experiment/views/components/protocol_card.dart';
 import 'package:ascenscia/app/routes/app_pages.dart';
 import 'package:ascenscia/app/ui_constants.dart';
+import 'package:ascenscia/app/utilities/hex_color.dart';
 import 'package:ascenscia/app/widgets/app_state_handler.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -348,15 +349,69 @@ class _ExperimentTabWithState extends State<ExperimentTab>
     return dragposition <= 90 || dragposition >= 270;
   }
 
-  Widget table(TableModel tableModel) {
-    final List<String> headers = List<String>.from(tableModel.matrix[0]);
-    final List<List<String>> rows = tableModel.matrix
+  Widget table(TableModel tableModel) { 
+    print("REBUILD");
+    List<String> headers = List<String>.from(tableModel.matrix[0]);
+    List<List<String>> rows = tableModel.matrix
         .sublist(1)
         .map((row) => List<String>.from(row))
         .toList();
     print(rows);
 
-    return SingleChildScrollView(
+    return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SizedBox(height: 10,),
+                  Padding(
+                            padding: const EdgeInsets.only(bottom: 10),
+                              child: Container(
+                                  height: 24,
+                                  // padding: EdgeInsets.all(5),
+                                  decoration: BoxDecoration(
+                                      color: tableModel.serverState ==
+                                                          TableModelServerState
+                                                              .sent
+                                          ? Colors.green
+                                          : tableModel.serverState ==
+                                                          TableModelServerState
+                                                              .failed
+                                              ? UiConstants.redAccent
+                                              : tableModel.serverState ==
+                                                          TableModelServerState
+                                                              .editedNotSent
+                                                  ? UiConstants.redAccent
+                                                  : tableModel.serverState ==
+                                                          TableModelServerState
+                                                              .editedSent
+                                                      ? Colors.green
+                                                      : UiConstants
+                                                          .informationTextColor,
+                                      borderRadius: BorderRadius.circular(5)),
+                                  child: Center(
+                                    widthFactor: 1.2,
+                                    child: Text(
+                                      tableModel.serverState ==
+                                                          TableModelServerState
+                                                              .sent
+                                          ? "Table synced"
+                                          : tableModel.serverState ==
+                                                          TableModelServerState
+                                                              .failed
+                                              ? "Table syncing failed"
+                                              : tableModel.serverState ==
+                                                          TableModelServerState
+                                                              .editedNotSent
+                                                  ? "Table edited, not synced"
+                                                  : tableModel.serverState ==
+                                                          TableModelServerState
+                                                              .editedSent
+                                                      ? "Table edited, synced"
+                                                      : "Table in sync with the ELN",
+                                      style: Theme.of(context).textTheme.displayLarge!.copyWith(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.white),
+                                    ),
+                                  )),
+                            ), 
+        SingleChildScrollView(
         scrollDirection: Axis.horizontal, // Horizontal scrolling
         child: GestureDetector(
           onLongPress: () {
@@ -367,6 +422,9 @@ class _ExperimentTabWithState extends State<ExperimentTab>
             child: SingleChildScrollView(
               scrollDirection: Axis.vertical, // Vertical scrolling
               child: DataTable(
+                 border: TableBorder.all(color: Colors.black),
+                   headingRowColor: MaterialStateProperty.all(Colors.grey[100]),
+                   dataRowColor: MaterialStateProperty.all(Colors.white),
                 columns: headers
                     .map((header) => DataColumn(label: Text(header)))
                     .toList(),
@@ -380,6 +438,6 @@ class _ExperimentTabWithState extends State<ExperimentTab>
               ),
             ),
           ),
-        ));
+                ))]);
   }
 }

@@ -19,16 +19,16 @@ class ReadDatatable extends StatefulWidget {
 class _ReadDatatableState extends State<ReadDatatable> {
   TableController tableController = Get.find<TableController>();
   List<String> _headers = [];
-  List<List<String>> _table = [];
+  List<List<dynamic>> _table = [];
 
   @override
   void initState() {
     super.initState();
 
     _headers = tableController.getHeaders();
-    _table = tableController.table;
+    _table = tableController.tableMatrix;
 
-    tableController.table.asMap().entries.map((row) {
+    tableController.tableMatrix.asMap().entries.map((row) {
       row.value.asMap().entries.map((c) {
         // Based on i * 4 + j
         int index = row.key * row.value.length + c.key;

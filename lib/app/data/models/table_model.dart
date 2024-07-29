@@ -1,3 +1,4 @@
+import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/app_errors.dart';
 import 'package:ascenscia/app/data/converters/Matrix.dart';
 import 'package:flutter/foundation.dart';
@@ -9,12 +10,14 @@ class TableModel {
   int numberOfColumns;
   int numberOfRows;
   dynamic elnReference;
-  List<dynamic> matrix;
+  List<List<dynamic>> matrix;
   List<int> activeIndices = []; //used for selected cells i.e Fill in Mode
+  List<int> changedCells = [];
   int indexPointer = 0;
   String currentRowName = "Unassigned Row";
   String currentColumnName = "Unassigned Column";
   Direction movementDirection = Direction.downwards; //Default to downwards
+  TableModelServerState serverState = TableModelServerState.unsent;
 
   TableModel(
       {required this.name,
@@ -22,6 +25,7 @@ class TableModel {
       required this.matrix,
       required this.numberOfColumns,
       required this.numberOfRows,
+      required this.serverState,
       this.elnReference});
 
   Map<String, dynamic> toJson() {
@@ -62,7 +66,7 @@ class TableModel {
     matrix[matrixPointer] = value;
   }
 
-  setMatrix(List<dynamic> table) {
+  setMatrix(List<List<dynamic>> table) {
     this.matrix = table;
   }
 

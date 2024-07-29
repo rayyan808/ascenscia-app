@@ -102,6 +102,8 @@ class ExperimentController extends GetxController {
   bool notesAreTranscribed = true;
   bool stopButton = false;
   int untranscribedNotesCount = 0;
+  String lastIntent = "";
+  String intentFilter = "";
 
   /*==============================================*/
   /*================= LOADING STAES =============*/
@@ -265,6 +267,11 @@ class ExperimentController extends GetxController {
 
   TableModel getTableModel(int index) {
     return experimentModel.tables[index];
+  }
+
+  openTable(TableModel tableModel) async {
+    await platformService.stopProtocolMode();
+    Get.toNamed(Routes.TABLE, arguments: [tableModel, true]);
   }
 
   getSamples() async {
@@ -733,6 +740,10 @@ class ExperimentController extends GetxController {
   }
 
   void switchProtocols(int index) async {
+    if(index == -1){
+      print("NO PROTOCOL NUMBER");
+      return;
+    } else {
     loadingState = LoadingState.waiting;
     // Save old selected step in protocol model
     experimentModel.protocols[protocolIndex].selectedProtocolStep =
@@ -743,7 +754,7 @@ class ExperimentController extends GetxController {
     protocolIndex = index;
 
     // IF THERE IS NO PROTOCOL SECTION
-    if (experimentModel.protocols[index].descriptions[0] ==
+    if (experimentModel.protocols[index].descriptions[0].textContent ==
         "NO PROTOCOL FOUND") {
       emptyProtocol = true;
       protocolAPIService.invokeMethod("setNoProtocolMode", true);
@@ -758,6 +769,7 @@ class ExperimentController extends GetxController {
     initVoiceAssistant(experimentModel.protocols[index]);
     loadingState = LoadingState.done;
     update();
+    }
   }
 
   void cancelMultiSelect() {

@@ -37,8 +37,10 @@ class PlatformService extends GetxService {
         {"currentLanguage": currentLanguage, "luisAppID": luisAppID});
   }
 
-  void stopTableMode() {
-    platformChannel.invokeMethod("stopTableMode");
+  Future<bool> stopTableMode() async {
+    var stopped = await platformChannel.invokeMethod("stopTableMode");
+    return stopped;
+    
   }
 
   Future<bool> checkAllPermissions() async {

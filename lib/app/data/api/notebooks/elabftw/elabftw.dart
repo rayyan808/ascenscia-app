@@ -53,6 +53,7 @@ class ElabFTW implements NotebookInterface {
   /*============= ELN Specific Parameters ==========*/
   @override
   late String rootURL;
+  int tableCount = 0;
   @override
   Future<bool> authenticate() async {
     try {
@@ -101,11 +102,11 @@ class ElabFTW implements NotebookInterface {
       ExperimentModel experimentModel) async {
     dynamic experimentID = experimentModel.experimentID;
     List<ProtocolModel> protocolList = [];
+    tableCount = 0;
 
     var x = await networkService.get(
         sprintf(rootURL + ElabFTWAPI.experiment, [experimentID]),
         headers: {'Authorization': token});
-    //print(x.data['body']);
 
      // Parse the HTML content
   Document document = parse(x.data['body']);
@@ -156,10 +157,11 @@ class ElabFTW implements NotebookInterface {
       // Extract text content
       for (Element element in sectionDocument.body!.children) {
         if (element.localName == 'table') {
+          tableCount++;
           step.writeln("step includes a table");
           var rawTableMatrix = getTableData(element);
-          protocolStep.tableData = new TableModel(matrix: rawTableMatrix, name: 'Table', isReadOnly: false, numberOfColumns: rawTableMatrix[0].length, numberOfRows: rawTableMatrix.length);
-          print("CURRENT TABLE ${protocolStep.tableData}");
+          protocolStep.tableData = new TableModel(matrix: rawTableMatrix, name: 'Protocol step table $tableCount', isReadOnly: false, numberOfColumns: rawTableMatrix[0].length, numberOfRows: rawTableMatrix.length, serverState: TableModelServerState.unsent);
+          print("CURRENT TABLE ${protocolStep.tableData.name}");
         } else {
           String textContent = element.text.replaceAll('⇒', '').trim();
           if (textContent.isNotEmpty) {
@@ -167,6 +169,7 @@ class ElabFTW implements NotebookInterface {
           }
         }
       }
+      print(protocolStep.tableData.name);
       protocolSteps.add(protocolStep);
     }
     return protocolSteps;
@@ -189,18 +192,6 @@ class ElabFTW implements NotebookInterface {
 
   @override
   Future<List<TableModel>> getTables(ExperimentModel experimentModel) async {
-    dynamic experimentID = experimentModel.experimentID;
-    List<TableModel> tableList = [];
-
-    var x = await networkService.get(
-        sprintf(rootURL + ElabFTWAPI.experiment, [experimentID]),
-        headers: {'Authorization': token});
-    Document document = parse(x.data['body']);
-    for (Element element in document.body!.children) {
-        var tableData = getTableData(element);
-        print(tableData);
-        }
-        // TODO: HOOK THIS TO NEW TABLE SYSTEM
     return [];
   }
 
@@ -231,9 +222,119 @@ class ElabFTW implements NotebookInterface {
     return count;
   }
 
-    Future<bool> sendTableToServer(ExperimentModel experimentModel, TableModel tableModel) async{
-    return false;
+   Future<bool> sendTableToServer(ExperimentModel experimentModel, TableModel tableModel) async {
+    print("lets go");
+    print(tableModel.matrix);
+      try {
+        // Get the complete HTML
+        var response = await networkService.get(
+          sprintf(rootURL + ElabFTWAPI.experiment, [experimentModel.experimentID]),
+          headers: {'Authorization': token},
+        );
+        if(response.statusCode != 200){
+          debugPrint("Could not get experiment");
+          return false;
+        }
+
+        // Extract and print table number
+        int tableNumber = _getTableNumber(tableModel);
+
+        // Parse the document and update the table
+        Document document = parse(response.data['body']);
+        _updateTableInDocument(document, tableModel, tableNumber);
+
+        // Convert the updated document back to HTML
+        String updatedHtml = document.outerHtml;
+
+        // Send the updated HTML back to the server
+        var updateResponse = await networkService.patch(
+        sprintf(rootURL + ElabFTWAPI.experiment, [experimentModel.experimentID]),
+        body: {"body": updatedHtml},
+        headers: {'Authorization': token},
+        );
+        
+        if(updateResponse.statusCode != 200){
+          debugPrint("Something went wrong with syncing");
+          return false;
+        }
+
+        return true;
+      } catch (e) {
+        print('Error: $e');
+        return false;
+      }
+    }
+
+    int _getTableNumber(TableModel tableModel) { 
+      print(tableModel.name);
+      return int.parse(tableModel.name[tableModel.name.length - 1]);
+    }
+
+    void _updateTableInDocument(Document document, TableModel tableModel, int tableNumber) {
+      int tableIndex = 0;
+      for (Element element in document.body!.children) {
+        if (element.localName == 'table') {
+          if (tableIndex == tableNumber - 1) {
+            print("Updating table number $tableIndex");
+            // Update the table as needed
+            Element newTable = generateHtmlTable(tableModel.matrix.expand((element) => element).toList(), tableModel.numberOfColumns, tableModel.changedCells);
+            element.replaceWith(newTable);
+          }
+          tableIndex++;
+        }
+      }
+    }
+
+  Element generateHtmlTable(List<dynamic> data, int columns, List<int> highlightIndexes) {
+    Element table = Element.tag('table');
+    Element row = Element.tag('tr');
+    for (int i = 0; i < data.length; i++) {
+      Element cell;
+      // Determine if the element is in the header row or data row
+      if (i < columns) {
+        cell = Element.tag('th')..text = data[i].toString();
+      } else {
+        cell = Element.tag('td')..text = data[i].toString();
+      }
+      if (highlightIndexes.contains(i)) {
+        cell.attributes['style'] = 'background-color: yellow;';
+      }
+
+      row.append(cell);
+      // If the current row is complete, append it to the table and start a new row
+      if ((i + 1) % columns == 0) {
+        table.append(row);
+        row = Element.tag('tr');
+      }
+    }
+    // Append the last row if it's not already appended
+    if (row.children.isNotEmpty) {
+      table.append(row);
+    }
+    return table;
+}
+
+
+  List<List<String>> createListOfLists(List<dynamic> singleList, int columns) {
+    if (columns <= 0) {
+      throw ArgumentError("Number of columns must be greater than zero");
+    }
+    List<List<String>> listOfLists = [];
+    int rows = (singleList.length ~/ columns);
+
+    for (int i = 0; i < rows; i++) {
+      List<String> row = [];
+      for (int j = 0; j < columns; j++) {
+        int index = i * columns + j;
+        if (index < singleList.length) {
+          row.add(singleList[index].toString());
+        }
+      }
+      listOfLists.add(row);
+    }
+    return listOfLists;
   }
+  
 
   Future<bool> sendNotesToServer(ExperimentModel experimentModel) async {
     dynamic experimentID = experimentModel.experimentID;

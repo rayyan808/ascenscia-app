@@ -305,21 +305,6 @@ class ElabJournal implements NotebookInterface {
     return protocolList;
   }
 
-  List<List<String>> getTableData(Element element){
-     if (element.localName == 'table') {
-          print("TABLE FOUND IN TABLE SECTION");
-          print(element);
-          final rows = element.querySelectorAll('tr');
-          var tableData = rows.map((row) {
-          final cells = row.querySelectorAll('th, td');
-          return cells.map((cell) => cell.text).toList();
-        }).toList();
-        return tableData;
-     } else {
-        return [];
-     }
-  }
-
   @override
   Future<List<SampleModel>> getSamples(ExperimentModel model) async {
     List<SampleModel> samples = [];
@@ -429,18 +414,18 @@ class ElabJournal implements NotebookInterface {
             headers: {'Authorization': token});
         if (response.data != null) {
           List<dynamic> tableData = [];
-          List<dynamic> rowedMatrix = List.from(response.data);
+          List<List<dynamic>> rowedMatrix = List.from(response.data);
           var numberOfColumns = rowedMatrix[0].length;
           var numberOfRows = rowedMatrix.length;
-          List<dynamic> matrix = rowedMatrix.expand((row) => row).toList();
           response.data.forEach((row) => {tableData.add(row.toList())});
           var table = TableModel(
               elnReference : expJournalID,
               name: section['sectionHeader'],
               isReadOnly: false,
-              matrix: matrix,
+              matrix: rowedMatrix,
               numberOfColumns: numberOfColumns,
-              numberOfRows: numberOfRows);
+              numberOfRows: numberOfRows,
+              serverState: TableModelServerState.unsent);
           tableList.add(table);
         }
       }
@@ -472,15 +457,15 @@ class ElabJournal implements NotebookInterface {
     return expJournalIDList;
   }
 
-  Future<bool> sendTableToServer(ExperimentModel experimentModel, TableModel tableModel) async { 
+  Future<bool> sendTableToServer(
+      ExperimentModel experimentModel, TableModel tableModel) async {
     try {
-      var table = createListOfLists(tableModel.matrix, tableModel.numberOfColumns);
       var response = await networkService.put(
-        sprintf(rootURL + ElabJournalAPI.tables, [tableModel.elnReference]),
-        body: json.encode(table),
-        headers: {"contentType": 'application/json', 'Authorization': token});
+          sprintf(rootURL + ElabJournalAPI.tables, [tableModel.elnReference]),
+          body: json.encode(tableModel.matrix),
+          headers: {"contentType": 'application/json', 'Authorization': token});
       print(response.statusMessage);
-      if(response.statusCode == 204){
+      if (response.statusCode == 204) {
         return true;
       } else {
         return false;
@@ -693,7 +678,7 @@ class ElabJournal implements NotebookInterface {
           List<String> rowData = cells.map((cell) => cell.text.trim()).toList();
           tableData.add(rowData);
         }
-        protocolStep.tableData = new TableModel(name: "Table", isReadOnly: false, matrix: tableData, numberOfColumns: tableData[0].length, numberOfRows: tableData.length);
+        protocolStep.tableData = new TableModel(name: "Protocol step table", isReadOnly: false, matrix: tableData, numberOfColumns: tableData[0].length, numberOfRows: tableData.length, serverState: TableModelServerState.unsent);
         }
         }catch(e){
           print(e);

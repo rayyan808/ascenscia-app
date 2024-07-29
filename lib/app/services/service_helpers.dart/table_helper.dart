@@ -1,24 +1,52 @@
 import 'dart:convert';
 
 import 'package:ascenscia/app/app_config.dart';
+import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/modules/table/views/table_view.dart';
 import 'package:ascenscia/app/services/table_service.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:sprintf/sprintf.dart';
 
 extension TableHelper on TableService {
-  void handleLUISResponse(String intent, int? number, int? secondNumber) async {
-    print("GOT INTENT $intent");
+  void handleLUISResponse(String intent, int? number, int? secondNumber, dynamic? customEntity) async {
+      if(tableController.intentFilter != ""){
+        if(tableController.intentFilter != intent){
+          debugPrint("INTENT WAS NOT RECOGNIZED");
+          speakTTS("Sorry, I didn't get that");
+          tableController.intentFilter = "";
+          return;
+        } else{
+        if(intent == "confirmYesNo"){
+          _perfomConfirmYesNo(customEntity);
+          tableController.intentFilter = "";
+          return;
+        }
+      }
+    } else {
+    print("No intent filter on, parsing intents for $intent");
     switch (intent) {
       case "startTable":
         if (tableController.isPaused) {
           resumeTable();
         } else {
-          speakTTS(tableController.currentCellStatus().toString());
+          if(tableController.isAutoMode){
+            speakTTS("♕ " + tableController.currentCellStatus().toString());
+          } else {
+            speakTTS(tableController.currentCellStatus().toString());
+          }
         }
         break;
+      case "exitTable":
+        speakTTS("Leaving table");
+        tableController.exitTableMode();
+        break;
       case "noteValue":
-        TableService.activityChannel.invokeMethod("recordCellValue");
+        if(tableController.tableMode == TableMode.readMode){
+          speakTTS("You can not change a table in read mode");
+        } else{
+          TableService.activityChannel.invokeMethod("recordCellValue");
+        }
         break;
       case "check":
         print("Adding checklist value");
@@ -38,52 +66,71 @@ extension TableHelper on TableService {
         break;
       case "nextCell":
         int nextCell = await tableController.nextCell();
-        _handleNavigate(nextCell, 'I can\'t find that cell');
+        speakTTS(await _handleNavigate(nextCell, "No cells after this one"));
         break;
       case "previousCell":
         int previousCell = tableController.previousCell();
-        _handleNavigate(previousCell, 'I can\'t find that cell');
+        speakTTS(await _handleNavigate(previousCell, "No cells before this one"));
         break;
       case "nextColumn":
         int nextColumn = tableController.nextColumn();
-        _handleNavigate(nextColumn, 'I can\'t find that column');
+        speakTTS(await _handleNavigate(nextColumn, "No columns after this one"));
         break;
       case "previousColumn":
         int previousColumn = tableController.previousColumn();
-        _handleNavigate(previousColumn, 'I can\'t find that column');
+        speakTTS(await _handleNavigate(previousColumn, "No columns before this one"));
         break;
       case "nextRow":
         int nextRow = tableController.nextRow();
-        _handleNavigate(nextRow, 'I can\'t find that row');
+        speakTTS(await _handleNavigate(nextRow, "No rows after this one"));
         break;
       case "previousRow":
         int previousRow = tableController.previousRow();
-        _handleNavigate(previousRow, 'I can\'t find that row');
+       speakTTS(await _handleNavigate(previousRow, "No rows before this one"));
         break;
       case "repeat":
         speakTTS(tableController.currentCellStatus().toString());
         break;
       case "skipCells":
         speakTTS(await _performJump(number));
-        print('skipCells');
         break;
       case "resume":
         if (tableController.isPaused) {
           resumeTable();
         }
         break;
+      case "syncTable":
+        speakTTS("Allright, updating the ELN with your new table");
+        tableController.syncTableWithELN();
+        break;
       default:
         speakTTS("Sorry, I didn't get that");
         break;
     }
+    }
   }
 
-  void _handleNavigate(int requestedCell, String message) async {
+   void _perfomConfirmYesNo(String customEntity) async {
+      if(customEntity == "Yes"){
+          if(tableController.lastIntent == "syncTable"){
+            bool complete = await tableController.syncTableWithELN();
+            if(complete){
+              print("exiting..");
+              tableController.exitTableMode();
+            }    
+          }
+      } else{
+        speakTTS("Allright, staying here");
+      }
+  }
+
+  Future<String> _handleNavigate(int requestedCell, String message) async {
     if (requestedCell == -99) {
-      speakTTS(message);
+      return message;
     } else {
       tableController.selectCell(requestedCell);
-      speakTTS(tableController.currentCellStatus().toString());
+      print(tableController.currentCellStatus().toString());
+      return(tableController.currentCellStatus().toString());
     }
   }
 
@@ -137,8 +184,13 @@ extension TableHelper on TableService {
     var entities = obj2!['prediction']['entities'];
     var number = -1;
     var secondNumber = -1;
+    var customEntity = "empty";
 
     if (entities != null && entities.toString() != "{}") {
+      if(entities["YesNo"] != null){
+        print("CONTAINED YESNO");
+        customEntity = entities["YesNo"][0];
+      } else {
       if (entities["number"].length == 1) {
         number =
             entities == null || entities.isEmpty ? {} : entities["number"][0];
@@ -149,8 +201,9 @@ extension TableHelper on TableService {
         secondNumber =
             entities == null || entities.isEmpty ? {} : entities["number"][1];
       }
+      }
     }
 
-    handleLUISResponse(intent, number, secondNumber);
+    handleLUISResponse(intent, number, secondNumber, customEntity);
   }
 }

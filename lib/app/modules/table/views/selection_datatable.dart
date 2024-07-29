@@ -23,13 +23,13 @@ class SelectionDatatable extends StatefulWidget {
 class _SelectionDatatableState extends State<SelectionDatatable> {
   TableController tableController = Get.find<TableController>();
   List<String> _headers = [];
-  List<List<String>> _table = [];
+  List<List<dynamic>> _table = [];
 
   @override
   void initState() {
     super.initState();
     _headers = tableController.getHeaders();
-    _table = tableController.table;
+    _table = tableController.tableMatrix;
   }
 
   @override

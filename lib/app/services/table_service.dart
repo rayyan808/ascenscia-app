@@ -2,6 +2,7 @@ import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/data/models/table_model.dart';
 import 'package:ascenscia/app/modules/table/controllers/table_controller.dart';
 import 'package:ascenscia/app/services/network_service.dart';
+import 'package:ascenscia/app/services/platform_service.dart';
 import 'package:ascenscia/app/services/service_helpers.dart/table_helper.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:flutter/foundation.dart';
@@ -11,6 +12,7 @@ import 'package:get/get.dart';
 class TableService extends GetxService {
   SettingsService settingsService = Get.find<SettingsService>();
   NetworkService networkService = Get.find<NetworkService>();
+  PlatformService platformService = Get.find<PlatformService>();
 
   static const activityChannel = const MethodChannel('ascenscia.api/table');
   late TableController tableController;
@@ -33,6 +35,11 @@ class TableService extends GetxService {
           pauseTable();
         }
         break;
+      case "intentFilter":
+        debugPrint("intent filter triggered table mode");
+        tableController.lastIntent = methodCall.arguments['lastIntent'];
+        tableController.intentFilter = methodCall.arguments['intentFilter'];
+      break;
       case "inputCellValue":
         print("Input cell value called");
         var inputValue = methodCall.arguments as String;
@@ -48,8 +55,7 @@ class TableService extends GetxService {
           var x = tableController.hasFillingTableEnded();
           print(x);
           if (x) {
-            speakTTS("Table Complete");
-            tableController.spinnerState = false; // stop spinner on complete
+            speakTTS("Table Complete, do you want to sync this table with the ELN and go back to the protocol?");
           } else {
             print("going to next cell");
             int nextCell = await tableController.nextCell();
@@ -60,7 +66,7 @@ class TableService extends GetxService {
           print("NOT INSIDE AUTOMODE");
           var x = tableController.hasFillingTableEnded();
           if (x) {
-            speakTTS("Table Complete");
+            speakTTS("Table Complete, do you want to sync this table with the ELN and go back to the protocol?");
             tableController.spinnerState = false; // stop spinner on complete
           } else {
             int nextCell = await tableController.nextCell();
