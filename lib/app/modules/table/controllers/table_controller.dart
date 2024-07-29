@@ -570,6 +570,9 @@ class TableController extends GetxController {
       if(input.contains("milligram") || input.contains("milligrams")){
       input = input.replaceAll("milligrams", "mg").replaceAll("milligram", "mg");
     }
+      if(input.contains("micromolar") || input.contains("micromol") || input.contains("micromole")|| input.contains("micro mole") || input.contains("Micromoul")){
+      input = input.replaceAll("micromolar", "μM").replaceAll("micromol", "μM").replaceAll("micromole", "μM").replaceAll("micro mole", "μM").replaceAll("Micromoul", "μM");
+    }
     if (input.isNotEmpty && input.endsWith('.')) {
       return input.substring(0, input.length - 1);
     }
