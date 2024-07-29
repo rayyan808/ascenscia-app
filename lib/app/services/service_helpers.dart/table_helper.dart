@@ -30,7 +30,11 @@ extension TableHelper on TableService {
         if (tableController.isPaused) {
           resumeTable();
         } else {
-          speakTTS(tableController.currentCellStatus().toString());
+          if(tableController.isAutoMode){
+            speakTTS("♕ " + tableController.currentCellStatus().toString());
+          } else {
+            speakTTS(tableController.currentCellStatus().toString());
+          }
         }
         break;
       case "exitTable":
