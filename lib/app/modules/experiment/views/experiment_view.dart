@@ -113,9 +113,6 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                                     width: double.infinity,
                                   )),
                             ])),
-                            // decoration: BoxDecoration(
-                            //   color: Colors.transparent()
-                            // ),
                           ),
                           Expanded(
                             flex: 1,
@@ -578,50 +575,13 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                         color: Theme.of(context).colorScheme.background),
                     child: SafeArea(
                       child: Column(children: [
-                        experimentController.timerTime != 0
-                            ? SizedBox(
-                                height: 5,
-                              )
-                            : Container(),
-                        experimentController.timerTime != 0
-                            ? Container(
-                                alignment: Alignment.center,
-                                padding: EdgeInsets.fromLTRB(10, 5, 10, 5),
-                                decoration: BoxDecoration(
-                                    color: experimentController.timerTime == 0
-                                        ? Theme.of(context).disabledColor
-                                        : Theme.of(context).colorScheme.primary,
-                                    borderRadius: BorderRadius.circular(10)),
-                                width: 110,
-                                height: 40,
-                                child: Row(
-                                  children: [
-                                    Container(
-                                      child: Icon(
-                                        Icons.timer,
-                                        color: Theme.of(context)
-                                            .colorScheme
-                                            .background,
-                                      ),
-                                    ),
-                                    SizedBox(
-                                      width: 5,
-                                    ),
-                                    experimentController.timerTime == 0
-                                        ? Text("Inactive",
-                                            style: GoogleFonts.openSans(
-                                                color: Colors.white,
-                                                fontWeight: FontWeight.w600))
-                                        : Text(
-                                            "${experimentController.timerString}",
-                                            style: GoogleFonts.openSans(
-                                                color: Colors.white,
-                                                fontSize: 20,
-                                                fontWeight: FontWeight.w600)),
-                                  ],
-                                ),
-                              )
-                            : Container(),
+                        Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      experimentController.timerTime != 0 ? _timer("Timer 1", experimentController.timerString, 1, experimentController.timerOneExpanded) : Container(),
+                      experimentController.timerTimeTwo != 0 ? _timer("Timer 2", experimentController.timerStringTwo, 2, experimentController.timerTwoExpanded) : Container(),
+                      experimentController.timerTimeThree != 0 ? _timer("Timer 3", experimentController.timerStringThree, 3, experimentController.timerThreeExpanded) : Container(),
+                  ],),
                         Expanded(
                             child: AnimatedSwitcher(
                           duration: Duration(milliseconds: 300),
