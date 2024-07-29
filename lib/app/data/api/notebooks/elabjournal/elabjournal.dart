@@ -414,7 +414,7 @@ class ElabJournal implements NotebookInterface {
             headers: {'Authorization': token});
         if (response.data != null) {
           List<dynamic> tableData = [];
-          List<dynamic> rowedMatrix = List.from(response.data);
+          List<List<dynamic>> rowedMatrix = List.from(response.data);
           var numberOfColumns = rowedMatrix[0].length;
           var numberOfRows = rowedMatrix.length;
           response.data.forEach((row) => {tableData.add(row.toList())});
@@ -457,15 +457,15 @@ class ElabJournal implements NotebookInterface {
     return expJournalIDList;
   }
 
-  Future<bool> sendTableToServer(ExperimentModel experimentModel, TableModel tableModel) async { 
+  Future<bool> sendTableToServer(
+      ExperimentModel experimentModel, TableModel tableModel) async {
     try {
-      var table = createListOfLists(tableModel.matrix, tableModel.numberOfColumns);
       var response = await networkService.put(
-        sprintf(rootURL + ElabJournalAPI.tables, [tableModel.elnReference]),
-        body: json.encode(table),
-        headers: {"contentType": 'application/json', 'Authorization': token});
+          sprintf(rootURL + ElabJournalAPI.tables, [tableModel.elnReference]),
+          body: json.encode(tableModel.matrix),
+          headers: {"contentType": 'application/json', 'Authorization': token});
       print(response.statusMessage);
-      if(response.statusCode == 204){
+      if (response.statusCode == 204) {
         return true;
       } else {
         return false;
