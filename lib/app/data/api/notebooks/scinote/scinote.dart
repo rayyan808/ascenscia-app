@@ -606,7 +606,7 @@ class SciNote implements NotebookInterface {
         postUrl +
         "/" +
         experimentModel
-            .protocols[0].stepIDs[experimentController.selectedStep] +
+            .protocols[0].stepIDs[experimentController.selectedStep]  +
         "/" +
         SciNoteApi.images);
     var encoded = base64.encode(postData);
@@ -619,11 +619,18 @@ class SciNote implements NotebookInterface {
             "type": "attachments"
           }}''';
     try {
+      var stepToSendTo = "";
+      if(experimentController.selectedStep == -1){
+        stepToSendTo = experimentModel
+                  .protocols[0].stepIDs[0]; // SEND TO THE FIRST STEP
+      } else {
+          stepToSendTo = experimentModel
+                  .protocols[0].stepIDs[experimentController.selectedStep]; // SEND TO THE FIRST STEP
+      }
       var uploadStatus = await apiService.post(
           postUrl +
               "/" +
-              experimentModel
-                  .protocols[0].stepIDs[experimentController.selectedStep] +
+              stepToSendTo.toString() +
               "/" +
               SciNoteApi.images,
           body: data,
