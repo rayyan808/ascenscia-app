@@ -17,6 +17,14 @@ class ProtocolModeConfig {
     var there_is_no_timer_running = "There is no timer running";
     var your_timer_has_ended = "Your timer has ended";
     var there_is_already_a_timer_running = "There is already a timer running";
+    var invalid_timer_number = "Invalid timer number";
+    var timer_one_has_ended: String = "Timer 1 has ended";
+    var timer_two_has_ended: String = "Timer 2 has ended";
+    var timer_three_has_ended: String = "Timer 3 has ended";
+    var timer_one_cancelled: String = "Timer 1 cancelled";
+    var timer_two_cancelled: String = "Timer 2 cancelled";
+    var timer_three_cancelled: String = "Timer 3 cancelled";
+    var maximum_timers_reached: String = "Maximum number of timers reached";
     var there_are = "There are ";
     var minutes_and = "minutes & ";
     var seconds_left = "Seconds left";
@@ -30,9 +38,14 @@ class ProtocolModeConfig {
     "Número de muestra no válido", " Ungültige Musternummer", "Numéro d'échantillon non valide",
     "Ya hay un temporizador en marcha", "Es läuft bereits ein Timer", "Une minuterie est déjà en cours",
     "Désolé, je n'ai pas compris.", "Entschuldigung, das habe ich nicht verstanden.", "Perdón, no lo entendí",
-    "Tu nota ha sido guardada", "Ihre Notiz wurde gespeichert", "Votre note a été enregistrée"]
-    var nuetralPhrases = ["Your timer has ended", "Su temporizador ha terminado", " Ihr Timer ist abgelaufen", "Votre minuterie est terminée"]
-    
+    "Tu nota ha sido guardada", "Ihre Notiz wurde gespeichert", "Votre note a été enregistrée",     "Invalid timer number", "Número de temporizador no válido"," Ungültige timer nummer", "Numéro de minuterie non valide",
+     "Timer 1 cancelled", "temporizador 1 cancelado", "Timer 1 abgebrochen", "Minuterie 1 annulée",
+     "Timer 2 cancelled", "temporizador 2 cancelado", "Timer 2 abgebrochen", "Minuterie 2 annulée",
+     "Timer 3 cancelled", "temporizador 3 cancelado", "Timer 3 abgebrochen", "Minuterie 3 annulée",]
+    var nuetralPhrases = ["Timer 1 has ended", "Timer 2 has ended", "Timer 3 has ended", 
+     "Temporizador 1 ha termina o", "Temporizador 2 ha terminado", "Temporizador 3 ha terminado",
+      "Timer 1 ist abgelaufen",  "Timer 2 ist abgelaufen",  "Timer 3 ist abgelaufen",
+       "Minuterie 1 est terminée", "Minuterie 2 est terminée", "Minuterie 3 est terminée",]
     var CURRENT_TTS_LANGUAGE : String = "en-US"
     var CURRENT_PROTOCOL_TTS_LANGUAGE : String = "en-US"
     var CURRENT_LANGUAGE : String = "en-US"
@@ -115,6 +128,46 @@ class ProtocolModeConfig {
       }else{
         throw RuntimeError("Error loading in SECONDS")
       }
+       if let text = TIMER_ONE_HAS_ENDED[CURRENT_TTS_LANGUAGE]{
+     timer_one_has_ended = text
+   }else{
+     throw RuntimeError("Error loading in TIMER_ONE_HAS_ENDED")
+   }
+   if let text = TIMER_TWO_HAS_ENDED[CURRENT_TTS_LANGUAGE]{
+     timer_two_has_ended = text
+   }else{
+     throw RuntimeError("Error loading in TIMER_TWO_HAS_ENDED")
+   }
+   if let text = TIMER_THREE_HAS_ENDED[CURRENT_TTS_LANGUAGE]{
+     timer_three_has_ended = text
+   }else{
+     throw RuntimeError("Error loading in TIMER_THREE_HAS_ENDED")
+   }
+   if let text = TIMER_ONE_CANCELLED[CURRENT_TTS_LANGUAGE]{
+     timer_one_cancelled = text
+   }else{
+     throw RuntimeError("Error loading in TIMER_ONE_CANCELLED")
+   }
+   if let text = TIMER_TWO_CANCELLED[CURRENT_TTS_LANGUAGE]{
+     timer_two_cancelled = text
+   }else{
+     throw RuntimeError("Error loading in TIMER_TWO_CANCELLED")
+   }
+   if let text = TIMER_THREE_CANCELLED[CURRENT_TTS_LANGUAGE]{
+     timer_three_cancelled = text
+   }else{
+     throw RuntimeError("Error loading in TIMER_THREE_CANCELLED")
+   }
+   if let text = INVALID_TIMER_NUMBER[CURRENT_TTS_LANGUAGE]{
+     invalid_timer_number = text
+   }else{
+     throw RuntimeError("Error loading in INVALID_TIMER_NUMBER")
+   }
+   if let text = MAXIMUM_TIMERS_REACHED[CURRENT_TTS_LANGUAGE]{
+     maximum_timers_reached = text
+   }else{
+     throw RuntimeError("Error loading in INVALID_TIMER_NUMBER")
+   }
     }
     
 }

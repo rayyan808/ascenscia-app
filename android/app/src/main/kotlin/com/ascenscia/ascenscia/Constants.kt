@@ -174,7 +174,7 @@ class TableModeConfig {
     var CURRENT_VOICE_SPEED : String = "+0"
     var LANGUAGE_SPEAKER: Map<String, String> = mapOf("en-US" to "en-US-JennyNeural")
     var sorry_i_didnt_get_that = "Sorry, I didn't get that"
-    var positivePhrases = listOf("How can I help?")
+    var positivePhrases = listOf("How can I help?", "What is the value?")
     var negativePhrases = listOf("Sorry, I didn't get that", "Table Complete", "Auto Mode Paused", "Leaving table")
     var input_cell_phrase = "♕"
     var what_is_the_value = "What is the value?"

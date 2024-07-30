@@ -330,15 +330,14 @@ class VoiceService : Service(), Player.Listener {
             } else if (intent == "setTimerSeconds") {
                 val args = call.arguments as? HashMap<String, Any>
                 val number = args?.get("number") as? Int
-                val secondNumber = args?.get("secondNumber") as? Int;
                     if(!timerRunning){
-                        setTimer(number!!, secondNumber!!, 1, true)
+                        setTimer(number!!, -1, 1, true)
                         } else{
                         if(!timerTwoRunning){
-                            setTimer(number!!, secondNumber!!, 2, true)   
+                            setTimer(number!!, -1, 2, true)   
                         } else{
                             if(!timerThreeRunning){
-                                    setTimer(number!!, secondNumber!!, 3, true)
+                                    setTimer(number!!, -1, 3, true)
                             } else {
                                     speakText(MAXIMUM_TIMERS_REACHED[CURRENT_TTS_LANGUAGE]!!)
                             }

@@ -12,9 +12,23 @@ import AVFAudio
 class ProtocolMode : VoiceSystemImplementer {
     
     var intentFilter : String? = nil
-    var timer : Timer? = nil;
-    var timerActive :  Bool = false
-    var timerCount : Int = 0
+        /*====================== TIMER ========================*/
+     var timer : Timer? = nil;
+     var timerTwo : Timer? = nil;
+     var timerThree : Timer? = nil;
+
+     var timerRunning :  Bool = false
+     var timerTwoRunning :  Bool = false
+     var timerThreeRunning :  Bool = false
+
+     var timerNotification :  Bool = false
+     var timerNotificationTwo :  Bool = false
+     var timerNotificationThree :  Bool = false
+
+     var timeLeft : Int = 0
+     var timeLeftTwo : Int = 0
+     var timeLeftThree : Int = 0
+      
     var noProtocolMode : Bool = false
     var protocolModeConfig : ProtocolModeConfig = ProtocolModeConfig()
     var protocolChannel : FlutterMethodChannel
@@ -143,93 +157,161 @@ class ProtocolMode : VoiceSystemImplementer {
         print("Speech Recognized but not handled:")
         print(result.result.text!)
     }
-    func stopTimer() {
-        print("[IOS] Stopping timer..")
-        timer?.invalidate()
-        timer = Timer()
-        timerCount = 0;
-        timerActive = false;
-        DispatchQueue.main.async {
-            self.protocolChannel.invokeMethod("updateTimer", arguments: 0);
-        }
-    }
     
-    func _setTimer(number: Int, secondNumber: Int){
-        if(!timerActive){
-            if number != -1 {
-                if secondNumber != -1 {
-                    print("Extracted value: \(number)")
-                    print("Extracted value: \(secondNumber)")
-                    speakText(inputText: "\(protocolModeConfig.starting_timer_for) \(number) \(protocolModeConfig.minutes_text) \(protocolModeConfig.and_text) \(secondNumber) \(protocolModeConfig.seconds_text)")
+    
+    func setTimer(number: Int, secondNumber: Int, timerNumber: Int, inSeconds: Bool) {
+        if number != -1{
+            if secondNumber != -1 {
+                print("Extracted value: \(number)")
+                print("Extracted value: \(secondNumber)")
+                speakText(inputText: "Timer \(timerNumber) : \(protocolModeConfig.starting_timer_for) \(number) \(protocolModeConfig.minutes_text) \(protocolModeConfig.and_text) \(secondNumber) \(protocolModeConfig.seconds_text)")
+            } else {
+                print("Extracted value: \(number)")
+                if(inSeconds){
+                    speakText(inputText: "Timer \(timerNumber) : \(protocolModeConfig.starting_timer_for) \(number) \(protocolModeConfig.seconds_text)")
                 } else {
-                    print("Extracted value: \(number)")
-                    speakText(inputText: "\(protocolModeConfig.starting_timer_for) \(number) \(protocolModeConfig.minutes_text)")
+                    speakText(inputText: "Timer \(timerNumber) : \(protocolModeConfig.starting_timer_for) \(number) \(protocolModeConfig.minutes_text)")
                 }
-                DispatchQueue.main.async {
-                    var timerhasended = self.protocolModeConfig.your_timer_has_ended
-                    var count = 60 * number
-                    count = count + secondNumber;
-                    self.timerActive = true
+            }
+
+            DispatchQueue.main.async {
+                if(timerNumber == 1){
+                    var timerhasended = self.protocolModeConfig.timer_one_has_ended
+                    var count = 0
+                    if(inSeconds){
+                        count = number
+                    } else {
+                        count = 60 * number
+                        // ONLY ADD SECOND NUMBER IF ITS MINUTES AND SECONDS
+                        if secondNumber != -1 {
+                        count = count + secondNumber;
+                        }
+                    }
+
+                    self.timerRunning = true
                     self.timer = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true, block: { [weak self] timer in
                         count -= 1
-                        self?.flutterUIChannel.updateTimerUI(timeLeft: count)
-                        self?.timerCount = count
+                        self?.timeLeft = count
+                        self?.flutterUIChannel.updateTimerUI(timeLeft: count, timerNumber: 1)
                         if(count == 0){
-                            self?.timerActive = false
-                            self?.speakText(inputText: timerhasended)
+                            self?.timerRunning = false
+                            if(self?.voiceSystem.ttsActive == true){
+                                self?.timerNotification = true;
+                            }else{
+                                self?.speakText(inputText: timerhasended)
+                            }
                             timer.invalidate()
                         }
                     })
                 }
-        } else {
-            if let inputText = SORRY_I_DIDNT_GET_THAT[protocolModeConfig.CURRENT_TTS_LANGUAGE] {
-            speakText(inputText: inputText)
-       }
-        }
-        } else {
-            speakText(inputText: protocolModeConfig.there_is_already_a_timer_running)
-        }
-    }
-    
-    func _setTimerInSeconds(number: Int){
-        if(!timerActive){
-            if number != -1 {
-            print("Extracted value: \(number)")
-                speakText(inputText: "\(protocolModeConfig.starting_timer_for) \(number) \(protocolModeConfig.seconds_text)")
-            DispatchQueue.main.async {
-                var timerhasended = self.protocolModeConfig.your_timer_has_ended
-                var count = number
-                self.timerActive = true
-                self.timer = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true, block: { [weak self] timer in
-                    count -= 1
-                    self?.flutterUIChannel.updateTimerUI(timeLeft: count)
-                    self?.timerCount = count
-                    if(count == 0){
-                        self?.timerActive = false
-                        self?.speakText(inputText: timerhasended)
-                        timer.invalidate()
+                if(timerNumber == 2){
+                    var timerhasended = self.protocolModeConfig.timer_two_has_ended
+                    var count = 0
+                    if(inSeconds){
+                        count = number
+                    } else {
+                        count = 60 * number
+                        // ONLY ADD SECOND NUMBER IF ITS MINUTES AND SECONDS
+                        if secondNumber != -1 {
+                        count = count + secondNumber;
+                        }
                     }
-                })
-            }
+                    self.timerTwoRunning = true
+                    self.timerTwo = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true, block: { [weak self] timerTwo in
+                        count -= 1
+                        self?.timeLeftTwo = count
+                        self?.flutterUIChannel.updateTimerUI(timeLeft: count, timerNumber: 2)
+                        if(count == 0){
+                            self?.timerTwoRunning = false
+                            if(self?.voiceSystem.ttsActive == true){
+                                self?.timerNotificationTwo = true;
+                            } else {
+                                self?.speakText(inputText: timerhasended)
+                            }
+                            timerTwo.invalidate()
+                        }
+                    })
+                }
+                if(timerNumber == 3){
+                    var count = 0
+                    var timerhasended = self.protocolModeConfig.timer_three_has_ended
+                    if(inSeconds){
+                        count = number
+                    } else {
+                        count = 60 * number
+                        // ONLY ADD SECOND NUMBER IF ITS MINUTES AND SECONDS
+                        if secondNumber != -1 {
+                        count = count + secondNumber;
+                        }
+                    }
+                    self.timerThreeRunning = true
+                    self.timerThree = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true, block: { [weak self] timerThree in
+                        count -= 1
+                        self?.timeLeftThree = count
+                        self?.flutterUIChannel.updateTimerUI(timeLeft: count, timerNumber: 3)
+                        if(count == 0){
+                            self?.timerThreeRunning = false
+                            if(self?.voiceSystem.ttsActive == true){
+                                self?.timerNotificationThree = true
+                            }else{
+                                self?.speakText(inputText: timerhasended)
+                            }
+                            timerThree.invalidate()
+                        }
+                    })
+                }
+                }
         } else {
-            if let inputText = SORRY_I_DIDNT_GET_THAT[protocolModeConfig.CURRENT_TTS_LANGUAGE] {
-            speakText(inputText: inputText)
-       }
-        }
-        } else {
-            speakText(inputText: protocolModeConfig.there_is_already_a_timer_running)
+            speakText(inputText: protocolModeConfig.sorry_i_didnt_get_that)
         }
     }
-    func _updateTimer(){
-        if(timerActive){
-            if(timerCount > 60){
-               var timeinMinutes = timerCount/60
-                speakText(inputText: "\(protocolModeConfig.there_are)\(timeinMinutes) \(protocolModeConfig.minutes_and) \(timerCount % 60) \(protocolModeConfig.seconds_left)")
-            } else {
-                speakText(inputText: "\(protocolModeConfig.there_are) \(timerCount) \(protocolModeConfig.seconds_left)")
+
+     func stopTimer(number: Int, silentKill: Bool) {
+         print("Stop timer called");
+        DispatchQueue.main.async {
+            switch number {
+            case 1:
+                if self.timerRunning {
+                    self.timeLeft = 0
+                    self.timerRunning = false
+                    self.timer?.invalidate()
+                    self.flutterUIChannel.updateTimerUI(timeLeft: 0, timerNumber: 1)
+                    if !silentKill {
+                        self.speakText(inputText: self.protocolModeConfig.timer_one_cancelled)
+                        }
+                }
+                else{
+                    self.speakText(inputText: self.protocolModeConfig.invalid_timer_number)
+                }
+            case 2:
+                if self.timerTwoRunning {
+                    self.timeLeftTwo = 0
+                    self.timerTwoRunning = false
+                    self.timerTwo?.invalidate()
+                    self.flutterUIChannel.updateTimerUI(timeLeft: 0, timerNumber: 2)
+                    if !silentKill {
+                        self.speakText(inputText: self.protocolModeConfig.timer_two_cancelled)
+                        }
+                }
+                else{
+                    self.speakText(inputText: self.protocolModeConfig.invalid_timer_number)
+                }
+            case 3:
+                if self.timerThreeRunning {
+                    self.timeLeftThree = 0
+                    self.timerThreeRunning = false
+                    self.timerThree?.invalidate()
+                    self.flutterUIChannel.updateTimerUI(timeLeft: 0, timerNumber: 3)
+                    if !silentKill {
+                        self.speakText(inputText: self.protocolModeConfig.timer_three_cancelled)
+                        }
+                }
+                else{
+                    self.speakText(inputText: self.protocolModeConfig.invalid_timer_number)
+                }
+            default:
+                break
             }
-        } else {
-            speakText(inputText: protocolModeConfig.there_is_no_timer_running)
         }
     }
    
