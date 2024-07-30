@@ -115,6 +115,7 @@ class VoiceService : Service(), Player.Listener {
     private var questionPhrases : Set<String> = setOf("... This step contains a table, do you want to open it in table mode?", "do you want to sync this table with the ELN and go back to the protocol?")
     private var positivePhrases : Set<String> =
         setOf("How can I help?", "What is your note?", "What is your step note?", "¿Cuál es su nota?", "Wie lautet Ihre Notiz?", "Quelle est votre note?", "¿Cuál es su nota de paso?", "Wie lautet Ihre Schrittnotiz", "Quelle est votre note d'étape ?")
+    private var makeANotePhrases : Set<String> = setOf("What is your note?", "What is your step note?", "¿Cuál es su nota?", "Wie lautet Ihre Notiz?", "Quelle est votre note?", "¿Cuál es su nota de paso?", "Wie lautet Ihre Schrittnotiz", "Quelle est votre note d'étape ?");
     private var negativePhrases : Set<String> = setOf("Sorry I didn't get that", "This was not the intent you should speak.", "Starting timer", "Your note has been saved", "Invalid sample number", "Maximum number of timers reached",
     "Número de muestra no válido", " Ungültige Musternummer", "Numéro d'échantillon non valide",
     "Invalid timer number", "Número de temporizador no válido"," Ungültige timer nummer", "Numéro de minuterie non valide",
@@ -278,17 +279,6 @@ class VoiceService : Service(), Player.Listener {
                 val transcript = call.arguments as String
                 logger.i(logTag, "Got TTS called from Flutter with $transcript")
                 speakText(transcript)
-            } else if (intent == "makeANote") {
-                makeANote()
-            } else if (intent == "makeAStepNote") {
-                    currentNote = NoteObject()
-                    currentNote.isStepNote = true
-                    currentNote.stepNumber = experimentObject.selectedStep
-                    experimentObject.pendingNoteCount++
-                    speakText(WHAT_IS_YOUR_STEP_NOTE[CURRENT_TTS_LANGUAGE]!!)
-                    NoteState.makingNote.postValue(true)
-                    NoteState.startRecording = true
-                    updateStopButtonUI(true)
             }
             else if(call.method == "setLanguageTTS"){
                 val str = call.arguments as String
@@ -883,10 +873,12 @@ class VoiceService : Service(), Player.Listener {
         speechActive.postValue(false)
         //synthesizer?.StopSpeakingAsync()
         when {
+            makeANotePhrases.any{ keyword -> lastSpoken.contains(keyword, ignoreCase = true) } -> {
 
-            playBleep == PipelineState.recordAudio -> {
-                playBleep(true)
+                logger.i(logTag, "Last spoke was a Note Query..Calling MakeAnNote()");
+                makeANote()
                 lastSpoken = ""
+                playBleep(true)
                 return
             }
             questionPhrases.any{ keyword -> lastSpoken.contains(keyword, ignoreCase = true) } -> {
@@ -1154,7 +1146,6 @@ class VoiceService : Service(), Player.Listener {
         experimentObject.pendingNoteCount++
         experimentObject.didModifyExperiment = true
         playBleep = PipelineState.recordAudio
-        speakText(WHAT_IS_YOUR_NOTE[CURRENT_TTS_LANGUAGE]!!)
         updateStopButtonUI(true)
     }
     /* If user is currently attached to the UI, we simply push all data through the activity channel*/
@@ -1230,6 +1221,7 @@ class VoiceService : Service(), Player.Listener {
             }
             else if(this.playBleep == PipelineState.recordAudio){
 
+                makeANote()
                 logger.i(logTag, "${this.playBleep}")
                 if(NoteState.makingNote.value!!){
                     val randomName = (System.currentTimeMillis() / 1000).toString()
