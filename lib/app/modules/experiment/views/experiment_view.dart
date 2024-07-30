@@ -427,7 +427,7 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                                                         experimentController
                                                             .getTableModel(
                                                                 index);
-                                                    experimentController.openTable(tableModel, false);
+                                                    await experimentController.openTable(tableModel, false);
                                                     await platformService
                                                         .stopProtocolMode();
                                                   }

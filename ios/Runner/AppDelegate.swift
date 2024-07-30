@@ -118,6 +118,7 @@ import Network
                 voiceSystem?.startPipeline(currentLanguage: currentLanguage, luisAppID: luisAppID, audioCallback: tableMode!.audioPlayerDidFinishPlaying, synthesisCallback: tableMode!.synthesisCompletedEventHandler)
                 }
             voiceSystem?.voiceAssistantMode = "tableMode";
+            result(true)
             break;
         case "stopTableMode":
             print("Stop Table Mode called..")

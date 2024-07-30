@@ -80,7 +80,7 @@ class TableController extends GetxController {
   TableModelServerState tableServerState = TableModelServerState.unsent;
 
   @override
-  void onInit() {
+  void onInit() async {
     super.onInit();
     tabsTitle(selectedIndex);
 
@@ -124,8 +124,8 @@ class TableController extends GetxController {
           print('No filling cells specified, loading with all guidance cells');
         }
         // SET MODE
-        navigateTabs(3);
-        tableService.speakTTS("First row" + currentCellStatus().toString());
+       await navigateTabs(3);
+       tableService.speakTTS("First row" + currentCellStatus().toString());
       }
       currentCellStatus();
       update();
@@ -238,15 +238,14 @@ class TableController extends GetxController {
   }
 
   // Tabs navigation
-  void navigateTabs(int step) async {
+  Future<void> navigateTabs(int step) async {
     this.selectedIndex = selectedIndex + step;
     if (selectedIndex == 3) {
       var wakewordCancelled = await platformService.cancelWakeword();
       print("[Table Controller] Wakeword Cancelled: $wakewordCancelled");
-      platformService.startTableMode(settingsService.getLanguage(),
+      await platformService.startTableMode(settingsService.getLanguage(),
           "519cf9a1-6394-40ae-aa20-a3ab11009b2d");
     }
-
     tabsTitle(selectedIndex);
     update();
   }

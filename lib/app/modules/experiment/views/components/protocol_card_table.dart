@@ -43,9 +43,9 @@ class _ProtocolCardTableState extends State<ProtocolCardTable> {
                   SizedBox(height: 10,), SingleChildScrollView(
         scrollDirection: Axis.horizontal, // Horizontal scrolling
         child: GestureDetector(
-          onLongPress: () {
+          onLongPress: () async {
             if(widget.isActive == true){
-              controller.openTable(widget.tableModel!, true);
+              await controller.openTable(widget.tableModel!, true);
             } else{
               debugPrint("only open tables that are in the active protocol step");
             }
