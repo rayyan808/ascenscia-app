@@ -5,6 +5,7 @@ import 'package:ascenscia/app/data/models/protocol_model.dart';
 import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
 import 'package:ascenscia/app/modules/experiment/states/controller_state.dart';
 import 'package:ascenscia/app/modules/experiment/views/components/protocol_card.dart';
+import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/app/ui_constants.dart';
 import 'package:ascenscia/app/widgets/app_state_handler.dart';
 import 'package:flutter/material.dart';
@@ -231,16 +232,20 @@ class _ExperimentTabWithState extends State<ExperimentTab>
                                                           itemBuilder:
                                                               (context, index) {
                                                             return ProtocolCard(
-                                                                controller:
-                                                                    experimentController,
-                                                                isActive: index ==
-                                                                    widget
-                                                                        .selectedProtocolStep,
-                                                                protocolStep: widget
-                                                                        .protocol
-                                                                        .descriptions[
-                                                                    index],
-                                                                index: index);
+                                                              controller:
+                                                                  experimentController,
+                                                              isActive: index ==
+                                                                  widget
+                                                                      .selectedProtocolStep,
+                                                              protocolStep: widget
+                                                                      .protocol
+                                                                      .descriptions[
+                                                                  index],
+                                                              index: index,
+                                                              settingsService:
+                                                                  Get.find<
+                                                                      SettingsService>(),
+                                                            );
                                                           }),
                                                 ],
                                               )),

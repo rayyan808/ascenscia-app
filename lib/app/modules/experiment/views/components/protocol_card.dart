@@ -9,12 +9,13 @@ class ProtocolCard extends StatelessWidget {
   final String protocolStep;
   final bool isActive;
   final ExperimentController controller;
+  final SettingsService settingsService;
   ProtocolCard(
       {required this.index,
       required this.protocolStep,
       required this.isActive,
-      required this.controller});
-  SettingsService settingsService = Get.find<SettingsService>();
+      required this.controller,
+      required this.settingsService});
   @override
   Widget build(BuildContext context) {
     return GestureDetector(

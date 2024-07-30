@@ -20,7 +20,7 @@ extension TimelineTypeExtension on TIMELINE_EVENT_TYPE {
 class AppConstants {
   static const experimentControllerState = 'EXPERIMENT_CONTROLLER_STATE';
   static const homeControllerState = 'HOME_CONTROLLER_STATE';
-  static const improperExitState = 'IMPROPER_EXIT_STATE';
+  static const previousState = 'PREVIOUS_STATE';
   static const exoPlayerChannel =
       const MethodChannel('ascenscia.api/exoplayer');
   static const RETRY_LIMIT = 2;

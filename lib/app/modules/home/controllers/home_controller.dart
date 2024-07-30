@@ -37,8 +37,6 @@ class HomeController extends GetxController implements ManagedState {
   String buildNumber = "";
   String currentAPI = "";
 
-  bool improperExitState = false;
-
   bool deviceSupported = true;
   bool isAdapterReady = false;
   bool isHeadsetReady = false;
@@ -136,6 +134,9 @@ class HomeController extends GetxController implements ManagedState {
       }
     });
     /*===============================================*/
+
+    platformService.latchHomeController(this);
+    await platformService.lifecycle();
     super.onInit();
   }
 
@@ -200,8 +201,6 @@ class HomeController extends GetxController implements ManagedState {
 
   @override
   void onReady() async {
-    platformService.latchHomeController(this);
-    platformService.lifecycle();
     setupEnvironment();
     super.onReady();
   }
@@ -536,11 +535,11 @@ class HomeController extends GetxController implements ManagedState {
       loadingState = LoadingState.done;
       update();
 
-      Get.delete<ExperimentController>().whenComplete(() =>
-          Get.offAndToNamed(Routes.EXPERIMENT, arguments: {
-            'experimentModel': experimentModel,
-            'improperExit': false
-          }));
+      await Get.delete<ExperimentController>();
+      var experimentController =
+          Get.put<ExperimentController>(ExperimentController());
+      experimentController.initialize(this.state.experimentModel!, false);
+      Get.offAndToNamed(Routes.EXPERIMENT);
       return;
     } catch (e) {
       if (e is ELNProtocolException) {
@@ -623,18 +622,21 @@ class HomeController extends GetxController implements ManagedState {
   }
 
   @override
-  void loadState() {
+  Future<HomeControllerState> loadState() async {
     print("[Home Controller] Loading State..");
-    improperExitState = true;
     final box = GetStorage();
     var stateJSON = box.read(AppConstants.homeControllerState);
     this.state = HomeControllerState.fromJson(stateJSON);
-    print('[Home Controller] Manually Entering Experiment...');
-
-    Get.offAndToNamed(Routes.EXPERIMENT, arguments: {
-      "experimentModel": this.state.experimentModel!,
-      "improperExit": true
-    });
+    print('[Home Controller] Loading Protocols..');
+    // loadingState = LoadingState.waiting;
+    //  update();
+    List<ProtocolModel> protocols =
+        await notebookAPI.getProtocols(state.experimentModel!);
+    state.experimentModel!.addProtocols(protocols);
+    //loadingState = LoadingState.done;
+    //update();
+    print(this.state.experimentModel!.toJson());
+    return this.state;
   }
 
   @override

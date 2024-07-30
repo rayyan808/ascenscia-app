@@ -3,16 +3,17 @@ import 'dart:io';
 import 'package:ascenscia/app/app_constants.dart';
 import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
 import 'package:ascenscia/app/modules/home/controllers/home_controller.dart';
+import 'package:ascenscia/app/modules/home/states/controller_state.dart';
+import 'package:ascenscia/app/routes/app_pages.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'dart:io' as io;
 
-import 'package:get_storage/get_storage.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class PlatformService extends GetxService {
   static const platformChannel = const MethodChannel('ascenscia.api/platform');
-  final box = GetStorage();
   HomeController? homeController;
   ExperimentController? experimentController;
   void onReady() {
@@ -21,8 +22,9 @@ class PlatformService extends GetxService {
 
   @override
   void onInit() {
-    super.onInit();
+    print("[Platform Service] Assigning Method Call Handler..");
     platformChannel.setMethodCallHandler(platformMethodCallHandler);
+    super.onInit();
   }
 
   void latchHomeController(HomeController controller) {
@@ -35,42 +37,49 @@ class PlatformService extends GetxService {
 
   Future<dynamic> platformMethodCallHandler(MethodCall methodCall) async {
     switch (methodCall.method) {
-      case "OS_LIFECYCLE_STOP":
-        print("[Platform Service] OS Process STOPPED");
-        saveManagedStates();
+      case "OS_RESTORE_STATE":
+        print("[Platform Service] OS Process triggered RESTORE STATE");
+        await lifecycle();
+        return;
+      case "OS_SAVE_STATE":
+        print("[Platform Service] OS Process triggered SAVE STATE");
+        await saveManagedStates();
         break;
-      case "OS_LIFECYCLE_START":
-        print("[Platform Service] OS Process STARTED");
-        break;
-      case "OS_LIFECYCLE_DESTROYED":
-        print("[Platform Service] OS Process Destroyed");
-        saveManagedStates();
-        break;
-      case "OS_LIFECYCLE_CREATED":
-        print("[Platform Service] OS Process CREATED");
-        lifecycle(); //Realistically, this endpoint is never called because the Service is created much later
     }
   }
 
-  void lifecycle() {
-    var improperExitState = getExitState();
+  Future<void> lifecycle() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    var previousState = prefs.getBool(AppConstants.previousState);
+    print("Got previous state: $previousState");
+    previousState ??= false;
     print(
-        "[Platform Service] App Process Created [Previous Exit State: $improperExitState]");
-    if (improperExitState) {
-      Get.put<ExperimentController>(ExperimentController()).loadState();
-      homeController?.loadState();
-      box.write(AppConstants.improperExitState, false);
+        "[Platform Service] App Process Created [Previous State: $previousState]");
+    if (previousState) {
+      HomeControllerState homeState = await homeController!.loadState();
+      ExperimentController experimentController =
+          Get.put<ExperimentController>(ExperimentController());
+      latchExperimentController(experimentController);
+      await experimentController.initialize(homeState.experimentModel!, true);
+
+      print('[Platform Service] Manually Entering Experiment...');
+      Get.offAndToNamed(Routes.EXPERIMENT);
     }
   }
 
-  void saveManagedStates() {
-    box.write(AppConstants.improperExitState, true);
+  Future<void> removePreviousState() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(AppConstants.previousState, false);
+  }
+
+  Future<void> saveManagedStates() async {
+    print("[Platform Service] Storing States for Improper Exit..");
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+
     homeController?.saveState();
     experimentController?.saveState();
-  }
-
-  bool getExitState() {
-    return box.read(AppConstants.improperExitState) ?? false;
+    await prefs.setBool(AppConstants.previousState, true);
+    print("[Platform Service] Written to Disk..");
   }
 
   Future<bool> startService() async {

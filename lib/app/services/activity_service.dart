@@ -66,14 +66,14 @@ class ActivityService extends GetxService {
 
   @override
   void onReady() {
-    debugPrint("Activity Service Spooling..");
-    ActivityService.activityChannel
-        .setMethodCallHandler(activityMethodCallHandler);
     super.onReady();
   }
 
   @override
   void onInit() {
+    debugPrint("Activity Service Spooling..");
+    ActivityService.activityChannel
+        .setMethodCallHandler(activityMethodCallHandler);
     super.onInit();
   }
 

@@ -73,6 +73,7 @@ class ElementaLoginController extends GetxController {
           loadingState = false;
           update();
         } else {
+          await platformService.removePreviousState();
           throw "Expired Token";
         }
       } catch (e) {

@@ -94,7 +94,7 @@ void main() async {
     Get.put<SettingsService>(SettingsService(), permanent: true);
     Get.put<ElementaService>(ElementaService(), permanent: true);
     Get.lazyPut(() => NetworkService());
-    Get.put<PlatformService>(PlatformService(), permanent: true);
+    Get.put<PlatformService>(PlatformService());
     Get.put<FlutterUIService>(FlutterUIService(), permanent: true);
     Get.put<ActivityService>(ActivityService(), permanent: true);
     Get.put<ProtocolAPIService>(ProtocolAPIService());

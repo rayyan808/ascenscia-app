@@ -76,20 +76,25 @@ class ExperimentController extends GetxController implements ManagedState {
 
   @override
   void onReady() async {
+    super.onReady();
+  }
+
+  Future<void> initialize(
+      ExperimentModel experimentModel, bool? previousState) async {
+    this.experimentModel = experimentModel;
     listenForInternet();
     listenForNotes();
-    var improperExit = Get.arguments['improperExit'];
-    print("[Experiment Controller] Improper Exit: $improperExit");
-    if (improperExit) {
+    print("[Experiment Controller] Previous State Existed: $previousState");
+    if (previousState != null && previousState) {
       loadState();
     }
-    experimentModel = Get.arguments['experimentModel'] as ExperimentModel;
-
     if (experimentModel.protocols.isEmpty) {
       state.loadingState = LoadingState.empty;
       update();
+      print("RETURNING COS EMPTY");
       return;
     }
+    print("WE GOT HERE");
     state.protocolModel = experimentModel.protocols[state.protocolIndex];
     state.loadingState = LoadingState.waiting;
     update();
@@ -162,7 +167,7 @@ class ExperimentController extends GetxController implements ManagedState {
     }
     state.loadingState = LoadingState.done;
     update();
-    super.onReady();
+    await platformService.saveManagedStates();
   }
 
   @override
@@ -494,6 +499,7 @@ class ExperimentController extends GetxController implements ManagedState {
       //@TODO:
     } else {
       //Exit
+      platformService.removePreviousState();
       platformService.stopProtocolMode();
       releaseExperimentResources();
       Get.offAndToNamed(Routes.HOME);
@@ -729,7 +735,12 @@ class ExperimentController extends GetxController implements ManagedState {
     print("[Experiment Controller] Loading State..");
     final box = GetStorage();
     var stateJSON = box.read(AppConstants.experimentControllerState);
-    this.state = ExperimentControllerState.fromJson(stateJSON);
+    try {
+      this.state = ExperimentControllerState.fromJson(stateJSON);
+    } catch (e) {
+      notificationService.notifyClient("Failed to load state");
+      willExitExperiment();
+    }
   }
 
   @override

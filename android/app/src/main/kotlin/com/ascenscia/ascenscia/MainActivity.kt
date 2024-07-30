@@ -7,15 +7,18 @@ import android.content.*
 import android.net.Uri
 import android.os.Bundle
 import android.os.IBinder
+import android.os.PersistableBundle
 import android.provider.Settings
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
+import io.flutter.embedding.engine.FlutterEngineCache
 import io.flutter.plugin.common.MethodChannel
 import pub.devrel.easypermissions.EasyPermissions
 
 class MainActivity: FlutterActivity() {
 
     /*============== SERVICE MANAGEMENT ======*/
+    private var flutterEngineID: String? = null
     var voiceService : VoiceService? = null
     var voiceServiceBound : Boolean = false
     var voiceAssisantActivated : Boolean = false
@@ -73,6 +76,8 @@ class MainActivity: FlutterActivity() {
                 logger.i(logTag, "ACCESSABILITY SERVICE IS NOT NULL YAY")
                 voiceServiceBound = true
                 serviceSetupResult.success(true)
+                logger.i(logTag, "[Main Activity] Setting up Voice Service Method Call Handlers..")
+                voiceService!!.setupMethodCallHandlers()
             } else {
                 logger.i(logTag, "ACCESSABILITY SERVICE WAS NULL!")
                 voiceServiceBound = false //Zombie instance was still running and we couldn't latch
@@ -101,27 +106,42 @@ class MainActivity: FlutterActivity() {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         EasyPermissions.onRequestPermissionsResult(requestCode,permissions,grantResults)
     }
+    private fun initializeFlutterMethodChannels(){
+        logger.i(logTag, "Initializing Flutter Method Channels...")
+        activityChannel =
+            MethodChannel(flutterEngine!!.dartExecutor.binaryMessenger, ACTIVITY_CHANNEL)
+        uiChannel =
+            MethodChannel(flutterEngine!!.dartExecutor.binaryMessenger, UI_CHANNEL)
+        protocolChannel =
+            MethodChannel(flutterEngine!!.dartExecutor.binaryMessenger, PROTOCOL_CHANNEL)
+        tableChannel =
+            MethodChannel(flutterEngine!!.dartExecutor.binaryMessenger, TABLE_CHANNEL)
+        platformChannel =
+            MethodChannel(flutterEngine!!.dartExecutor.binaryMessenger, PLATFORM_CHANNEL)
+        bluetoothChannel =
+            MethodChannel(flutterEngine!!.dartExecutor.binaryMessenger, BLUETOOTH_CHANNEL)
+        exoPlayerChannel =
+            MethodChannel(flutterEngine!!.dartExecutor.binaryMessenger, EXOPLAYER_CHANNEL)
+
+        mainChannel = MethodChannel(flutterEngine!!.dartExecutor.binaryMessenger, MAIN_CHANNEL)
+        startObservers()
+        if(voiceService != null) {
+            logger.i(logTag, "[initializeFlutterMethodChannels] Voice Service was not null");
+        } else {
+            startService()
+        }
+    }
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
-        /*================= INITIALIZATION ===============*/
-        activityChannel =
-            MethodChannel(flutterEngine.dartExecutor.binaryMessenger, ACTIVITY_CHANNEL)
-        uiChannel =
-            MethodChannel(flutterEngine.dartExecutor.binaryMessenger, UI_CHANNEL)
-        protocolChannel =
-            MethodChannel(flutterEngine.dartExecutor.binaryMessenger, PROTOCOL_CHANNEL)
-        tableChannel =
-            MethodChannel(flutterEngine.dartExecutor.binaryMessenger, TABLE_CHANNEL)
-        platformChannel =
-            MethodChannel(flutterEngine.dartExecutor.binaryMessenger, PLATFORM_CHANNEL)
-        bluetoothChannel =
-            MethodChannel(flutterEngine.dartExecutor.binaryMessenger, BLUETOOTH_CHANNEL)
-        exoPlayerChannel =
-            MethodChannel(flutterEngine.dartExecutor.binaryMessenger, EXOPLAYER_CHANNEL)
-
-        mainChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, MAIN_CHANNEL)
+        //Store the flutterEngineID
+        flutterEngineID = flutterEngine.dartExecutor.isolateServiceId
+        //Store this Flutter Engine to the FlutterEngineCache with associated ID
+        if(flutterEngineID != null){
+            logger.i(logTag, "[configureFlutterEngine] Storing flutterEngineID..")
+            FlutterEngineCache.getInstance().put(flutterEngineID!!, flutterEngine)
+        }
+        initializeFlutterMethodChannels()
         logger.i(logTag, "Flutter Engine Configured")
-        startObservers()
     }
     private fun notifyPermissionCheck(res: Boolean){
         if (res) {
@@ -176,12 +196,13 @@ class MainActivity: FlutterActivity() {
         super.onStart()
     }
     override fun onStop() {
-        platformChannel.invokeMethod("OS_LIFECYCLE_STOP", null)
+        com.ascenscia.ascenscia.runOnUiThread {
+            platformChannel.invokeMethod("OS_LIFECYCLE_STOP", null)
+        }
         super.onStop()
     }
     override fun onDestroy() {
         logger.i(logTag, "[MAIN ACTIVITY] onDestroy() called")
-        platformChannel.invokeMethod("OS_LIFECYCLE_DESTROYED", null)
         unregisterReceiver(bluetoothManager)
         bluetoothManager.onStop()
         if(voiceServiceBound) {
@@ -194,14 +215,47 @@ class MainActivity: FlutterActivity() {
         super.onDestroy()
     }
 
+    override fun onRestoreInstanceState(
+        savedInstanceState: Bundle?,
+        persistentState: PersistableBundle?
+    ) {
+        //Call a function on VoiceService which will restore our methodChannels??
+        //And assign the handlers
 
+        logger.i(logTag, "[MAIN ACTIVITY] OnRestoreInstanceState called!")
+        com.ascenscia.ascenscia.runOnUiThread {
+            platformChannel.invokeMethod("OS_RESTORE_STATE", null)
+        }
+        flutterEngineID = savedInstanceState?.getString("flutter_engine_id")
+        if(flutterEngineID != null){
+            logger.i(logTag, "[onRestoreInstance] Using flutterEngineID to restore from Engine Cache..")
+            val flutterEngine = FlutterEngineCache.getInstance().get(flutterEngineID!!)
+            configureFlutterEngine(flutterEngine!!)
+        }
+        super.onRestoreInstanceState(savedInstanceState, persistentState)
+    }
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        //Call a function on VoiceService which will store our methodChannels??
+        logger.i(logTag, "[MAIN ACTIVITY] onSaveInstanceState called!")
+        logger.i(logTag, "[onSaveInstanceState] Storing Flutter Engine ID...")
+        outState.putString("flutter_engine_id", flutterEngineID)
+        com.ascenscia.ascenscia.runOnUiThread {
+            platformChannel.invokeMethod("OS_SAVE_STATE", null)
+        }
+
+    }
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         logger.i(logTag, "[MAIN ACTIVITY] onCreate() called")
+        if (savedInstanceState != null) {
+            logger.i(logTag, "[onCreate] Previous Bundle found, restoring Flutter Engine ID..")
+            flutterEngineID = savedInstanceState.getString("flutter_engine_id")
+        }
+
         platformChannel.invokeMethod("OS_LIFECYCLE_CREATED", null)
 
         NoteState.makingNote.postValue(false)
-        logger.i(logTag, "Creating and Instantiating Bluetooth Manager..")
     }
     private fun navigateToAccessability(){
         runOnUiThread {
@@ -214,6 +268,7 @@ class MainActivity: FlutterActivity() {
             // Note: this method is invoked on the main thread.
                 call, result ->
             if(call.method == "startService"){
+                logger.i(logTag, "[Platform Native] Starting Voice Service..")
                 try {
                     serviceSetupResult = result;
                     voiceAssisantActivated = true

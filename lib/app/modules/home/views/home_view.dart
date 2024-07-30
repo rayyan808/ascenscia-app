@@ -38,12 +38,12 @@ class _HomeViewWithState extends State<HomeView> {
           child: Scaffold(
             resizeToAvoidBottomInset: false,
             appBar: MainAppBAar(
-              title: homeController.settingsService.getAPI() == "LabOperator"
+              title: settingsService.getAPI() == "LabOperator"
                   ? Text(
                       "Active workflow runs",
                       style: Theme.of(context).textTheme.displayLarge,
                     )
-                  : homeController.settingsService.getAPI() == "SciNote"
+                  : settingsService.getAPI() == "SciNote"
                       ? Text(
                           "My tasks",
                           style: Theme.of(context).textTheme.displayLarge,

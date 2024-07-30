@@ -514,6 +514,11 @@ class VoiceService : Service(), Player.Listener {
             }
         }
     }
+    fun setupMethodCallHandlers(){
+        protocolChannel.setMethodCallHandler(protocolChannelHandler())
+        tableChannel.setMethodCallHandler(tableChannelHandler())
+        activityChannel.setMethodCallHandler(voiceChannelHandler())
+    }
     override fun onCreate() {
         super.onCreate()
         firebaseAnalytics = Firebase.analytics
@@ -548,13 +553,8 @@ class VoiceService : Service(), Player.Listener {
             verifymicrophoneStream?()
             noteManager!!.onCreate(this.applicationContext, microphoneStream!!)
         }*/
-        protocolChannel.setMethodCallHandler(protocolChannelHandler())
-        tableChannel.setMethodCallHandler(tableChannelHandler())
-        activityChannel.setMethodCallHandler(voiceChannelHandler())
+        setupMethodCallHandlers()
 
-        /*============================== EXOPLAYER  API ==========================*/
-
-        startObservers()
         logger.i(logTag, "SERVICE CREATED")
     }
     fun toggleUIAttachement(bool : Boolean){
@@ -653,6 +653,7 @@ class VoiceService : Service(), Player.Listener {
         speechSynthesisConfig?.setProperty(PropertyId.Speech_LogFilename, logFile.absolutePath)
         wakewordModel = KeywordRecognitionModel.fromFile(copyAssetToCacheAndGetFilePath("ascenscia.table")!!.path)
         speechRecognitionConfig!!.enableAudioLogging()
+        startObservers()
         verifyMicrophoneStream()
     }
     fun stopPipeline(): Boolean {
