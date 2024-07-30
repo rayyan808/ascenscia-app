@@ -372,34 +372,41 @@ class SciNote implements NotebookInterface {
   @override
   Future<List<TableModel>> getTables(ExperimentModel experimentModel) async {
     List<TableModel> tableList = [];
-    // try {
-    //   // TOP LEVEL, ASCENSCIA PROTOCOL (FOR SCINOTE CALLED STEPS)
-    //   var requestUrl = buildProtocolQuery(
-    //       true, true, false, false, false, experimentModel, protocolID);
-    //   var protocols =
-    //       await apiService.get(requestUrl, headers: {'Api-key': token});
-    //   for (var p in protocols.data['data']) {
-    //     if (p['relationships']['tables']['data'].toString() != "[]") {
-    //       // IT HAS A TABLE
-    //       var stepID = p['id'];
-    //       requestUrl = buildTablesQuery(true, true, experimentModel, stepID);
-    //       var tables =
-    //           await apiService.get(requestUrl, headers: {'Api-key': token});
-    //       for (var table in tables.data['data']) {
-    //         List<List> tableData = [];
-    //         var tableJson = json.decode(table['attributes']['contents']);
-    //         tableJson['data'].forEach((row) => {tableData.add(row.toList())});
-    //         var finalTable = TableModel(
-    //             name: table['attributes']['name'],
-    //             isReadOnly: false,
-    //             cellData: tableData, matrix: [], numberOfColumns: null);
-    //         tableList.add(finalTable);
-    //       }
-    //     }
-    //   }
-    // } catch (e) {
-    //   throw ELNTableLoadingException(e.toString());
-    // }
+    try {
+      // TOP LEVEL, ASCENSCIA PROTOCOL (FOR SCINOTE CALLED STEPS)
+      var requestUrl = buildProtocolQuery(
+          true, true, false, false, false, experimentModel, protocolID);
+      var protocols =
+          await apiService.get(requestUrl, headers: {'Api-key': token});
+
+      for (var p in protocols.data['data']) {
+        if (p['relationships']['tables']['data'].toString() != "[]") {
+          // IT HAS A TABLE
+          var stepID = p['id'];
+          requestUrl = buildTablesQuery(true, true, experimentModel, stepID);
+          var tables =
+              await apiService.get(requestUrl, headers: {'Api-key': token});
+
+          for (var table in tables.data['data']) {
+            List<List> tableData = [];
+            var tableJson = json.decode(table['attributes']['contents']);
+            tableJson['data'].forEach((row) => {tableData.add(row.toList())});
+
+            var finalTable = TableModel(
+                numberOfRows: tableData.length,
+                numberOfColumns: tableData.first.length,
+                matrix: tableData,
+                name: table['attributes']['name'],
+                isReadOnly: false,
+                serverState: TableModelServerState.unsent);
+                
+            tableList.add(finalTable);
+          }
+        }
+      }
+    } catch (e) {
+      throw ELNTableLoadingException(e.toString());
+    }
     return tableList;
   }
 
