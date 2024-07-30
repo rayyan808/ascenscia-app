@@ -54,17 +54,17 @@ class NotesTab extends StatelessWidget {
       return Column(
         children: [
           Expanded(
-            child: Container(
+            child: Padding(
               padding: EdgeInsets.all(20),
               child: buildChild(),
             ),
           ),
           SizedBox(height: 10),
           Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-            _getMultiSelectButtons(),
-            SizedBox(
-              width: 10,
-            ),
+              _getMultiSelectButtons(),
+              SizedBox(
+                width: 10,
+              ),
             //_getSendToElnButton(),
             // SizedBox(width: 10),
           ]),
@@ -78,21 +78,15 @@ class NotesTab extends StatelessWidget {
 
   Widget buildChild() {
     if (notes.length > 0)
-      return Column(
-        children: [
-          Expanded(
-              child: Container(
-            padding: EdgeInsets.all(5),
-            child: ListView.builder(
-                itemCount: notes.length,
-                itemBuilder: (context, index) {
-                  return NoteCard(
-                    note: notes[index],
-                    onTap: onTap,
-                  );
-                }),
-          ))
-        ],
+      return ListView.builder(
+        shrinkWrap: true,
+        itemCount: notes.length,
+        itemBuilder: (context, index) {
+          return NoteCard(
+            note: notes[index],
+            onTap: onTap,
+          );
+        },
       );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.center,
