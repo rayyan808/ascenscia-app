@@ -45,8 +45,7 @@ class _ProtocolCardTableState extends State<ProtocolCardTable> {
         child: GestureDetector(
           onLongPress: () {
             if(widget.isActive == true){
-              Get.toNamed(Routes.TABLE,
-                arguments: [widget.tableModel, true]);
+              controller.openTable(widget.tableModel!, true);
             } else{
               debugPrint("only open tables that are in the active protocol step");
             }

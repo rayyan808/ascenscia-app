@@ -427,12 +427,7 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                                                         experimentController
                                                             .getTableModel(
                                                                 index);
-                                                    Get.toNamed(Routes.TABLE,
-                                                        arguments: [
-                                                          tableModel,
-                                                          false
-                                                        ]);
-
+                                                    experimentController.openTable(tableModel, false);
                                                     await platformService
                                                         .stopProtocolMode();
                                                   }

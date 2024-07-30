@@ -265,7 +265,7 @@ class ProtocolAPIService extends GetxService {
   void _perfomConfirmYesNo(String customEntity){
       if(customEntity == "Yes"){
           if(experimentController.lastIntent == "openTable"){
-          experimentController.openTable(experimentController.protocolModel.descriptions[experimentController.selectedStep].tableData);
+          experimentController.openTable(experimentController.protocolModel.descriptions[experimentController.selectedStep].tableData, true);
         }
       } else{
        speakTTS("Allright, staying here");
