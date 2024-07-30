@@ -230,6 +230,7 @@ class MainActivity: FlutterActivity() {
                     voiceService!!::handleIntentSpeechRecognized_TableMode
                 )
                 voiceService!!.voiceAssistantMode = "tableMode"
+                result.success(true)
             } else if(call.method == "stopTableMode"){
                 result.success(voiceService!!.stopPipeline())
             } else if(call.method == "startProtocolMode") {
