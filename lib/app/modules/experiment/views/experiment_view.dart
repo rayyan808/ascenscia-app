@@ -982,7 +982,11 @@ class _ExperimentViewWithState extends State<ExperimentView> {
               children: [
                 GestureDetector(
                   onLongPress: () {
-                    controller.setTimerExpansion(index);
+                    print(controller.speechActive);
+                    print(controller.spinnerState);
+                    if(!controller.speechActive && !controller.spinnerState){
+                      controller.setTimerExpansion(index);
+                    }
                   },
                   child: AnimatedContainer(
                     duration: Duration(milliseconds: 200),
@@ -996,8 +1000,8 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                     child: Row(children: [
                       _isExpanded
                           ? GestureDetector(
-                              onTap: () => {
-                                    controller.cancelTimer(index),
+                              onTap: () => {                            
+                                  controller.cancelTimer(index),
                                   },
                               child: Icon(
                                 Icons.cancel,
