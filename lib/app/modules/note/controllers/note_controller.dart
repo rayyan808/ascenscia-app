@@ -225,7 +225,6 @@ class NoteController extends GetxController {
       experimentController.saveableQueryExecuted(true);
     }
     note.description = newNoteDescrption;
-    update();
     Get.back();
   }
 
