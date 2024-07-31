@@ -210,14 +210,14 @@ class ProtocolAPIService extends GetxService {
           speakTTS(await _performMakeANote());
           break;
         case "makeAStepNote":
-          speakTTS(await _performMakeAStepNote());
+            speakTTS(await _performMakeAStepNote());
           break;
         case "setTimer":
           methodChannel.invokeMethod(
               "setTimer", {"number": number, "secondNumber": secondNumber});
           break;
         case "setTimerSeconds":
-          methodChannel.invokeMethod("setTimer", number);
+          methodChannel.invokeMethod("setTimerSeconds", number);
           break;
         case "timerUpdate":
           methodChannel.invokeMethod("timerUpdate");
