@@ -241,11 +241,13 @@ class ProtocolAPIService extends GetxService {
   }
 
   void _performSwitchProtocol(int index) async {
+    index = index - 1; // FOR ZERO INDEXING
     print(experimentController.protocolNamesList.length);
     if (experimentController.protocolNamesList.length <= 1) {
       speakTTS(AppConstants
           .there_are_no_other_protocols[settingsService.getTTSLanguage()]!
           .toString());
+        return;
     }
     if (index > -1 && index <= experimentController.protocolNamesList.length) {
       speakTTS("Switching to ${experimentController.protocolNamesList[index]}");
