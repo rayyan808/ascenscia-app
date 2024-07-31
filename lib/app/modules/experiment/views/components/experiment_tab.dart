@@ -307,8 +307,8 @@ class _ExperimentTabWithState extends State<ExperimentTab>
                                                                             fontSize:
                                                                                 20),
                                                                   ),
-                                                                  widget.protocol.descriptions[widget.selectedProtocolStep].tableData !=
-                                                                          []
+                                                                  widget.protocol.descriptions[widget.selectedProtocolStep].tableData.numberOfColumns !=
+                                                                          0
                                                                       ? table(widget
                                                                           .protocol
                                                                           .descriptions[
@@ -350,7 +350,6 @@ class _ExperimentTabWithState extends State<ExperimentTab>
   }
 
   Widget table(TableModel tableModel) { 
-    print("REBUILD");
     List<String> headers = List<String>.from(tableModel.matrix[0]);
     List<List<String>> rows = tableModel.matrix
         .sublist(1)
