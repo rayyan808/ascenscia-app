@@ -223,7 +223,7 @@ class ProtocolAPIService extends GetxService {
           methodChannel.invokeMethod("timerUpdate");
           break;
         case "stopTimer":
-          methodChannel.invokeMethod("stopTimer");
+          methodChannel.invokeMethod("stopTimer" , {"number": number });
           break;
         case "None":
           methodChannel.invokeMethod("None");
