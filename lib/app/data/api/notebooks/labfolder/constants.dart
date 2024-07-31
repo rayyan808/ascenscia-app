@@ -10,4 +10,7 @@ class LabFolderAPI {
   static final String newEntry = "entries";
   static final String notes = "elements/text";
   static String noteImage = "elements/file?entry_id=%s&file_name=%s";
+  static final String entries = "entries?offset=%s";
+  static final String entry = "entries/%s";
+  static final String entriesSearch = "entries?title=%s";
 }
