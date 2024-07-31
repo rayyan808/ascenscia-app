@@ -31,13 +31,6 @@ extension VoiceSystem {
             DispatchQueue.main.async {
                 self.voiceChannel.invokeMethod("makeNoteWithAudioPath", arguments: ["audioFile":audioPath.absoluteString]);
             }
-           /* //Notify Flutter of the new URL
-            DispatchQueue.main.async {
-                activityChannel?.invokeMethod("getNoteAudioPath", arguments: audioPath.absoluteString);
-                self.process += 1;
-                self.checkProcess();
-            }
-            getTextFromWav(audioPath: audioPath);*/
         }
     }
     

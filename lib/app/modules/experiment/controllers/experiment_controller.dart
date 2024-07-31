@@ -522,8 +522,8 @@ class ExperimentController extends GetxController {
             else
               {protocolModel = procs, selectedStep = selectedStep},
             update(),
-            platformService.startProtocolMode(settingsService.getLanguage(),
-                settingsService.getLuisAppID()),
+            platformService.startProtocolMode(
+                settingsService.getLanguage(), settingsService.getLuisAppID()),
             voiceModeActive = true,
           });
     } on PlatformException catch (err) {
@@ -664,8 +664,8 @@ class ExperimentController extends GetxController {
     if (turnOn == true) {
       if (!voiceModeActive) {
         debugPrint("Starting Voice Assistant..");
-        platformService.startProtocolMode(settingsService.getLanguage(),
-            settingsService.getLuisAppID());
+        platformService.startProtocolMode(
+            settingsService.getLanguage(), settingsService.getLuisAppID());
         notificationService.notifyClientSuccess("Voice mode turned on!");
         voiceModeActive = true;
       }
@@ -678,17 +678,6 @@ class ExperimentController extends GetxController {
         voiceModeActive = false;
       }
     }
-  }
-
-  /* Append the current note into list of notes iOS ONLY */
-  Future<String> addNote() async {
-    currentNote.isStepNote = wasStepNote;
-    //currentNote.stepNumber = androidState.selectedStep;
-    notesService.addNote(currentNote);
-    //networkService.uploadFile(currentNote.audioFile, currentNote.description);
-    update();
-    resetNote();
-    return ("Your note was added.");
   }
 
   void cancelTimer(int index) {
@@ -750,11 +739,6 @@ class ExperimentController extends GetxController {
         break;
       default:
     }
-  }
-
-  resetNote() {
-    currentNote = new NoteModel(audioFile: "initial", description: "initial");
-    wasStepNote = false;
   }
 
   Future<void> saveExperiment() async {
