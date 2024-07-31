@@ -276,6 +276,26 @@ class VoiceSystem {
                 }
             });
             try! intentRecognizer?.stopContinuousRecognition()
+            try stopNoteRecognizer?.stopRecognitionAsync({(bool: Bool,err: Error?) -> Void in
+                if(!bool){
+                    print("Error during release of StopNote Recognizer: " + err!.localizedDescription);
+                } else {
+                    self.listeningForWakeword = false;
+                    self.healthyCancel = true;
+                    print("Stopped listening to StopNote Recognizer.");
+                }
+            })
+            try stopTTSRecognizer?.stopRecognitionAsync({(bool: Bool,err: Error?) -> Void in
+                if(!bool){
+                    print("Error during release of TTS Recognizer: " + err!.localizedDescription);
+                } else {
+                    self.listeningForWakeword = false;
+                    self.healthyCancel = true;
+                    print("Stopped listening to TTS Recognizer.");
+                }
+            })
+            try speechRecognizer?.stopContinuousRecognition()
+            try noteRecognizer?.stopContinuousRecognition()
             listeningForIntent = false
             try! synthesizer?.stopSpeaking();
         } catch let error {
