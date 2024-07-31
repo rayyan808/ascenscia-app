@@ -523,7 +523,7 @@ class ExperimentController extends GetxController {
               {protocolModel = procs, selectedStep = selectedStep},
             update(),
             platformService.startProtocolMode(settingsService.getLanguage(),
-                "e76c5d71-abeb-4968-ac13-f92471a2a127"),
+                settingsService.getLuisAppID()),
             voiceModeActive = true,
           });
     } on PlatformException catch (err) {
@@ -665,7 +665,7 @@ class ExperimentController extends GetxController {
       if (!voiceModeActive) {
         debugPrint("Starting Voice Assistant..");
         platformService.startProtocolMode(settingsService.getLanguage(),
-            "e76c5d71-abeb-4968-ac13-f92471a2a127");
+            settingsService.getLuisAppID());
         notificationService.notifyClientSuccess("Voice mode turned on!");
         voiceModeActive = true;
       }

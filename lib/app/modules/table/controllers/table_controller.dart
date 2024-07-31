@@ -203,7 +203,7 @@ class TableController extends GetxController {
     spinnerState = false;
     await platformService.stopTableMode();
     platformService.startProtocolMode(settingsService.getLanguage(),
-                "e76c5d71-abeb-4968-ac13-f92471a2a127");
+                settingsService.getLuisAppID());
     Get.back();
   }
 
