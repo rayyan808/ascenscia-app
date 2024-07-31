@@ -217,28 +217,6 @@ class VoiceSystem {
         voiceActivityDetector = nil
     }
     
-    /* Callback function from WAV Azure ASR
-     * Notifies all observers of Note Transcript Completion.
-    private func handleNoteASRResult(result: SPXSpeechRecognitionResult) -> Void {
-        if result.reason == SPXResultReason.canceled
-        {
-            let cancellationDetails = try! SPXCancellationDetails.init(fromCanceledRecognitionResult: result);
-            print("Note ASR cancelled, details: \(cancellationDetails.errorDetails!) ");
-            return;
-        }
-        if let x = result.text{
-            print("[AppDelegate (Thread: " + Thread.current.description + "] Note Transcription recieved: " + x);
-            
-            DispatchQueue.main.async {
-                self.voiceChannel.invokeMethod("getNoteText", arguments: x);
-                self.noteTakingProcess+=1;
-                self.checkProcess();
-            }
-        } else {
-            flutterUIChannel.notifyClient(toast: "Error during transcription.");
-            print("Error during Note Transcription: Recieved nil text from Azure ASR Services.");
-        }
-    }*/
     /*============== WAKEWORD MANAGEMENT ============ */
     private func wakewordActivated(wakewordResult: SPXKeywordRecognitionResult) -> Void {
         
@@ -298,6 +276,26 @@ class VoiceSystem {
                 }
             });
             try! intentRecognizer?.stopContinuousRecognition()
+            try stopNoteRecognizer?.stopRecognitionAsync({(bool: Bool,err: Error?) -> Void in
+                if(!bool){
+                    print("Error during release of StopNote Recognizer: " + err!.localizedDescription);
+                } else {
+                    self.listeningForWakeword = false;
+                    self.healthyCancel = true;
+                    print("Stopped listening to StopNote Recognizer.");
+                }
+            })
+            try stopTTSRecognizer?.stopRecognitionAsync({(bool: Bool,err: Error?) -> Void in
+                if(!bool){
+                    print("Error during release of TTS Recognizer: " + err!.localizedDescription);
+                } else {
+                    self.listeningForWakeword = false;
+                    self.healthyCancel = true;
+                    print("Stopped listening to TTS Recognizer.");
+                }
+            })
+            try speechRecognizer?.stopContinuousRecognition()
+            try noteRecognizer?.stopContinuousRecognition()
             listeningForIntent = false
             try! synthesizer?.stopSpeaking();
         } catch let error {
@@ -354,8 +352,8 @@ class VoiceSystem {
            
    }
     
-    func makeANote(speechText: String, speaker: String, language: String){
-        print("[INTENT] Make a Note");
+    func prepareNoteTaking(speaker: String, language: String){
+        print("[Voice System] Preparing Make a Note");
         allocateVAD()
         flutterUIChannel.updateStopNoteButton(value: true)
         makingNote = true

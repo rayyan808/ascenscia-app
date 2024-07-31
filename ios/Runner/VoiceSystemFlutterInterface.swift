@@ -127,19 +127,4 @@ extension VoiceSystem {
         }
         
     }
-    
-    /* Check if both assets have been sent to flutter, and call finalization "FinishNote" */
-    func checkProcess() -> Void {
-        if(noteTakingProcess == 2){
-            noteTakingProcess = 0;
-            
-            self.speakText(inputText: "Your note was added.", speaker: noteProcessSpeaker, currentLanguage: noteProcessLanguage);
-            print("Sending Transcript + Audio to Flutter...")
-            DispatchQueue.main.async {
-                self.voiceChannel.invokeMethod("finishNote", arguments: nil, result: {(result) -> () in
-                    print("Note has been sent to UI")
-                });
-            }
-        }
-    }
 }

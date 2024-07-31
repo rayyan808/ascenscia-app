@@ -43,7 +43,7 @@ class NoteController extends GetxController {
   LoadingState loadingState = LoadingState.waiting;
   @override
   void onReady() {
-    AppConstants.exoPlayerChannel.setMethodCallHandler(exoPlayerCallback);
+    AppConstants.audioChannel.setMethodCallHandler(audioPlayerCallback);
     //@TODO: Add callback for error management
     update();
   }
@@ -65,11 +65,10 @@ class NoteController extends GetxController {
         .substring(note.audioFile.lastIndexOf(Platform.pathSeparator));
     var absolutePath = _documentsPath! + Platform.pathSeparator + filename;
     if (Platform.isAndroid) {
-      noteDuration = await AppConstants.exoPlayerChannel.invokeMethod(
-          "loadAudio",
+      noteDuration = await AppConstants.audioChannel.invokeMethod("loadAudio",
           absolutePath); //@TODO: LIRRY loadAudio needs to be called when the note dialog loads, loadAudio returns noteduration
     } else {
-      noteDuration = await AppConstants.exoPlayerChannel
+      noteDuration = await AppConstants.audioChannel
           .invokeMethod("loadAudio", absolutePath.substring(1));
     }
     super.onInit();
@@ -93,7 +92,7 @@ class NoteController extends GetxController {
     if (!note.isImage) {
       debugPrint("PLAYING NOTE @ ${note.audioFile}");
       notePlayState = NoteState.playing;
-      AppConstants.exoPlayerChannel.invokeMethod("playAudio");
+      AppConstants.audioChannel.invokeMethod("playAudio");
       update();
       return true;
     }
@@ -105,7 +104,7 @@ class NoteController extends GetxController {
       notePlayState = NoteState.paused;
       percentageProgress = 0.0;
       update();
-      AppConstants.exoPlayerChannel.invokeMethod("stopAudio");
+      AppConstants.audioChannel.invokeMethod("stopAudio");
     }
   }
 
@@ -113,7 +112,7 @@ class NoteController extends GetxController {
     if (!note.isImage) {
       notePlayState = NoteState.paused;
       update();
-      AppConstants.exoPlayerChannel.invokeMethod("pauseAudio");
+      AppConstants.audioChannel.invokeMethod("pauseAudio");
     }
   }
 
@@ -182,26 +181,25 @@ class NoteController extends GetxController {
     update();
     var data = {
       "model": "gpt-4-turbo",
-  "messages": [
-    {
-      "role": "system",
-      "content": "You will now act as a protocol generator for lab research. I will give you some raw text, and you will split it up in steps to make a step-by-step protocol. When you split up the protocol steps, do NOT make incubation of something a seperate step. The text is: ${note.description}. Do not hallucinate extra steps. Keep the steps to a minimum. Give the steps numbers and the word step. Start the response with 'Protocol from Ascenscia Note:'"
-    },
-    {
-      "role": "user",
-      "content": "${note.description}"
-    }
-  ],
-  "temperature": 0.5,
-  "max_tokens": 1000,
-  "top_p": 1,
-  "n": 1,
-  "stop": ["Protocol:"]
+      "messages": [
+        {
+          "role": "system",
+          "content":
+              "You will now act as a protocol generator for lab research. I will give you some raw text, and you will split it up in steps to make a step-by-step protocol. When you split up the protocol steps, do NOT make incubation of something a seperate step. The text is: ${note.description}. Do not hallucinate extra steps. Keep the steps to a minimum. Give the steps numbers and the word step. Start the response with 'Protocol from Ascenscia Note:'"
+        },
+        {"role": "user", "content": "${note.description}"}
+      ],
+      "temperature": 0.5,
+      "max_tokens": 1000,
+      "top_p": 1,
+      "n": 1,
+      "stop": ["Protocol:"]
     };
     try {
       var response = await networkService.postOpenAIRequest(data);
       var jsonResponse = json.decode(response.body);
-      var protocol = jsonResponse["choices"][0]["message"]["content"].toString().trim();
+      var protocol =
+          jsonResponse["choices"][0]["message"]["content"].toString().trim();
       notesService.notes
           .add(NoteModel.fromText("PROTOCOLIZED NOTE: $protocol"));
       experimentController.saveableQueryExecuted(true);
@@ -242,7 +240,7 @@ class NoteController extends GetxController {
     return rawSeconds.toInt();
   }
 
-  Future<dynamic> exoPlayerCallback(MethodCall methodCall) async {
+  Future<dynamic> audioPlayerCallback(MethodCall methodCall) async {
     switch (methodCall.method) {
       case "noteTimestamp":
         noteCurrentPlayBackTime = methodCall.arguments;
@@ -258,7 +256,7 @@ class NoteController extends GetxController {
         update();
         break;
       default:
-        throw "Uncaught exoplayer method in flutter";
+        throw "Uncaught AudioPlayer MethodChannel method in flutter";
     }
     return;
   }

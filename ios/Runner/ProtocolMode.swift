@@ -84,7 +84,7 @@ class ProtocolMode : VoiceSystemImplementer {
         try! voiceSystem.synthesizer?.stopSpeaking();
         print("Stopping Stop TTS Recognizer..")
         try! voiceSystem.stopTTSRecognizer?.stopRecognitionAsync({(bool: Bool,err: Error?) -> Void in print(err?.localizedDescription ?? "Stop TTS Recognition had no localized description")});
-        if(voiceSystem.lastSpoken == protocolModeConfig.make_a_note){
+        if(voiceSystem.lastSpoken == protocolModeConfig.make_a_note || voiceSystem.lastSpoken == protocolModeConfig.make_a_step_note){
             voiceSystem.playBleep = PipelineState.recordAudio
             audioSystem.playBleep(positive: true, callback: audioPlayerDidFinishPlaying)
             return;
@@ -145,6 +145,7 @@ class ProtocolMode : VoiceSystemImplementer {
         if(voiceSystem.playBleep == PipelineState.listenForWakeword) {
             try! voiceSystem.startWakeword();
         } else if(voiceSystem.playBleep == PipelineState.recordAudio) {
+            voiceSystem.prepareNoteTaking(speaker: speaker, language: protocolModeConfig.CURRENT_LANGUAGE)
             voiceSystem.recordAudio()
             print("Starting Stop Note Recognizer..");
             try! voiceSystem.stopNoteRecognizer!.recognizeOnceAsync(voiceSystem.stopNoteInvoked, keywordModel: voiceSystem.stopNoteModel!);

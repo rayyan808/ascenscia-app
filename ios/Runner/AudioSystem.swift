@@ -66,6 +66,9 @@ class AudioSystem : NSObject, AVAudioPlayerDelegate {
             print("[Audio System] Playback finished with no callback assigned")
         }
     }
+    func audioFileDidFinishPlaying(_ player: AVAudioPlayer, successfully flag: Bool){
+        print("[Audio System] Audio File from MethodChannel: Playback finished")
+    }
     
     /*========================= PLAYBACK CHANNEL API =========================*/
     func methodChannelHandler(call: FlutterMethodCall, result: @escaping FlutterResult) {
@@ -87,12 +90,11 @@ class AudioSystem : NSObject, AVAudioPlayerDelegate {
             break;
         case "playAudio":
             playingAudio = true;
-            playAudio(audioPlayer!, callback: audioPlayerDidFinishPlaying);
+            playAudio(audioPlayer!, callback: audioFileDidFinishPlaying);
             var time : Int = 0;
                 timer = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true) { [weak self] timer in
                     if(self?.audioPlayer?.isPlaying != nil && self?.audioPlayer?.isPlaying == true){
                         time += 1;
-                        print("Sending \(time)");
                         DispatchQueue.main.async {
                             playbackChannel?.invokeMethod("audioTimestamp", arguments: time);
                         }
