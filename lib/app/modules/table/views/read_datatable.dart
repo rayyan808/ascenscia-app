@@ -102,6 +102,6 @@ class _ReadDatatableState extends State<ReadDatatable> {
         UiConstants.primaryColor.withOpacity(0.7)
         : tableController.guidanceCells.contains(index)
             ? UiConstants.primaryColor.withOpacity(0.4)
-            : Colors.transparent;
+            : Colors.white70;
   }
 }

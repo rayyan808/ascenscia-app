@@ -154,6 +154,6 @@ class _LiveDatatableState extends State<LiveDatatable> {
                 ? UiConstants.primaryColor
                 : tableController.guidanceCells.contains(index)
                     ? UiConstants.primaryColor.withOpacity(0.4)
-                    : Colors.transparent;
+                    : Colors.white70;
   }
 }

@@ -78,6 +78,6 @@ class _SelectionDatatableState extends State<SelectionDatatable> {
         ? Color.fromARGB(100, 97, 212, 178)
         : tableController.guidanceCells.contains(index)
             ? UiConstants.primaryColor.withOpacity(0.4)
-            : Colors.transparent;
+            : Colors.white70;
   }
 }
