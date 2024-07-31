@@ -354,8 +354,8 @@ class VoiceSystem {
            
    }
     
-    func makeANote(speechText: String, speaker: String, language: String){
-        print("[INTENT] Make a Note");
+    func prepareNoteTaking(speaker: String, language: String){
+        print("[Voice System] Preparing Make a Note");
         allocateVAD()
         flutterUIChannel.updateStopNoteButton(value: true)
         makingNote = true

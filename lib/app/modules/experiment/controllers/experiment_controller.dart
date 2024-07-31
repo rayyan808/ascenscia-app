@@ -624,7 +624,7 @@ class ExperimentController extends GetxController {
   Future<void> changeTab(int index) async {
     if (selectedIndex == 2 && index != selectedIndex) {
       //Exiting notes
-      AppConstants.exoPlayerChannel.invokeMethod("stopAudio");
+      AppConstants.audioChannel.invokeMethod("stopAudio");
     }
     selectedIndex = index;
     update();
