@@ -978,8 +978,6 @@ class _ExperimentViewWithState extends State<ExperimentView> {
               children: [
                 GestureDetector(
                   onLongPress: () {
-                    debugPrint(controller.speechActive);
-                    debugPrint(controller.spinnerState);
                     if(!controller.speechActive && !controller.spinnerState){
                       controller.setTimerExpansion(index);
                     }

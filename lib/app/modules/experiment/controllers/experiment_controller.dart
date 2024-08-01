@@ -819,7 +819,6 @@ class ExperimentController extends GetxController {
       // Save old selected step in protocol model
       experimentModel.protocols[protocolIndex].selectedProtocolStep =
           selectedStep;
-      debugPrint(experimentModel.protocols[protocolIndex].selectedProtocolStep);
 
       // Switch to new protocol
       protocolIndex = index;
