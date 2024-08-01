@@ -204,6 +204,7 @@ class TableController extends GetxController {
   void exitTableMode() async {
     spinnerState = false;
     await platformService.stopTableMode();
+    await platformService.startProtocolMode(settingsService.getLuisAppID());
     Get.back();
   }
 
