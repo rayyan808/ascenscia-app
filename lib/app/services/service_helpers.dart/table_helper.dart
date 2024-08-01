@@ -24,7 +24,7 @@ extension TableHelper on TableService {
         }
       }
     } else {
-    debugPrint("No intent filter on, parsing intents for $intent");
+    print("No intent filter on, parsing intents for $intent");
     switch (intent) {
       case "startTable":
         if (tableController.isPaused) {
@@ -129,7 +129,6 @@ extension TableHelper on TableService {
       return message;
     } else {
       tableController.selectCell(requestedCell);
-      debugPrint(tableController.currentCellStatus().toString());
       return(tableController.currentCellStatus().toString());
     }
   }
@@ -172,7 +171,6 @@ extension TableHelper on TableService {
             ? AzureConfig.onPremiseLUISEndpoint
             : AzureConfig.cloudLUISEndpoint,
         [appID, query]);
-    debugPrint("URL: " + url);
     var res = await networkService.get(url, headers: {
       "Accept": "application/json",
       "Content-Type": 'application/json'

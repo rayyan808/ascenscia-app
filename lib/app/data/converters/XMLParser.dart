@@ -82,7 +82,6 @@ class XMLParser {
       debugPrint("[XML PARSER] [ERROR] Experiment name NOT found");
       return experimentDocument.path;
     }
-    debugPrint("[XML PARSER] Experiment name found: $experimentName");
     return experimentName;
   }
 

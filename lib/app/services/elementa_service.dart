@@ -144,7 +144,7 @@ class ElementaService extends GetxService {
       "refreshToken": refreshToken,
       "organization": organization
     };
-    debugPrint(
+    print(
         "sending to ${elementaURL! + ElementaApi.refreshToken} with $refreshToken $username $organization...");
     try {
       return await _dio.post(elementaURL! + ElementaApi.refreshToken,
@@ -275,12 +275,11 @@ class ElementaService extends GetxService {
     currentActivity?.complete = true;
     currentActivity?.ended_at = DateTime.now();
     dynamic json = currentActivity!.spread();
-    debugPrint("UPLOADING ACTIVITIY...\n $json");
 
     var res = await _dio.post(elementaURL! + ElementaApi.uploadActivity,
         data: currentActivity!.spread(), queryParameters: null);
 
-    debugPrint("Elementa API responsed with code: ${res.statusCode}");
+    print("Elementa API responsed with code: ${res.statusCode}");
 
     currentActivity = new ActivitySchema(
         organization: currentActivity!.organization,

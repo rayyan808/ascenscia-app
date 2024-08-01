@@ -212,8 +212,6 @@ class ElabFTW implements NotebookInterface {
 
   List<List<String>> getTableData(Element element) {
     if (element.localName == 'table') {
-      debugPrint("TABLE FOUND IN TABLE SECTION");
-      print(element.toString());
       final rows = element.querySelectorAll('tr');
       var tableData = rows.map((row) {
         final cells = row.querySelectorAll('th, td');
@@ -246,7 +244,6 @@ class ElabFTW implements NotebookInterface {
         headers: {'Authorization': token},
       );
       if (response.statusCode != 200) {
-        debugPrint("Could not get experiment");
         return false;
       }
 

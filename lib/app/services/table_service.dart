@@ -22,7 +22,7 @@ class TableService extends GetxService {
     MethodCall methodCall,
   ) async {
     debugPrint("TABLE METHOD CALL HANDLER CALLED...");
-    debugPrint(methodCall.method);
+    print(methodCall.method);
     switch (methodCall.method) {
       case "None":
         break;
@@ -43,8 +43,6 @@ class TableService extends GetxService {
       case "inputCellValue":
         debugPrint("Input cell value called");
         var inputValue = methodCall.arguments as String;
-
-        debugPrint("Assigning current cell value to $inputValue");
         if (tableController.tableMode == TableMode.checkMode) {
           tableController.changeCellValue("X");
         } else {
@@ -53,7 +51,6 @@ class TableService extends GetxService {
         if (tableController.isAutoMode) {
           debugPrint("INSIDE AUTOMODE");
           var x = tableController.hasFillingTableEnded();
-          debugPrint(x.toString());
           if (x) {
             speakTTS("Table Complete, do you want to sync this table with the ELN and go back to the protocol?");
           } else {
@@ -101,7 +98,7 @@ class TableService extends GetxService {
     try {
       TableService.activityChannel.invokeMethod("TTS", s);
     } on PlatformException catch (e) {
-      debugPrint("[TTS] ERROR INVOKING TTS CHANNEL: " + e.message.toString());
+      print("[TTS] ERROR INVOKING TTS CHANNEL: " + e.message.toString());
     }
   }
 

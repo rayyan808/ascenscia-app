@@ -69,7 +69,6 @@ class Biovia implements NotebookInterface {
           return false;
         } else {
           token = base64Str;
-          debugPrint(token);
           return true;
         }
       } else {

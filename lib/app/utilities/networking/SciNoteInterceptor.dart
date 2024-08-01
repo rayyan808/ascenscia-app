@@ -27,7 +27,6 @@ class SciNoteInterceptor extends InterceptorsWrapper {
   SciNoteInterceptor(String rootURL) {
     this.rootURL = rootURL;
     _dio.interceptors.add(InterceptorsWrapper(onError: (error, handler) async {
-      debugPrint(error.requestOptions.path);
       if (retry) {
         handler.resolve(error.response!);
         retry = false;
@@ -41,8 +40,6 @@ class SciNoteInterceptor extends InterceptorsWrapper {
             retry = true;
             var response = await attemptRefreshToken();
             retry = false;
-            debugPrint(
-                "Response from attempt refresh: ${response.statusCode!.toString()}");
             if (response.data['access_token'] == null ||
                 response.data['refresh_token'] == null) {
               throw "Failed to Refresh Token! Handle Fallback logic";
