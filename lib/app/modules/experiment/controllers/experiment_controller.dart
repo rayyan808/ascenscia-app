@@ -843,6 +843,8 @@ class ExperimentController extends GetxController {
     if (index == -1) {
       debugPrint("NO PROTOCOL NUMBER");
       return;
+    } else if (experimentModel.protocols.length < 2) {
+      return;
     } else {
       loadingState = LoadingState.waiting;
       // Save old selected step in protocol model
