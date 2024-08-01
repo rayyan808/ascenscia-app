@@ -1,13 +1,11 @@
 import 'dart:io';
 
-import 'package:ascenscia/app/ui_constants.dart';
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:path_provider/path_provider.dart';
 import 'package:path/path.dart' as Path;
+import 'package:path_provider/path_provider.dart';
 
 class PhotoNoteOverlay extends StatefulWidget {
   @override
@@ -46,11 +44,8 @@ class _PhotoNoteOverlayWithState extends State<PhotoNoteOverlay> {
   Widget build(BuildContext context) {
     return Scaffold(
         backgroundColor: Colors.black.withOpacity(0.7),
-        body:  Container
-        (color: UiConstants.secondaryColor,
-          child: Center
-        (child: Padding(
-            padding: const EdgeInsets.fromLTRB(100, 0, 100, 0),
+        body:  Container(
+          child: Center(
             child: SingleChildScrollView(
           child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -59,7 +54,7 @@ class _PhotoNoteOverlayWithState extends State<PhotoNoteOverlay> {
                   padding: EdgeInsets.all(20),
                   decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(10),
-                      color: Theme.of(context!).colorScheme.tertiary),
+                      color: Theme.of(context).colorScheme.tertiary),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.center,
                     mainAxisAlignment: MainAxisAlignment.center,
@@ -114,6 +109,7 @@ class _PhotoNoteOverlayWithState extends State<PhotoNoteOverlay> {
                                         child: ElevatedButton(
                                       style: ElevatedButton.styleFrom(
                                         backgroundColor: Theme.of(context).colorScheme.shadow,
+                                         shadowColor: Colors.transparent
                                       ),
                                       onPressed: () {
                                         Get.back();
@@ -121,7 +117,7 @@ class _PhotoNoteOverlayWithState extends State<PhotoNoteOverlay> {
                                       child: Text(
                                         "Cancel".toUpperCase(),
                                         style:
-                                            Theme.of(context).textTheme.button,
+                                             Theme.of(context).textTheme.labelLarge!.copyWith(color: Colors.grey.shade600),
                                       ),
                                     )),
                                     SizedBox(
@@ -130,7 +126,7 @@ class _PhotoNoteOverlayWithState extends State<PhotoNoteOverlay> {
                                     Expanded(
                                         child: ElevatedButton(
                                       style: ElevatedButton.styleFrom(
-                                          primary: Theme.of(context).colorScheme.primary),
+                                          backgroundColor: Theme.of(context).colorScheme.primary),
                                       onPressed: () {
                                         Get.back(
                                             result: [image!.path, caption]);
@@ -138,7 +134,7 @@ class _PhotoNoteOverlayWithState extends State<PhotoNoteOverlay> {
                                       child: Text(
                                         "Use".toUpperCase(),
                                         style:
-                                            Theme.of(context).textTheme.button,
+                                            Theme.of(context).textTheme.labelLarge,
                                       ),
                                     ))
                                   ],
@@ -165,7 +161,8 @@ class _PhotoNoteOverlayWithState extends State<PhotoNoteOverlay> {
                                     width: double.infinity,
                                     child: ElevatedButton(
                                       style: ElevatedButton.styleFrom(
-                                        primary: Theme.of(context).colorScheme.primary,
+                                         shadowColor: Colors.transparent,
+                                        backgroundColor: Theme.of(context).colorScheme.primary,
                                       ),
                                       onPressed: () {
                                         pickImage(ImageSource.camera);
@@ -173,14 +170,15 @@ class _PhotoNoteOverlayWithState extends State<PhotoNoteOverlay> {
                                       child: Text(
                                         "From camera".toUpperCase(),
                                         style:
-                                            Theme.of(context).textTheme.button,
+                                            Theme.of(context).textTheme.labelLarge,
                                       ),
                                     )),
                                 SizedBox(
                                     width: double.infinity,
                                     child: ElevatedButton(
                                       style: ElevatedButton.styleFrom(
-                                        primary: Theme.of(context).colorScheme.primary,
+                                         shadowColor: Colors.transparent,
+                                        backgroundColor: Theme.of(context).colorScheme.primary,
                                       ),
                                       onPressed: () async {
                                         pickImage(ImageSource.gallery);
@@ -188,7 +186,7 @@ class _PhotoNoteOverlayWithState extends State<PhotoNoteOverlay> {
                                       child: Text(
                                         "From gallery".toUpperCase(),
                                         style:
-                                            Theme.of(context).textTheme.button,
+                                            Theme.of(context).textTheme.labelLarge,
                                       ),
                                     )),
                                 SizedBox(
@@ -198,7 +196,8 @@ class _PhotoNoteOverlayWithState extends State<PhotoNoteOverlay> {
                                     width: double.infinity,
                                     child: ElevatedButton(
                                       style: ElevatedButton.styleFrom(
-                                        primary: Theme.of(context).colorScheme.secondary,
+                                         shadowColor: Colors.transparent,
+                                        backgroundColor: Theme.of(context).colorScheme.shadow,
                                       ),
                                       onPressed: () {
                                         Get.back();
@@ -206,7 +205,7 @@ class _PhotoNoteOverlayWithState extends State<PhotoNoteOverlay> {
                                       child: Text(
                                         "Cancel".toUpperCase(),
                                         style:
-                                            Theme.of(context).textTheme.button,
+                                            Theme.of(context).textTheme.labelLarge!.copyWith(color: Colors.grey.shade600),
                                       ),
                                     )),
                               ],
@@ -217,6 +216,6 @@ class _PhotoNoteOverlayWithState extends State<PhotoNoteOverlay> {
               ],
             ),
           ),
-        ))));
+        )));
   }
 }

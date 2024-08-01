@@ -1,0 +1,104 @@
+import 'package:ascenscia/app/modules/table/controllers/table_controller.dart';
+import 'package:ascenscia/app/modules/table/views/live_datatable.dart';
+import 'package:ascenscia/app/ui_constants.dart';
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+
+class TableLiveTab extends StatefulWidget {
+  @override
+  State<StatefulWidget> createState() {
+    return _TableLiveTabWithState();
+  }
+}
+
+class _TableLiveTabWithState extends State<TableLiveTab> {
+  TableController tableController = Get.find<TableController>();
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: Container(
+        padding: EdgeInsets.all(20),
+        width: double.infinity,
+        height: double.infinity,
+        decoration:
+            BoxDecoration(color: Theme.of(context).colorScheme.background),
+        child: SafeArea(
+          child:
+              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Expanded(
+                child: Padding(
+                    padding: EdgeInsets.fromLTRB(0, 10, 0, 10),
+                    child: Container(
+                      child: InteractiveViewer(
+                        constrained: true,
+                        child: SingleChildScrollView(
+                          scrollDirection: Axis.horizontal,
+                          child: SingleChildScrollView(
+                            scrollDirection: Axis.vertical,
+                            child: LiveDatatable(
+                                // selectedIndexCallback: (value) {
+                                // tableController.selectedIndex = value;
+                                // },
+                                ),
+                          ),
+                        ),
+                      ),
+                    ))),
+            Text(
+              "Tap on a cell to select or deselect it ",
+              style: Theme.of(context).textTheme.displayLarge!.copyWith(
+                  color: Theme.of(context).colorScheme.secondary,
+                  fontSize: 12,
+                  fontStyle: FontStyle.italic),
+            ),
+            SizedBox(height: 20),
+            Column(
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    SizedBox(
+                      height: 45,
+                      child: ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                            backgroundColor:
+                                Theme.of(context).colorScheme.shadow,
+                            shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12))),
+                        onPressed: () {
+                          tableController.navigateTabs(-1);
+                        },
+                        child: Text(
+                          "Back".toUpperCase(),
+                          style: Theme.of(context).textTheme.labelLarge,
+                        ),
+                      ),
+                    ),
+                    SizedBox(
+                      height: 45,
+                      child: ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                            backgroundColor: UiConstants.primaryColor,
+                            shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12))),
+                        onPressed: () {
+                          // tableController.navigate(1);
+                        },
+                        child: Text(
+                          "Continue".toUpperCase(),
+                          style: Theme.of(context).textTheme.labelLarge,
+                        ),
+                      ),
+                    ),
+                  ],
+                )
+              ],
+            ),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+

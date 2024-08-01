@@ -1,12 +1,13 @@
+import 'package:ascenscia/app/ui_constants.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-
-import '../ui_constants.dart';
+import 'package:audioplayers/audioplayers.dart';
 
 class NotificationService extends GetxService {
   BuildContext? context = Get.context;
+
   void notifyClient(String s) async {
-    debugPrint("Notfying client: " + s);
+    BuildContext? context = Get.context;
     Get.snackbar("Message: ", s,
         duration: Duration(seconds: 2),
         margin: EdgeInsets.all(10),
@@ -46,5 +47,13 @@ class NotificationService extends GetxService {
         backgroundColor: Theme.of(context!).colorScheme.primary,
         colorText: Colors.orangeAccent,
         snackPosition: SnackPosition.TOP);
+  }
+
+  void playLocalAudio(String path) async {
+    var player = AudioPlayer();
+    await player.play(AssetSource(path));
+    player.onPlayerComplete.listen((_) {
+      player.dispose();
+    });
   }
 }

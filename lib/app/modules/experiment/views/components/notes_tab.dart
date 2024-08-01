@@ -5,13 +5,16 @@ import 'package:ascenscia/app/modules/experiment/views/components/note_card.dart
 import 'package:ascenscia/app/modules/experiment/views/components/sending_notes.dart';
 import 'package:ascenscia/app/modules/experiment/views/components/summarizing_notes.dart';
 import 'package:ascenscia/app/modules/experiment/views/components/transcribing_notes.dart';
+import 'package:ascenscia/app/services/notes_service.dart';
 import 'package:ascenscia/app/ui_constants.dart';
+import 'package:ascenscia/app/widgets/confirm_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 class NotesTab extends StatelessWidget {
-  ExperimentController experimentController = Get.find<ExperimentController>();
-  BuildContext? context = Get.context;
+  final ExperimentController experimentController = Get.find<ExperimentController>();
+  final NotesService notesService = Get.find<NotesService>();
+  final BuildContext? context = Get.context;
   final List<NoteModel> notes;
   final Function(NoteModel) onTap;
   final Function() onSendToEln;
@@ -21,6 +24,7 @@ class NotesTab extends StatelessWidget {
   final SelectingState selectingState;
   final LoadingState sendToElnState;
   final LoadingState summarizingState;
+  final LoadingState protocolizingState;
   NotesTab(
       {required this.notes,
       required this.onTap,
@@ -30,7 +34,8 @@ class NotesTab extends StatelessWidget {
       required this.transcriptionState,
       required this.selectingState,
       required this.summarizingState,
-      required this.cancelMultiSelect});
+      required this.protocolizingState,
+      required this.cancelMultiSelect,});
   @override
   Widget build(BuildContext context) {
     if (sendToElnState == LoadingState.waiting) {
@@ -49,7 +54,7 @@ class NotesTab extends StatelessWidget {
       return Column(
         children: [
           Expanded(
-            child: Container(
+            child: Padding(
               padding: EdgeInsets.all(20),
               child: buildChild(),
             ),
@@ -60,8 +65,6 @@ class NotesTab extends StatelessWidget {
             SizedBox(
               width: 10,
             ),
-            //_getSendToElnButton(),
-            // SizedBox(width: 10),
           ]),
           SizedBox(
             height: 20,
@@ -73,22 +76,16 @@ class NotesTab extends StatelessWidget {
 
   Widget buildChild() {
     if (notes.length > 0)
-      return Column(
-        children: [
-          Expanded(
-              child: Container(
-            padding: EdgeInsets.all(5),
-            child: ListView.builder(
+      return 
+      
+            ListView.builder(
                 itemCount: notes.length,
                 itemBuilder: (context, index) {
                   return NoteCard(
                     note: notes[index],
                     onTap: onTap,
                   );
-                }),
-          ))
-        ],
-      );
+                });
     return Column(
       crossAxisAlignment: CrossAxisAlignment.center,
       // mainAxisAlignment: MainAxisAlignment.center,
@@ -114,34 +111,12 @@ class NotesTab extends StatelessWidget {
     );
   }
 
-  _getSendToElnButton() {
-    
-    if (notes.length == 0 || selectingState == SelectingState.multi)
-      return Container();
-    if (sendToElnState == LoadingState.done)
-      return ElevatedButton(
-        style: ElevatedButton.styleFrom(
-            shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12))),
-        onPressed: () {
-          onSendToEln();
-        },
-        child: Text(
-          "Send all".toUpperCase(),
-          style: Theme.of(Get.context!).textTheme.button,
-        ),
-      );
-    return CircularProgressIndicator(
-      backgroundColor: Theme.of(context!).colorScheme.primary,
-    );
-  }
-
   _getMultiSelectButtons() {
     if (selectingState == SelectingState.multi) {
       return Row(children: [
         ElevatedButton(
           style: ElevatedButton.styleFrom(
-              primary: Theme.of(context!).indicatorColor,
+              backgroundColor: Theme.of(context!).indicatorColor,
               shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12))),
           onPressed: () {
@@ -149,7 +124,10 @@ class NotesTab extends StatelessWidget {
           },
           child: Text(
             "Cancel".toUpperCase(),
-            style: Theme.of(Get.context!).textTheme.button,
+            style: Theme.of(Get.context!)
+                .textTheme
+                .labelLarge!
+                .copyWith(color: Colors.white),
           ),
         ),
         SizedBox(
@@ -157,37 +135,23 @@ class NotesTab extends StatelessWidget {
         ),
         ElevatedButton(
           style: ElevatedButton.styleFrom(
-              primary: UiConstants.redAccent,
+              backgroundColor: UiConstants.redAccent,
               shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12))),
-          onPressed: () {
-            experimentController.notesHandler.deleteMultipleNotes();
+          onPressed: () async {
+            var confirmDelete = await Get.dialog(ConfirmDialog(title: DialogTitle.areYouSure, content: DialogMessage.deleteNote, cancelAction: DialogActions.cancel, proceedAction: DialogActions.delete));
+            if (confirmDelete) {
+              notesService.deleteMultipleNotes();
+            }
           },
           child: Text(
             "Delete".toUpperCase(),
-            style: Theme.of(Get.context!).textTheme.button,
+            style: Theme.of(Get.context!).textTheme.labelLarge,
           ),
         ),
       ]);
     } else {
       return Container();
     }
-  }
-
-  _getTranscribeAllNotesButton() {
-    if (notes.length == 0) return Container();
-    if (sendToElnState == LoadingState.done)
-      return ElevatedButton(
-        onPressed: () {
-          onTranscribeAllNotes();
-        },
-        child: Text(
-          "Transcribe all".toUpperCase(),
-          style: Theme.of(Get.context!).textTheme.button,
-        ),
-      );
-    return CircularProgressIndicator(
-      backgroundColor: Theme.of(context!).colorScheme.primary,
-    );
   }
 }

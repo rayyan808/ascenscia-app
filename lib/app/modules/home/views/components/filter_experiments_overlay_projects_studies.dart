@@ -1,16 +1,12 @@
-import 'package:ascenscia/app/data/api/notebook_api.dart';
 import 'package:ascenscia/app/data/models/experiment_collection.dart';
 import 'package:ascenscia/app/modules/home/controllers/home_controller.dart';
-import 'package:ascenscia/app/modules/home/views/components/dropdown_button.dart';
 import 'package:ascenscia/app/modules/home/views/components/dropdown_button_projects.dart';
-import 'package:ascenscia/app/modules/home/views/components/dropdown_button_studies.dart';
-import 'package:ascenscia/app/ui_constants.dart';
+import 'package:ascenscia/app/services/notification_service.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 class FilterExperimentsOverlayProjectsStudies extends StatefulWidget {
-  final NotebookAPI notebookAPI;
-  const FilterExperimentsOverlayProjectsStudies({required this.notebookAPI});
+  const FilterExperimentsOverlayProjectsStudies();
 
   @override
   State<FilterExperimentsOverlayProjectsStudies> createState() =>
@@ -20,12 +16,13 @@ class FilterExperimentsOverlayProjectsStudies extends StatefulWidget {
 class _FilterExperimentsOverlayProjectsStudiesState
     extends State<FilterExperimentsOverlayProjectsStudies> {
   HomeController controller = Get.find<HomeController>();
+  NotificationService notificationService = Get.find<NotificationService>();
 
   @override
   Widget build(BuildContext context) {
-    ExperimentCollection experimentCollection =
-        widget.notebookAPI.getCollection();
     HomeController homeController = Get.find<HomeController>();
+    ExperimentCollection experimentCollection =
+        homeController.finalExperimentCollection;
     var projectList = ['Any'];
     projectList.addAll(List.from(experimentCollection.projects.values));
     var studyList = ['Any'];
@@ -33,9 +30,8 @@ class _FilterExperimentsOverlayProjectsStudiesState
     List<String> groupList = [];
     groupList.addAll(List.from(experimentCollection.groups.values));
     if (groupList.length < 1) {
-      throw ("NO GROUPS FOUND FOR USER..");
+      notificationService.notifyClientError("NO GROUPS FOUND FOR USER..");
     }
-    print(groupList);
 
     return Scaffold(
       backgroundColor: Colors.black.withOpacity(0.7),
@@ -48,7 +44,7 @@ class _FilterExperimentsOverlayProjectsStudiesState
               padding: EdgeInsets.all(20),
               decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(10),
-                  color: Theme.of(context!).colorScheme.tertiary),
+                  color: Theme.of(context).colorScheme.tertiary),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -79,14 +75,15 @@ class _FilterExperimentsOverlayProjectsStudiesState
                       Expanded(
                           child: ElevatedButton(
                         style: ElevatedButton.styleFrom(
-                          primary: Theme.of(context).colorScheme.shadow,
+                          shadowColor: Colors.transparent,
+                          backgroundColor: Theme.of(context).colorScheme.shadow,
                         ),
                         onPressed: () {
                           Get.back();
                         },
                         child: Text(
                           "Back".toUpperCase(),
-                          style: Theme.of(context).textTheme.button,
+                          style: Theme.of(context).textTheme.labelLarge,
                         ),
                       )),
                       SizedBox(
@@ -95,15 +92,18 @@ class _FilterExperimentsOverlayProjectsStudiesState
                       Expanded(
                           child: ElevatedButton(
                         style: ElevatedButton.styleFrom(
-                          primary: Theme.of(context).colorScheme.primary,
+                          shadowColor: Colors.transparent,
+                          backgroundColor:
+                              Theme.of(context).colorScheme.primary,
                         ),
                         onPressed: () {
                           homeController.resetPageData();
+                          homeController.getExperiments(null);
                           Get.back(closeOverlays: true);
                         },
                         child: Text(
                           "Apply".toUpperCase(),
-                          style: Theme.of(context).textTheme.button,
+                          style: Theme.of(context).textTheme.labelLarge,
                         ),
                       )),
                     ],

@@ -1,4 +1,5 @@
 {
+  "originHash" : "a64fe9a6aae0de7af001ba64eb594d54f68417b18b0a94014c39ba01fd6e169d",
   "pins" : [
     {
       "identity" : "libfvad-ios2",
@@ -10,5 +11,5 @@
       }
     }
   ],
-  "version" : 2
+  "version" : 3
 }

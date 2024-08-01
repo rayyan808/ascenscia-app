@@ -2,20 +2,15 @@ part of 'app_pages.dart';
 // DO NOT EDIT. This is code generated via package:get_cli/get_cli.dart
 
 abstract class Routes {
-  static const HOME = '/home';
   static const SPLASH = '/splash';
-  static const ELABJOURNALLOGIN = '/elabjournallogin';
+  static const AGREEMENT = '/agreement';
   static const ELEMENTALOGIN = '/elementalogin';
   static const ELN = '/eln';
+  static const ELNLOGIN = '/elnlogin';
+  static const HOME = '/home';
+  static const PROTOCOLS = '/protocols';
   static const EXPERIMENT = '/experiment';
+  static const TABLE = '/table';
   static const NOTE = '/note';
   static const HELP = '/help';
-  static const AGREEMENT = '/agreement';
-  static const RSPACELOGIN = '/rspacelogin';
-  static const LABFOLDERLOGIN = '/labfolderlogin';
-  static const LABOPERATORLOGIN = '/laboperatorlogin';
-  static const BIOVIALOGIN = '/biovialogin';
-  static const ELABFTWLOGIN = '/elabftwlogin';
-  static const PROTOCOLS = '/protocols';
-  static const TUTORIAL = '/tutorial';
 }

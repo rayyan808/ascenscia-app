@@ -1,5 +1,3 @@
-
-
 import 'package:ascenscia/app/utilities/hex_color.dart';
 import 'package:flutter/material.dart';
 
@@ -7,7 +5,7 @@ class UiConstants {
   static final Color primaryColor = Color(0xFF665EFF);
   static final Color whiteColor = Color.fromARGB(255, 255, 255, 255);
   static final Color primaryColorFaded = Color.fromRGBO(102, 94, 255, 0.133);
-  static final Color secondaryColor = Color.fromARGB(	255, 69,	79,	99);
+  static final Color secondaryColor = Color.fromARGB(255, 69, 79, 99);
   static final Color secondaryColorFaded = Color.fromARGB(34, 27, 31, 39);
   static final Color textColor = Color.fromARGB(34, 27, 31, 39);
   static final Color shadowColor = Color.fromARGB(255, 207, 205, 205);
@@ -22,7 +20,8 @@ class UiConstants {
   static final Color primaryDarkColor = Color.fromARGB(255, 141, 135, 248);
   static final Color primaryDarkColorFaded = Color.fromARGB(125, 255, 255, 255);
   static final secondaryDarkColor = HexColor("#d9e4fa");
-  static final Color secondaryDarkColorFaded = Color.fromARGB(125, 255, 255, 255);
+  static final Color secondaryDarkColorFaded =
+      Color.fromARGB(125, 255, 255, 255);
   static final Color shadowDarkColor = Color.fromARGB(255, 70, 68, 68);
   static final Color surfaceDarkColor = HexColor("#1E1E1E");
   static final Color textDarkColor = Color.fromARGB(255, 210, 211, 214);
@@ -32,14 +31,18 @@ class UiConstants {
   static final redAccent = HexColor("#FF4F9A");
   static final modalBackground = HexColor("#2A2E43");
   static final modalDarkBackground = HexColor("#9ba3d1");
+  static final successColor = HexColor('#61D4B2');
+  static final successColorFaded = HexColor('#61D4B2').withOpacity(0.4);
+
   static final Map<String, int> elnTiles = {
     "ElabJournal": 0,
-    "empty": 0,
+    //"empty": 0,
     "RSpace": 1,
     "LabFolder": 2,
     "LabOperator": 3,
-    "Biovia" : 4,
-    "ElabFTW" : 5
+    "Biovia": 4,
+    "ElabFTW": 5,
+    "SciNote": 6,
   };
   static final Map<int, String> languageEncodingsTranslation = {
     2: "EN",
@@ -57,14 +60,20 @@ class UiConstants {
   static final Map<int, String> wakewordEncodings = {
     2: "ascenscia.table",
     3: "heyelly.table",
-    4: "keyword.table"
+    4: "jarvis.table"
   };
-  static final Map<int,String> voiceSpeedEncodings = {
+  static final Map<int, String> voiceSpeedEncodings = {
     2: "-30",
     3: "-15",
     4: "+0",
     5: "+15",
     6: "+30"
+  };
+  static final Map<int, String> voiceSensitivityEncodings = {
+    2: "veryAggressive",
+    3: "aggressive",
+    4: "lowBitRate",
+    5: "quality",
   };
   // static final Map<String, String> encodingsToLanguage = {"en-US" : "English", "fr-FR": "French", "ja-JP" : "Japanese"};
   static final Map<int, String> bluetoothProfiles = {
@@ -553,18 +562,19 @@ class UiConstants {
       "fr-FR": "Bluetooth avancé"
     },
 
-    "logout": {
-      "en-US": "Logout",
-      "es-ES": "Cierre de sesión",
-      "fr-FR": "Déconnexion"
-    },
-
     "mode": {"en-US": "Mode", "es-ES": "Modo", "fr-FR": "Mode"},
 
     "logout_from_connection": {
       "en-US": "Logout from connection",
       "es-ES": "Cierre de la conexión",
       "fr-FR": "Déconnexion de la connexion"
+    },
+
+    // Authentication
+    "logout": {
+      "en-US": "Logout",
+      "es-ES": "Cierre de sesión",
+      "fr-FR": "Déconnexion"
     },
 
     // Locked screen overlay
@@ -621,7 +631,6 @@ class UiConstants {
       "fi-FI": "Aloita protokolla sanomalla",
     },
 
-
     "start_protocol": {
       "en-US": "Start protocol",
       "es-ES": "Inicio protocolo",
@@ -668,7 +677,8 @@ class UiConstants {
       "fr-FR": "Prendre une note pour une certaine étape en disant",
       "de-DE":
           "Wenn Sie eine Notiz für einen bestimmten Schritt machen wollen, sagen Sie",
-      "fi-FI": "Jos haluat tehdä muistiinpanon tiettyä vaihetta varten, sano vaikka",
+      "fi-FI":
+          "Jos haluat tehdä muistiinpanon tiettyä vaihetta varten, sano vaikka",
     },
 
     "make_a_step_note": {
@@ -749,7 +759,35 @@ class UiConstants {
       "es-ES": "Detener mi temporizador",
       "fr-FR": "Arrêter minuteur",
       "de-DE": "timer anhalten",
-      "fi-FI": "Pysäytä ajastin", 
+      "fi-FI": "Pysäytä ajastin",
+    },
+
+    "switch_to_protocol_by_saying": {
+      "en-US": "Switch to protocol by saying",
+      "es-ES": "Cambie al protocolo diciendo",
+      "fr-FR": "Passez au protocole en disant",
+      "de-DE": "Wechseln Sie zum Protokoll, indem Sie sagen",
+      "fi-FI": "Siirry protokollaan sanomalla",
+    },
+
+    "switch_to_protocol": {
+      "en-US": "Switch to protocol ..",
+      "es-ES": "Cambiar al protocolo ..",
+      "fr-FR": "Passage au protocole ..",
+      "de-DE": "Umschalten auf protokoll ..",
+      "fi-FI": "Siirry protokollaan ..",
+    },
+
+    "with_the_protocol_number": {
+      "en-US":
+          "Using the numerical order of your protocol within the experiment",
+      "es-ES":
+          "Usando el orden numérico de su protocolo dentro del experimento",
+      "fr-FR":
+          "En utilisant l'ordre numérique de votre protocole dans l'expérience",
+      "de-DE":
+          "Verwenden Sie die numerische Reihenfolge Ihres Protokolls innerhalb des Experiments",
+      "fi-FI": "Käyttämällä kokeessa protokollasi numeerista järjestystä",
     },
 
     "make_ascenscia_stop_speaking": {
@@ -760,9 +798,7 @@ class UiConstants {
       "fi-FI": "Pakota Ascenscia lopettamaan puhuminen sanomalla",
     },
 
-    "stop_speaking": {
-      "en-US": "Stop speaking"
-    },
+    "stop_speaking": "Stop speaking",
 
     "stop_note_by_saying": {
       "en-US": "Stop your note, by saying",
@@ -772,10 +808,7 @@ class UiConstants {
       "fi-FI": "Lopeta muistiinpanosi sanomalla",
     },
 
-    "stop_note": {
-      "en-US": "Stop note"
-    },
-
+    "stop_note": "Stop note",
 
     "feedback": {
       "en-US": "feedback",
@@ -783,4 +816,195 @@ class UiConstants {
       "fr-FR": "feedback",
     },
   };
+}
+
+class DialogTitle {
+  static final String areYouSure = "Are you sure?";
+  static final String areYouSureBeta = "New Functionality!";
+}
+
+class DialogMessage {
+  static final String acceptAgreement =
+      "By clicking 'OK', you are indicating that you no longer wish to accept the terms of service. Consequently, you will lose access to this application.";
+  static final String logoutAccount =
+      "You will be signed out of your account and need to sign in again to access your account.";
+  static final String logoutEln =
+      "You will be signed out of your ELN and need to sign in again to access your ELN.";
+  static final String deleteNote =
+      "You are about to delete this note. After deleting you can't access it anymore?";
+  static final String tableMode =
+      "This is a beta functionality, so we are testing it out. If you have feedback or suggestions please contact us at  support@ascenscia.ai. \n\n You are about to go to move to Table mode, which means that you will leave Protocol mode, do you still want to proceed?";
+  static final String exitTableMode =
+      "You are about to go to exit Table mode, which means that you will go to Protocol mode, do you still want to proceed?";
+
+}
+
+class DialogActions {
+  static final String cancel = "Cancel";
+  static final String logout = "Logout";
+  static final String delete = "Delete";
+  static final String proceed = "Continue";
+}
+
+final class SnackBarMessage {
+  static final String loginFailed = "Login failed.";
+  static final String loginSucceeded = "Login succeeded.";
+  static final String noteProtocolized = "Note protocolized";
+}
+
+final class SettingsTitle {
+  static final String wakeword = "Wakeword";
+  static final String language = "Language";
+  static final String translationLanguage = "Translation language";
+  static final String languageSettings = "Language settings";
+  static final String generalTTSLanguage = "General TTS language";
+  static final String protocolLanguage = "Protocol language";
+  static final String privateMode = "Private mode";
+  static final String voice = "Voice";
+  static final String sensitivity = "Sensitivity";
+  static final String cutOffTime = "Cut off time";
+  static final String reactivation = "Reactivation";
+  static final String voiceSpeed = "Voice speed";
+  static final String bluetooth = "Bluetooth";
+  static final String bluetoothAdvanced = "Bluetooth Advanced";
+  static final String bluetoothMode = "BT Mode";
+  static final String bluetoothProfile = "BT Profile";
+  static final String darkMode = "Dark mode";
+  static final String tutorial = "Tutorial";
+  static final String termsOfService = "Terms of Service";
+}
+
+final class SettingsSubtitle {
+  static final String activateCommands = "To activate commands";
+  static final String accepted = "Accepted";
+  static final String languageSettings =
+      "Commands, Translation, Responses, Protocol";
+  static final String languageSpeechRecognition =
+      "For speech recognition and commands";
+  static final String languageTranslateNotes =
+      "Language to translate your notes";
+  static final String languageTTS = "Text-to-speech language";
+  static final String privateTurnOff =
+      "Turn off protocolize, summarize, and translation";
+  static final String voiceSettings = "Sensitivity, Cut off, Gap, Voice Speed";
+  static final String voiceSensitivity =
+      "How strict the engine is in detecting speech";
+  static final String voiceCutOffTime =
+      "Time it takes the assistant to automatically stop recording after you stopped dictating";
+  static final String voiceReactivation =
+      "Time it takes to reset silence count";
+  static final String voiceSpeed = "How fast Ascenscia reads protocol steps";
+  static final String bluetoothSettings = "Mode, profile";
+  static final String bluetoothAdvanced = "Advanced";
+
+  // Generic
+  static final String available = "Available";
+  static final String notAvailable = "Not available";
+  static final String enabled = "Enabled";
+  static final String disabled = "Disabled";
+}
+
+final class TableSettingsTitle {
+  static final String selectMode = "Select mode";
+  static final String direction = "Direction";
+  static final String autoMode = "Auto mode";
+  static final String onlyNumbers = "Only numbers";
+}
+
+final class TableSettingsSubtitle {
+  static final String selectMode = "Check mode, read mode, filling in mode";
+  static final String direction = "Select desired direction";
+  static final String autoMode = "Move to the next cell automatically";
+  static final String onlyNumbers =
+      "The cells to be filled should only contain numbers";
+}
+
+final class TableHelpTitle {
+  static final String startTable = '"Start table"';
+  static final String repeatCell = '"Repeat cell"';
+  static final String nextCell = '"Next cell"';
+  static final String previousCell = '"Previous cell"';
+  static final String skipCells = '"Skip X cells"';
+  static final String adjacentRow = '${'Next row'} or ${'Previous row'}';
+  static final String adjacentColumn =
+      '${'Next column'} or ${'Previous column'}';
+}
+
+final class ElnNames {
+  static final String elabJournal = "ElabJournal";
+  static final String rSpace = "RSpace";
+  static final String labFolder = "LabFolder";
+  static final String labOperator = "LabOperator";
+  static final String biovia = "Biovia";
+  static final String elabFTW = "ElabFTW";
+}
+
+final class ElnTitles {
+  static final String elabJournal = "Scan QR";
+  static final String rSpace = "RSpace login";
+  static final String labFolder = "LabFolder";
+  static final String labOperator = "LabOperator";
+  static final String biovia = "BIOVIA Notebook";
+  static final String elabFTW = "ElabFTW";
+  static final String sciNote = "SciNote";
+}
+
+final class ElnImages {
+  static final String rSpace =
+      "https://store-images.s-microsoft.com/image/apps.27424.9f613b82-c06d-4945-b485-c937d1143fe1.06557e50-7d0d-41e9-a5b7-a9cd600985a2.20461b29-72e5-4386-a343-bc325e561076.png";
+  static final String labFolder =
+      "assets/images/connection_logos/labfolder.png";
+  static final String labOperator =
+      "assets/images/connection_logos/laboperator.png";
+  static final String biovia = "assets/images/connection_logos/biovia_logo.png";
+  static final String elabFTW =
+      "assets/images/connection_logos/elabftw-logo.png";
+  static final String sciNote =
+      "assets/images/connection_logos/scinote-logo.png";
+}
+
+final class ElnHintText {
+  static final String username = "Username";
+  static final String password = "Password";
+  static final String organizationName = "Organization Name";
+  static final String appId = "App Id";
+  static final String secret = "Secret";
+  static final String url = "URL";
+  static final String connectionUrl = "Connection url";
+  static final String apiKey = "API Key";
+  static final String activateCommands = "To activate commands";
+  static final String accepted = "Accepted";
+  static final String languageSettings =
+      "Commands, Translation, Responses, Protocol";
+  static final String languageSpeechRecognition =
+      "For speech recognition and commands";
+  static final String languageTranslateNotes =
+      "Language to translate your notes";
+  static final String languageTTS = "Text-to-speech language";
+  static final String privateTurnOff =
+      "Turn off protocolize, summarize, and translation";
+  static final String voiceSettings = "Sensitivity, Cut off, Gap, Voice Speed";
+  static final String voiceSensitivity =
+      "How strict the engine is in detecting speech";
+  static final String voiceCutOffTime =
+      "Time it takes the assistant to automatically stop recording after you stopped dictating";
+  static final String voiceReactivation =
+      "Time it takes to reset silence count";
+  static final String voiceSpeed = "How fast Ascenscia reads protocol steps";
+  static final String bluetoothSettings = "Mode, profile";
+  static final String bluetoothAdvanced = "Advanced";
+
+  // Generic
+  static final String available = "Available";
+  static final String notAvailable = "Not available";
+  static final String enabled = "Enabled";
+  static final String disabled = "Disabled";
+}
+
+final class ButtonActions {
+  // Generic
+  static final String exit = "Exit";
+  static final String back = "Back";
+  static final String next = "Next";
+  static final String cont = "Continue";
 }

@@ -4,5 +4,20 @@
 <dict>
 	<key>aps-environment</key>
 	<string>development</string>
+	<key>com.apple.developer.associated-domains</key>
+	<array>
+		<string>applinks:ascenscia.app</string>
+		<string>applinks:dev.ascenscia.app</string>
+		<string>applinks:vm1.ascenscia.app</string>
+		<string>applinks:vm2.ascenscia.app</string>
+		<string>applinks:staging.ascenscia.app</string>
+		<string>webcredentials:ascenscia.app</string>
+	</array>
+	<key>com.apple.developer.authentication-services.autofill-credential-provider</key>
+	<true/>
+	<key>keychain-access-groups</key>
+	<array>
+		<string>$(AppIdentifierPrefix)com.ascenscia.ascenscia</string>
+	</array>
 </dict>
 </plist>

@@ -1,16 +1,15 @@
 import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/data/api/notebook_api.dart';
 import 'package:ascenscia/app/modules/home/controllers/home_controller.dart';
-import 'package:ascenscia/app/modules/home/views/components/dropdown_button_studies.dart';
-import 'package:ascenscia/app/ui_constants.dart';
+import 'package:ascenscia/app/services/settings_service.dart';
+import 'package:dropdown_search/dropdown_search.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:dropdown_search/dropdown_search.dart';
 
 class DropdownButtonFilterProjects extends StatefulWidget {
-  HomeController homeController = Get.find();
+  final HomeController homeController = Get.find();
   final List<String> dropDownitems;
-  List<String> dropDownItemsStudies;
+  final List<String> dropDownItemsStudies;
   final String identifier;
   DropdownButtonFilterProjects(
       {Key? key,
@@ -27,6 +26,7 @@ class DropdownButtonFilterProjects extends StatefulWidget {
 class _DropdownButtonFilterProjectsState
     extends State<DropdownButtonFilterProjects> {
   HomeController homeController = Get.find<HomeController>();
+  SettingsService settingsService = Get.find<SettingsService>();
   String dropdownValue = "";
   String dropdownValueStudies = "";
   bool showStudy = false;
@@ -42,7 +42,6 @@ class _DropdownButtonFilterProjectsState
 
   @override
   Widget build(BuildContext context) {
-    NotebookAPI notebookAPI = Get.find<NotebookAPI>();
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       SizedBox(
         height: 5,
@@ -52,7 +51,7 @@ class _DropdownButtonFilterProjectsState
           child: DropdownSearch<String>(
             popupProps: PopupProps.dialog(
               searchFieldProps: TextFieldProps(
-                  autofocus: true,
+                  autofocus: false,
                   decoration: InputDecoration(
                     icon: Icon(
                       Icons.search,
@@ -61,34 +60,32 @@ class _DropdownButtonFilterProjectsState
                     hintText: 'Search',
                     focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.all(Radius.circular(5.0)),
-                        borderSide:
-                            BorderSide(color: Theme.of(context).colorScheme.primary)),
+                        borderSide: BorderSide(
+                            color: Theme.of(context).colorScheme.primary)),
                   )),
               showSearchBox: true,
             ),
             items: widget.dropDownitems,
             selectedItem: dropdownValue,
             dropdownDecoratorProps: DropDownDecoratorProps(
-                // dropdownSearchDecoration: InputDecoration(
-                //   labelText: "Menu mode",
-                //   hintText: "country in menu mode",
-                // ),
                 ),
             onChanged: (String? newValue) async {
               studiesLoadingState = LoadingState.waiting;
               if (newValue != null) {
-                await notebookAPI
+                homeController
                     .setQueryParameters({widget.identifier: newValue});
                 dropdownValue = newValue;
-                var newDrops = ['Any'];
-                newDrops.addAll(
-                    notebookAPI.getCollection().studies.values.toList());
+                var newDrops = [''];
+                debugPrint("CALL FROM DROPDOWN BUTTON");
+                newDrops.addAll(homeController
+                    .finalExperimentCollection.studies.values
+                    .toList());
                 if (newDrops.length > 0) {
                   Future.delayed(
                       Duration.zero,
                       () => setState(() {
-                            widget.dropDownItemsStudies = newDrops;
-                          })).then((value) => print(
+                            widget.dropDownItemsStudies.addAll(newDrops);
+                          })).then((value) => debugPrint(
                       "Injecting studies \n ${widget.dropDownItemsStudies}"));
                   setState(() {
                     dropdownValueStudies = widget.dropDownItemsStudies[0];
@@ -98,10 +95,9 @@ class _DropdownButtonFilterProjectsState
                   Future.delayed(
                       Duration.zero,
                       () => setState(() {
-                            widget.dropDownItemsStudies = [];
                             studiesLoadingState = LoadingState.done;
-                          })).then(
-                      (value) => debugPrint("NO STUDIES FOUND ASSINGING TO NULL"));
+                          })).then((value) =>
+                      debugPrint("NO STUDIES FOUND ASSINGING TO NULL"));
                 }
               } else {
                 throw ("NULL DROP DOWN VALUE.");
@@ -115,7 +111,7 @@ class _DropdownButtonFilterProjectsState
         height: 20,
       ),
       Text(
-        "${widget.dropDownItemsStudies == null ? "Choose project first" : "Study"}",
+        "${settingsService.getAPI() == "SciNote" ? "Experiment" : "Study"}",
         style: Theme.of(context)
             .textTheme
             .displayLarge!
@@ -124,7 +120,7 @@ class _DropdownButtonFilterProjectsState
       SizedBox(
         height: 5,
       ),
-      widget.dropDownItemsStudies == null
+      widget.dropDownItemsStudies.isEmpty
           ? Container()
           : Container(
               padding: EdgeInsets.all(2),
@@ -135,7 +131,7 @@ class _DropdownButtonFilterProjectsState
                   : DropdownSearch<String>(
                       popupProps: PopupProps.dialog(
                         searchFieldProps: TextFieldProps(
-                            autofocus: true,
+                            autofocus: false,
                             decoration: InputDecoration(
                               icon: Icon(
                                 Icons.search,
@@ -146,7 +142,9 @@ class _DropdownButtonFilterProjectsState
                                   borderRadius:
                                       BorderRadius.all(Radius.circular(5.0)),
                                   borderSide: BorderSide(
-                                      color: Theme.of(context).colorScheme.primary)),
+                                      color: Theme.of(context)
+                                          .colorScheme
+                                          .primary)),
                             )),
                         showSearchBox: true,
                       ),
@@ -166,7 +164,8 @@ class _DropdownButtonFilterProjectsState
                               //dropdownValue = widget.dropDownitems[0];
                             });
                             dropdownValueStudies = newValue;
-                            notebookAPI.setQueryParameters({'study': newValue});
+                            homeController
+                                .setQueryParameters({'study': newValue});
                           } else {
                             debugPrint("NULL DROP DOWN VALUE.");
                           }

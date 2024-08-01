@@ -1,23 +1,23 @@
-import 'dart:ffi';
-import 'dart:io' as dartIO;
-import 'dart:typed_data';
+/*
 
-import 'package:flutter/foundation.dart';
-import 'package:ascenscia/app/data/models/note_model.dart';
-import 'package:ascenscia/app/routes/app_pages.dart';
+GOOGLE IS NO LONGER SUPPORTED. THIS SERVICE HAS BEEN KEPT SOLELY FOR REFERENCE PURPOSES FOR TABLE MODE INTEGRATION
+import 'dart:io' as dartIO;
+
 import 'package:ascenscia/app/app_api_url.dart';
+import 'package:ascenscia/app/data/models/experiment_model.dart';
+import 'package:ascenscia/app/data/models/note_model.dart';
 import 'package:ascenscia/app/services/elementa_service.dart';
 import 'package:ascenscia/app/services/google_auth_client.dart';
 import 'package:ascenscia/app/services/notification_service.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
+import 'package:excel/excel.dart';
+import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
+import 'package:google_sign_in/google_sign_in.dart' as signIn;
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:googleapis/drive/v3.dart' as drive;
-import 'package:google_sign_in/google_sign_in.dart' as signIn;
-import 'package:ascenscia/app/data/models/experiment_model.dart';
 import 'package:googleapis/drive/v3.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:excel/excel.dart';
 
 /*============================================ HOW IT WORKS //@TODO: Lirry start here ========================================*/
 /* tHE EXPERIMENT API class invokes Google Services when Google is the current API. The entry point is getExperiments.
@@ -106,7 +106,7 @@ class GoogleService extends GetxService {
         return false;
       }
 
-      settingsService.setCredentials("Google", accessToken, GoogleApi.rootUrl);
+      settingsService.setElnCredentials("Google", accessToken, GoogleApi.rootUrl);
       notificationService.notifyClientSuccess("Google Sign-In success!");
       await setupSharedDrive();
       return true;
@@ -132,7 +132,7 @@ class GoogleService extends GetxService {
           });
       throw Exception("Could not obtain a list of your drives.");
     }
-    print(list.drives
+    debugPrint(list.drives
         ?.fold("", (previousValue, element) => "$previousValue" + "$element"));
     try {
       list.drives?.forEach((element) {
@@ -221,12 +221,11 @@ class GoogleService extends GetxService {
                 'response': 'File List was null'
               });
           throw Exception("Could not locate your experiments folder..");
-        }
-        fileList.files!.forEach((e) => {
-              //For each file found in the FileList, download the actual file contents by providing the id and name
+        } 
+        //For each file found in the FileList, download the actual file contents by providing the id and name
+        fileList.files!.forEach((e) => 
               temp.add(ExperimentModel.fromGoogleDrive(
-                  e.id!, e.name!, workingDirectory?.name))
-            });
+                  e.id!, e.name!, workingDirectory?.name)));
         pageToken = fileList.nextPageToken;
         experimentList.addAll(temp);
       }
@@ -235,7 +234,7 @@ class GoogleService extends GetxService {
   }
 
   Future<bool> createParentFolder(String queryFolderName) async {
-    print(
+    debugPrint(
         "[GOOGLE SERVICE] Query Folder $queryFolderName not found, creating..");
     File fileMetadata = new File();
     fileMetadata.name = queryFolderName;
@@ -282,7 +281,7 @@ class GoogleService extends GetxService {
       throw "Attempted to write empty buffer lol";
     }
     var absPath = '${dir?.path}/${fileName}';
-    print(absPath);
+    debugPrint(absPath);
     dartIO.File saveFile = dartIO.File(absPath);
     if (saveFile.existsSync()) {
       debugPrint("[GOOGLE SERVICE] File exists, overwriting");
@@ -318,7 +317,7 @@ class GoogleService extends GetxService {
   }
 
   void throwAPIError(ApiRequestError error) {
-    print(
+    debugPrint(
         "[GOOGLE SERVICE] [ERROR] Error during API Request ${error.message}!");
   }
 
@@ -330,7 +329,7 @@ class GoogleService extends GetxService {
     try {
       drive.Media response = (await googleDrive?.files.get(gdID,
           downloadOptions: drive.DownloadOptions.fullMedia)) as drive.Media;
-      print(response.stream);
+      debugPrint(response.stream);
       Future<void> waitStream = response.stream.listen((data) async {
         //Recieve the content as a STREAM of binary data
         debugPrint("New dump given: ${dump.length}");
@@ -397,18 +396,17 @@ class GoogleService extends GetxService {
     }
     //Append Notes into Note column, Step-Notes overwrite relevant row numbersd
     Excel ex = Excel.decodeBytes(experimentFile.readAsBytesSync());
-    Sheet sheet = ex.sheets.entries.first.value;
 
     for (var i = 0; i < notes.length; i++) {
       NoteModel note = notes[i];
       if (note.isImage) {
-        var res = await uploadFile(
+        await uploadFile(
             dartIO.File(note.audioFile),
             "Image Note ${DateTime.now().toString().substring(0, 16).replaceAll("T", " ")}.jpeg",
             experimentName);
       } else if (note.isStepNote) {
         //Append description to Step-Notes
-        print(
+        debugPrint(
             "Adding ${note.description} to column $STEPNOTE_INDEX row ${note.stepNumber + 1}");
         ex.sheets.entries.first.value.updateCell(
             CellIndex.indexByColumnRow(
@@ -434,7 +432,7 @@ class GoogleService extends GetxService {
         "Notes for ${experimentName}-${DateTime.now().toString().substring(0, 16).replaceAll("T", " ")}.xlsx",
         experimentName);
     //var res2 = await updateFile(experimentFile, experimentName + '.xlsx', experimentID);
-    print(res.toString());
+    debugPrint(res.toString());
     return res != null ? true : false;
   }
 
@@ -531,3 +529,4 @@ class GoogleService extends GetxService {
           debugPrint("[GOOGLE SERVICE] ERROR During EXPORT ${error} ${stackTrace}")
   });*/
 }
+*/

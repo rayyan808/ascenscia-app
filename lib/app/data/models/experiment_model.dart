@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:ascenscia/app/data/models/protocol_model.dart';
+import 'package:ascenscia/app/data/models/table_model.dart';
 
 class ExperimentModel {
   dynamic studyID =
@@ -13,6 +14,7 @@ class ExperimentModel {
   bool visible = true;
   Map<String, String> labFolderMap = {};
   List<ProtocolModel> protocols = [];
+  List<TableModel> tables = [];
   /*Abstract constructor to allow different model types*/
   ExperimentModel(
       {required this.studyID,
@@ -30,7 +32,8 @@ class ExperimentModel {
     this.name = projectName;
     this.projectID = projectID;
   }
-  ExperimentModel.fromBioviaJson(String? projectName, dynamic experimentID, int projectID) {
+  ExperimentModel.fromBioviaJson(
+      String? projectName, dynamic experimentID, int projectID) {
     this.name = projectName == null ? "Untitled experiment" : projectName;
     this.projectID = projectID;
     this.experimentID = experimentID;
@@ -44,12 +47,19 @@ class ExperimentModel {
     this.name = projectName;
     this.projectID = projectID;
   }
+    ExperimentModel.fromSciNoteJson(String name, dynamic experimentID, String projectName, String expName) {
+    this.name = name;
+    this.experimentID = experimentID;
+    this.projectID = projectName;
+    this.studyID = expName;
+  }
   ExperimentModel.fromJson(Map<String, dynamic> json) {
     studyID = json['studyID'];
     projectID = json['projectID'];
     groupID = json['groupID'];
     experimentID = json['experimentID'];
     name = json['name'];
+    visible = json['signatureStatus'] == "Signed" ? false : true;
   }
   ExperimentModel.fromRSpaceJson(Map<String, dynamic> json) {
     studyID = json['id'];
@@ -69,8 +79,12 @@ class ExperimentModel {
     return data;
   }
 
-  void addProtocol(ProtocolModel x) {
-    this.protocols.add(x);
+  void addProtocols(List<ProtocolModel> x) {
+    this.protocols.addAll(x);
+  }
+
+  void removeProtocols() {
+    this.protocols.clear();
   }
 
   void printDetails() {

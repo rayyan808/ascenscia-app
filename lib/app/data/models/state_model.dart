@@ -1,6 +1,7 @@
 import 'package:ascenscia/app/data/models/note_model.dart';
 import 'package:ascenscia/app/data/models/protocol_model.dart';
 import 'package:ascenscia/app/data/models/sample_model.dart';
+import 'package:flutter/foundation.dart';
 
 class StateModel {
   int selectedStep = -1;
@@ -33,9 +34,9 @@ class StateModel {
     pendingNotes = [];
     protocolCount = 0;
     if (settings['pendingNotes'] != null) {
-      print("[STATE MODEL] Native state contains unsaved notes");
+      debugPrint("[STATE MODEL] Native state contains unsaved notes");
       settings['pendingNotes'].forEach((noteEntry) => {
-            print("[STATE MODEL] Formulating Note Model.."),
+            debugPrint("[STATE MODEL] Formulating Note Model.."),
             pendingNotes.add(new NoteModel.fromNativeJson(noteEntry))
           });
     }
@@ -48,7 +49,7 @@ class StateModel {
     data['didModifyExperiment'] = this.didModifyExperiment;
     data['pendingNotes'] =
         this.pendingNotes.map((v) => v.toNativeJson()).toList();
-    data['protocolSteps'] = this.protocol.descriptions;
+    data['protocolSteps'] = protocol.descriptions.map((step) => step.textContent).toList();
     data['protocolCount'] = this.protocolCount;
     data['samples'] = this.samples.map((v) => v.toJson()).toList();
 

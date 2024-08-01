@@ -1,0 +1,268 @@
+import 'dart:async';
+import 'package:ascenscia/app/app_errors.dart';
+import 'package:ascenscia/app/data/api/notebooks/laboperator/constants.dart';
+import 'package:ascenscia/app/data/models/protocol_step_model.dart';
+import 'package:ascenscia/app/data/models/table_model.dart';
+import 'package:ascenscia/app/services/settings_service.dart';
+import 'package:ascenscia/app/utilities/networking/LabOperatorInterceptor.dart';
+import 'package:dio/dio.dart';
+
+import 'package:ascenscia/app/app_enum.dart';
+import 'package:ascenscia/app/data/api/notebooks/notebook_interface.dart';
+import 'package:ascenscia/app/data/models/note_model.dart';
+import 'package:ascenscia/app/services/elementa_service.dart';
+import 'package:ascenscia/app/services/network_service.dart';
+import 'package:ascenscia/app/data/models/experiment_collection.dart';
+import 'package:ascenscia/app/services/notes_service.dart';
+import 'package:ascenscia/app/services/timeline_service.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
+import 'package:sprintf/sprintf.dart';
+
+import '../../../models/experiment_model.dart';
+import '../../../models/protocol_model.dart';
+import '../../../models/sample_model.dart';
+
+class LabOperator implements NotebookInterface {
+  /*================= INTERFACE OVERRIDES ==========*/
+  @override
+  ExperimentCollection? experimentCollection;
+  @override
+  int currentPage = 0;
+  @override
+  late String experimentQuery;
+
+  @override
+  late TimelineService timelineService;
+  @override
+  late ElementaService elementaService;
+  @override
+  late NetworkService networkService;
+  late SettingsService settingsService;
+  LabOperatorInterceptor apiService = new LabOperatorInterceptor();
+  /*======== NOTE MANAGEMENT ======*/
+  @override
+  late NotesService notesService;
+  List<NoteModel> get notes => notesService.notes;
+  StreamController<NoteModel> controller =
+      StreamController<NoteModel>.broadcast();
+  /*==============================*/
+  /*============= ELN Specific Parameters ==========*/
+  @override
+  late String rootURL;
+  late String clientId = LabOperatorAPI.clientID;
+  late String clientSecret = LabOperatorAPI.clientSecret;
+  late dynamic token;
+  @override
+  Future<bool> authenticate() async {
+    try {
+      var statusResponse = await apiService.get(
+          rootURL + LabOperatorAPI.applications,
+          headers: {'Authorization': 'Bearer ' + token});
+      return statusResponse.statusCode == 200;
+    } catch (e) {
+      reportEvent("authenticaton-failure", {"Error": e.toString()});
+      return false;
+    }
+  }
+
+  @override
+  Future<ExperimentCollection> getExperiments([String? identifier]) async {
+    debugPrint(rootURL + LabOperatorAPI.workflows);
+    Response response = await apiService.get(
+        sprintf(rootURL + LabOperatorAPI.workflows, []),
+        headers: {'Authorization': 'Bearer ' + token});
+    if (response.statusCode == 401) {
+      return (await authenticate()
+          ? getExperiments()
+          : throw ELNSessionExpired());
+    }
+    List<dynamic> listOfProjects = response.data['data'];
+    //Obtain a list of experiments and form an Experiment collection
+    experimentCollection = /*listOfProjects == null ? ExperimentCollection.fromExperimentList([]) :*/
+        ExperimentCollection.fromLabOperatorJson(listOfProjects);
+    return experimentCollection!;
+  }
+
+  @override
+  Future<ExperimentCollection> searchExperiments([String? identifier]) async {
+    Response response = await apiService.get(
+        sprintf(rootURL + LabOperatorAPI.workflows, []),
+        headers: {'Authorization': 'Bearer ' + token});
+    if (response.statusCode == 401) {
+      return await authenticate()
+          ? searchExperiments()
+          : throw ELNSessionExpired();
+    }
+    //debugPrint(response.data['data']);
+    List<dynamic> listOfProjects = response.data['data'];
+    //Obtain a list of experiments and form an Experiment collection
+    experimentCollection = /*listOfProjects == null ? ExperimentCollection.fromExperimentList([]) :*/
+        ExperimentCollection.fromLabOperatorJson(listOfProjects);
+    return experimentCollection!;
+  }
+
+  Future<List<ProtocolModel>> getProtocols(
+      ExperimentModel experimentModel) async {
+    List<ProtocolModel> protocolList = [];
+    ProtocolModel protocolModel;
+    List<ProtocolStepModel> protocolSteps = [];
+    //Query all entries with studyID and add all protocols inside the project
+    debugPrint("Getting protocols inside project ${experimentModel.projectID}");
+    debugPrint(sprintf(
+        rootURL + LabOperatorAPI.workflow, ["${experimentModel.projectID}"]));
+    Response rawResponse = await apiService.get(
+        sprintf(rootURL + LabOperatorAPI.workflow,
+            ["${experimentModel.projectID}"]),
+        headers: {'Authorization': 'Bearer ' + token});
+    if (rawResponse.statusCode == 401) {
+      return await authenticate()
+          ? getProtocols(experimentModel)
+          : throw "Session Expired and Re-Authentication failed";
+    }
+    // POPULATE THE PROTOCOL (TEXT)
+    //debugPrint(rawResponse.data['data']['attributes']['template']['steps']);
+    // FOR EACH STEP, GET THE SUBSTEPS (THESE ARE CALLED PRIMARY)
+
+    var steps = 0;
+    String title = '';
+    var substeps;
+    rawResponse.data['data']['attributes']['template']['steps']
+        .forEach((k, v) => {
+              title = v['info']['title'],
+              steps = steps + 1,
+              substeps = 0,
+              v['substeps'].forEach((substepKey) => {
+                    if (substepKey.containsKey('primary'))
+                      {
+                        substeps = substeps + 1,
+                        //debugPrint('$steps $substeps') (leaving for later debugging)
+                        protocolSteps.add(ProtocolStepModel(textContent: '$title: $steps.$substeps'))
+                      }
+                  }),
+            });
+    protocolModel = new ProtocolModel(descriptions: protocolSteps);
+    protocolModel.expJournalID = 'test';
+    protocolModel.containerID = 'test';
+    protocolModel.name = 'test';
+    protocolList.add(protocolModel);
+    return protocolList;
+  }
+
+  @override
+  Future<List<SampleModel>> getSamples(ExperimentModel model) async {
+    return [];
+  }
+
+  @override
+  Future<String> getOriginalProtocol(ExperimentModel model) async {
+    return "";
+  }
+
+  @override
+  Future<List<TableModel>> getTables(ExperimentModel model) async {
+    return [];
+  }
+
+  @override
+  Future<List<String>> getCustomSections(ExperimentModel model) async {
+    return [];
+  }
+
+  Future<bool> sendTableToServer(ExperimentModel experimentModel, TableModel tableModel) async{
+    return false;
+  }
+
+  Future<bool> sendNotesToServer(ExperimentModel experimentModel) async {
+    try {
+      for (var note in notes) {
+        if (note.serverState == NoteModelServerState.sent) {
+          debugPrint('note that was sent found!');
+        } else {
+          await createNote(note).then((value) {
+            note.serverState = NoteModelServerState.sent;
+            controller.add(note);
+          }); /*.catchError((onError) {
+          
+          note.serverState = NoteModelServerState.failed;
+          controller.add(note);
+          throw new Exception("Error during note upload to ELN");
+        });*/
+        }
+        timelineService.noteSent();
+      }
+      elementaService.createEvent('send_to_eln', {});
+      return true;
+    } on PlatformException catch (ex) {
+      debugPrint(ex.message);
+      return false;
+    }
+  }
+
+  Future<bool> createNote(NoteModel note) async {
+    // IN LABOPERATOR, WE CAN SEND ONLY COMMENTS
+    try {
+      var params = {
+        "data": {
+          "type": "comment",
+          "attributes": {
+            "content":
+                "{\"blocks\":[{\"key\":\"e2rrn\",\"text\":\"${note.description}\",\"type\":\"unstyled\",\"depth\":0,\"inlineStyleRanges\":[],\"entityRanges\":[],\"data\":{}}],\"entityMap\":{}}",
+            "owner_id": "1"
+          },
+          "relationships": {
+            "commentable": {
+              "data": {
+                "id": note.labOperatorStepID.toString(),
+                "type": "WorkflowStep"
+              }
+            }
+          }
+        }
+      };
+      debugPrint(params.toString());
+      var response;
+      response = await apiService
+          .post(sprintf(rootURL + LabOperatorAPI.comments, []), //elements/text
+              body: params,
+              headers: {'Authorization': 'Bearer ' + token});
+      if (response.statusCode != 201) {
+        return false;
+      }
+    } catch (e) {
+      debugPrint("Error during sending note" + e.toString());
+      return false;
+    }
+    return true;
+  }
+
+  @override
+  void initialize(TimelineService t, NetworkService x, ElementaService y,
+      NotesService z, String root, String accessToken,
+      [args]) {
+    timelineService = t;
+    networkService = x;
+    elementaService = y;
+    notesService = z;
+    rootURL = root;
+    token = accessToken;
+  }
+
+  @override
+  void reportEvent(String eventName, Map<String, dynamic> params) {
+    params.addAll({'api': 'LabOperator'});
+    elementaService.createEvent(eventName, params);
+  }
+
+  @override
+  Future<void> setQueryParameters(Map<dynamic, String> params) async {
+    // throw ("UNIMPLEMENTED");
+    await Future.value("UNIMPLEMENTED");
+  }
+
+  @override
+  void resetPageData() {
+    currentPage = 0;
+    experimentCollection?.data = [];
+  }
+}

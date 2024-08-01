@@ -1,8 +1,8 @@
 import 'package:ascenscia/app/data/api/notebook_api.dart';
-import 'package:ascenscia/app/ui_constants.dart';
+import 'package:ascenscia/app/modules/home/controllers/home_controller.dart';
+import 'package:dropdown_search/dropdown_search.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:dropdown_search/dropdown_search.dart';
 
 class DropDownButtonFilter extends StatefulWidget {
   final List<String> dropDownitems;
@@ -17,36 +17,47 @@ class DropDownButtonFilter extends StatefulWidget {
 
 class _DropDownButtonFilterState extends State<DropDownButtonFilter> {
   String dropdownValue = "";
+  HomeController homeController = Get.find<HomeController>();
   @override
   void initState() {
     super.initState();
     dropdownValue = widget.dropDownitems[0];
+    if(widget.identifier == "team" || widget.identifier == "group"){
+       debugPrint('SETTING TO FIRST TEAM ${widget.dropDownitems[0]}');
+        homeController.dropDownLayerOne = widget.dropDownitems[0];
+    } else if(widget.identifier == "project"){
+        homeController.dropDownLayerTwo = widget.dropDownitems[0];
+         debugPrint('SETTING TO FIRST PROJECT ${widget.dropDownitems[0]}');
+    } else if(widget.identifier == "experiment" || widget.identifier == "studies"){
+      debugPrint('SETTING TO FIRST EXPERIMENT ${widget.dropDownitems[0]}');
+      homeController.dropDownLayerThree = widget.dropDownitems[0];
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    NotebookAPI notebookAPI = Get.find<NotebookAPI>();
     return Container(
         padding: EdgeInsets.all(2),
         child: DropdownSearch<String>(
             popupProps: PopupProps.dialog(
               showSelectedItems: true,
-              showSearchBox: true,
+              showSearchBox: widget.dropDownitems.length > 5 ? true : false,
             ),
             items: widget.dropDownitems,
             selectedItem: dropdownValue,
             dropdownDecoratorProps: DropDownDecoratorProps(
-                // dropdownSearchDecoration: InputDecoration(
-                //   labelText: "Menu mode",
-                //   hintText: "country in menu mode",
-                // ),
                 ),
             onChanged: (String? newValue) {
               setState(() {
                 if (newValue != null) {
                   dropdownValue = newValue;
-                  notebookAPI.setQueryParameters({widget.identifier: newValue});
-                  this.reassemble();
+                  if(widget.identifier == "team" || widget.identifier == "group"){
+                    homeController.dropDownLayerOne = newValue;
+                  } else if(widget.identifier == "project"){
+                    homeController.dropDownLayerTwo = newValue;
+                  } else if(widget.identifier == "experiment" || widget.identifier == "studies"){
+                    homeController.dropDownLayerThree = newValue;
+                  }
                 } else {
                   debugPrint("NULL DROP DOWN VALUE.");
                 }

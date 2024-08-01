@@ -1,37 +1,53 @@
-import 'dart:ffi';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
+import 'dart:io' as io;
 
 class PlatformService extends GetxService {
-  static const platformChannel = const MethodChannel('elementa.api/platform');
-  PlatformService() {
-    platformChannel.setMethodCallHandler(platformMethodCallHandler);
-  }
-  Future<dynamic> platformMethodCallHandler(MethodCall methodCall) async {
-    switch (methodCall.method) {
-      case "averageVolume":
-        var data = methodCall.arguments as int;
-
-        break;
-      case "connectStatus":
-        var data = methodCall.arguments as bool;
-
-        break;
-      default:
-        break;
-    }
-  }
+  static const platformChannel = const MethodChannel('ascenscia.api/platform');
 
   Future<bool> startService() async {
     debugPrint("Starting Android Service..");
     return await platformChannel.invokeMethod("startService");
   }
 
+  Future<bool> cancelWakeword() async {
+    return await platformChannel.invokeMethod("cancelWakeword");
+  }
+
+  Future<bool> stopProtocolMode() async {
+    var stopped = await platformChannel.invokeMethod("stopProtocolMode");
+    return stopped;
+  }
+
+  void startProtocolMode(String luisAppID) async {
+    //If android, the service should be started first
+    if (io.Platform.isAndroid) await startService();
+    platformChannel.invokeMethod("startProtocolMode", {"luisAppID": luisAppID});
+  }
+
+  Future<void> startTableMode(String luisAppID) async {
+    //If android, the service should be started first
+    if (io.Platform.isAndroid) await startService();
+
+    debugPrint("[Platform Service] Calling Start Table Mode..");
+    await platformChannel
+        .invokeMethod("startTableMode", {"luisAppID": luisAppID});
+  }
+
+  Future<bool> stopTableMode() async {
+    var stopped = await platformChannel.invokeMethod("stopTableMode");
+    return stopped;
+  }
+
   Future<bool> checkAllPermissions() async {
     return await platformChannel.invokeMethod("checkAllPermissions");
+  }
+
+  void setIsInternetAvailable(bool val) {
+    platformChannel.invokeMethod("isInternetAvailable", val);
   }
 
   void setBTProfile(String val) {
@@ -60,12 +76,6 @@ class PlatformService extends GetxService {
 
   void setLowPass(double val) {
     platformChannel.invokeMethod("setLowPass", val * 0.01);
-  }
-
-  Future<bool> isInternetAvailable() async {
-    final bool result =
-        await platformChannel.invokeMethod("isInternetAvailable");
-    return result;
   }
 
   /* Only invoked for Android */

@@ -1,15 +1,69 @@
+import 'package:flutter/material.dart';
+
 enum LoadingState { done, waiting, error, empty, noInternet, paused }
 
 enum NoteState { normal, edit, playing, paused, loading }
 
 enum qrState { open, closed }
 
-enum NoteModelTranscriptState { failed, done, waiting, loading}
+enum NoteModelTranscriptState { failed, done, waiting, loading }
 
 enum NoteModelServerState { sent, unsent, failed, editedNotSent, editedSent }
+
+enum TableModelServerState { sent, unsent, failed, editedNotSent, editedSent }
 
 enum SelectingState { multi, single }
 
 enum FeedbackState { normal, edit }
 
 enum ChosenConnection { elab, rspace, drive }
+
+enum HelpType { experiment, table }
+
+enum TableDirection {
+  leftToRight,
+  rightToLeft,
+  topToBottom,
+  bottomToTop;
+}
+
+enum TableMode {
+  checkMode,
+  readMode,
+  fillingMode
+}
+
+enum CellType {
+  fillingCell,
+  guidanceCells
+}
+
+enum Eln {
+  ElabJournal("ElabJournal"),
+  RSpace("RSpace"),
+  LabFolder("LabFolder"),
+  LabOperator("LabOperator"),
+  Biovia("Biovia"),
+  ElabFTW("ElabFTW"),
+  SciNote("SciNote");
+
+  const Eln(this.name);
+
+  final String name;
+
+  static Eln getTypeByTitle(String name) => Eln.values.byName(name);
+}
+
+enum DeviceType {
+  phone,
+  tablet;
+
+  static DeviceType getDeviceType() {
+    final view = WidgetsBinding.instance.platformDispatcher.views.first;
+    Size size = view.physicalSize;
+    final pixelRatio = view.devicePixelRatio;
+    final shortestSide = size.shortestSide / pixelRatio;
+
+    return shortestSide < 550 ? DeviceType.phone : DeviceType.tablet;
+  }
+}

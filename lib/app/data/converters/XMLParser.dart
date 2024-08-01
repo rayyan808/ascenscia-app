@@ -1,10 +1,9 @@
 import 'dart:io' as dartIO;
 
-import 'package:flutter/foundation.dart';
-import 'package:ascenscia/app/data/models/protocol_model.dart';
 import 'package:ascenscia/app/data/models/note_model.dart';
-import 'package:ascenscia/app/services/notes_service.dart';
-import 'package:get/get.dart';
+import 'package:ascenscia/app/data/models/protocol_model.dart';
+import 'package:ascenscia/app/data/models/protocol_step_model.dart';
+import 'package:flutter/foundation.dart';
 import 'package:xml/xml.dart';
 
 class XMLParser {
@@ -13,8 +12,6 @@ class XMLParser {
   /* Called by Google Service onc3 */
   void parseXMLAsModels(String rawXML) {
     final document = XmlDocument.parse(rawXML);
-    var experimentName =
-        document.getElement("elementa-experiment")?.attributes.first.value;
     List<String> protocols = [];
     List<NoteModel> notes = [];
 
@@ -57,16 +54,21 @@ class XMLParser {
   /* Called by Protocol API Switch Router when an XML based API is active */
   Future<ProtocolModel> getProtocols(String rawXML) async {
     debugPrint("[XML PARSER] Parsing XML..");
-    List<String> protocols = [];
+    List<String> steps = [];
 
     final document = XmlDocument.parse(rawXML);
     document.findAllElements("step").map((e) => {
           debugPrint("[XML PARSER] Found Protocol.."),
           debugPrint("[XML PARSER] TEXT: $e.text"),
-          protocols.add(e.text),
+          steps.add(e.text),
         });
-    debugPrint("Protocols found: ${protocols.length}");
-    return new ProtocolModel(descriptions: protocols);
+    debugPrint("Protocols found: ${steps.length}");
+    List<ProtocolStepModel> protocolStepList = steps.map((step) {
+          return ProtocolStepModel(
+            textContent: step,
+          );
+        }).toList();
+    return new ProtocolModel(descriptions: protocolStepList);
   }
 
   /* Called by XML based API-services (such as GoogleService) when  to produce an Experiment Collection from a list of 

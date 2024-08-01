@@ -1,16 +1,16 @@
-import '/app/app_config.dart';
 import 'package:ascenscia/app/app_enum.dart';
-import 'package:ascenscia/app/ui_constants.dart';
 import 'package:flutter/material.dart';
 import 'package:lottie/lottie.dart';
+
+import '/app/app_config.dart';
 
 class AppStateHandler extends StatelessWidget {
   final VoidCallback onRetry;
   final Widget child;
   final LoadingState state;
-  final String errorMsg = "";
+  final String? errorMsg;
   AppStateHandler(
-      {required this.child, required this.state, required this.onRetry});
+      {required this.child, required this.state, required this.onRetry, this.errorMsg});
   @override
   Widget build(BuildContext context) {
     if (state == LoadingState.waiting) {
@@ -35,8 +35,9 @@ class AppStateHandler extends StatelessWidget {
 }
 
 class LoadingStateWidget extends StatelessWidget {
-  LoadingStateWidget();
-  String loadingMsg = "";
+  final String? loadingMsg;
+  LoadingStateWidget({this.loadingMsg});
+  
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -64,8 +65,9 @@ class LoadingStateWidget extends StatelessWidget {
 }
 
 class PausedStateWidget extends StatelessWidget {
-  PausedStateWidget();
-  String loadingMsg = "";
+  final String? loadingMsg;
+
+  PausedStateWidget({this.loadingMsg});
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -77,7 +79,10 @@ class PausedStateWidget extends StatelessWidget {
         Container(
             height: 30,
             width: 100,
-            child: Icon(Icons.pause_circle, color: Theme.of(context).colorScheme.secondary,)),
+            child: Icon(
+              Icons.pause_circle,
+              color: Theme.of(context).colorScheme.secondary,
+            )),
         SizedBox(
           height: 5,
         ),
@@ -92,8 +97,9 @@ class PausedStateWidget extends StatelessWidget {
 
 class ErrorrStateWidget extends StatelessWidget {
   final Function() onRetry;
-  ErrorrStateWidget({required this.onRetry});
-  String errorMsg = "";
+  final String? errorMsg;
+
+  ErrorrStateWidget({required this.onRetry, this.errorMsg});
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -127,12 +133,12 @@ class ErrorrStateWidget extends StatelessWidget {
         ),
         ElevatedButton(
           style: ElevatedButton.styleFrom(
-            primary: Theme.of(context).colorScheme.primary,
+            backgroundColor: Theme.of(context).colorScheme.primary,
           ),
           onPressed: onRetry,
           child: Text(
             "Retry",
-            style: Theme.of(context).textTheme.button,
+            style: Theme.of(context).textTheme.labelLarge,
           ),
         )
       ],
@@ -165,12 +171,12 @@ class EmptyStateWidget extends StatelessWidget {
         ),
         ElevatedButton(
           style: ElevatedButton.styleFrom(
-            primary: Theme.of(context).colorScheme.primary,
+            backgroundColor: Theme.of(context).colorScheme.primary,
           ),
           onPressed: onRetry,
           child: Text(
             "Retry",
-            style: Theme.of(context).textTheme.button,
+            style: Theme.of(context).textTheme.labelLarge,
           ),
         )
       ],
@@ -201,16 +207,6 @@ class NotConnectionStateWidget extends StatelessWidget {
         SizedBox(
           height: 30,
         ),
-        ElevatedButton(
-          style: ElevatedButton.styleFrom(
-            primary: Theme.of(context).colorScheme.primary,
-          ),
-          onPressed: onRetry,
-          child: Text(
-            "Retry",
-            style: Theme.of(context).textTheme.button,
-          ),
-        )
       ],
     );
   }

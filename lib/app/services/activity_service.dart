@@ -1,26 +1,27 @@
 import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
-import 'package:ascenscia/app/modules/tutorial/controllers/tutorial_controller.dart';
+import 'package:ascenscia/app/modules/table/controllers/table_controller.dart';
+import 'package:ascenscia/app/services/network_service.dart';
 import 'package:ascenscia/app/services/notes_service.dart';
 import 'package:ascenscia/app/services/platform_service.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/app/services/timeline_service.dart';
 import 'package:ascenscia/app/services/user_stats_service.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
-import './service_helpers.dart/activity_helper.dart';
-import 'dart:io' as io;
 
-import 'package:flutter/foundation.dart';
+import './service_helpers.dart/activity_helper.dart';
 
 class ActivityService extends GetxService {
   SettingsService settingsService = Get.find<SettingsService>();
   PlatformService platformService = Get.find<PlatformService>();
+  NetworkService networkService = Get.find<NetworkService>();
   late NotesService notesService;
   late UserStatsService userStatsService;
   late TimelineService timelineService;
-  static const activityChannel = const MethodChannel('elementa.api/spokestack');
+  static const activityChannel = const MethodChannel('ascenscia.api/voice');
   late ExperimentController experimentController;
-  late TutorialController tutorialController;
+  late TableController tableController;
 
   Future<T?> invokeMethod<T>(String method, [dynamic arguments]) {
     // activityChannel.invokeMap
@@ -39,9 +40,9 @@ class ActivityService extends GetxService {
     }
   }
 
-  /* Notifies Intent Recognizer to only accept _intent */
-  void setIntentFilter(String _intent) {
-    ActivityService.activityChannel.invokeMethod("filterIntent", _intent);
+  Future<dynamic> deleteFile(String audioPath) {
+    return ActivityService.activityChannel
+        .invokeMethod("deleteFile", audioPath);
   }
 
   /* Notifies Wakeword Recognizer to abort lifecycle trigger after Wakeword Recognition */
@@ -55,9 +56,9 @@ class ActivityService extends GetxService {
     userStatsService = Get.find<UserStatsService>();
     notesService = Get.find<NotesService>();
   }
-
-  void latchTutorialController() {
-    tutorialController = Get.find<TutorialController>();
+  
+  void latchTableController(TableController tableController) { 
+    this.tableController = tableController; 
   }
 
   @override
@@ -75,7 +76,6 @@ class ActivityService extends GetxService {
 
   @override
   void onClose() {
-    // TODO: implement onClose
     super.onClose();
   }
 }

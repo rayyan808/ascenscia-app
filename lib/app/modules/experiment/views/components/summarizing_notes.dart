@@ -1,14 +1,10 @@
-import 'package:ascenscia/app/data/models/state_model.dart';
 import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
-import 'package:ascenscia/app/services/notes_service.dart';
-import 'package:ascenscia/app/ui_constants.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 import 'package:lottie/lottie.dart';
 
 class SummarizingNotesOverlay extends StatelessWidget {
-  ExperimentController controller = Get.find<ExperimentController>();
+  final ExperimentController controller = Get.find<ExperimentController>();
   @override
   Widget build(BuildContext context) {
     return Scaffold(

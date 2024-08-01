@@ -1,22 +1,20 @@
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
-import 'package:ascenscia/app/services/settings_service.dart';
-import 'package:dio/dio.dart' as network;
+
 import 'package:ascenscia/app/app_api_url.dart';
 import 'package:ascenscia/app/data/models/timeline_event_model.dart';
 import 'package:ascenscia/app/prisma/activitySchema.dart';
 import 'package:ascenscia/app/prisma/timelineEventSchema.dart';
 import 'package:ascenscia/app/prisma/timelineSchema.dart';
 import 'package:ascenscia/app/prisma/userSchema.dart';
+import 'package:ascenscia/app/services/settings_service.dart';
+import 'package:dio/dio.dart' as network;
 import 'package:dio/io.dart';
+import 'package:firebase_analytics/firebase_analytics.dart';
+import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 import 'package:sprintf/sprintf.dart';
-import 'package:firebase_analytics/firebase_analytics.dart';
-
-import 'package:flutter/foundation.dart';
-
-import '../app_constants.dart';
 
 class ElementaService extends GetxService {
   SettingsService settingsService = Get.find<SettingsService>();
@@ -43,7 +41,7 @@ class ElementaService extends GetxService {
         ._dio
         .interceptors
         .add(network.InterceptorsWrapper(onError: (error, handler) async {
-      print(error.requestOptions.path);
+      debugPrint(error.requestOptions.path);
       if (retry) {
         handler.resolve(error.response!);
         retry = false;
@@ -68,8 +66,8 @@ class ElementaService extends GetxService {
               settingsService.setElementaRefreshToken(refreshToken!);
               var elementaToken = response.data['accessToken'];
               settingsService.setElementaToken(elementaToken!);
-              await settingsService.saveCredentials();
-              print("Retrying original query...");
+              settingsService.saveCredentials();
+              debugPrint("Retrying original query...");
               var newRequestOptions = error.requestOptions;
               newRequestOptions.headers['Authorization'] =
                   'Bearer ' + elementaToken!;
@@ -81,11 +79,21 @@ class ElementaService extends GetxService {
         } catch (e) {
           debugPrint(e.toString());
           debugPrint("Failed to Refresh Token, calling Handler.resolve");
-          handler.resolve(error.response!);
+          if (error.response == null) {
+            handler.resolve(
+                new network.Response(requestOptions: network.RequestOptions()));
+          } else {
+            handler.resolve(error.response!);
+          }
           return;
         }
       }
-      handler.resolve(error.response!);
+      if (error.response == null) {
+        handler.resolve(
+            new network.Response(requestOptions: network.RequestOptions()));
+      } else {
+        handler.resolve(error.response!);
+      }
     }));
     iniFirebase();
     currentActivity = new ActivitySchema(
@@ -123,7 +131,7 @@ class ElementaService extends GetxService {
 
   Future<network.Response<dynamic>> attemptRefreshToken() async {
     final username = settingsService.getElementaUsername();
-    final organization = settingsService.getOrganization();
+    final organization = settingsService.getElementaOrganization();
     final refreshToken = settingsService.getElementaRefreshToken();
     _dio.options.headers.addAll({
       "Accept": "application/json",
@@ -142,7 +150,7 @@ class ElementaService extends GetxService {
       return await _dio.post(elementaURL! + ElementaApi.refreshToken,
           data: body, queryParameters: null);
     } catch (e) {
-      if (e is network.DioError) {
+      if (e is network.DioException) {
         // The request was made and the server responded with a status code
         // that falls out of the range of 2xx and is also not 304.
         debugPrint("Caught inside AttemptRefresh catch");
@@ -173,7 +181,7 @@ class ElementaService extends GetxService {
       return await _dio.post(url + ElementaApi.login,
           data: body, queryParameters: null);
     } catch (e) {
-      if (e is network.DioError) {
+      if (e is network.DioException) {
         // The request was made and the server responded with a status code
         // that falls out of the range of 2xx and is also not 304.
         throw e;
@@ -197,8 +205,8 @@ class ElementaService extends GetxService {
       });
       return await _dio.get(url + ElementaApi.verifySession);
     } catch (e) {
-      if (e is network.DioError) {
-        print(e.response);
+      if (e is network.DioException) {
+        debugPrint(e.response.toString());
         // The request was made and the server responded with a status code
         // that falls out of the range of 2xx and is also not 304.
         throw Exception("${e.message}");
@@ -233,11 +241,10 @@ class ElementaService extends GetxService {
       var queryUrl = sprintf(elementaURL! + ElementaApi.getUserByUsername,
           [organization, username]);
       var res = await _dio.get(queryUrl);
-      debugPrint("Parsing Data Model into Schema");
       var user = UserSchema.fromJson(res.data!);
       this.currentActivity!.user_id = user.id;
     } catch (e) {
-      print(e);
+      debugPrint(e.toString());;
     }
   }
 

@@ -1,18 +1,20 @@
 import 'dart:convert';
 import 'dart:io';
-import 'package:flutter/material.dart';
-import 'package:flutter/foundation.dart';
+
 import 'package:ascenscia/app/app_api_url.dart';
 import 'package:ascenscia/app/app_constants.dart';
 import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/data/models/note_model.dart';
-import 'package:ascenscia/app/modules/note/views/components/confirm_delete.dart';
+import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
 import 'package:ascenscia/app/services/elementa_service.dart';
 import 'package:ascenscia/app/services/network_service.dart';
 import 'package:ascenscia/app/services/notes_service.dart';
 import 'package:ascenscia/app/services/notification_service.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/app/services/timeline_service.dart';
+import 'package:ascenscia/app/ui_constants.dart';
+import 'package:ascenscia/app/widgets/confirm_dialog.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:path_provider/path_provider.dart';
@@ -24,6 +26,7 @@ class NoteController extends GetxController {
   SettingsService settingsService = Get.find<SettingsService>();
   ElementaService elementaService = Get.find<ElementaService>();
   TimelineService timelineService = Get.find<TimelineService>();
+  ExperimentController experimentController = Get.find<ExperimentController>();
   NoteState noteState = NoteState.normal;
   NetworkService networkService = Get.find<NetworkService>();
   NotificationService notificationService = Get.find<NotificationService>();
@@ -40,7 +43,7 @@ class NoteController extends GetxController {
   LoadingState loadingState = LoadingState.waiting;
   @override
   void onReady() {
-    AppConstants.exoPlayerChannel.setMethodCallHandler(exoPlayerCallback);
+    AppConstants.audioChannel.setMethodCallHandler(audioPlayerCallback);
     //@TODO: Add callback for error management
     update();
   }
@@ -53,7 +56,7 @@ class NoteController extends GetxController {
       update();
     }
     translationLanguage = settingsService.getTranslationLanguage();
-    print(translationLanguage);
+    debugPrint(translationLanguage);
     final Directory? directory = Platform.isAndroid
         ? await getExternalStorageDirectory()
         : await getApplicationDocumentsDirectory();
@@ -62,33 +65,34 @@ class NoteController extends GetxController {
         .substring(note.audioFile.lastIndexOf(Platform.pathSeparator));
     var absolutePath = _documentsPath! + Platform.pathSeparator + filename;
     if (Platform.isAndroid) {
-      noteDuration = await AppConstants.exoPlayerChannel.invokeMethod(
-          "loadAudio",
+      noteDuration = await AppConstants.audioChannel.invokeMethod("loadAudio",
           absolutePath); //@TODO: LIRRY loadAudio needs to be called when the note dialog loads, loadAudio returns noteduration
     } else {
-      noteDuration = await AppConstants.exoPlayerChannel.invokeMethod(
-          "loadAudio",
-          absolutePath
-              .substring(1));
+      noteDuration = await AppConstants.audioChannel
+          .invokeMethod("loadAudio", absolutePath.substring(1));
     }
     super.onInit();
   }
 
   void deleteNote() async {
-    var result = await Get.dialog(ConfirmDelete());
+    var result = await Get.dialog(ConfirmDialog(
+        title: DialogTitle.areYouSure,
+        content: DialogMessage.deleteNote,
+        cancelAction: DialogActions.cancel,
+        proceedAction: DialogActions.delete));
     if (result == true) {
       notesService.deleteNote(note);
-      Get.back();
-    } else {
-      Get.back();
+      experimentController.saveableQueryExecuted(true);
     }
+    update();
+    Get.back();
   }
 
   Future<bool> playNote() async {
     if (!note.isImage) {
       debugPrint("PLAYING NOTE @ ${note.audioFile}");
       notePlayState = NoteState.playing;
-      AppConstants.exoPlayerChannel.invokeMethod("playAudio");
+      AppConstants.audioChannel.invokeMethod("playAudio");
       update();
       return true;
     }
@@ -100,7 +104,7 @@ class NoteController extends GetxController {
       notePlayState = NoteState.paused;
       percentageProgress = 0.0;
       update();
-      AppConstants.exoPlayerChannel.invokeMethod("stopAudio");
+      AppConstants.audioChannel.invokeMethod("stopAudio");
     }
   }
 
@@ -108,7 +112,7 @@ class NoteController extends GetxController {
     if (!note.isImage) {
       notePlayState = NoteState.paused;
       update();
-      AppConstants.exoPlayerChannel.invokeMethod("pauseAudio");
+      AppConstants.audioChannel.invokeMethod("pauseAudio");
     }
   }
 
@@ -124,9 +128,10 @@ class NoteController extends GetxController {
     // IMAGE NOTE
     if (note.isImage) {
       if (Platform.isAndroid) {
-        Share.shareFiles([note.audioFile], text: "Photo taken with Elementa");
+        Share.shareXFiles([XFile(note.audioFile)],
+            text: "Photo taken with Elementa");
       } else {
-        Share.shareFiles([note.audioFile],
+        Share.shareXFiles([XFile(note.audioFile)],
             text: "Photo taken with Elementa",
             sharePositionOrigin: Rect.fromLTWH(0, 0, 2, 2 / 2));
       }
@@ -134,9 +139,9 @@ class NoteController extends GetxController {
     // AUDIO/TEXT NOTE
     else {
       if (Platform.isAndroid) {
-        Share.shareFiles([absolutePath], text: note.description);
+        Share.shareXFiles([XFile(absolutePath)], text: note.description);
       } else {
-        Share.shareFiles([absolutePath],
+        Share.shareXFiles([XFile(absolutePath)],
             text: note.description,
             sharePositionOrigin: Rect.fromLTWH(0, 0, 2, 2 / 2));
       }
@@ -157,52 +162,68 @@ class NoteController extends GetxController {
         notificationService.notifyClientError(
             "Error translating: Incorrect response from translation serivce");
       } else {
-        note.translation = "TRANSLATION :  \n" + translation.toString();
+        note.translation = "Translation : " + translation.toString();
+        note.serverState = NoteModelServerState.editedNotSent;
+        experimentController.saveableQueryExecuted(true);
         update();
         elementaService.createEvent('translate_note', {});
       }
     } catch (e) {
-      print(e);
+      debugPrint(e.toString());
       notificationService.notifyClientError("Error translating: $e");
     }
   }
 
   Future<void> protocolizeNote() async {
+    experimentController.protocolizingState = LoadingState.waiting;
+    experimentController.update();
     noteState = NoteState.loading;
     update();
     var data = {
-      "prompt":
-          'You will now act as a protocol generator for lab research. I will give you some raw text, and you will split it up in bulletpoints to make a step by step protocol. The text is : ${note.description}. Do not hallucinate extra steps. Keep the steps to a minimum.',
+      "model": "gpt-4-turbo",
+      "messages": [
+        {
+          "role": "system",
+          "content":
+              "You will now act as a protocol generator for lab research. I will give you some raw text, and you will split it up in steps to make a step-by-step protocol. When you split up the protocol steps, do NOT make incubation of something a seperate step. The text is: ${note.description}. Do not hallucinate extra steps. Keep the steps to a minimum. Give the steps numbers and the word step. Start the response with 'Protocol from Ascenscia Note:'"
+        },
+        {"role": "user", "content": "${note.description}"}
+      ],
       "temperature": 0.5,
       "max_tokens": 1000,
       "top_p": 1,
       "n": 1,
-      "stop": ["Protocol:"],
-      "model": "gpt-3.5-turbo-instruct"
+      "stop": ["Protocol:"]
     };
     try {
       var response = await networkService.postOpenAIRequest(data);
       var jsonResponse = json.decode(response.body);
-      print(jsonResponse.toString());
-      var protocol = jsonResponse["choices"][0]["text"].toString().trim();
-      note.description = protocol;
-      noteState = NoteState.normal;
+      var protocol =
+          jsonResponse["choices"][0]["message"]["content"].toString().trim();
+      notesService.notes
+          .add(NoteModel.fromText("PROTOCOLIZED NOTE: $protocol"));
+      experimentController.saveableQueryExecuted(true);
     } catch (e) {
       throw Exception("Failed to generate protocol");
     } finally {
-      noteState = NoteState.normal;
+      experimentController.protocolizingState = LoadingState.done;
+      experimentController.saveableQueryExecuted(true);
+      experimentController.update();
       update();
+      Get.back();
+      notificationService.notifyClientSuccess(SnackBarMessage.noteProtocolized);
     }
   }
 
   void save() {
     noteState = NoteState.normal;
     timelineService.editedNote(note.description, newNoteDescrption);
-    if(oldNoteDescription != newNoteDescrption){
-     note.serverState = NoteModelServerState.editedNotSent;
+    if (oldNoteDescription != newNoteDescrption) {
+      note.serverState = NoteModelServerState.editedNotSent;
+      experimentController.saveableQueryExecuted(true);
     }
     note.description = newNoteDescrption;
-    update();
+    Get.back();
   }
 
   void edit() {
@@ -210,7 +231,6 @@ class NoteController extends GetxController {
     newNoteDescrption = note.description;
     noteState = NoteState.edit;
     elementaService.createEvent('edit_note', {});
-    update();
   }
 
   int durationReadable(int durationRaw) {
@@ -218,12 +238,12 @@ class NoteController extends GetxController {
     return rawSeconds.toInt();
   }
 
-  Future<dynamic> exoPlayerCallback(MethodCall methodCall) async {
+  Future<dynamic> audioPlayerCallback(MethodCall methodCall) async {
     switch (methodCall.method) {
       case "noteTimestamp":
-        debugPrint("noteTimestamp called at noteStamp");
         noteCurrentPlayBackTime = methodCall.arguments;
         percentageProgress = noteCurrentPlayBackTime / noteDuration;
+        debugPrint("noteTimestamp called. Percentage: $percentageProgress");
         update();
         break;
       case "audioFinished":
@@ -234,7 +254,7 @@ class NoteController extends GetxController {
         update();
         break;
       default:
-        throw "Uncaught exoplayer method in flutter";
+        throw "Uncaught AudioPlayer MethodChannel method in flutter";
     }
     return;
   }

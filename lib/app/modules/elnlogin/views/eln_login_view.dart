@@ -1,0 +1,169 @@
+import 'package:ascenscia/app/app_enum.dart';
+import 'package:ascenscia/app/data/api/notebooks/biovia/constants.dart';
+import 'package:ascenscia/app/modules/eln/controllers/eln_controller.dart';
+import 'package:ascenscia/app/modules/elnlogin/controllers/eln_login_controller.dart';
+import 'package:ascenscia/app/modules/elnlogin/widgets/eln_login.dart';
+import 'package:ascenscia/app/modules/elnlogin/widgets/qr_scanner.dart';
+import 'package:ascenscia/app/services/settings_service.dart';
+import 'package:ascenscia/app/ui_constants.dart';
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+
+class ElnLoginView extends GetView<ElnLoginController> {
+  final SettingsService settingsService = Get.find<SettingsService>();
+  final ElnController elnController = Get.find<ElnController>();
+  @override
+  Widget build(BuildContext context) {
+    return PopScope(
+      canPop: false,
+      child: GetBuilder<ElnLoginController>(
+        builder: (loginController) {
+          Eln elnType = Eln.getTypeByTitle(elnController.selectedAPI);
+
+          switch (elnType) {
+            case Eln.ElabJournal:
+              return ElnLogin(
+                title: ElnTitles.elabJournal,
+                eln: elnType,
+                qrCode: Container(
+                  padding: EdgeInsets.all(30),
+                  width: double.infinity,
+                  height: double.infinity,
+                  decoration: BoxDecoration(
+                      color: Theme.of(context).colorScheme.background),
+                  child: SafeArea(
+                    child: QRScanner(),
+                  ),
+                ),
+              );
+            case Eln.RSpace:
+              bool isCustomUrl = false;
+              String rSpaceSendUrl = controller.inputURL = UiConstants
+                  .rspaceURLs['RSpace Community']!.removeAllWhitespace;
+              return ElnLogin(
+                title: ElnTitles.rSpace,
+                eln: elnType,
+                isCachedNetworkImage: true,
+                imageUrl: ElnImages.rSpace,
+                formItems: [
+                  FormItem(
+                      hintText: "Custom RSpace URL",
+                      onChanged: (value) {
+                        isCustomUrl
+                            ? controller.inputURL = value!
+                            : controller.inputURL = rSpaceSendUrl;
+                      }),
+                  FormItem(
+                      hintText: 'RSpace API code',
+                      onChanged: (value) {
+                        controller.token = value!.removeAllWhitespace;
+                      }),
+                ],
+                dropdownItems: ['RSpace Community', 'RSpace Demos', 'Custom'],
+                selectedDropdown: (value) {
+                  switch (value) {
+                    case 'RSpace Community':
+                      isCustomUrl = false;
+                      rSpaceSendUrl = controller.inputURL =
+                          UiConstants.rspaceURLs[value]!.removeAllWhitespace;
+                    case 'RSpace Demos':
+                      isCustomUrl = false;
+                      rSpaceSendUrl = controller.inputURL =
+                          UiConstants.rspaceURLs[value]!.removeAllWhitespace;
+                    case 'Custom':
+                      isCustomUrl = true;
+                  }
+                },
+              );
+            case Eln.LabFolder:
+              return ElnLogin(
+                title: ElnTitles.labFolder,
+                eln: elnType,
+                imageUrl: ElnImages.labFolder,
+                formItems: null,
+              );
+            case Eln.LabOperator:
+              return ElnLogin(
+                title: ElnTitles.labOperator,
+                eln: elnType,
+                imageUrl: ElnImages.labOperator,
+                formItems: [
+                  FormItem(
+                      hintText: ElnHintText.organizationName,
+                      onChanged: (value) {
+                        controller.orgName =
+                            value!.toLowerCase().removeAllWhitespace;
+                      }),
+                ],
+              );
+            case Eln.Biovia:
+              controller.inputURL = BioviaAPI.defaultURL;
+              return ElnLogin(
+                title: ElnTitles.biovia,
+                eln: elnType,
+                imageUrl: ElnImages.biovia,
+                formItems: [
+                  FormItem(
+                      hintText: ElnHintText.username,
+                      onChanged: (value) {
+                        controller.username = value!.removeAllWhitespace;
+                      }),
+                  FormItem(
+                      hintText: ElnHintText.password,
+                      obscureText: true,
+                      onChanged: (value) {
+                        controller.password = value!.removeAllWhitespace;
+                      }),
+                  FormItem(
+                      initialValue: BioviaAPI.defaultURL,
+                      value: controller.inputURL,
+                      hintText: ElnHintText.url,
+                      onChanged: (value) {
+                        controller.inputURL = value!.removeAllWhitespace;
+                      }),
+                ],
+              );
+            case Eln.ElabFTW:
+              return ElnLogin(
+                title: ElnTitles.elabFTW,
+                eln: elnType,
+                imageUrl: ElnImages.elabFTW,
+                formItems: [
+                  FormItem(
+                      hintText: ElnHintText.connectionUrl,
+                      onChanged: (value) {
+                        controller.inputURL = value!.removeAllWhitespace;
+                      }),
+                  FormItem(
+                      hintText: ElnHintText.apiKey,
+                      obscureText: true,
+                      onChanged: (value) {
+                        controller.apiKey = value!.removeAllWhitespace;
+                      }),
+                ],
+              );
+            case Eln.SciNote:
+              return ElnLogin(
+                title: ElnTitles.sciNote,
+                eln: elnType,
+                imageUrl: ElnImages.sciNote,
+                formItems: [
+                  FormItem(
+                  hintText: "Server name",
+                      onChanged: (value) {
+                        controller.domainPrefix = value!.removeAllWhitespace;
+                        controller.inputURL = controller.inputURL = "https://" + controller.domainPrefix + ".scinote.net/api/";
+                      }),
+                    FormItem(
+                      hintText: 'SciNote API key',
+                      onChanged: (value) {
+                        controller.token = value!.removeAllWhitespace;
+                      }),
+                ],
+              );
+          }
+        },
+      ),
+    );
+  }
+}
