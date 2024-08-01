@@ -670,6 +670,7 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                                   {experimentController.sendToEln()}
                               }),
                   ],
+                  if (experimentController.currentAPI != "SciNote" || experimentController.currentAPI == "SciNote" &&  experimentController.protocolModel.descriptions[0].textContent != "NO PROTOCOL FOUND")
                   SpeedDialChild(
                       child: Icon(Icons.camera_alt),
                       label: 'Add photo note',
