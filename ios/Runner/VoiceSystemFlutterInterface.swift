@@ -58,6 +58,31 @@ extension VoiceSystem {
             print("[iOS] Setting the voice speed to \(str)")
             voiceSystemConfig.CURRENT_VOICE_SPEED = str;
             break;
+        case "setSSMLLanguage":
+            let str = call.arguments as! String
+            print("[iOS] Setting the protocol tts language to \(str)")
+            voiceSystemConfig.CURRENT_SSML_LANGUAGE = str
+            break;
+        case "setVoiceInputLanguage":
+            let str = call.arguments as! String
+            print("[iOS] Setting the Voice Input Language to \(str)")
+            voiceSystemConfig.VOICE_INPUT_LANGUAGE = str
+            break;
+        case "setTTSSpeaker":
+            let str = call.arguments as! String
+            print("[iOS] Setting the TTS Speaker to \(str)")
+            voiceSystemConfig.TTS_SPEAKER = str
+            break;
+        case "setLanguageTTS":
+            let str = call.arguments as! String
+            print("[iOS] Setting the TTS Language to \(str)")
+            voiceSystemConfig.CURRENT_TTS_LANGUAGE = str
+            break;
+        case "setSSMLSpeaker":
+            let str = call.arguments as! String
+            print("[iOS] Setting the SSML Speaker to \(str)")
+            voiceSystemConfig.SSML_SPEAKER = str
+            break;
         case "stopNote":
             audioQueueRecorder?.stopRecord()
             print("Stopping Stop Note Recognizer..")
@@ -111,16 +136,11 @@ extension VoiceSystem {
             }
             break;
         case "TTS":
-            if let args = call.arguments as? Dictionary<String, Any>,
-            let speaker = args["speaker"] as? String,
-                let inputText = args["inputText"] as? String,
-               let currentLanguage = args["currentLanguage"] as? String {
-                speakText(inputText: inputText, speaker: speaker, currentLanguage: currentLanguage);
-            }
+            let inputText = call.arguments as! String
+                speakText(inputText: inputText);
             print("[AppDelegate] TTS called from Flutter");
             ///Try to play audio for given string (if exists), else forward to TTS as last resort
             let x = call.arguments as! String;
-            
             break;
         default:
             print("Method not implemented. ")

@@ -124,8 +124,8 @@ class TableController extends GetxController {
           print('No filling cells specified, loading with all guidance cells');
         }
         // SET MODE
-       await navigateTabs(3);
-       tableService.speakTTS("First row" + currentCellStatus().toString());
+        await navigateTabs(3);
+        tableService.speakTTS("First row" + currentCellStatus().toString());
       }
       currentCellStatus();
       update();
@@ -152,7 +152,8 @@ class TableController extends GetxController {
   bool loadTable() {
     try {
       _tableModel = Get.arguments[0] ?? [];
-      tableList = _tableModel?.matrix.expand((element) => element).toList() ?? [];
+      tableList =
+          _tableModel?.matrix.expand((element) => element).toList() ?? [];
       tableMatrix = _tableModel?.matrix ?? [];
       autoLoadTable = Get.arguments[1] ?? false;
       numberOfColumns = _tableModel?.numberOfColumns ?? 0;
@@ -202,8 +203,8 @@ class TableController extends GetxController {
   void exitTableMode() async {
     spinnerState = false;
     await platformService.stopTableMode();
-    platformService.startProtocolMode(settingsService.getLanguage(),
-                settingsService.getLuisAppID());
+    experimentController.setupLanguageValues();
+    platformService.startProtocolMode(settingsService.getLuisAppID());
     Get.back();
   }
 
@@ -243,11 +244,21 @@ class TableController extends GetxController {
     if (selectedIndex == 3) {
       var wakewordCancelled = await platformService.cancelWakeword();
       print("[Table Controller] Wakeword Cancelled: $wakewordCancelled");
-      await platformService.startTableMode(settingsService.getLanguage(),
-          "519cf9a1-6394-40ae-aa20-a3ab11009b2d");
+      setupLanguageValues();
+      await platformService
+          .startTableMode("519cf9a1-6394-40ae-aa20-a3ab11009b2d");
     }
     tabsTitle(selectedIndex);
     update();
+  }
+
+  void setupLanguageValues() {
+    voiceService.invokeMethod("setVoiceInputLanguage", "en-US");
+    voiceService.invokeMethod("setLanguageTTS", "en-US");
+    voiceService.invokeMethod("setSSMLLanguage", "en-US");
+    voiceService.invokeMethod("setSSMLSpeaker", "en-US-JennyNeural");
+    voiceService.invokeMethod("setTTSSpeaker", "en-US-JennyNeural");
+    settingsService.saveSettings();
   }
 
   void tabsTitle(int step) {
@@ -305,7 +316,7 @@ class TableController extends GetxController {
     return checkIndexOfListSubtraction(newIndex, tableColumns);
   }
 
-  void setTableHasBeenChanged(){
+  void setTableHasBeenChanged() {
     _tableModel!.serverState = TableModelServerState.editedNotSent;
     tableServerState = TableModelServerState.editedNotSent;
     update();
@@ -557,20 +568,33 @@ class TableController extends GetxController {
   }
 
   String cleanText(String input) {
-    if(input.contains("microliter") || input.contains("microliters")){
-      input = input.replaceAll("microliters", "μl").replaceAll("microliter", "μl");
+    if (input.contains("microliter") || input.contains("microliters")) {
+      input =
+          input.replaceAll("microliters", "μl").replaceAll("microliter", "μl");
     }
-    if(input.contains("microgram") || input.contains("micrograms")){
-      input = input.replaceAll("micrograms", "μg").replaceAll("microgram", "μg");
+    if (input.contains("microgram") || input.contains("micrograms")) {
+      input =
+          input.replaceAll("micrograms", "μg").replaceAll("microgram", "μg");
     }
-     if(input.contains("milliliter") || input.contains("milliliters")){
-      input = input.replaceAll("milliliters", "ml").replaceAll("milliliter", "ml");
-     }
-      if(input.contains("milligram") || input.contains("milligrams")){
-      input = input.replaceAll("milligrams", "mg").replaceAll("milligram", "mg");
+    if (input.contains("milliliter") || input.contains("milliliters")) {
+      input =
+          input.replaceAll("milliliters", "ml").replaceAll("milliliter", "ml");
     }
-      if(input.contains("micromolar") || input.contains("micromol") || input.contains("micromole")|| input.contains("micro mole") || input.contains("Micromoul")){
-      input = input.replaceAll("micromolar", "μM").replaceAll("micromol", "μM").replaceAll("micromole", "μM").replaceAll("micro mole", "μM").replaceAll("Micromoul", "μM");
+    if (input.contains("milligram") || input.contains("milligrams")) {
+      input =
+          input.replaceAll("milligrams", "mg").replaceAll("milligram", "mg");
+    }
+    if (input.contains("micromolar") ||
+        input.contains("micromol") ||
+        input.contains("micromole") ||
+        input.contains("micro mole") ||
+        input.contains("Micromoul")) {
+      input = input
+          .replaceAll("micromolar", "μM")
+          .replaceAll("micromol", "μM")
+          .replaceAll("micromole", "μM")
+          .replaceAll("micro mole", "μM")
+          .replaceAll("Micromoul", "μM");
     }
     if (input.isNotEmpty && input.endsWith('.')) {
       return input.substring(0, input.length - 1);

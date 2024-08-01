@@ -15,11 +15,10 @@ class TableMode : VoiceSystemImplementer {
     var audioSystem : AudioSystem
     var tableChannel : FlutterMethodChannel
     var flutterUIChannel : UIFlutterChannel
-    var currentLanguage : String = "en-US"
     var tableModeConfig : TableModeConfig = TableModeConfig()
-    var speaker : String = ""
     var autoMode : Bool = false
     var emptyVoiceInputCounter : Int = 0;
+    
     init(voiceSystem : VoiceSystem, audioSystem: AudioSystem, methodChannel: FlutterMethodChannel, flutterUIChannel: UIFlutterChannel){
         self.voiceSystem = voiceSystem
         self.audioSystem = audioSystem
@@ -27,7 +26,6 @@ class TableMode : VoiceSystemImplementer {
         self.flutterUIChannel = flutterUIChannel
         methodChannel.setMethodCallHandler(methodChannelHandler)
         
-        speaker = try! parseSpeaker()
         print("CALLING TEST CHANNEL FROM TABLE MODE INIT")
         tableChannel.invokeMethod("test", arguments: true)
     }
@@ -48,15 +46,11 @@ class TableMode : VoiceSystemImplementer {
         }
     }
     
-    /*func speakText(inputText: String) {
-        voiceSystem.speakText(inputText: inputText, speaker: speaker, currentLanguage: currentLanguage)
-    }*/
-    
     func speakText(inputText: String) {
         var cleanText = cleanUpTextForSSML(inputText:inputText)
-        var ssml = formatIntoSSML(text: inputText, speaker: speaker , currentTTSLanguage: currentLanguage, currentVoiceSpeed: tableModeConfig.CURRENT_VOICE_SPEED)
+        var ssml = voiceSystem.formatIntoSSML(text: inputText)
         print("[Table Mode] Calling Voice System to Speak: " + inputText)
-        voiceSystem.speakTextSSML(ssmlText: ssml, rawText: inputText, language: currentLanguage)
+        voiceSystem.speakTextSSML(ssmlText: ssml, rawText: inputText)
     }
     
     func callLuisAPI(query: String) {
@@ -69,12 +63,6 @@ class TableMode : VoiceSystemImplementer {
     
     func methodChannelHandler(call: FlutterMethodCall, result: @escaping FlutterResult) {
         switch call.method {
-        case "setTableLanguageTTS":
-            let str = call.arguments as! String
-            print("[iOS] Setting the tts language to \(str)")
-            tableModeConfig.CURRENT_TTS_LANGUAGE = str
-            try! tableModeConfig.loadTTSResponses()
-            break;
         case "recordCellValue":
             print("[Table Mode] Playing Positive Beep")
             speakText(inputText: "What is the value?")
@@ -192,12 +180,5 @@ class TableMode : VoiceSystemImplementer {
         
     }
     
-    func parseSpeaker() throws -> String {
-        if let extractedValue = tableModeConfig.LANGUAGE_SPEAKER[tableModeConfig.CURRENT_TTS_LANGUAGE] {
-            return extractedValue;
-        } else {
-            throw RuntimeError("[Protocol Mode] Failed to initialize without LANGUAGE_SPEAKER");
-        }
-    }
 }
     

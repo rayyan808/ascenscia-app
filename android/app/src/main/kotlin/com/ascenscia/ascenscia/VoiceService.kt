@@ -243,16 +243,12 @@ class VoiceService : Service(), Player.Listener {
         return MethodChannel.MethodCallHandler { call, result ->
             val intent = call.method;
             logger.i(logTag, intent)
-            if(intent == "setTableLanguageTTS") {
-                val str = call.arguments as String
-                logger.i(logTag, "[Table Mode] Setting the TTS Language to $str")
-                CURRENT_TTS_LANGUAGE = str
-            } else if(intent == "recordCellValue") {
+            if(intent == "recordCellValue") {
                 logger.i(logTag, "[Table Mode] Recording Cell Value")
-                speakText("What is the value?")
+                speakSSML("What is the value?")
             } else if(intent == "TTS"){
                 val speechText = call.arguments as String
-                speakText(speechText)
+                speakSSML(speechText)
             } else if(intent == "startWakeword"){
                 playBleep = PipelineState.listenForWakeword
                 keywordRecognizer!!.recognizeOnceAsync(wakewordModel)
@@ -280,25 +276,16 @@ class VoiceService : Service(), Player.Listener {
                 logger.i(logTag, "Got TTS called from Flutter with $transcript")
                 speakText(transcript)
             }
-            else if(call.method == "setLanguageTTS"){
-                val str = call.arguments as String
-                CURRENT_TTS_LANGUAGE = str
+            else if (call.method == "SSML") {
+                val transcript = call.arguments as String
+                logger.i(logTag, "Got TTS called from Flutter with $transcript")
+                speakSSML(transcript)
             }
             else if (call.method == "cancelTimer") {
                 val args = call.arguments as? HashMap<String, Any>
-                val index = args?.get("index") as? Int 
+                val index = args?.get("index") as? Int
                 val silentKill = args?.get("silentKill") as? Boolean
                 stopTimer(index!!, silentKill!!)
-            }
-            else if(call.method == "setLanguage"){
-                val str = call.arguments as String
-                intentModel = LanguageUnderstandingModel.fromAppId(LANGUAGE_APPIDS[str]!!)
-                CURRENT_LANGUAGE = str
-                speechRecognitionConfig?.speechRecognitionLanguage = str
-                sourceLanguageConfig = SourceLanguageConfig.fromLanguage(str)
-            }else if(call.method == "setProtocolLanguageTTS"){
-                val str = call.arguments as String
-                CURRENT_PROTOCOL_TTS_LANGUAGE = str
             }
             else if (intent == "setTimer") {
             val args = call.arguments as? HashMap<String, Any>
@@ -398,6 +385,28 @@ class VoiceService : Service(), Player.Listener {
                 logger.i(logTag, "catch wakeword $catchWakeword")
             } else if(call.method == "stopTTS"){
                 synthesizer!!.StopSpeakingAsync()
+            }else if(call.method == "setSSMLLanguage"){
+                val str = call.arguments as String
+                CURRENT_SSML_LANGUAGE = str
+            } else if(call.method == "setLanguageTTS"){
+                val str = call.arguments as String
+                CURRENT_TTS_LANGUAGE = str
+            }
+            else if(call.method == "setVoiceInputLanguage"){
+                val str = call.arguments as String
+                intentModel = LanguageUnderstandingModel.fromAppId(LANGUAGE_APPIDS[str]!!)
+                CURRENT_LANGUAGE = str
+                speechRecognitionConfig?.speechRecognitionLanguage = str
+                sourceLanguageConfig = SourceLanguageConfig.fromLanguage(str)
+            } else if(call.method == "setVoiceSpeed") {
+                val str = call.arguments as String
+                CURRENT_VOICE_SPEED = str
+            } else if(call.method == "setSSMLSpeaker"){
+                val str = call.arguments as String
+                SSML_SPEAKER = str;
+            }else if(call.method == "setTTSSpeaker"){
+                val str = call.arguments as String
+                TTS_SPEAKER = str;
             }
             else if (call.method == "loadState") {
                 jsonTokenizer = JSONTokener(call.arguments as String?)
@@ -459,13 +468,7 @@ class VoiceService : Service(), Player.Listener {
                     success = true
                 }
                 result.success(success)
-            }
-            else if(call.method == "setVoiceSpeed"){
-                val str = call.arguments as String
-                CURRENT_VOICE_SPEED = str
-            }
-
-            else if(call.method == "transcribeNote"){
+            }else if(call.method == "transcribeNote"){
                 val str = call.arguments as String
                 logger.i(logTag, "Flutter wants to transcribe $str")
                 getTextFromWav(str, result)
@@ -613,7 +616,7 @@ class VoiceService : Service(), Player.Listener {
     private var pipelineState = false
     /*==================== OBSERVER PATTERN   ================================*/
     /* Recieve notifications when system wishes to pause*/
-    fun startPipeline(currentLanguage: String, luisAppID: String, audioCallback: () -> Unit, synthesisCallback: () -> Unit, intentCallback: ((SpeechRecognitionEventArgs) -> Unit)) {
+    fun startPipeline(luisAppID: String, audioCallback: () -> Unit, synthesisCallback: () -> Unit, intentCallback: ((SpeechRecognitionEventArgs) -> Unit)) {
         logger.i(logTag, "Loading Azure Resources..")
         playBleep = PipelineState.listenForWakeword
         synthesisCompletedEventHandler = synthesisCallback
@@ -806,13 +809,13 @@ class VoiceService : Service(), Player.Listener {
     }
 
     /*============================== TEXT-TO-SPEECH ===========================*/
- fun speakText(s: String) {
+ fun speakSSML(s: String) {
         audioEngine?.requestAudioFocus()
         val cleanText = s.replace("_", " ").replace("&", "and ").replace(">", "&gt ").replace("<", "&lt ").replace("\"", "&quot ")
         logger.i(logTag, cleanText);
         val ssml = """
-            <speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="$CURRENT_PROTOCOL_TTS_LANGUAGE">
-                <voice name="${LANGUAGE_SPEAKER[CURRENT_TTS_LANGUAGE]!!}">
+            <speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="$CURRENT_SSML_LANGUAGE">
+                <voice name="${SSML_SPEAKER}">
                     <lexicon uri="https://lexiconssml.blob.core.windows.net/lexicon/lexicon.xml"/>
                     <prosody rate="${CURRENT_VOICE_SPEED}.00%" pitch="+0Hz">
                         $cleanText
@@ -823,7 +826,7 @@ class VoiceService : Service(), Player.Listener {
         speechActive.postValue(true)
         currentSpeech = s
         speechSynthesisConfig?.speechSynthesisLanguage = CURRENT_TTS_LANGUAGE
-        speechSynthesisConfig?.speechSynthesisVoiceName = LANGUAGE_SPEAKER[CURRENT_TTS_LANGUAGE]!!
+        speechSynthesisConfig?.speechSynthesisVoiceName = SSML_SPEAKER
             synthesizer = SpeechSynthesizer(speechSynthesisConfig)
 
             synthesizer!!.SynthesisCompleted.addEventListener { _, _ ->
@@ -835,30 +838,20 @@ class VoiceService : Service(), Player.Listener {
     }
     
         /*============================== TEXT-TO-SPEECH PROTOCOL ===========================*/
-        private fun speakTextProtocolStep(s: String) {
+        private fun speakText(s: String) {
             audioEngine?.requestAudioFocus()
-         val cleanText = s.replace("_", " ").replace("&", "and ").replace("'", "&apos ").replace(">", "&gt ").replace("<", "&lt ").replace("\"", "&quot ")
-         val ssml = """
-            <speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="$CURRENT_PROTOCOL_TTS_LANGUAGE">
-                <voice name="${LANGUAGE_SPEAKER[CURRENT_PROTOCOL_TTS_LANGUAGE]!!}">
-                    <lexicon uri="https://lexiconssml.blob.core.windows.net/lexicon/lexicon.xml"/>
-                    <prosody rate="${CURRENT_VOICE_SPEED}.00%" pitch="+0Hz">
-                        $cleanText
-                    </prosody>
-                </voice>
-            </speak>
-            """
+
         speechActive.postValue(true)
         currentSpeech = s
-            speechSynthesisConfig?.speechSynthesisLanguage = CURRENT_PROTOCOL_TTS_LANGUAGE
-            speechSynthesisConfig?.speechSynthesisVoiceName = LANGUAGE_SPEAKER[CURRENT_PROTOCOL_TTS_LANGUAGE]!!
+            speechSynthesisConfig?.speechSynthesisLanguage = CURRENT_TTS_LANGUAGE
+            speechSynthesisConfig?.speechSynthesisVoiceName = TTS_SPEAKER
             synthesizer = SpeechSynthesizer(speechSynthesisConfig)
 
             synthesizer!!.SynthesisCompleted.addEventListener { _, _ ->
                 synthesisCompletedEventHandler!!.invoke()
             }
             //android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_AUDIO) 
-            synthesizer?.SpeakSsmlAsync(ssml)
+            synthesizer?.SpeakTextAsync(s);
     }
 
     private var playBleep : PipelineState = PipelineState.listenForWakeword

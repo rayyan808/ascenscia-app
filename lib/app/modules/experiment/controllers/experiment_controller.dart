@@ -176,10 +176,29 @@ class ExperimentController extends GetxController {
     /*===============================================*/
   }
 
+  void setupLanguageValues() {
+    voiceService.invokeMethod(
+        "setVoiceInputLanguage", settingsService.getVoiceInputLanguage());
+
+    voiceService.invokeMethod(
+        "setLanguageTTS", settingsService.getTTSLanguage());
+
+    voiceService.invokeMethod(
+        "setSSMLLanguage", settingsService.getSSMLLanguage());
+
+    voiceService.invokeMethod(
+        "setSSMLSpeaker", settingsService.getSSMLSpeaker());
+    voiceService.invokeMethod("setTTSSpeaker", settingsService.getTTSSpeaker());
+    settingsService.saveSettings();
+  }
+
   @override
   void onReady() async {
     loadingState = LoadingState.waiting;
     update();
+    setupLanguageValues();
+    // Set the voice speed
+    voiceService.invokeMethod("setVoiceSpeed", settingsService.getVoiceSpeed());
     notesService.assignExperimentController(this);
     notesService.reset();
     // timelineService.reset()
@@ -198,6 +217,7 @@ class ExperimentController extends GetxController {
           samples: samples);
       debugPrint("Platform service await complete.");
     }
+
     print("setAzureConfig");
     await voiceService.invokeMethod("setAzureConfig", packAzureConfig());
 
@@ -215,16 +235,6 @@ class ExperimentController extends GetxController {
     voiceService.latchExperimentController();
     protocolAPIService.latchExperimentController();
     flutterUIService.latchExperimentController(this);
-
-    protocolAPIService.invokeMethod(
-        "setLanguage", settingsService.getLanguage());
-    protocolAPIService.invokeMethod(
-        "setLanguageTTS", settingsService.getTTSLanguage());
-    protocolAPIService.invokeMethod(
-        "setProtocolLanguageTTS", settingsService.getProtocolTTSLanguage());
-
-    // Set the voice speed
-    voiceService.invokeMethod("setVoiceSpeed", settingsService.getVoiceSpeed());
 
     // IF THERE IS NO PROTOCOL SECTION
     if (protocolModel.descriptions[0].textContent == "NO PROTOCOL FOUND") {
@@ -527,8 +537,8 @@ class ExperimentController extends GetxController {
             else
               {protocolModel = procs, selectedStep = selectedStep},
             update(),
-            platformService.startProtocolMode(
-                settingsService.getLanguage(), settingsService.getLuisAppID()),
+            setupLanguageValues(),
+            platformService.startProtocolMode(settingsService.getLuisAppID()),
             voiceModeActive = true,
           });
     } on PlatformException catch (err) {
@@ -669,8 +679,8 @@ class ExperimentController extends GetxController {
     if (turnOn == true) {
       if (!voiceModeActive) {
         debugPrint("Starting Voice Assistant..");
-        platformService.startProtocolMode(
-            settingsService.getLanguage(), settingsService.getLuisAppID());
+        setupLanguageValues();
+        platformService.startProtocolMode(settingsService.getLuisAppID());
         notificationService.notifyClientSuccess("Voice mode turned on!");
         voiceModeActive = true;
       }

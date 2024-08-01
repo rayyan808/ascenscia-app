@@ -35,7 +35,6 @@ class ProtocolMode : VoiceSystemImplementer {
     var flutterUIChannel : UIFlutterChannel
     var voiceSystem : VoiceSystem;
     var audioSystem : AudioSystem;
-    var speaker : String = "";
     
     init(voiceSystem: VoiceSystem, audioSystem: AudioSystem, methodChannel: FlutterMethodChannel, flutterUIChannel: UIFlutterChannel) throws {
         self.voiceSystem = voiceSystem
@@ -43,7 +42,7 @@ class ProtocolMode : VoiceSystemImplementer {
         self.flutterUIChannel = flutterUIChannel
         self.protocolChannel = methodChannel
         self.protocolChannel.setMethodCallHandler(methodChannelHandler)
-        speaker = try! parseSpeaker()
+        
         NotificationCenter.default.addObserver(self, selector: #selector(observeNoteRecorded(_:)), name: .audioRecordedNotification, object: nil);
     }
     
@@ -71,12 +70,15 @@ class ProtocolMode : VoiceSystemImplementer {
             self.protocolChannel.invokeMethod("predictLUIS", arguments: query)
         }
     }
-    
     func speakText(inputText: String) {
+        voiceSystem.speakText(inputText: inputText)
+    }
+    func speakTextSSML(inputText: String) {
         var cleanText = cleanUpTextForSSML(inputText:inputText)
-        var ssml = formatIntoSSML(text: inputText, speaker: protocolModeConfig.LANGUAGE_SPEAKER[protocolModeConfig.CURRENT_LANGUAGE]! , currentTTSLanguage: protocolModeConfig.CURRENT_PROTOCOL_TTS_LANGUAGE, currentVoiceSpeed: protocolModeConfig.CURRENT_VOICE_SPEED)
+        var ssml = voiceSystem.formatIntoSSML(text: inputText)
+        print(ssml);
         print("[Protocol Mode] Calling Voice System to Speak: " + inputText)
-        voiceSystem.speakTextSSML(ssmlText: ssml, rawText: inputText, language: protocolModeConfig.CURRENT_PROTOCOL_TTS_LANGUAGE)
+        voiceSystem.speakTextSSML(ssmlText: ssml, rawText: inputText)
     }
     
     func synthesisCompletedEventHandler(recognizer: SPXSpeechSynthesizer, results: SPXSpeechSynthesisEventArgs){
@@ -145,7 +147,7 @@ class ProtocolMode : VoiceSystemImplementer {
         if(voiceSystem.playBleep == PipelineState.listenForWakeword) {
             try! voiceSystem.startWakeword();
         } else if(voiceSystem.playBleep == PipelineState.recordAudio) {
-            voiceSystem.prepareNoteTaking(speaker: speaker, language: protocolModeConfig.CURRENT_LANGUAGE)
+            voiceSystem.prepareNoteTaking(language: protocolModeConfig.VOICE_INPUT_LANGUAGE)
             voiceSystem.recordAudio()
             print("Starting Stop Note Recognizer..");
             try! voiceSystem.stopNoteRecognizer!.recognizeOnceAsync(voiceSystem.stopNoteInvoked, keywordModel: voiceSystem.stopNoteModel!);

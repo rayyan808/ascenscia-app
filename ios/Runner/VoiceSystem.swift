@@ -91,14 +91,14 @@ class VoiceSystem {
     
     /* Recieve notifications when system wishes to pause*/
     @objc
-    func startPipeline(currentLanguage: String, luisAppID: String, audioCallback: @escaping (AVAudioPlayer, Bool) -> (), synthesisCallback: @escaping (SPXSpeechSynthesizer, SPXSpeechSynthesisEventArgs) -> ()) -> Void {
+    func startPipeline(luisAppID: String, audioCallback: @escaping (AVAudioPlayer, Bool) -> (), synthesisCallback: @escaping (SPXSpeechSynthesizer, SPXSpeechSynthesisEventArgs) -> ()) -> Void {
             print("Loading Azure Resources....")
             synthesisCompletedEventHandler = synthesisCallback
             audioPlayerDidFinishPlaying = audioCallback
-            try! _loadAzureResources(currentLanguage: currentLanguage)
+            try! _loadAzureResources()
             //speechRecognitionConfig?.enableAudioLogging();
             //speechRecognitionConfig?.endpointId = "abfa373528fe4205aaf3e60e8b1f8d16";
-            speechRecognitionConfig!.speechRecognitionLanguage = currentLanguage;
+            speechRecognitionConfig!.speechRecognitionLanguage = voiceSystemConfig.VOICE_INPUT_LANGUAGE;
             audioConfiguration = SPXAudioConfiguration(microphone: nil)
             try! loadStopTTSRecognizer();
             try! loadStopNoteRecognizer();
@@ -303,16 +303,20 @@ class VoiceSystem {
         }
     }
     
-    func speakText(inputText: String, speaker: String, currentLanguage: String) {
+    func speakText(inputText: String) {
         
         toggleTTSActive(v: true)
         lastSpoken = inputText;
         print("Speaking: " + inputText);
-        speechSynthesisConfig!.speechSynthesisLanguage = currentLanguage;
-        speechSynthesisConfig!.speechSynthesisVoiceName = speaker;
+        speechSynthesisConfig!.speechSynthesisLanguage = voiceSystemConfig.CURRENT_TTS_LANGUAGE;
+        speechSynthesisConfig!.speechSynthesisVoiceName = voiceSystemConfig.TTS_SPEAKER;
         synthesizer = try! SPXSpeechSynthesizer(speechSynthesisConfig!);
         synthesizer?.addSynthesisCompletedEventHandler(synthesisCompletedEventHandler!);
+        print(voiceSystemConfig.CURRENT_TTS_LANGUAGE)
+        print(voiceSystemConfig.TTS_SPEAKER)
+           
         try! self.stopTTSRecognizer?.recognizeOnceAsync(self.stopTTSInvoked, keywordModel: self.stopTTSModel!);
+        print("Stop TTS Recognizer started");
         let result = try! self.synthesizer?.startSpeakingText(inputText)
         if result!.reason == SPXResultReason.canceled
         {
@@ -321,15 +325,17 @@ class VoiceSystem {
         }
     }
     
-    func speakTextSSML(ssmlText: String, rawText: String, language: String){
+    func speakTextSSML(ssmlText: String, rawText: String){
         print("[VoiceSystem] Speaking: " + rawText);
         toggleTTSActive(v: true)
         lastSpoken = rawText;
-        speechSynthesisConfig!.speechSynthesisLanguage = language
+        speechSynthesisConfig!.speechSynthesisLanguage = voiceSystemConfig.CURRENT_SSML_LANGUAGE
+        print(voiceSystemConfig.CURRENT_SSML_LANGUAGE)
         synthesizer = try! SPXSpeechSynthesizer(speechSynthesisConfig!);
         synthesizer?.addSynthesisCompletedEventHandler(synthesisCompletedEventHandler!);
         
         try! self.stopTTSRecognizer?.recognizeOnceAsync(self.stopTTSInvoked, keywordModel: self.stopTTSModel!);
+        print("Stop TTS Recognizer started");
         let result = try! self.synthesizer?.startSpeakingSsml(ssmlText)
         if result!.reason == SPXResultReason.canceled
         {
@@ -352,12 +358,12 @@ class VoiceSystem {
            
    }
     
-    func prepareNoteTaking(speaker: String, language: String){
+    func prepareNoteTaking(language: String){
         print("[Voice System] Preparing Make a Note");
         allocateVAD()
         flutterUIChannel.updateStopNoteButton(value: true)
         makingNote = true
-        noteProcessSpeaker = speaker
+        noteProcessSpeaker = voiceSystemConfig.TTS_SPEAKER
         noteProcessLanguage = language
     }
     

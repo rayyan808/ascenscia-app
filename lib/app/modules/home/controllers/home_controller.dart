@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:ascenscia/app/app_constants.dart';
 import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/app_errors.dart';
 import 'package:ascenscia/app/app_theme.dart';
@@ -216,13 +217,13 @@ class HomeController extends GetxController {
   }
 
   void getSettings() async {
-    language = settingsService.getLanguage();
+    language = settingsService.getVoiceInputLanguage();
     languageIndex = UiConstants.languageEncodings.keys.firstWhere(
         (element) => UiConstants.languageEncodings[element] == language);
     ttsLanguage = settingsService.getTTSLanguage();
     ttsLanguageIndex = UiConstants.languageEncodings.keys.firstWhere(
         (element) => UiConstants.languageEncodings[element] == ttsLanguage);
-    ttsProtocolLanguage = settingsService.getProtocolTTSLanguage();
+    ttsProtocolLanguage = settingsService.getSSMLLanguage();
     ttsProtocolLanguageIndex = UiConstants.languageEncodings.keys.firstWhere(
         (element) =>
             UiConstants.languageEncodings[element] == ttsProtocolLanguage);
@@ -365,8 +366,8 @@ class HomeController extends GetxController {
     }
   }
 
-  void setLanguage(String encoding) {
-    settingsService.setLanguage(encoding);
+  void setVoiceInputLanguage(String encoding) {
+    settingsService.setVoiceInputLanguage(encoding);
     var luisAppID = LuisAppIDs().languageAppIDs[encoding]!;
     settingsService.setLuisAppID(luisAppID);
     settingsService.saveSettings();
@@ -377,8 +378,18 @@ class HomeController extends GetxController {
     settingsService.saveSettings();
   }
 
-  void setProtocolTTSLanguage(String encoding) {
-    settingsService.setProtocolTTSLanguage(encoding);
+  void setSSMLSpeaker(String encoding) {
+    settingsService.setSSMLSpeaker(AppConstants.speakers[encoding]!);
+    settingsService.saveSettings();
+  }
+
+  void setSSMLLanguage(String encoding) {
+    settingsService.setSSMLLanguage(encoding);
+    settingsService.saveSettings();
+  }
+
+  void setTTSSpeaker(String encoding) {
+    settingsService.setTTSSpeaker(AppConstants.speakers[encoding]!);
     settingsService.saveSettings();
   }
 

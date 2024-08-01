@@ -113,7 +113,7 @@ class ProtocolAPIService extends GetxService {
 
   void handleLUISResponse(String intent, int? number, int? secondNumber,
       dynamic? customEntity) async {
-    String currentLanguage = settingsService.getLanguage();
+    String currentLanguage = settingsService.getVoiceInputLanguage();
     if (experimentController.intentFilter != "") {
       if (experimentController.intentFilter != intent) {
         methodChannel.invokeMethod("None");
@@ -131,7 +131,7 @@ class ProtocolAPIService extends GetxService {
       print("No intent filter on, parsing intents for $intent");
       switch (intent) {
         case "startProtocol":
-          speakTTS(await _performProtocolCommand());
+          speakSSML(await _performProtocolCommand());
           break;
         case "switchProtocol":
           if (number != null) {
@@ -191,16 +191,16 @@ class ProtocolAPIService extends GetxService {
           experimentController.performLabOperatorCommand("print");
           break;
         case "next":
-          speakTTS(await _performNextStep());
+          speakSSML(await _performNextStep());
           break;
         case "previous":
-          speakTTS(await _performPreviousStep());
+          speakSSML(await _performPreviousStep());
           break;
         case "repeat":
-          speakTTS(await _performRepeatStep());
+          speakSSML(await _performRepeatStep());
           break;
         case "jump":
-          speakTTS(await _performJump(number));
+          speakSSML(await _performJump(number));
           break;
         case "sampleSearch":
           speakTTS(await _performSampleSearch(number!));
@@ -208,20 +208,20 @@ class ProtocolAPIService extends GetxService {
           speakTTS(await _performMakeANote());
           break;
         case "makeAStepNote":
-            speakTTS(await _performMakeAStepNote());
+          speakTTS(await _performMakeAStepNote());
           break;
         case "setTimer":
           methodChannel.invokeMethod(
               "setTimer", {"number": number, "secondNumber": secondNumber});
           break;
         case "setTimerSeconds":
-          methodChannel.invokeMethod("setTimerSeconds", {"number": number });
+          methodChannel.invokeMethod("setTimerSeconds", {"number": number});
           break;
         case "timerUpdate":
           methodChannel.invokeMethod("timerUpdate");
           break;
         case "stopTimer":
-          methodChannel.invokeMethod("stopTimer" , {"number": number });
+          methodChannel.invokeMethod("stopTimer", {"number": number});
           break;
         case "None":
           methodChannel.invokeMethod("None");
@@ -245,7 +245,7 @@ class ProtocolAPIService extends GetxService {
       speakTTS(AppConstants
           .there_are_no_other_protocols[settingsService.getTTSLanguage()]!
           .toString());
-        return;
+      return;
     }
     if (index > -1 && index <= experimentController.protocolNamesList.length) {
       speakTTS("Switching to ${experimentController.protocolNamesList[index]}");
@@ -486,6 +486,16 @@ class ProtocolAPIService extends GetxService {
     }
     experimentController.wasStepNote = true;
     return AppConstants.what_is_your_step_note[currentTTSLanguage]!.toString();
+  }
+
+  void speakSSML(String s) async {
+    try {
+      methodChannel.invokeMethod("SSML", s);
+    } on PlatformException catch (e) {
+      debugPrint(
+          "[Protocol Service][Speak SSML] ERROR INVOKING SSML CHANNEL: " +
+              e.message.toString());
+    }
   }
 
   void speakTTS(String s) async {

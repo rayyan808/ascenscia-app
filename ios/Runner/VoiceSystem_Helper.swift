@@ -10,6 +10,18 @@ import Foundation
 import AVFoundation
 import MicrosoftCognitiveServicesSpeech
 extension VoiceSystem {
+    func formatIntoSSML(text: String) -> String {
+        return """
+            <speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="\(voiceSystemConfig.CURRENT_SSML_LANGUAGE)">
+                <voice name="\(voiceSystemConfig.SSML_SPEAKER)">
+                    <lexicon uri="https://lexiconssml.blob.core.windows.net/lexicon/lexicon.xml"/>
+                    <prosody rate="\(voiceSystemConfig.CURRENT_VOICE_SPEED).00%" pitch="+0Hz">
+                        \(text)
+                    </prosody>
+                </voice>
+            </speak>
+            """;
+    }
     func loadWakeword() throws -> Void {
         do {
             let str = WAKEWORD_MODEL.components(separatedBy: ".")[0]
@@ -69,7 +81,7 @@ extension VoiceSystem {
         }
     }
     
-    func _loadAzureResources(currentLanguage: String) throws -> Void {
+    func _loadAzureResources() throws -> Void {
             do {
                 
                         /*========== AZURE LOGGING ============*/
@@ -90,7 +102,7 @@ extension VoiceSystem {
                     speechRecognitionConfig = try SPXSpeechConfiguration(subscription: subscriptionKey, region: region)
                     speechSynthesisConfig = try SPXSpeechConfiguration(subscription: subscriptionKey, region: region)
                 }
-                speechRecognitionConfig!.speechRecognitionLanguage = currentLanguage;
+                speechRecognitionConfig!.speechRecognitionLanguage = voiceSystemConfig.VOICE_INPUT_LANGUAGE;
                 self.speechRecognitionConfig!.setPropertyTo(sttLogFilePath!.absoluteString, by: SPXPropertyId.speechLogFilename)
                 self.speechSynthesisConfig!.setPropertyTo(ttsLogFilePath!.absoluteString, by: SPXPropertyId.speechLogFilename)
             } catch let error {

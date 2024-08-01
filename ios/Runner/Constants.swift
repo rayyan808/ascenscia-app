@@ -11,18 +11,7 @@ func cleanUpTextForSSML(inputText: String) -> String {
     return inputText.replacingOccurrences(of: "_", with: " ").replacingOccurrences(of: "&", with: "&amp;").replacingOccurrences(of: "'", with: "&apos;").replacingOccurrences(of: ">", with: "&gt;").replacingOccurrences(of: "<", with: "&lt;").replacingOccurrences(of: "\"", with: "&quot;")
 }
 
-func formatIntoSSML(text: String, speaker: String, currentTTSLanguage: String, currentVoiceSpeed: String) -> String {
-    return """
-        <speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="\(currentTTSLanguage)">
-            <voice name="\(speaker)">
-                <lexicon uri="https://lexiconssml.blob.core.windows.net/lexicon/lexicon.xml"/>
-                <prosody rate="\(currentVoiceSpeed).00%" pitch="+0Hz">
-                    \(text)
-                </prosody>
-            </voice>
-        </speak>
-        """;
-}
+
 
 import Foundation
 enum PipelineState {

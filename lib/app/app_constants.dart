@@ -138,7 +138,12 @@ class AppConstants {
     "ElabFTW",
     "SciNote"
   ];
-
+  static Map<String, String> speakers = {
+    "en-US": "en-US-JennyNeural",
+    "es-ES": "es-ES-ElviraNeural",
+    "de-DE": "de-DE-ElkeNeural",
+    "fr-FR": "fr-FR-DeniseNeural"
+  };
   static List<String> elnDescriptions = [
     "by Bio-ITech",
     "by Research Space",

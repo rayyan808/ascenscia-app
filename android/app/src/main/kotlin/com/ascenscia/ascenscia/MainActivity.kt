@@ -220,10 +220,8 @@ class MainActivity: FlutterActivity() {
             } else if(call.method == "startTableMode"){
                 val args = call.arguments as? Map<String, Any>
                 val luisAppID = args?.get("luisAppID") as? String
-                val currentLanguage = args?.get("currentLanguage") as? String
-                logger.i(logTag, "[Platform Method Handler] Calling Start Pipeline with $luisAppID $currentLanguage")
+                logger.i(logTag, "[Platform Method Handler] Calling Start Pipeline with $luisAppID")
                 voiceService!!.startPipeline(
-                    currentLanguage!!,
                     luisAppID!!,
                     voiceService!!::beepFinishedPlaying_TableMode,
                     voiceService!!::synthesisCompletedEventHandler_TableMode,
@@ -236,9 +234,7 @@ class MainActivity: FlutterActivity() {
             } else if(call.method == "startProtocolMode") {
                 val args = call.arguments as? Map<String, Any>
                 val luisAppID = args?.get("luisAppID") as? String
-                val currentLanguage = args?.get("currentLanguage") as? String
                 voiceService!!.startPipeline(
-                    currentLanguage!!,
                     luisAppID!!,
                     voiceService!!::beepFinishedPlaying_ProtocolMode ,
                     voiceService!!::synthesisCompletedEventHandler_ProtocolMode,

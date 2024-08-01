@@ -10,6 +10,7 @@ import Flutter
 extension ProtocolMode {
     
     func methodChannelHandler(call: FlutterMethodCall, result: @escaping FlutterResult) {
+        print(call.arguments);
         switch call.method {
         case "setTimer":
             if let args = call.arguments as? Dictionary<String, Any>,
@@ -82,7 +83,7 @@ extension ProtocolMode {
             }
             
             if !timerUpdate.isEmpty {
-                voiceSystem.speakText(inputText: timerUpdate, speaker: speaker, currentLanguage: protocolModeConfig.CURRENT_LANGUAGE)
+                voiceSystem.speakText(inputText: timerUpdate)
             } else {
                 speakText(inputText: protocolModeConfig.there_is_no_timer_running)
             }
@@ -116,24 +117,19 @@ extension ProtocolMode {
             noProtocolMode = call.arguments as! Bool
             break;
         case "TTS":
+            print("TTS called from flutter")
             let speechText = call.arguments as! String
             speakText(inputText: speechText)
             break;
-        case "setLanguageTTS":
-            let str = call.arguments as! String
-            print("[iOS] Setting the tts language to \(str)")
-            protocolModeConfig.CURRENT_TTS_LANGUAGE = str
-            try! protocolModeConfig.loadTTSResponses()
-            break;
-        case "setProtocolLanguageTTS":
-            let str = call.arguments as! String
-            print("[iOS] Setting the protocol tts language to \(str)")
-            protocolModeConfig.CURRENT_PROTOCOL_TTS_LANGUAGE = str
+        case "SSML":
+            print("SSML called from flutter")
+            let speechText = call.arguments as! String
+            speakTextSSML(inputText: speechText)
             break;
         case "setLanguage":
             let str = call.arguments as! String
-            print("[iOS] Setting the language to \(str)")
-            protocolModeConfig.CURRENT_LANGUAGE = str;
+            print("[iOS] Setting the Voice Input Language to \(str)")
+            protocolModeConfig.VOICE_INPUT_LANGUAGE = str;
             break;
         case "None":
                 noIntentFound()

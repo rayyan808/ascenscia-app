@@ -46,124 +46,123 @@ class ProtocolModeConfig {
      "Temporizador 1 ha termina o", "Temporizador 2 ha terminado", "Temporizador 3 ha terminado",
       "Timer 1 ist abgelaufen",  "Timer 2 ist abgelaufen",  "Timer 3 ist abgelaufen",
        "Minuterie 1 est terminée", "Minuterie 2 est terminée", "Minuterie 3 est terminée",]
-    var CURRENT_TTS_LANGUAGE : String = "en-US"
-    var CURRENT_PROTOCOL_TTS_LANGUAGE : String = "en-US"
-    var CURRENT_LANGUAGE : String = "en-US"
-    var CURRENT_VOICE_SPEED : String = "+0"
-    var LANGUAGE_SPEAKER: [String: String] = ["en-US": "en-US-JennyNeural", "es-ES": "es-ES-ElviraNeural", "de-DE": "de-DE-ElkeNeural", "fr-FR": "fr-FR-DeniseNeural"]
+
+    var VOICE_INPUT_LANGUAGE : String = "en-US"
     
-    func loadTTSResponses() throws -> Void{
-      if let text = WHAT_IS_YOUR_STEP_NOTE[CURRENT_TTS_LANGUAGE]{
+    
+    func loadTTSResponses(language: String) throws -> Void{
+    print("Loading TTS Responses with: \(language)")
+      if let text = WHAT_IS_YOUR_STEP_NOTE[language]{
           make_a_step_note = text
       } else{
           throw RuntimeError("Error loading in WHAT_IS_YOUR_STEP_NOTE")
       }
-      if let text = WHAT_IS_YOUR_NOTE[CURRENT_TTS_LANGUAGE]{
+      if let text = WHAT_IS_YOUR_NOTE[language]{
           make_a_note = text
       }else{
         throw RuntimeError("Error loading in WHAT_IS_YOUR_NOTE")
       }
-      if let text = STARTING_TIMER_FOR[CURRENT_TTS_LANGUAGE]{
+      if let text = STARTING_TIMER_FOR[language]{
           starting_timer_for = text
       }else{
         throw RuntimeError("Error loading in STARTING_TIMER_FOR")
       }
-      if let text = MINUTES[CURRENT_TTS_LANGUAGE]{
+      if let text = MINUTES[language]{
           minutes_text = text
       }else{
         throw RuntimeError("Error loading in MINUTES")
       }
-      if let text = YOUR_NOTE_HAS_BEEN_SAVED[CURRENT_TTS_LANGUAGE]{
+      if let text = YOUR_NOTE_HAS_BEEN_SAVED[language]{
           your_note_has_been_saved = text
       }else{
         throw RuntimeError("Error loading in YOUR_NOTE_HAS_BEEN_SAVED")
       }
-      if let text = INVALID_SAMPLE_NUMBER[CURRENT_TTS_LANGUAGE]{
+      if let text = INVALID_SAMPLE_NUMBER[language]{
           invalid_sample_number = text
       }else{
         throw RuntimeError("Error loading in INVALID_SAMPLE_NUMBER")
       }
-      if let text = THERE_IS_NO_TIMER_RUNNING[CURRENT_TTS_LANGUAGE]{
+      if let text = THERE_IS_NO_TIMER_RUNNING[language]{
           there_is_no_timer_running = text
       }else{
         throw RuntimeError("Error loading in THERE_IS_NO_TIMER_RUNNING")
       }
-      if let text = YOUR_TIMER_HAS_ENDED[CURRENT_TTS_LANGUAGE]{
+      if let text = YOUR_TIMER_HAS_ENDED[language]{
           your_timer_has_ended = text
       }else{
         throw RuntimeError("Error loading in YOUR_TIMER_HAS_ENDED")
       }
-      if let text = THERE_IS_ALREADY_A_TIMER_RUNNING[CURRENT_TTS_LANGUAGE]{
+      if let text = THERE_IS_ALREADY_A_TIMER_RUNNING[language]{
           there_is_already_a_timer_running = text
       }else{
         throw RuntimeError("Error loading in THERE_IS_ALREADY_A_TIMER_RUNNING")
       }
-      if let text = THERE_ARE[CURRENT_TTS_LANGUAGE]{
+      if let text = THERE_ARE[language]{
           there_are = text
       }else{
         throw RuntimeError("Error loading in THERE_ARE")
       }
-      if let text = MINUTES_AND[CURRENT_TTS_LANGUAGE]{
+      if let text = MINUTES_AND[language]{
           minutes_and = text
       }else{
         throw RuntimeError("Error loading in MINUTES_AND")
       }
-      if let text = SECONDS_LEFT[CURRENT_TTS_LANGUAGE]{
+      if let text = SECONDS_LEFT[language]{
           seconds_left = text
       }else{
         throw RuntimeError("Error loading in SECONDS_LEFT")
       }
-      if let text = SORRY_I_DIDNT_GET_THAT[CURRENT_TTS_LANGUAGE]{
+      if let text = SORRY_I_DIDNT_GET_THAT[language]{
           sorry_i_didnt_get_that = text
       }else{
         throw RuntimeError("Error loading in SORRY_I_DIDNT_GET_THAT")
       }
-      if let text = AND[CURRENT_TTS_LANGUAGE]{
+      if let text = AND[language]{
           and_text = text
       }else{
         throw RuntimeError("Error loading in AND")
       }
-       if let text = SECONDS[CURRENT_TTS_LANGUAGE]{
+       if let text = SECONDS[language]{
            seconds_text = text
       }else{
         throw RuntimeError("Error loading in SECONDS")
       }
-       if let text = TIMER_ONE_HAS_ENDED[CURRENT_TTS_LANGUAGE]{
+       if let text = TIMER_ONE_HAS_ENDED[language]{
      timer_one_has_ended = text
    }else{
      throw RuntimeError("Error loading in TIMER_ONE_HAS_ENDED")
    }
-   if let text = TIMER_TWO_HAS_ENDED[CURRENT_TTS_LANGUAGE]{
+   if let text = TIMER_TWO_HAS_ENDED[language]{
      timer_two_has_ended = text
    }else{
      throw RuntimeError("Error loading in TIMER_TWO_HAS_ENDED")
    }
-   if let text = TIMER_THREE_HAS_ENDED[CURRENT_TTS_LANGUAGE]{
+   if let text = TIMER_THREE_HAS_ENDED[language]{
      timer_three_has_ended = text
    }else{
      throw RuntimeError("Error loading in TIMER_THREE_HAS_ENDED")
    }
-   if let text = TIMER_ONE_CANCELLED[CURRENT_TTS_LANGUAGE]{
+   if let text = TIMER_ONE_CANCELLED[language]{
      timer_one_cancelled = text
    }else{
      throw RuntimeError("Error loading in TIMER_ONE_CANCELLED")
    }
-   if let text = TIMER_TWO_CANCELLED[CURRENT_TTS_LANGUAGE]{
+   if let text = TIMER_TWO_CANCELLED[language]{
      timer_two_cancelled = text
    }else{
      throw RuntimeError("Error loading in TIMER_TWO_CANCELLED")
    }
-   if let text = TIMER_THREE_CANCELLED[CURRENT_TTS_LANGUAGE]{
+   if let text = TIMER_THREE_CANCELLED[language]{
      timer_three_cancelled = text
    }else{
      throw RuntimeError("Error loading in TIMER_THREE_CANCELLED")
    }
-   if let text = INVALID_TIMER_NUMBER[CURRENT_TTS_LANGUAGE]{
+   if let text = INVALID_TIMER_NUMBER[language]{
      invalid_timer_number = text
    }else{
      throw RuntimeError("Error loading in INVALID_TIMER_NUMBER")
    }
-   if let text = MAXIMUM_TIMERS_REACHED[CURRENT_TTS_LANGUAGE]{
+   if let text = MAXIMUM_TIMERS_REACHED[language]{
      maximum_timers_reached = text
    }else{
      throw RuntimeError("Error loading in INVALID_TIMER_NUMBER")
