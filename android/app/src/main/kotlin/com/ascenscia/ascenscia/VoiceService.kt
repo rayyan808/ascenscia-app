@@ -820,7 +820,6 @@ class VoiceService : Service(), Player.Listener {
                 </voice>
             </speak>
             """
-        logger.i(logTag, ssml);
         speechActive.postValue(true)
         currentSpeech = s
         speechSynthesisConfig?.speechSynthesisLanguage = CURRENT_TTS_LANGUAGE
