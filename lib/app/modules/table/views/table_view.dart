@@ -83,6 +83,7 @@ class _TableViewState extends State<TableView> {
                           });
                         },
                       ),
+                      if (!tableController.isReadMode())
                       ListTile(
                         leading: Icon(Icons.save),
                         iconColor: Theme.of(context).colorScheme.secondary,
