@@ -150,7 +150,7 @@ class SettingsService extends GetxService {
     this.currentSettings.currentAPI = apiName;
     box
         .write('API', apiName)
-        .then((_) => {debugPrint("New API value saved: $apiName")});
+        .then((_) => {print("New API value saved: $apiName")});
   }
 
   String getAPI() {
@@ -233,7 +233,6 @@ class SettingsService extends GetxService {
   void setElementaRefreshToken(String token) {
     this.currentSettings.elementaRefreshToken = token;
     box.write('elementaRefreshToken', token);
-    debugPrint("Settting Refresh Token to: \n $token");
   }
 
   String getElementaRefreshToken() {
@@ -497,7 +496,7 @@ class SettingsService extends GetxService {
   }
 
   void printCredentials() {
-    debugPrint("Credentials: [" +
+    print("Credentials: [" +
         currentSettings.accessToken +
         " | " +
         currentSettings.rootURL +

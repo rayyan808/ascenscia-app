@@ -56,7 +56,7 @@ class NoteController extends GetxController {
       update();
     }
     translationLanguage = settingsService.getTranslationLanguage();
-    debugPrint(translationLanguage);
+    print(translationLanguage);
     final Directory? directory = Platform.isAndroid
         ? await getExternalStorageDirectory()
         : await getApplicationDocumentsDirectory();
@@ -90,7 +90,7 @@ class NoteController extends GetxController {
 
   Future<bool> playNote() async {
     if (!note.isImage) {
-      debugPrint("PLAYING NOTE @ ${note.audioFile}");
+      print("PLAYING NOTE @ ${note.audioFile}");
       notePlayState = NoteState.playing;
       AppConstants.audioChannel.invokeMethod("playAudio");
       update();
@@ -169,7 +169,7 @@ class NoteController extends GetxController {
         elementaService.createEvent('translate_note', {});
       }
     } catch (e) {
-      debugPrint(e.toString());
+      print(e.toString());
       notificationService.notifyClientError("Error translating: $e");
     }
   }
@@ -243,7 +243,6 @@ class NoteController extends GetxController {
       case "noteTimestamp":
         noteCurrentPlayBackTime = methodCall.arguments;
         percentageProgress = noteCurrentPlayBackTime / noteDuration;
-        debugPrint("noteTimestamp called. Percentage: $percentageProgress");
         update();
         break;
       case "audioFinished":

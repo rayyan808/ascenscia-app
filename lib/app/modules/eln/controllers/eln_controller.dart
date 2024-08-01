@@ -25,12 +25,12 @@ class ElnController extends GetxController {
 
   Future<bool> isAPISaved(String previousAPI) async {
     if (previousAPI != "empty") {
-      debugPrint('User was signed into $previousAPI, Attempting re-login..');
+      print('User was signed into $previousAPI, Attempting re-login..');
       selectedAPI = previousAPI;
       await callAPILogin();
       return true;
     } else {
-      debugPrint('User was logged out, allowing ELN selection');
+      print('User was logged out, allowing ELN selection');
       return false;
     }
   }
@@ -64,7 +64,7 @@ class ElnController extends GetxController {
         await loginSciNote(isTokenValid, rootUrl);
         break;
       default:
-        debugPrint("Logical error, callAPILogin with $selectedAPI");
+        print("Logical error, callAPILogin with $selectedAPI");
     }
   }
 
@@ -109,15 +109,12 @@ class ElnController extends GetxController {
 
   Future<void> loginLabOperator(bool isTokenValid, String rootUrl) async {
     if (isTokenValid) {
-      debugPrint("Attempting to verify previous client ID and secret..");
-
       var organization = settingsService.getELNOrganization();
-      debugPrint("READING STORAGE VALUE: $organization");
+      print("READING STORAGE VALUE: $organization");
       var auth = await notebookAPI.loadAPI(
           "LabOperator",
           sprintf(LabOperatorAPI.defaultURL, [organization]),
           settingsService.getAccessToken());
-      debugPrint('TOKEN! ${notebookAPI.getToken()}');
       if (auth) {
         disposeAndTransfer();
         return;
@@ -127,10 +124,9 @@ class ElnController extends GetxController {
 
   Future<void> loginSciNote(bool isTokenValid, String rootUrl) async {
     if (isTokenValid) {
-      debugPrint("Attempting to verify previous client ID and secret..");
+      print("Attempting to verify previous client ID and secret..");
       var auth = await notebookAPI.loadAPI(
           "SciNote", rootUrl, settingsService.getAccessToken());
-      debugPrint('TOKEN! ${notebookAPI.getToken()}');
 
       if (auth) {
         disposeAndTransfer();

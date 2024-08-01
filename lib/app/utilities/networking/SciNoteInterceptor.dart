@@ -27,7 +27,6 @@ class SciNoteInterceptor extends InterceptorsWrapper {
   SciNoteInterceptor(String rootURL) {
     this.rootURL = rootURL;
     _dio.interceptors.add(InterceptorsWrapper(onError: (error, handler) async {
-      debugPrint(error.requestOptions.path);
       if (retry) {
         handler.resolve(error.response!);
         retry = false;
@@ -41,14 +40,12 @@ class SciNoteInterceptor extends InterceptorsWrapper {
             retry = true;
             var response = await attemptRefreshToken();
             retry = false;
-            debugPrint(
-                "Response from attempt refresh: ${response.statusCode!.toString()}");
             if (response.data['access_token'] == null ||
                 response.data['refresh_token'] == null) {
               throw "Failed to Refresh Token! Handle Fallback logic";
             } else {
               debugPrint("Updating Access and Refresh Tokens...");
-              debugPrint(response.data);
+              print(response.data);
               var refreshToken = response.data['refresh_token'];
               settingsService.setRefreshToken(refreshToken!);
               var accessToken = response.data['access_token'];
@@ -66,7 +63,7 @@ class SciNoteInterceptor extends InterceptorsWrapper {
             }
           }
         } catch (e) {
-          debugPrint(e.toString());
+          print(e.toString());
           debugPrint("Failed to Refresh Token, calling Handler.resolve");
           if (error.response == null) {
             handler.resolve(new Response(requestOptions: RequestOptions()));
@@ -96,12 +93,12 @@ class SciNoteInterceptor extends InterceptorsWrapper {
       'redirect_uri': '${SciNoteApi.redirectUri}',
       'grant_type': 'refresh_token'
     };
-    debugPrint(
+    print(
         "sending to $rootURL${SciNoteApi.oAuthExchange} with $refreshToken ...");
-    debugPrint("$data");
-    
+    print("$data");
+
     // Make new retry url without "/api/"
-    var retryURL = rootURL.substring(0, rootURL.length - 5) + "/"; 
+    var retryURL = rootURL.substring(0, rootURL.length - 5) + "/";
     try {
       return await _dio.post("$retryURL${SciNoteApi.oAuthExchange}",
           data: data, queryParameters: null);
@@ -110,7 +107,7 @@ class SciNoteInterceptor extends InterceptorsWrapper {
         // The request was made and the server responded with a status code
         // that falls out of the range of 2xx and is also not 304.
         debugPrint("Caught inside AttemptRefresh catch");
-        debugPrint(e.message);
+        print(e.message);
         throw e;
       } else if (e is SocketException) {
         // Error was caught during SEND/RETRIEVE CYCLE of Setup + Request (Network)
@@ -140,7 +137,7 @@ class SciNoteInterceptor extends InterceptorsWrapper {
       if (e is DioError) {
         switch (e.response?.statusCode) {
           case 400:
-            debugPrint(e.message);
+            print(e.message);
             throw ELNRequestSyntax(e.requestOptions.path);
           default:
             throw e;
@@ -162,7 +159,7 @@ class SciNoteInterceptor extends InterceptorsWrapper {
           options: Options(headers: headers));
     } catch (e) {
       if (e is DioError) {
-        debugPrint(e.response.toString());
+        print(e.response.toString());
         // The request was made and the server responded with a status code
         // that falls out of the range of 2xx and is also not 304.
         throw Exception("${e.message}");
@@ -183,7 +180,7 @@ class SciNoteInterceptor extends InterceptorsWrapper {
           options: Options(headers: headers));
     } catch (e) {
       if (e is DioError) {
-        debugPrint(e.response.toString());
+        print(e.response.toString());
         // The request was made and the server responded with a status code
         // that falls out of the range of 2xx and is also not 304.
         throw Exception("${e.message}");

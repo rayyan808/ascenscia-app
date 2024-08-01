@@ -96,7 +96,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
         selected: controller.wakewordIndex,
         onChanged: (value) {
           controller.setWakeword(UiConstants.wakewordEncodings[value]!);
-          debugPrint('Wakeword : $value');
+          print('Wakeword : $value');
         },
       );
 
@@ -145,7 +145,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
         onChanged: (value) {
           controller
               .setVoiceInputLanguage(UiConstants.languageEncodings[value]!);
-          debugPrint('Language : $value');
+          print('Language : $value');
         },
       );
 
@@ -163,7 +163,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
         onChanged: (value) {
           controller.setTranslationLanguage(
               UiConstants.languageEncodingsTranslation[value]!);
-          debugPrint('Translation language : $value');
+          print('Translation language : $value');
         },
       );
 
@@ -182,7 +182,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
           var languageEncoding = UiConstants.languageEncodings[value]!;
           controller.setTTSLanguage(languageEncoding);
           controller.setTTSSpeaker(languageEncoding);
-          debugPrint(
+          print(
               'General TTS language : $value, TTS Speaker set to: ${settingsService.getTTSSpeaker()}');
         },
       );
@@ -201,7 +201,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
         onChanged: (value) {
           controller.setSSMLLanguage(UiConstants.languageEncodings[value]!);
           controller.setSSMLSpeaker(UiConstants.languageEncodings[value]!);
-          debugPrint(
+          print(
               'SSML language : $value, SSML Speaker: ${settingsService.getSSMLSpeaker()}');
         },
       );
@@ -271,7 +271,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
         selected: controller.voiceSensitivityIndex,
         onChanged: (value) {
           controller.setVADSensitivity(value);
-          debugPrint('VAD Sensitivity : $value');
+          print('VAD Sensitivity : $value');
         },
       );
 
@@ -289,7 +289,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
         selected: controller.voiceCutOffTime,
         onChanged: (value) {
           controller.setVADCutOff(value);
-          debugPrint('Cut off set to : $value');
+          print('Cut off set to : $value');
         },
       );
 
@@ -306,7 +306,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
         selected: controller.voiceReactivation,
         onChanged: (value) {
           controller.setVADReactivation(value);
-          debugPrint('VAD reactivation set to : $value');
+          print('VAD reactivation set to : $value');
         },
       );
 
@@ -323,7 +323,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
         selected: controller.voiceSpeedIndex,
         onChanged: (value) {
           controller.setVoiceSpeed(value);
-          debugPrint('Voice speed set to : $value');
+          print('Voice speed set to : $value');
         },
       );
 
@@ -347,7 +347,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
         selected: controller.bluetoothProfileIndex,
         onChanged: (value) {
           controller.setBluetoothProfile(value);
-          debugPrint('BT Mode set to : $value');
+          print('BT Mode set to : $value');
         },
       );
 
@@ -365,7 +365,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
         },
         selected: 2,
         onChanged: (value) {
-          debugPrint('The BT profile set to : $value');
+          print('The BT profile set to : $value');
         },
       );
 
@@ -425,7 +425,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
         onChanged: (bool value) async {
           setState(() {
             if (value) {
-              debugPrint("Current token invalidated!");
+              print("Current token invalidated!");
               settingsService.setToken("invalidtoken");
               settingsService.saveSettings();
             }

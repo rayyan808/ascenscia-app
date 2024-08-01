@@ -88,7 +88,7 @@ class ElnLoginController extends GetxController {
       return;
     }
     settingsService.setElnCredentials(eln, notebookAPI.getToken(), rootURL);
-    debugPrint('TOKEN! ${notebookAPI.getToken()}');
+    print('TOKEN! ${notebookAPI.getToken()}');
     settingsService.saveCredentials();
 
     loginSucceeded();
@@ -109,12 +109,11 @@ class ElnLoginController extends GetxController {
         mode: LaunchMode.externalApplication);
     await for (Uri? link in uriLinkStream) {
       if (link != null) {
-        debugPrint("DEEP LINK: $link");
-        debugPrint(link.queryParameters.toString());
+        print("DEEP LINK: $link");
+        print(link.queryParameters.toString());
         uriLinkStream.drain();
         final authCode = link.queryParameters["code"]!;
         params['code'] = authCode;
-        debugPrint("Sending OAUTH Exchange..");
         try {
           var response = await networkService.post(LabOperatorAPI.oAuthExchange,
               body: params,
@@ -132,7 +131,7 @@ class ElnLoginController extends GetxController {
           }
         } catch (e) {
           loginFailed(product, token, LabOperatorAPI.oAuthExchange);
-          debugPrint("CAUGHT EXCEPTION HERE.");
+          print("CAUGHT EXCEPTION HERE.");
         }
       }
     }
@@ -140,7 +139,7 @@ class ElnLoginController extends GetxController {
   }
 
   (String accessToken, String rootURL) authenticateElabJournal() {
-    debugPrint("Recieved raw QR value: " + qrCode);
+    print("Recieved raw QR value: " + qrCode);
     int midPoint = qrCode.lastIndexOf(';');
     String rootURL = qrCode.substring(0, midPoint);
     String accessToken = qrCode.substring(midPoint + 1, qrCode.length);
@@ -162,7 +161,7 @@ class ElnLoginController extends GetxController {
   }
 
   void loginFailed(String eln, String accessToken, String rootURL) {
-    debugPrint(
+    print(
         "ELN: $eln failed with \n Token $accessToken \n and Root URL: \n $rootURL");
     notificationService.notifyClientError(SnackBarMessage.loginFailed);
     settingsService.setElnCredentials("empty", "empty", "empty");

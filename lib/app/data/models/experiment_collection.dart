@@ -45,24 +45,26 @@ class ExperimentCollection {
           projectData['title'], projectData['id']));
     });
     data.forEach((element) {
-      debugPrint(" ${element.name} : ${element.projectID}");
+      print(" ${element.name} : ${element.projectID}");
     });
   }
 
-    //From a list of Projects, retrieve and store a list of each entry
-  ExperimentCollection.fromSciNoteJson(List<dynamic> listOfProjects, String projectName, String expName) {
+  //From a list of Projects, retrieve and store a list of each entry
+  ExperimentCollection.fromSciNoteJson(
+      List<dynamic> listOfProjects, String projectName, String expName) {
     //Cast dynamic to List<dynamic>
     //  List<dynamic> listOfProjects = projectsCombined as List<dynamic>;
     recordCount = listOfProjects.length;
     listOfProjects.forEach((projectData) {
       //if(projectData['title'] == ""){ projectData['title'] = "undefined";}
-      debugPrint(projectData['id']);
-      debugPrint( projectData['attributes']['name']);
       data.add(new ExperimentModel.fromSciNoteJson(
-          projectData['attributes']['name'], int.parse(projectData['id']), projectName, expName));
+          projectData['attributes']['name'],
+          int.parse(projectData['id']),
+          projectName,
+          expName));
     });
     data.forEach((element) {
-      debugPrint(" ${element.name} : ${element.experimentID}");
+      print(" ${element.name} : ${element.experimentID}");
     });
   }
 
@@ -97,7 +99,7 @@ class ExperimentCollection {
     } else {
       data = [];
     }
-    debugPrint(
+    print(
         "[EXPERIMENT COLLECTION] Experiment Collection length: ${data.length}");
   }
 

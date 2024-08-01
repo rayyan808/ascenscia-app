@@ -69,7 +69,7 @@ class SciNote implements NotebookInterface {
   Future<bool> authenticate() async {
     try {
       var authed = await getTeams();
-      debugPrint("AUTHED $authed");
+      print("AUTHED $authed");
       return authed
           ? await getProjects() && await getSciNoteExperiments()
           : false;
@@ -110,7 +110,7 @@ class SciNote implements NotebookInterface {
 
   Future<bool> setActiveTeam(dynamic teamId) async {
     currentTeam = teamId;
-    debugPrint("ASSIGNING NEW ACTIVE TEAM AS $teamId");
+    print("ASSIGNING NEW ACTIVE TEAM AS $teamId");
     experimentCollection!.data = []; //Empty the previous search results
     await getProjects();
     return true;
@@ -118,14 +118,14 @@ class SciNote implements NotebookInterface {
 
   Future<bool> setActiveProject(dynamic projectID) async {
     currentProject = projectID;
-    debugPrint("ASSIGNING NEW ACTIVE PROJECT AS $projectID");
+    print("ASSIGNING NEW ACTIVE PROJECT AS $projectID");
     await getSciNoteExperiments();
     return true;
   }
 
   Future<bool> setActiveSciNoteExperiment(dynamic experimentID) async {
     currentSciNoteExperiment = experimentID;
-    debugPrint("ASSIGNING NEW ACTIVE EXPERIMENT AS $experimentID");
+    print("ASSIGNING NEW ACTIVE EXPERIMENT AS $experimentID");
     return true;
   }
 
@@ -186,7 +186,7 @@ class SciNote implements NotebookInterface {
   // IN SCINOTE, EXPERIMENTS -> TASKS (AND EXPERIMENTS ARE WHAT STUDIES ARE IN ELAB)
   @override
   Future<ExperimentCollection> getExperiments() async {
-    debugPrint("Getting Experiments (tasks) from SCINOTE");
+    print("Getting Experiments (tasks) from SCINOTE");
     buildExperimentQuery(false);
     var res = await apiService.get(
         experimentQuery + "?page[number]=$currentPage&page[size]=10",
@@ -225,7 +225,7 @@ class SciNote implements NotebookInterface {
           "experiments/${sciNoteExperimentRegister.keys.toList().first}/";
     }
     experimentQuery += "tasks/";
-    debugPrint("Using query: $experimentQuery");
+    print("Using query: $experimentQuery");
     return experimentQuery;
   }
 
@@ -248,7 +248,7 @@ class SciNote implements NotebookInterface {
       protocolStepsQuery += _buildChecklistItemsQuery(checklistID);
     }
 
-    debugPrint("Using query: $protocolStepsQuery");
+    print("Using query: $protocolStepsQuery");
     return protocolStepsQuery;
   }
 
@@ -289,7 +289,7 @@ class SciNote implements NotebookInterface {
       tablesQuery += "/" + tableID;
     }
 
-    debugPrint("Using query for tables: $tablesQuery");
+    print("Using query for tables: $tablesQuery");
     return tablesQuery;
   }
 
@@ -302,7 +302,7 @@ class SciNote implements NotebookInterface {
   @override
   Future<List<ProtocolModel>> getProtocols(
       ExperimentModel experimentModel) async {
-    debugPrint(
+    print(
         "[SCINOTE] Getting all protocols for experiment ${experimentModel.experimentID}");
     //Reset the experiment models protocols and make new list
     experimentModel.protocols = [];
@@ -467,7 +467,7 @@ class SciNote implements NotebookInterface {
 
       var response = await apiService
           .patch(requestUrl, body: body, headers: {'Api-key': token});
-      debugPrint(response.statusCode.toString());
+      print(response.statusCode.toString());
 
       if (response.statusCode == 200) {
         return true;
@@ -584,7 +584,7 @@ class SciNote implements NotebookInterface {
           });
       statusCode = uploadStatus.statusCode;
     } catch (e) {
-      debugPrint(e.toString());
+      print(e.toString());
     }
     return statusCode == 201;
   }
@@ -636,7 +636,7 @@ class SciNote implements NotebookInterface {
           });
       statusCode = uploadStatus.statusCode;
     } catch (e) {
-      debugPrint(e.toString());
+      print(e.toString());
     }
     return statusCode == 201;
   }
@@ -656,11 +656,11 @@ class SciNote implements NotebookInterface {
         protocolID,
         note.protocolID); // WE NEED TO QUERY TO A SPECIFIC STEP TO SEND THE IMAGE TO
     List<int> postData = File(note.audioFile).readAsBytesSync();
-    debugPrint("POSTING AT " +
+    print("POSTING AT " +
         postUrl +
         "/" +
         experimentModel
-            .protocols[0].stepIDs[experimentController.selectedStep]  +
+            .protocols[0].stepIDs[experimentController.selectedStep] +
         "/" +
         SciNoteApi.images);
     var encoded = base64.encode(postData);
@@ -674,24 +674,20 @@ class SciNote implements NotebookInterface {
           }}''';
     try {
       var stepToSendTo = "";
-      if(experimentController.selectedStep == -1){
-        stepToSendTo = experimentModel
-                  .protocols[0].stepIDs[0]; // SEND TO THE FIRST STEP
+      if (experimentController.selectedStep == -1) {
+        stepToSendTo =
+            experimentModel.protocols[0].stepIDs[0]; // SEND TO THE FIRST STEP
       } else {
-          stepToSendTo = experimentModel
-                  .protocols[0].stepIDs[experimentController.selectedStep]; // SEND TO THE FIRST STEP
+        stepToSendTo = experimentModel.protocols[0].stepIDs[
+            experimentController.selectedStep]; // SEND TO THE FIRST STEP
       }
       var uploadStatus = await apiService.post(
-          postUrl +
-              "/" +
-              stepToSendTo.toString() +
-              "/" +
-              SciNoteApi.images,
+          postUrl + "/" + stepToSendTo.toString() + "/" + SciNoteApi.images,
           body: data,
           headers: {'Content-Type': 'application/json', 'Api-key': token});
       statusCode = uploadStatus.statusCode;
     } catch (e) {
-      debugPrint(e.toString());
+      print(e.toString());
     }
     return statusCode == 201;
   }
@@ -699,7 +695,6 @@ class SciNote implements NotebookInterface {
   @override
   Future<void> setQueryParameters(Map<dynamic, String> params) async {
     if (params['team'] != null && params['team'] != currentTeam) {
-      debugPrint("CHANGING CURRENT TEAM");
       currentTeam = params['team'];
       dynamic newTeamID = teamRegister.entries
           .firstWhere((element) => element.value == currentTeam)

@@ -68,7 +68,7 @@ class LabOperator implements NotebookInterface {
 
   @override
   Future<ExperimentCollection> getExperiments([String? identifier]) async {
-    debugPrint(rootURL + LabOperatorAPI.workflows);
+    print(rootURL + LabOperatorAPI.workflows);
     Response response = await apiService.get(
         sprintf(rootURL + LabOperatorAPI.workflows, []),
         headers: {'Authorization': 'Bearer ' + token});
@@ -108,8 +108,8 @@ class LabOperator implements NotebookInterface {
     ProtocolModel protocolModel;
     List<ProtocolStepModel> protocolSteps = [];
     //Query all entries with studyID and add all protocols inside the project
-    debugPrint("Getting protocols inside project ${experimentModel.projectID}");
-    debugPrint(sprintf(
+    print("Getting protocols inside project ${experimentModel.projectID}");
+    print(sprintf(
         rootURL + LabOperatorAPI.workflow, ["${experimentModel.projectID}"]));
     Response rawResponse = await apiService.get(
         sprintf(rootURL + LabOperatorAPI.workflow,
@@ -120,9 +120,6 @@ class LabOperator implements NotebookInterface {
           ? getProtocols(experimentModel)
           : throw "Session Expired and Re-Authentication failed";
     }
-    // POPULATE THE PROTOCOL (TEXT)
-    //debugPrint(rawResponse.data['data']['attributes']['template']['steps']);
-    // FOR EACH STEP, GET THE SUBSTEPS (THESE ARE CALLED PRIMARY)
 
     var steps = 0;
     String title = '';
@@ -136,8 +133,8 @@ class LabOperator implements NotebookInterface {
                     if (substepKey.containsKey('primary'))
                       {
                         substeps = substeps + 1,
-                        //debugPrint('$steps $substeps') (leaving for later debugging)
-                        protocolSteps.add(ProtocolStepModel(textContent: '$title: $steps.$substeps'))
+                        protocolSteps.add(ProtocolStepModel(
+                            textContent: '$title: $steps.$substeps'))
                       }
                   }),
             });
@@ -169,7 +166,8 @@ class LabOperator implements NotebookInterface {
     return [];
   }
 
-  Future<bool> sendTableToServer(ExperimentModel experimentModel, TableModel tableModel) async{
+  Future<bool> sendTableToServer(
+      ExperimentModel experimentModel, TableModel tableModel) async {
     return false;
   }
 
@@ -194,7 +192,7 @@ class LabOperator implements NotebookInterface {
       elementaService.createEvent('send_to_eln', {});
       return true;
     } on PlatformException catch (ex) {
-      debugPrint(ex.message);
+      print(ex.message);
       return false;
     }
   }
@@ -220,7 +218,7 @@ class LabOperator implements NotebookInterface {
           }
         }
       };
-      debugPrint(params.toString());
+      print(params.toString());
       var response;
       response = await apiService
           .post(sprintf(rootURL + LabOperatorAPI.comments, []), //elements/text
@@ -230,7 +228,7 @@ class LabOperator implements NotebookInterface {
         return false;
       }
     } catch (e) {
-      debugPrint("Error during sending note" + e.toString());
+      print("Error during sending note" + e.toString());
       return false;
     }
     return true;

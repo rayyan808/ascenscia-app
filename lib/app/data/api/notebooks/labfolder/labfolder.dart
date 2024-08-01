@@ -125,7 +125,7 @@ class LabFolder implements NotebookInterface {
 
     List<ProtocolModel> protocolList = [];
     //Query all entries with studyID and add all protocols inside the project
-    debugPrint("Getting protocols inside project ${experimentModel.projectID}");
+    print("Getting protocols inside project ${experimentModel.projectID}");
     dynamic listOfEntries = await networkService.get(
         sprintf(rootURL + LabFolderAPI.entry, [experimentModel.projectID]),
         headers: {'Authorization': 'Bearer ' + token});
@@ -158,15 +158,15 @@ class LabFolder implements NotebookInterface {
   }
 
   Future<ProtocolModel> fillProtocolInformation(ProtocolModel protocol) async {
-    debugPrint("${protocol.name} : ${protocol.containerID}");
+    print("${protocol.name} : ${protocol.containerID}");
     dynamic dataElement = await networkService.get(
         sprintf(rootURL + LabFolderAPI.protocol, ["${protocol.containerID}"]),
         headers: {'Authorization': 'Bearer ' + token});
     dataElement.data['data_elements'].forEach((dataE) => {
           protocol.name = dataE['title'], //{type, title}
-          dataE['children'].forEach((step) => 
-                protocol.descriptions.add(new ProtocolStepModel(
-                    textContent: step['description'])) //{type, title, descript}
+          dataE['children'].forEach(
+              (step) => protocol.descriptions.add(new ProtocolStepModel(
+                  textContent: step['description'])) //{type, title, descript}
               ),
         });
     return protocol;
@@ -244,7 +244,6 @@ class LabFolder implements NotebookInterface {
   Future<bool> sendTableToServer(
       ExperimentModel experimentModel, TableModel tableModel) async {
     try {
-
       Map<String, dynamic> content = transformTableContent(tableModel.matrix);
 
       Map<String, dynamic> body = {
@@ -344,14 +343,14 @@ class LabFolder implements NotebookInterface {
       elementaService.createEvent('send_to_eln', {});
       return true;
     } on PlatformException catch (ex) {
-      debugPrint(ex.message);
+      print(ex.message);
       return false;
     }
   }
 
   Future<bool> createNote(NoteModel note, entryID) async {
     //Utilize entryID to append a note
-    debugPrint("Adding note to $entryID");
+    print("Adding note to $entryID");
     var response;
     if (!note.isImage) {
       response = await networkService
@@ -370,7 +369,7 @@ class LabFolder implements NotebookInterface {
             'Authorization': 'Bearer ' + token
           });
     }
-    debugPrint("Status code for note creation: ${response.statusCode}");
+    print("Status code for note creation: ${response.statusCode}");
     return true;
   }
 

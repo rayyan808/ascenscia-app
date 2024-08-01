@@ -61,10 +61,10 @@ class ElementaLoginController extends GetxController {
         debugPrint("Attempting to Auto-Login with saved Access Token..");
         elementaService.initializeElementaConfig(savedOrganization,
             savedUrl); //Must provide the service with its own copy
-        debugPrint(savedUrl);
+
         var response = await elementaService.verifySession(
             savedUsername, savedOrganization, accessToken, savedUrl);
-        debugPrint("Response from verify Session: ${response.statusCode}");
+        print("Response from verify Session: ${response.statusCode}");
         if (response.statusCode == 200) {
           //DIO Interceptor has injected the new tokens, we dont need to re-save
           await loadConfig(null, null, savedUsername, savedOrganization,
@@ -78,12 +78,12 @@ class ElementaLoginController extends GetxController {
       } catch (e) {
         loadingState = false;
         update();
-        debugPrint(e.toString());
+        print(e.toString());
         notificationService.notifyClientError("Security Token expired!");
       }
     } else {
       loadingState = false;
-      debugPrint("User didnt have saved accesstoken username org combo");
+      print("User didnt have saved accesstoken username org combo");
       update();
     }
   }
@@ -131,14 +131,14 @@ class ElementaLoginController extends GetxController {
         }
       }
     } catch (e) {
-      debugPrint(e.toString());
+      print(e.toString());
       switch (e.runtimeType) {
         case DioException:
           notificationService
               .notifyClientError("${(e as DioException).response!.data!}");
           break;
         default:
-          debugPrint(e.toString());
+          print(e.toString());
           notificationService.notifyClientError(e.toString());
           break;
       }
@@ -166,7 +166,7 @@ class ElementaLoginController extends GetxController {
     try {
       elementaService.fillUserSchema(username, organization);
     } catch (e) {
-      debugPrint("Failed to load User Schema. Redirecting to Login!");
+      print("Failed to load User Schema. Redirecting to Login!");
       throw "Failed to load User Schema!";
     }
   }
@@ -193,7 +193,7 @@ class ElementaLoginController extends GetxController {
         update();
       }
     } catch (e) {
-      debugPrint(e.toString());
+      print(e.toString());
       notificationService.notifyClientError(e.toString());
     }
   }

@@ -80,7 +80,7 @@ class ProtocolAPIService extends GetxService {
             ? AzureConfig.onPremiseLUISEndpoint
             : AzureConfig.cloudLUISEndpoint,
         [appID, query]);
-    debugPrint("URL: " + url);
+    print("URL: " + url);
     var res = await networkService.get(url, headers: {
       "Accept": "application/json",
       "Content-Type": 'application/json'
@@ -89,11 +89,9 @@ class ProtocolAPIService extends GetxService {
     var obj2 = json.decode(objEncoded);
     var intent = obj2!['prediction']['topIntent'];
     var entities = obj2!['prediction']['entities'];
-    debugPrint(obj2);
 
     if (entities != null && entities.toString() != "{}") {
       if (entities["YesNo"] != null) {
-        debugPrint("CONTAINED YESNO");
         customEntity = entities["YesNo"][0];
       } else {
         if (entities["number"].length == 1) {
@@ -128,7 +126,7 @@ class ProtocolAPIService extends GetxService {
         }
       }
     } else {
-      debugPrint("No intent filter on, parsing intents for $intent");
+      print("No intent filter on, parsing intents for $intent");
       switch (intent) {
         case "startProtocol":
           speakSSML(await _performProtocolCommand());
@@ -240,7 +238,6 @@ class ProtocolAPIService extends GetxService {
 
   void _performSwitchProtocol(int index) async {
     index = index - 1; // FOR ZERO INDEXING
-    debugPrint(experimentController.protocolNamesList.length.toString());
     if (experimentController.protocolNamesList.length <= 1) {
       speakTTS(AppConstants
           .there_are_no_other_protocols[settingsService.getTTSLanguage()]!
@@ -398,8 +395,6 @@ class ProtocolAPIService extends GetxService {
         experimentController.protocolModel.descriptions.length) {
       experimentController.selectedStep =
           experimentController.protocolModel.descriptions.length - 1;
-      debugPrint(AppConstants.there_are_no_steps_after[currentTTSLanguage]!
-          .toString());
       return AppConstants.there_are_no_steps_after[currentTTSLanguage]!
           .toString();
     } else {
@@ -490,7 +485,7 @@ class ProtocolAPIService extends GetxService {
     try {
       methodChannel.invokeMethod("SSML", s);
     } on PlatformException catch (e) {
-      debugPrint(
+      print(
           "[Protocol Service][Speak SSML] ERROR INVOKING SSML CHANNEL: " +
               e.message.toString());
     }
@@ -500,14 +495,14 @@ class ProtocolAPIService extends GetxService {
     try {
       methodChannel.invokeMethod("TTS", s);
     } on PlatformException catch (e) {
-      debugPrint("[Protocol Service][Speak TTS] ERROR INVOKING TTS CHANNEL: " +
+      print("[Protocol Service][Speak TTS] ERROR INVOKING TTS CHANNEL: " +
           e.message.toString());
     }
   }
 
   @override
   void onReady() {
-    debugPrint("Protocol Service Spooling..");
+    print("Protocol Service Spooling..");
     methodChannel.setMethodCallHandler(methodCallHandler);
     super.onReady();
   }

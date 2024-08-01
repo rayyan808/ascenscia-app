@@ -230,7 +230,7 @@ class TableController extends GetxController {
         experimentController.update();
         debugPrint('SAVED');
       } catch (e) {
-        debugPrint(e.toString());;
+        print(e);
       }
     }
     update();

@@ -16,10 +16,10 @@ class XMLParser {
     List<NoteModel> notes = [];
 
     document.findAllElements("step").map((e) => {
-          debugPrint("STEP TEXT: $e.text"),
+          print("STEP TEXT: $e.text"),
           protocols.add(e.text),
           e.children.map((stepNote) => {
-                debugPrint("STEP NOTE: $stepNote.text"),
+                print("STEP NOTE: $stepNote.text"),
                 notes.add(NoteModel.fromXML(stepNote.text, true,
                     stepNote.attributes.first.value as int, stepNote.text))
               })
@@ -37,7 +37,7 @@ class XMLParser {
     List<NoteModel> notes = [];
     document.findAllElements("step-note").map((stepNote) => {
           debugPrint("[XML PARSER] Found Step-Note.."),
-          debugPrint("[XML PARSER] STEP NOTE: $stepNote.text"),
+          print("[XML PARSER] STEP NOTE: $stepNote.text"),
           notes.add(NoteModel.fromXML(stepNote.text, true,
               stepNote.attributes.first.value as int, stepNote.text))
         });
@@ -59,15 +59,15 @@ class XMLParser {
     final document = XmlDocument.parse(rawXML);
     document.findAllElements("step").map((e) => {
           debugPrint("[XML PARSER] Found Protocol.."),
-          debugPrint("[XML PARSER] TEXT: $e.text"),
+          print("[XML PARSER] TEXT: $e.text"),
           steps.add(e.text),
         });
-    debugPrint("Protocols found: ${steps.length}");
+    print("Protocols found: ${steps.length}");
     List<ProtocolStepModel> protocolStepList = steps.map((step) {
-          return ProtocolStepModel(
-            textContent: step,
-          );
-        }).toList();
+      return ProtocolStepModel(
+        textContent: step,
+      );
+    }).toList();
     return new ProtocolModel(descriptions: protocolStepList);
   }
 
@@ -82,7 +82,6 @@ class XMLParser {
       debugPrint("[XML PARSER] [ERROR] Experiment name NOT found");
       return experimentDocument.path;
     }
-    debugPrint("[XML PARSER] Experiment name found: $experimentName");
     return experimentName;
   }
 
@@ -91,8 +90,8 @@ class XMLParser {
     final document =
         XmlDocument.parse(await dartIO.File(experimentName).readAsString());
     document.children.first.children.first.children.add(buildNoteXML(note));
-    debugPrint("[XML PARSER] New Note Added:-");
-    debugPrint("[XML PARSER] ${document.toXmlString(pretty: true)}");
+    print("[XML PARSER] New Note Added:-");
+    print("[XML PARSER] ${document.toXmlString(pretty: true)}");
     return true; //@TODO: Find a better way to recurse a confirmation
   }
 

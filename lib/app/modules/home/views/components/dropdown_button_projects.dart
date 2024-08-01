@@ -67,8 +67,7 @@ class _DropdownButtonFilterProjectsState
             ),
             items: widget.dropDownitems,
             selectedItem: dropdownValue,
-            dropdownDecoratorProps: DropDownDecoratorProps(
-                ),
+            dropdownDecoratorProps: DropDownDecoratorProps(),
             onChanged: (String? newValue) async {
               studiesLoadingState = LoadingState.waiting;
               if (newValue != null) {
@@ -85,7 +84,7 @@ class _DropdownButtonFilterProjectsState
                       Duration.zero,
                       () => setState(() {
                             widget.dropDownItemsStudies.addAll(newDrops);
-                          })).then((value) => debugPrint(
+                          })).then((value) => print(
                       "Injecting studies \n ${widget.dropDownItemsStudies}"));
                   setState(() {
                     dropdownValueStudies = widget.dropDownItemsStudies[0];
