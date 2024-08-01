@@ -416,7 +416,7 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                                                       await Get.dialog(
                                                           ConfirmDialog(
                                                               title: DialogTitle
-                                                                  .areYouSure,
+                                                                  .areYouSureBeta,
                                                               content:
                                                                   DialogMessage
                                                                       .tableMode));

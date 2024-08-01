@@ -820,6 +820,7 @@ class UiConstants {
 
 class DialogTitle {
   static final String areYouSure = "Are you sure?";
+  static final String areYouSureBeta = "New Functionality!";
 }
 
 class DialogMessage {
@@ -832,9 +833,9 @@ class DialogMessage {
   static final String deleteNote =
       "You are about to delete this note. After deleting you can't access it anymore?";
   static final String tableMode =
-      "You are about to go to move to Table mode, which means that you will leave Experiment mode, do you still want to proceed?";
+      "This is a beta functionality, so we are testing it out. If you have feedback or suggestions please contact us at  support@ascenscia.ai. \n\n You are about to go to move to Table mode, which means that you will leave Protocol mode, do you still want to proceed?";
   static final String exitTableMode =
-      "You are about to go to exit Table mode, which means that you will go to Experiment mode, do you still want to proceed?";
+      "You are about to go to exit Table mode, which means that you will go to Protocol mode, do you still want to proceed?";
 
 }
 
