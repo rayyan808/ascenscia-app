@@ -136,9 +136,7 @@ class ProtocolAPIService extends GetxService {
         case "switchProtocol":
           if (number != null) {
             if (number != -1) {
-              io.Platform.isIOS
-                  ? _performSwitchProtocol(number!)
-                  : experimentController.switchProtocols(number!);
+                 _performSwitchProtocol(number);
             } else {
               speakTTS(
                   protocolModeConfig.INVALID_SAMPLE_NUMBER[currentLanguage]!);

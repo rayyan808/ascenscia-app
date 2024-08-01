@@ -48,7 +48,7 @@ class StateModel {
     data['didModifyExperiment'] = this.didModifyExperiment;
     data['pendingNotes'] =
         this.pendingNotes.map((v) => v.toNativeJson()).toList();
-    data['protocolSteps'] = protocol.descriptions.map((v) => v.toJson()).toList();
+    data['protocolSteps'] = protocol.descriptions.map((step) => step.textContent).toList();
     data['protocolCount'] = this.protocolCount;
     data['samples'] = this.samples.map((v) => v.toJson()).toList();
 
