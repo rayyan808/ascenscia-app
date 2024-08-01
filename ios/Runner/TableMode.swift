@@ -77,8 +77,7 @@ class TableMode : VoiceSystemImplementer {
             break;
         case "startWakeword":
             voiceSystem.playBleep = PipelineState.listenForWakeword;
-            try! voiceSystem.startWakeword();
-            result(true)
+            try! voiceSystem.startWakeword(flutterResult: result);
             break;
         default:
             break;
@@ -88,11 +87,12 @@ class TableMode : VoiceSystemImplementer {
     
     func synthesisCompletedEventHandler(recognizer: SPXSpeechSynthesizer, results: SPXSpeechSynthesisEventArgs){
         print("TTS Finished speaking.");
+        voiceSystem.toggleTTSActive(v: false)
         try! voiceSystem.synthesizer?.stopSpeaking();
         print("Stopping Stop TTS Recognizer..")
         try! voiceSystem.stopTTSRecognizer?.stopRecognitionAsync({(bool: Bool,err: Error?) -> Void in print(err?.localizedDescription ?? "Stop TTS Recognition had no localized description")});
 
-        voiceSystem.toggleTTSActive(v: false)
+        
         if((voiceSystem.lastSpoken.range(of: tableModeConfig.input_cell_phrase)) != nil){
             voiceSystem.playBleep = PipelineState.recordSpeech
             voiceSystem.lastSpoken = ""
@@ -131,7 +131,7 @@ class TableMode : VoiceSystemImplementer {
         else {
             voiceSystem.playBleep = PipelineState.listenForWakeword
             flutterUIChannel.updateSpinnerTable(value: false)
-            try! voiceSystem.startWakeword()
+            try! voiceSystem.startWakeword(flutterResult: { _ in return})
         }
         
     }
@@ -148,7 +148,7 @@ class TableMode : VoiceSystemImplementer {
             voiceSystem.recordShortSpeech(handler: speechRecognitionHandler)
         } else if(voiceSystem.playBleep == PipelineState.listenForWakeword){
             print("[Table Mode] Listening for Wakeword")
-            try! voiceSystem.startWakeword()
+            try! voiceSystem.startWakeword(flutterResult: { _ in return })
         }
     }
     

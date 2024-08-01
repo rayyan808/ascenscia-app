@@ -194,6 +194,7 @@ class ExperimentController extends GetxController {
 
   @override
   void onReady() async {
+    print("ON READY IS CALLED");
     loadingState = LoadingState.waiting;
     update();
     setupLanguageValues();
@@ -531,7 +532,7 @@ class ExperimentController extends GetxController {
   Future<void> initVoiceAssistant(ProtocolModel procs) async {
     debugPrint("initVoiceAssisant");
     try {
-      await getSamples().then((_) => {
+      await getSamples().then((_) async => {
             if (io.Platform.isAndroid)
               {
                 androidState = StateModel(
@@ -551,7 +552,8 @@ class ExperimentController extends GetxController {
               {protocolModel = procs, selectedStep = selectedStep},
             update(),
             setupLanguageValues(),
-            platformService.startProtocolMode(settingsService.getLuisAppID()),
+            await platformService
+                .startProtocolMode(settingsService.getLuisAppID()),
             voiceModeActive = true,
           });
     } on PlatformException catch (err) {
@@ -693,17 +695,30 @@ class ExperimentController extends GetxController {
       if (!voiceModeActive) {
         debugPrint("Starting Voice Assistant..");
         setupLanguageValues();
-        platformService.startProtocolMode(settingsService.getLuisAppID());
+        loadingState = LoadingState.waiting;
+        update();
+        await platformService.startProtocolMode(settingsService.getLuisAppID());
         notificationService.notifyClientSuccess("Voice mode turned on!");
         voiceModeActive = true;
+        loadingState = LoadingState.done;
+        update();
       }
     } else {
       if (voiceModeActive) {
         debugPrint("Stopping Voice Assisant..");
-        platformService.stopProtocolMode();
-        notificationService.notifyClientError(
-            "Voice mode turned off! Return to the protocol or samples tab to use your voice again.");
+        loadingState = LoadingState.waiting;
+        update();
+        var result = await platformService.stopProtocolMode();
+        if (!result) {
+          notificationService.notifyClientError("Failed to stop voice system");
+          print("[unhandled] Stop Protocol Mode returned FALSE");
+        } else {
+          notificationService.notifyClientError(
+              "Voice mode turned off! Return to the protocol or samples tab to use your voice again.");
+        }
         voiceModeActive = false;
+        loadingState = LoadingState.done;
+        update();
       }
     }
   }
@@ -849,6 +864,7 @@ class ExperimentController extends GetxController {
       update();
 
       //Switch selected step to new protocol step for code clarity
+      print("SWITCH PROTOCOLS!!");
       selectedStep = experimentModel.protocols[index].selectedProtocolStep;
       initVoiceAssistant(experimentModel.protocols[index]);
       loadingState = LoadingState.done;

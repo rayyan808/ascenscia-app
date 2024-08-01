@@ -38,24 +38,24 @@ extension VoiceSystem {
         switch eventArg.reason {
         case SPXCancellationReason.error:
             print("Error during Wakeword Listen: " + eventArg.errorDetails!);
-            try! startWakeword();
+            try! startWakeword(flutterResult: { _ in return });
             break;
         case SPXCancellationReason.cancelledByUser:
             print("Wakeword Recognizer ended by User.");
-            try! startWakeword();
+            try! startWakeword(flutterResult: { _ in return });
             break;
         case SPXCancellationReason.endOfStream:
             print("Wakeword Recognizer read endOfStream.");
             if(!self.healthyCancel) {
                 flutterUIChannel.notifyClient(toast: "Error: Restarting Wakeword Engine..")
-                try! startWakeword();
+                try! startWakeword(flutterResult: { _ in return });
                 healthyCancel = true;
             }
             break;
         default:
             print("wakewordCancelled default..restarting wakeword cycle")
             flutterUIChannel.notifyClient(toast: "Error: Restarting Wakeword Engine..")
-            try! startWakeword();
+            try! startWakeword(flutterResult: { _ in return });
             break;
         }
     }

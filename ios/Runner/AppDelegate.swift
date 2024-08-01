@@ -102,27 +102,26 @@ import Network
             if let args = call.arguments as? Dictionary<String, Any>,
                let luisAppID = args["luisAppID"] as? String {
                     print("[Voice System] Calling Pipeline with: App ID: " + luisAppID)
-                voiceSystem?.startPipeline(luisAppID: luisAppID, audioCallback: protocolMode!.audioPlayerDidFinishPlaying, synthesisCallback: protocolMode!.synthesisCompletedEventHandler)
+                voiceSystem?.startPipeline(result: result, luisAppID: luisAppID, audioCallback: protocolMode!.audioPlayerDidFinishPlaying, synthesisCallback: protocolMode!.synthesisCompletedEventHandler)
                 }
             voiceSystem?.voiceAssistantMode = "protocolMode";
             break;
         case "stopProtocolMode":
             print("Stop Protocol Mode called..")
-            result(voiceSystem?.stopPipeline())
+            voiceSystem?.stopPipeline(result: result)
             break;
         case "startTableMode":
             print("Start Table Mode called, calling (empty) TTS Responses")
             try! tableMode?.tableModeConfig.loadTTSResponses()
             if let args = call.arguments as? Dictionary<String, Any>,
                let luisAppID = args["luisAppID"] as? String {
-                voiceSystem?.startPipeline(luisAppID: luisAppID, audioCallback: tableMode!.audioPlayerDidFinishPlaying, synthesisCallback: tableMode!.synthesisCompletedEventHandler)
+                voiceSystem?.startPipeline(result: result, luisAppID: luisAppID, audioCallback: tableMode!.audioPlayerDidFinishPlaying, synthesisCallback: tableMode!.synthesisCompletedEventHandler)
                 }
             voiceSystem?.voiceAssistantMode = "tableMode";
-            result(true)
             break;
         case "stopTableMode":
             print("Stop Table Mode called..")
-            result(voiceSystem?.stopPipeline())
+            voiceSystem?.stopPipeline(result: result)
             break;
         case "cancelWakeword":
             print("[Platform Service] Cancelling Wakeword")
