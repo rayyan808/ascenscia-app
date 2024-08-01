@@ -366,11 +366,7 @@ class ProtocolAPIService extends GetxService {
       }
       experimentController.selectedStep = slotValue - 1;
       userStatsService.addProtocolStepCount();
-      io.Platform.isIOS
-          ? timelineService.stepComplete(
-              old + 1, experimentController.selectedStep + 1)
-          : timelineService.stepComplete(
-              old, experimentController.selectedStep);
+      timelineService.stepComplete(old + 1, experimentController.selectedStep + 1);
       if (experimentController.isMultiView == true) {
         experimentController.scrollToStep();
       }
@@ -408,12 +404,7 @@ class ProtocolAPIService extends GetxService {
       return AppConstants.there_are_no_steps_after[currentTTSLanguage]!
           .toString();
     } else {
-      io.Platform.isIOS
-          ? timelineService.stepComplete(
-              (experimentController.selectedStep + 1) - 1,
-              experimentController.selectedStep + 1)
-          : timelineService.stepComplete(experimentController.selectedStep - 1,
-              experimentController.selectedStep);
+      timelineService.stepComplete(experimentController.selectedStep, experimentController.selectedStep + 1);
       if (experimentController.isMultiView == true) {
         experimentController.scrollToStep();
       }
@@ -448,12 +439,7 @@ class ProtocolAPIService extends GetxService {
     } else {
       experimentController.selectedStep--;
       userStatsService.addProtocolStepCount();
-      io.Platform.isIOS
-          ? timelineService.stepComplete(
-              (experimentController.selectedStep + 1) + 1,
-              experimentController.selectedStep + 1)
-          : timelineService.stepComplete(experimentController.selectedStep + 1,
-              experimentController.selectedStep);
+      timelineService.stepComplete((experimentController.selectedStep + 1) +1, experimentController.selectedStep + 1);
       if (experimentController.isMultiView == true) {
         experimentController.scrollToStep();
       }
