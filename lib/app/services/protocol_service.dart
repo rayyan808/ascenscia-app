@@ -296,7 +296,8 @@ class ProtocolAPIService extends GetxService {
     if (experimentController.samples.length == 0) {
       return AppConstants.invalid_sample_number[currentTTSLanguage]!.toString();
     }
-    if (index > -1 && index <= experimentController.samples.length) {
+    if (index > 0 && index <= experimentController.samples.length) {
+      index = index - 1;
       timelineService.sampleSearched(index);
       String nameString =
           AppConstants.your_sample_with_name[currentTTSLanguage]!.toString() +
