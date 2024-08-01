@@ -1,7 +1,4 @@
 import 'dart:async';
-import 'package:html/parser.dart' show parse;
-import 'package:html/dom.dart';
-import 'package:ascenscia/app/data/models/protocol_step_model.dart';
 
 import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/app_errors.dart';
@@ -9,6 +6,7 @@ import 'package:ascenscia/app/data/api/notebooks/elabftw/constants.dart';
 import 'package:ascenscia/app/data/api/notebooks/notebook_interface.dart';
 import 'package:ascenscia/app/data/models/experiment_collection.dart';
 import 'package:ascenscia/app/data/models/note_model.dart';
+import 'package:ascenscia/app/data/models/protocol_step_model.dart';
 import 'package:ascenscia/app/data/models/table_model.dart';
 import 'package:ascenscia/app/services/elementa_service.dart';
 import 'package:ascenscia/app/services/network_service.dart';
@@ -18,10 +16,11 @@ import 'package:ascenscia/app/services/timeline_service.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
+import 'package:html/dom.dart';
+import 'package:html/parser.dart' show parse;
 import 'package:html/parser.dart';
 import 'package:sprintf/sprintf.dart';
 
-import '/app/app_api_url.dart';
 import '../../../models/experiment_model.dart';
 import '../../../models/protocol_model.dart';
 import '../../../models/sample_model.dart';
@@ -145,8 +144,19 @@ class ElabFTW implements NotebookInterface {
     print(sections.length);
 
     List<ProtocolStepModel> protocolSteps = analyzeSections(sections);
-    var z = new ProtocolModel(descriptions: protocolSteps);
-    protocolList.add(z);
+
+    if (protocolSteps.isNotEmpty) {
+      var z = new ProtocolModel(descriptions: protocolSteps);
+      protocolList.add(z);
+    }
+
+    if (protocolList.isEmpty) {
+      var protocolModel = new ProtocolModel(descriptions: [
+        new ProtocolStepModel(textContent: "NO PROTOCOL FOUND")
+      ]);
+      protocolList.add(protocolModel);
+    }
+
     return protocolList;
   }
 
