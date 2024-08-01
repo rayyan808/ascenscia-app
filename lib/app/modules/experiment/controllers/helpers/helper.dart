@@ -14,7 +14,7 @@ extension Helper on ExperimentController {
       azureConfig["subscriptionKey"] = AzureConfig.subscriptionKey;
       azureConfig["region"] = AzureConfig.region;
     }
-    debugPrint(azureConfig.toString());
+    print(azureConfig.toString());
     return azureConfig;
   }
 }

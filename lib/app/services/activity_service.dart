@@ -36,7 +36,7 @@ class ActivityService extends GetxService {
     try {
       ActivityService.activityChannel.invokeMethod("TTS", s);
     } on PlatformException catch (e) {
-      debugPrint("[TTS] ERROR INVOKING TTS CHANNEL: " + e.message.toString());
+      print("[TTS] ERROR INVOKING TTS CHANNEL: " + e.message.toString());
     }
   }
 
@@ -56,9 +56,9 @@ class ActivityService extends GetxService {
     userStatsService = Get.find<UserStatsService>();
     notesService = Get.find<NotesService>();
   }
-  
-  void latchTableController(TableController tableController) { 
-    this.tableController = tableController; 
+
+  void latchTableController(TableController tableController) {
+    this.tableController = tableController;
   }
 
   @override

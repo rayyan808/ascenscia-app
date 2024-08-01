@@ -102,7 +102,7 @@ class _InAppWebViewerState extends State<InAppWebViewer> {
                       // Launch the App
                       await launchUrl(
                         newUri,
-                      );// and cancel the request
+                      ); // and cancel the request
                       return NavigationActionPolicy.CANCEL;
                     }
                   }
@@ -145,7 +145,7 @@ class _InAppWebViewerState extends State<InAppWebViewer> {
                   });
                 },
                 onConsoleMessage: (controller, consoleMessage) {
-                  debugPrint(consoleMessage.toString());
+                  print(consoleMessage.toString());
                 },
               ),
             ],

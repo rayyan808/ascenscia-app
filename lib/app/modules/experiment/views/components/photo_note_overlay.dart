@@ -30,13 +30,13 @@ class _PhotoNoteOverlayWithState extends State<PhotoNoteOverlay> {
         this.image = persistentImage;
       });
     } on PlatformException catch (e) {
-      debugPrint('failed to pick image $e');
+      print('failed to pick image $e');
       return "fail";
     }
   }
 
   Future<String> imgPath() async {
-    debugPrint('${this.image!.absolute.path}');
+    print('${this.image!.absolute.path}');
     return this.image!.absolute.path;
   }
 
@@ -44,10 +44,10 @@ class _PhotoNoteOverlayWithState extends State<PhotoNoteOverlay> {
   Widget build(BuildContext context) {
     return Scaffold(
         backgroundColor: Colors.black.withOpacity(0.7),
-        body:  Container(
-          child: Center(
-            child: SingleChildScrollView(
-          child: Column(
+        body: Container(
+            child: Center(
+          child: SingleChildScrollView(
+            child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Container(
@@ -108,16 +108,20 @@ class _PhotoNoteOverlayWithState extends State<PhotoNoteOverlay> {
                                     Expanded(
                                         child: ElevatedButton(
                                       style: ElevatedButton.styleFrom(
-                                        backgroundColor: Theme.of(context).colorScheme.shadow,
-                                         shadowColor: Colors.transparent
-                                      ),
+                                          backgroundColor: Theme.of(context)
+                                              .colorScheme
+                                              .shadow,
+                                          shadowColor: Colors.transparent),
                                       onPressed: () {
                                         Get.back();
                                       },
                                       child: Text(
                                         "Cancel".toUpperCase(),
-                                        style:
-                                             Theme.of(context).textTheme.labelLarge!.copyWith(color: Colors.grey.shade600),
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .labelLarge!
+                                            .copyWith(
+                                                color: Colors.grey.shade600),
                                       ),
                                     )),
                                     SizedBox(
@@ -126,15 +130,18 @@ class _PhotoNoteOverlayWithState extends State<PhotoNoteOverlay> {
                                     Expanded(
                                         child: ElevatedButton(
                                       style: ElevatedButton.styleFrom(
-                                          backgroundColor: Theme.of(context).colorScheme.primary),
+                                          backgroundColor: Theme.of(context)
+                                              .colorScheme
+                                              .primary),
                                       onPressed: () {
                                         Get.back(
                                             result: [image!.path, caption]);
                                       },
                                       child: Text(
                                         "Use".toUpperCase(),
-                                        style:
-                                            Theme.of(context).textTheme.labelLarge,
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .labelLarge,
                                       ),
                                     ))
                                   ],
@@ -161,32 +168,38 @@ class _PhotoNoteOverlayWithState extends State<PhotoNoteOverlay> {
                                     width: double.infinity,
                                     child: ElevatedButton(
                                       style: ElevatedButton.styleFrom(
-                                         shadowColor: Colors.transparent,
-                                        backgroundColor: Theme.of(context).colorScheme.primary,
+                                        shadowColor: Colors.transparent,
+                                        backgroundColor: Theme.of(context)
+                                            .colorScheme
+                                            .primary,
                                       ),
                                       onPressed: () {
                                         pickImage(ImageSource.camera);
                                       },
                                       child: Text(
                                         "From camera".toUpperCase(),
-                                        style:
-                                            Theme.of(context).textTheme.labelLarge,
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .labelLarge,
                                       ),
                                     )),
                                 SizedBox(
                                     width: double.infinity,
                                     child: ElevatedButton(
                                       style: ElevatedButton.styleFrom(
-                                         shadowColor: Colors.transparent,
-                                        backgroundColor: Theme.of(context).colorScheme.primary,
+                                        shadowColor: Colors.transparent,
+                                        backgroundColor: Theme.of(context)
+                                            .colorScheme
+                                            .primary,
                                       ),
                                       onPressed: () async {
                                         pickImage(ImageSource.gallery);
                                       },
                                       child: Text(
                                         "From gallery".toUpperCase(),
-                                        style:
-                                            Theme.of(context).textTheme.labelLarge,
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .labelLarge,
                                       ),
                                     )),
                                 SizedBox(
@@ -196,16 +209,21 @@ class _PhotoNoteOverlayWithState extends State<PhotoNoteOverlay> {
                                     width: double.infinity,
                                     child: ElevatedButton(
                                       style: ElevatedButton.styleFrom(
-                                         shadowColor: Colors.transparent,
-                                        backgroundColor: Theme.of(context).colorScheme.shadow,
+                                        shadowColor: Colors.transparent,
+                                        backgroundColor: Theme.of(context)
+                                            .colorScheme
+                                            .shadow,
                                       ),
                                       onPressed: () {
                                         Get.back();
                                       },
                                       child: Text(
                                         "Cancel".toUpperCase(),
-                                        style:
-                                            Theme.of(context).textTheme.labelLarge!.copyWith(color: Colors.grey.shade600),
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .labelLarge!
+                                            .copyWith(
+                                                color: Colors.grey.shade600),
                                       ),
                                     )),
                               ],

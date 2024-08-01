@@ -4,7 +4,7 @@ import 'package:flutter/foundation.dart';
 
 class ProtcolHtmlToListConverter {
   Future<List<String>> convert(contents) async {
-    debugPrint('contents: ' + contents);
+    print('contents: ' + contents);
     var document = parse(contents);
     var steps = document.getElementsByClassName("step");
     List<String> protocols = [];
@@ -14,7 +14,7 @@ class ProtcolHtmlToListConverter {
           element.getElementsByClassName('stepTitle').length > 0;
       if (checkIfNotAttachement == true) {
         var string = element.getElementsByClassName("stepTitle")[0].innerHtml;
-        debugPrint(string);
+        print(string);
         string +=
             " " + element.getElementsByClassName("stepContents")[0].innerHtml;
         string = string.replaceAll(RegExp("\<(.*?)\>"), "");

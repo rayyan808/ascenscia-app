@@ -56,7 +56,6 @@ class ElabFTW implements NotebookInterface {
   @override
   Future<bool> authenticate() async {
     try {
-      debugPrint("Requesting to ${rootURL + ElabFTWAPI.status}");
       var statusResponse = await networkService.get(
           sprintf(rootURL + ElabFTWAPI.status, []),
           headers: {'Authorization': token});
@@ -141,8 +140,6 @@ class ElabFTW implements NotebookInterface {
       }
     }
 
-    debugPrint(sections.length.toString());
-
     List<ProtocolStepModel> protocolSteps = analyzeSections(sections);
 
     if (protocolSteps.isNotEmpty) {
@@ -179,7 +176,7 @@ class ElabFTW implements NotebookInterface {
               numberOfColumns: rawTableMatrix[0].length,
               numberOfRows: rawTableMatrix.length,
               serverState: TableModelServerState.unsent);
-          debugPrint("CURRENT TABLE ${protocolStep.tableData.name}");
+          print("CURRENT TABLE ${protocolStep.tableData.name}");
         } else {
           String textContent = element.text.replaceAll('⇒', '').trim();
           if (textContent.isNotEmpty) {
@@ -187,7 +184,7 @@ class ElabFTW implements NotebookInterface {
           }
         }
       }
-      debugPrint(protocolStep.tableData.name);
+      print(protocolStep.tableData.name);
       protocolSteps.add(protocolStep);
     }
     return protocolSteps;
@@ -216,7 +213,7 @@ class ElabFTW implements NotebookInterface {
   List<List<String>> getTableData(Element element) {
     if (element.localName == 'table') {
       debugPrint("TABLE FOUND IN TABLE SECTION");
-      debugPrint(element.toString());
+      print(element.toString());
       final rows = element.querySelectorAll('tr');
       var tableData = rows.map((row) {
         final cells = row.querySelectorAll('th, td');
@@ -236,7 +233,6 @@ class ElabFTW implements NotebookInterface {
         count++;
       }
     }
-    debugPrint('the count is $count');
     return count;
   }
 
@@ -279,13 +275,13 @@ class ElabFTW implements NotebookInterface {
 
       return true;
     } catch (e) {
-      debugPrint('Error: $e');
+      print('Error: $e');
       return false;
     }
   }
 
   int _getTableNumber(TableModel tableModel) {
-    debugPrint(tableModel.name);
+    print(tableModel.name);
     return int.parse(tableModel.name[tableModel.name.length - 1]);
   }
 
@@ -295,7 +291,7 @@ class ElabFTW implements NotebookInterface {
     for (Element element in document.body!.children) {
       if (element.localName == 'table') {
         if (tableIndex == tableNumber - 1) {
-          debugPrint("Updating table number $tableIndex");
+          print("Updating table number $tableIndex");
           // Update the table as needed
           Element newTable = generateHtmlTable(
               tableModel.matrix.expand((element) => element).toList(),
@@ -385,7 +381,7 @@ class ElabFTW implements NotebookInterface {
         }
       }
     } on PlatformException catch (ex) {
-      debugPrint(ex.message);
+      print(ex.message);
     }
 
     // FOR THE REMAINING TEXT NOTES, COMBINE THEM TOGETHER
@@ -422,14 +418,14 @@ class ElabFTW implements NotebookInterface {
       elementaService.createEvent('send_to_eln', {});
       return true;
     } on PlatformException catch (ex) {
-      debugPrint(ex.message);
+      print(ex.message);
       return false;
     }
   }
 
   Future<bool> createNote(NoteModel note, experimentID, descriptions) async {
     var body = {"comment": descriptions};
-    debugPrint(sprintf(rootURL + ElabFTWAPI.notes, [experimentID]));
+    print(sprintf(rootURL + ElabFTWAPI.notes, [experimentID]));
     var response = await networkService.post(
         sprintf(rootURL + ElabFTWAPI.notes, [experimentID]),
         body: body,

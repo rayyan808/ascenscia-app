@@ -42,8 +42,6 @@ class _ExperimentTabState extends State<ExperimentTab> {
     ExperimentCollection experimentCollection =
         homeController.finalExperimentCollection;
     _scrollController.addListener(() {
-      // debugPrint("Current Pixels: ${_scrollController.position.pixels}");
-      // debugPrint("Max Scroll Extent: ${_scrollController.position.maxScrollExtent}");
       if (_scrollController.position.pixels >=
           _scrollController.position.maxScrollExtent) {
         if (homeController.hasMoreExperiments) {
@@ -86,9 +84,8 @@ class _ExperimentTabState extends State<ExperimentTab> {
                           homeController.filter = value;
                           if (value.length > 3) {
                             if (homeController.currentAPI == 'RSpace' ||
-                                homeController.currentAPI == 'ElabJournal'
-                                || homeController.currentAPI == 'LabFolder'
-                                ) {
+                                homeController.currentAPI == 'ElabJournal' ||
+                                homeController.currentAPI == 'LabFolder') {
                               homeController.getExperiments(value);
                             } else {
                               homeController.filterExperiments();
@@ -110,8 +107,9 @@ class _ExperimentTabState extends State<ExperimentTab> {
                                 .textTheme
                                 .labelLarge!
                                 .copyWith(
-                                    color:
-                                        Theme.of(context).colorScheme.secondary),
+                                    color: Theme.of(context)
+                                        .colorScheme
+                                        .secondary),
                             hintText: "Search name",
                             suffixIcon: Padding(
                                 padding: EdgeInsetsDirectional.only(end: 12.0),
@@ -126,7 +124,8 @@ class _ExperimentTabState extends State<ExperimentTab> {
                                                   ? {
                                                       _textEditingController
                                                           .clear(),
-                                                      homeController.filter = "",
+                                                      homeController.filter =
+                                                          "",
                                                       homeController
                                                           .resetPageData(),
                                                       homeController
@@ -161,13 +160,19 @@ class _ExperimentTabState extends State<ExperimentTab> {
                     ),
                   ),
                   Visibility(
-                    visible: homeController.currentAPI == "ElabJournal" || homeController.currentAPI == "SciNote" ? true : false,
+                    visible: homeController.currentAPI == "ElabJournal" ||
+                            homeController.currentAPI == "SciNote"
+                        ? true
+                        : false,
                     child: SizedBox(
                       width: 10,
                     ),
                   ),
                   Visibility(
-                    visible: homeController.currentAPI == "ElabJournal" || homeController.currentAPI == "SciNote" ? true : false,
+                    visible: homeController.currentAPI == "ElabJournal" ||
+                            homeController.currentAPI == "SciNote"
+                        ? true
+                        : false,
                     child: Container(
                       width: 50,
                       height: 60,
@@ -185,10 +190,10 @@ class _ExperimentTabState extends State<ExperimentTab> {
                           onPressed: () {
                             homeController.currentAPI == "ElabJournal"
                                 ? Get.dialog(FilterExperimentsOverlay())
-                                : homeController.currentAPI == "SciNote" ?
-                                Get.dialog(FilterTeamsOverlay())
-                                : debugPrint(
-                                    'No filters available for this connection');
+                                : homeController.currentAPI == "SciNote"
+                                    ? Get.dialog(FilterTeamsOverlay())
+                                    : print(
+                                        'No filters available for this connection');
                           },
                           icon: Icon(
                             Icons.filter_list,

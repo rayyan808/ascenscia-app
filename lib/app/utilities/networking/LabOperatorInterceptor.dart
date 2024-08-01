@@ -23,7 +23,7 @@ class LabOperatorInterceptor extends InterceptorsWrapper {
 
   LabOperatorInterceptor() {
     _dio.interceptors.add(InterceptorsWrapper(onError: (error, handler) async {
-      debugPrint(error.requestOptions.path);
+      print(error.requestOptions.path);
       if (retry) {
         handler.resolve(error.response!);
         retry = false;
@@ -31,21 +31,21 @@ class LabOperatorInterceptor extends InterceptorsWrapper {
       }
       if (error.response?.statusCode == 403 ||
           error.response?.statusCode == 401) {
-        debugPrint(error.response?.data.toString());
-        debugPrint("Access Token no longer valid! Let's get a new one..");
+        print(error.response?.data.toString());
+        print("Access Token no longer valid! Let's get a new one..");
         try {
           if (!retry) {
             retry = true;
             var response = await attemptRefreshToken();
             retry = false;
-            debugPrint(
+            print(
                 "Response from attempt refresh: ${response.statusCode!.toString()}");
             if (response.data['access_token'] == null ||
                 response.data['refresh_token'] == null) {
               throw "Failed to Refresh Token! Handle Fallback logic";
             } else {
               debugPrint("Updating Access and Refresh Tokens...");
-              debugPrint(response.data);
+              print(response.data);
               var refreshToken = response.data['refresh_token'];
               settingsService.setRefreshToken(refreshToken!);
               var accessToken = response.data['access_token'];
@@ -61,7 +61,7 @@ class LabOperatorInterceptor extends InterceptorsWrapper {
             }
           }
         } catch (e) {
-          debugPrint(e.toString());
+          print(e.toString());
           debugPrint("Failed to Refresh Token, calling Handler.resolve");
           if (error.response == null) {
             handler.resolve(new Response(requestOptions: RequestOptions()));
@@ -91,7 +91,7 @@ class LabOperatorInterceptor extends InterceptorsWrapper {
       'redirect_uri': '${NativeConfigs.callBackSchema}',
       'grant_type': 'refresh_token'
     };
-    debugPrint(
+    print(
         "sending to ${LabOperatorAPI.oAuthRefresh} with $refreshToken ${LabOperatorAPI.clientSecret} ${LabOperatorAPI.clientID}...");
     try {
       return await _dio.post(LabOperatorAPI.oAuthRefresh,
@@ -101,7 +101,7 @@ class LabOperatorInterceptor extends InterceptorsWrapper {
         // The request was made and the server responded with a status code
         // that falls out of the range of 2xx and is also not 304.
         debugPrint("Caught inside AttemptRefresh catch");
-        debugPrint(e.message);
+        print(e.message);
         throw e;
       } else if (e is SocketException) {
         // Error was caught during SEND/RETRIEVE CYCLE of Setup + Request (Network)
@@ -131,7 +131,7 @@ class LabOperatorInterceptor extends InterceptorsWrapper {
       if (e is DioError) {
         switch (e.response?.statusCode) {
           case 400:
-            debugPrint(e.message);
+            print(e.message);
             throw ELNRequestSyntax(e.requestOptions.path);
           default:
             throw e;
@@ -158,7 +158,7 @@ class LabOperatorInterceptor extends InterceptorsWrapper {
           options: Options(headers: headers));
     } catch (e) {
       if (e is DioError) {
-        debugPrint(e.response.toString());
+        print(e.response.toString());
         // The request was made and the server responded with a status code
         // that falls out of the range of 2xx and is also not 304.
         throw Exception("${e.message}");

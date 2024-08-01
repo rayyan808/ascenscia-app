@@ -10,12 +10,10 @@ class FilterTeamsOverlay extends StatefulWidget {
   const FilterTeamsOverlay();
 
   @override
-  State<FilterTeamsOverlay> createState() =>
-      _FilterTeamsOverlayState();
+  State<FilterTeamsOverlay> createState() => _FilterTeamsOverlayState();
 }
 
 class _FilterTeamsOverlayState extends State<FilterTeamsOverlay> {
-
   @override
   Widget build(BuildContext context) {
     HomeController homeController = Get.find<HomeController>();
@@ -23,11 +21,10 @@ class _FilterTeamsOverlayState extends State<FilterTeamsOverlay> {
         homeController.finalExperimentCollection;
     var projectList = ['Any'];
     projectList.addAll(List.from(experimentCollection.projects.values));
-    var  sciNoteExperimentList = ['Any'];
-    sciNoteExperimentList.addAll(List.from(experimentCollection.sciNoteExperiments.values));
+    var sciNoteExperimentList = ['Any'];
+    sciNoteExperimentList
+        .addAll(List.from(experimentCollection.sciNoteExperiments.values));
     List<String> teamList = [];
-    debugPrint("TEAMS");
-    debugPrint("${experimentCollection.teams}");
     teamList.addAll(List.from(experimentCollection.teams.values));
     if (teamList.length < 1) {
       throw ("NO GROUPS FOUND FOR USER..");
@@ -81,9 +78,9 @@ class _FilterTeamsOverlayState extends State<FilterTeamsOverlay> {
                       Expanded(
                           child: ElevatedButton(
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: Theme.of(context).colorScheme.shadow,
-                           shadowColor: Colors.transparent
-                        ),
+                            backgroundColor:
+                                Theme.of(context).colorScheme.shadow,
+                            shadowColor: Colors.transparent),
                         onPressed: () {
                           Get.back();
                         },
@@ -98,12 +95,13 @@ class _FilterTeamsOverlayState extends State<FilterTeamsOverlay> {
                       Expanded(
                           child: ElevatedButton(
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: Theme.of(context).colorScheme.primary,
-                           shadowColor: Colors.transparent
-                        ),
+                            backgroundColor:
+                                Theme.of(context).colorScheme.primary,
+                            shadowColor: Colors.transparent),
                         onPressed: () async {
-                          debugPrint(homeController.dropDownLayerOne);
-                          await homeController.setQueryParameters({'team': homeController.dropDownLayerOne});
+                          print(homeController.dropDownLayerOne);
+                          await homeController.setQueryParameters(
+                              {'team': homeController.dropDownLayerOne});
                           Get.dialog(FilterOverlayLayerTwo());
                         },
                         child: Text(

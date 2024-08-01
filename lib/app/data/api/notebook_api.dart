@@ -36,7 +36,7 @@ class NotebookAPI extends GetxService {
   Future<bool> loadAPI(String api, String rootUrl, String token,
       [Map<String, dynamic>? params]) async {
     //THROWABLE FUNCTION
-    debugPrint("[Notebook API] Got params $api $rootUrl $token");
+    print("[Notebook API] Got params $api $rootUrl $token");
     switch (api) {
       case "SciNote":
         notebookInterface = SciNote();
@@ -80,29 +80,29 @@ class NotebookAPI extends GetxService {
     try {
       await Get.delete<NotebookAPI>();
     } catch (e) {
-      debugPrint("[Notebook API] Error during disposable:");
-      debugPrint(e.toString());
+      print("[Notebook API] Error during disposable:");
+      print(e.toString());
     }
   }
 
   /* CRITICAL FAILURE POSSIBLE. ONLY CALL IN A LOGICALLY ASSURED RE-INITIALIZATION CYCLE */
   void nullifyToken() {
     try {
-      debugPrint("Nullifying Token..");
+      print("Nullifying Token..");
       notebookInterface.token = null;
     } catch (e) {
-      debugPrint("[Notebook API] Error during NullifyToken:");
-      debugPrint(e.toString());
+      print("[Notebook API] Error during NullifyToken:");
+      print(e.toString());
     }
   }
 
   void updateAccessToken() {
     try {
-      debugPrint("Syncing Notebook API with Settings Service...");
+      print("Syncing Notebook API with Settings Service...");
       notebookInterface.token = settingsService.getAccessToken();
     } catch (e) {
-      debugPrint("[Notebook API] Error during updateAccessToken");
-      debugPrint(e.toString());
+      print("[Notebook API] Error during updateAccessToken");
+      print(e.toString());
     }
   }
 
@@ -113,8 +113,8 @@ class NotebookAPI extends GetxService {
     } on ELNSessionExpired {
       throw ELNSessionExpired();
     } on SocketException catch (e) {
-      debugPrint("[Notebook API] Error during getAll:");
-      debugPrint(e.toString());
+      print("[Notebook API] Error during getAll:");
+      print(e.toString());
       throw e;
     }
   }
@@ -151,8 +151,8 @@ class NotebookAPI extends GetxService {
     } on SocketException catch (e) {
       throw e;
     } catch (e) {
-      debugPrint("[Notebook API] Error during searchAllExperiments:");
-      debugPrint(e.toString());
+      print("[Notebook API] Error during searchAllExperiments:");
+      print(e.toString());
       throw e;
     }
   }
@@ -162,17 +162,18 @@ class NotebookAPI extends GetxService {
       await notebookInterface.sendNotesToServer(experimentModel);
       return true;
     } on ELNNoteSendingFailed catch (e) {
-      debugPrint(e.message);
+      print(e.message);
       return false;
     }
   }
 
-  Future<bool> sendTableToServer(ExperimentModel experimentModel, TableModel tableModel) async {
+  Future<bool> sendTableToServer(
+      ExperimentModel experimentModel, TableModel tableModel) async {
     try {
       await notebookInterface.sendTableToServer(experimentModel, tableModel);
       return true;
     } on ELNTableSendingFailed catch (e) {
-      debugPrint(e.message);
+      print(e.message);
       return false;
     }
   }
@@ -181,8 +182,8 @@ class NotebookAPI extends GetxService {
     try {
       return notebookInterface.experimentCollection!;
     } catch (e) {
-      debugPrint("[Notebook API] Error during getCollection:");
-      debugPrint(e.toString());
+      print("[Notebook API] Error during getCollection:");
+      print(e.toString());
       return ExperimentCollection(data: []);
     }
   }

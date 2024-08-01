@@ -42,7 +42,7 @@ class _ElementaLoginViewWithState extends State<ElementaLoginView> {
         if (element.hasFocus) {
           setState(() {
             _isVisible = false;
-            debugPrint(_isVisible.toString());
+            print(_isVisible.toString());
           });
         } else {
           setState(() {
@@ -142,13 +142,13 @@ class _ElementaLoginViewWithState extends State<ElementaLoginView> {
                                       [Theme.of(context).colorScheme.secondary]
                                     ],
                                     onToggle: (index) {
-                                      debugPrint('switched to: $index');
+                                      print('switched to: $index');
                                       setState(() {
                                         initialLabelIndex = index!;
                                         controller.switcherValue =
                                             controller.options[index];
                                       });
-                                      debugPrint(controller.switcherValue);
+                                      print(controller.switcherValue);
                                     },
                                   )),
                               SizedBox(
@@ -248,7 +248,8 @@ class _ElementaLoginViewWithState extends State<ElementaLoginView> {
                                               color: Theme.of(context)
                                                   .colorScheme
                                                   .secondary),
-                                      textInputAction: controller.switcherValue == "Local"
+                                      textInputAction:
+                                          controller.switcherValue == "Local"
                                               ? TextInputAction.next
                                               : TextInputAction.done,
                                       obscureText: true,

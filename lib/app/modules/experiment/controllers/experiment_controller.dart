@@ -370,7 +370,10 @@ class ExperimentController extends GetxController {
   updateStepLabOperator() async {
     await Future.delayed(Duration(seconds: 3));
     dynamic rawResponse = await labOperatorInterceptor.get(
-        sprintf(settingsService.currentSettings.rootURL + LabOperatorAPI.workflow, ["${experimentModel.projectID}"]), headers: {'Authorization': 'Bearer ' + settingsService.getToken()});
+        sprintf(
+            settingsService.currentSettings.rootURL + LabOperatorAPI.workflow,
+            ["${experimentModel.projectID}"]),
+        headers: {'Authorization': 'Bearer ' + settingsService.getToken()});
     // inside response(workflow steps -> data) --> loop over list, take all 'id's and find the highest, this is the last step
     var idList = [];
     rawResponse.data['data']['relationships']['workflow_steps']['data']
@@ -378,11 +381,15 @@ class ExperimentController extends GetxController {
     idList.sort((b, a) => a.compareTo(b));
     currentStepID = idList[0];
     debugPrint('THE CURRENTSTEP ID');
-    debugPrint(currentStepID);
+    print(currentStepID);
 
     // USE THE WORKFLOW STEP ID TO GET THE CURRENT SUBSTEP
-    dynamic response = await labOperatorInterceptor
-        .get(sprintf(settingsService.currentSettings.rootURL + LabOperatorAPI.workflowStep, ["${currentStepID}"]), headers: {'Authorization': 'Bearer ' + settingsService.getToken()});
+    dynamic response = await labOperatorInterceptor.get(
+        sprintf(
+            settingsService.currentSettings.rootURL +
+                LabOperatorAPI.workflowStep,
+            ["${currentStepID}"]),
+        headers: {'Authorization': 'Bearer ' + settingsService.getToken()});
     currentSubStep = response.data['data']['attributes']['current_substep'];
     currentStepLabOperator =
         '${idList.length}.${response.data['data']['attributes']['current_substep'] + 1}';
@@ -405,8 +412,13 @@ class ExperimentController extends GetxController {
   performLabOperatorCommand(String command) async {
     // SEND API REQUEST WITH THE COMMAND
     await labOperatorInterceptor.post(
-        sprintf(settingsService.currentSettings.rootURL + LabOperatorAPI.workflowStepTrigger, [currentStepID]),
-        headers: {'Authorization': 'Bearer ' + settingsService.getToken()},
+        sprintf(
+            settingsService.currentSettings.rootURL +
+                LabOperatorAPI.workflowStepTrigger,
+            [currentStepID]),
+        headers: {
+          'Authorization': 'Bearer ' + settingsService.getToken()
+        },
         body: {
           "data": {"type": "manual", "substep": currentSubStep, "key": command}
         });
@@ -426,11 +438,13 @@ class ExperimentController extends GetxController {
 
       await labOperatorInterceptor.patch(
           sprintf(
-              settingsService.currentSettings.rootURL + LabOperatorAPI.workflowStatus, ["${experimentModel.projectID}"]),
+              settingsService.currentSettings.rootURL +
+                  LabOperatorAPI.workflowStatus,
+              ["${experimentModel.projectID}"]),
           headers: {'Authorization': 'Bearer ' + settingsService.getToken()},
           body: jsonEncode(params));
     } catch (e) {
-      debugPrint('error patching status $e');
+      print('error patching status $e');
       return false;
     }
     return true;
@@ -541,7 +555,7 @@ class ExperimentController extends GetxController {
             voiceModeActive = true,
           });
     } on PlatformException catch (err) {
-      debugPrint(err.message);
+      print(err.message);
       notificationService.notifyClient(err.message!);
     }
   }
@@ -572,7 +586,7 @@ class ExperimentController extends GetxController {
       var response = await elementaService.uploadActivity();
       experimentUploaded = response.statusCode == 201 ? true : false;
     } catch (e) {
-      debugPrint("Failed to Upload Activity. Saving locally..");
+      print("Failed to Upload Activity. Saving locally..");
       //@TODO: Local Storage system
     }
     if (androidState.didModifyExperiment || didModifyExperiment) {
@@ -869,13 +883,13 @@ class ExperimentController extends GetxController {
       bool jobDone = await notebookAPI.sendNotesToServer(experimentModel);
       if (jobDone == true) {
         settingsService.getAPI() == "LabOperator"
-            ? debugPrint('job done')
+            ? print('job done')
             : Get.dialog(ConfirmEln());
       } else {
-        debugPrint("Failed to upload..");
+        print("Failed to upload..");
       }
     } on PlatformException catch (ex) {
-      debugPrint(ex.message);
+      print(ex.message);
     } finally {
       sendToElnState = LoadingState.done;
       update();

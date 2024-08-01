@@ -52,12 +52,12 @@ class RSpace implements NotebookInterface {
   late String rootURL;
   Future<bool> authenticate() async {
     try {
-      debugPrint("Requesting to ${rootURL} ${RSpaceAPI.whoAmI}");
+      print("Requesting to ${rootURL} ${RSpaceAPI.whoAmI}");
       var statusResponse = await networkService.get(
           sprintf(rootURL + RSpaceAPI.whoAmI, []),
           headers: {'apiKey': token});
       if (statusResponse.statusCode != 200) {
-        debugPrint(statusResponse.data);
+        print(statusResponse.data);
         reportEvent("AUTHORIZATION FAILED", {'api': 'RSpace'});
         return false;
       }
@@ -70,7 +70,7 @@ class RSpace implements NotebookInterface {
   @override
   Future<ExperimentCollection> getExperiments([String? identifier]) async {
     var endpoint = sprintf(rootURL + RSpaceAPI.experiments, [currentPage]);
-    debugPrint("[RSpace Interface] Requesting to $endpoint");
+    print("[RSpace Interface] Requesting to $endpoint");
     var response =
         await networkService.get(endpoint, headers: {'apiKey': token});
     if (response.statusCode == 401) {
@@ -89,8 +89,6 @@ class RSpace implements NotebookInterface {
 
   @override
   Future<ExperimentCollection> searchExperiments(String query) async {
-    var endpoint = sprintf(rootURL + RSpaceAPI.search, [query]);
-    debugPrint("Searching for experiment at $endpoint");
     var response = await networkService.get(
         sprintf(rootURL + RSpaceAPI.search, [query]),
         headers: {'apiKey': token});
@@ -130,11 +128,11 @@ class RSpace implements NotebookInterface {
       }
     }
     // Find the right fields that contain the 'protocol step' title, and convert them in to protocol steps
-    // debugPrint('data from this experiment: ' + x.data.toString());
     var sections = x.data['fields'];
     if (sections[0]['name'] == 'Data') {
       debugPrint('only data section found!');
-      protocolList.add(new ProtocolModel(descriptions: [ProtocolStepModel(textContent: "NO PROTOCOL FOUND")]));
+      protocolList.add(new ProtocolModel(
+          descriptions: [ProtocolStepModel(textContent: "NO PROTOCOL FOUND")]));
       return protocolList;
     }
 
@@ -161,8 +159,9 @@ class RSpace implements NotebookInterface {
       // convert the steps
       var steps = convertedSteps(processingList[i]);
       if (steps.length == 0) {
-        protocolList
-            .add(new ProtocolModel(descriptions: [ProtocolStepModel(textContent: "NO PROTOCOL FOUND")]));
+        protocolList.add(new ProtocolModel(descriptions: [
+          ProtocolStepModel(textContent: "NO PROTOCOL FOUND")
+        ]));
       } else {
         // make protocol model from steps
         List<ProtocolStepModel> protocolStepList = steps.map((step) {
@@ -306,7 +305,8 @@ class RSpace implements NotebookInterface {
     return [];
   }
 
-  Future<bool> sendTableToServer(ExperimentModel experimentModel,TableModel tableModel) async{
+  Future<bool> sendTableToServer(
+      ExperimentModel experimentModel, TableModel tableModel) async {
     return false;
   }
 
@@ -314,7 +314,6 @@ class RSpace implements NotebookInterface {
     dynamic experimentID = experimentModel.experimentID;
     // Current ids and their contents are retrieved, index of normal notes is 0
     List originalHTMLText = await getOriginalHtmlSteps(experimentID);
-    // debugPrint('original html text + ' + originalHTMLText.toString());
 
     // Get id of the the general notes section, and the original content
     String generalNotesContent = originalHTMLText[0]['content'].toString();
@@ -323,7 +322,6 @@ class RSpace implements NotebookInterface {
     // Sending normal notes count is used to check if it is the last normal note
     int sendingNormalNotesCount = 0;
     int normalNotesLen = checkLengthGeneralNotes();
-    // debugPrint('normal notes count = ' + normalNotesLen.toString());
 
     try {
       for (var note in notes) {
@@ -421,7 +419,7 @@ class RSpace implements NotebookInterface {
       elementaService.createEvent('send_to_eln', {});
       return true;
     } on PlatformException catch (ex) {
-      debugPrint(ex.message);
+      print(ex.message);
       return false;
     }
   }
@@ -439,7 +437,7 @@ class RSpace implements NotebookInterface {
       ]
     }, headers: {
       'apiKey': token,
-      'Content-type' : 'application/json'
+      'Content-type': 'application/json'
     });
     return true;
   }
@@ -456,7 +454,7 @@ class RSpace implements NotebookInterface {
       ]
     }, headers: {
       'apiKey': token,
-      'Content-type' : 'application/json'
+      'Content-type': 'application/json'
     });
     return true;
   }

@@ -12,9 +12,6 @@ class SplashController extends GetxController {
     //Find the same service instant
     SettingsService settingsService = Get.find();
     settingsService.loadSettings();
-    debugPrint(settingsService.getElementaRefreshToken());
-    debugPrint('the agreement bool is ${settingsService.agreementSigned()}');
-    debugPrint('Darkmode is ${settingsService.getDarkMode()}');
     //@TODO: Load All ELN Assets here so there isn't lag post-splash
     await Future.delayed(Duration(seconds: 5));
     setDarkMode(settingsService.getDarkMode());
@@ -28,7 +25,7 @@ class SplashController extends GetxController {
     Get.delete<SplashController>();
   }
 
-  void setDarkMode(bool darkMode){
-    Get.changeTheme(!darkMode? appMainTheme : appDarkTheme);
+  void setDarkMode(bool darkMode) {
+    Get.changeTheme(!darkMode ? appMainTheme : appDarkTheme);
   }
 }

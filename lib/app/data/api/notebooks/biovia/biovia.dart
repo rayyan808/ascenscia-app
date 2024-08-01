@@ -134,18 +134,21 @@ class Biovia implements NotebookInterface {
         headers: {'Authorization': 'Basic $token'});
     var sections = x.data;
     if (sections[0]['name'] == 'Data') {
-      protocolList.add(new ProtocolModel(descriptions: [new ProtocolStepModel(textContent : "NO PROTOCOL FOUND")]));
+      protocolList.add(new ProtocolModel(descriptions: [
+        new ProtocolStepModel(textContent: "NO PROTOCOL FOUND")
+      ]));
       return protocolList;
     }
 
     var protocolSections = sections.where((element) =>
         element['title'].toString().contains('Ascenscia Protocol'));
-    // debugPrint('protocol sections are: ' + protocolSections.toString());
     var listedProcs = protocolSections.toList();
     if (listedProcs.length == 0) {
       notificationService
           .notifyClientError('This experiment is not formatted for Ascenscia');
-      protocolList.add(new ProtocolModel(descriptions: [new ProtocolStepModel(textContent : "NO PROTOCOL FOUND")]));
+      protocolList.add(new ProtocolModel(descriptions: [
+        new ProtocolStepModel(textContent: "NO PROTOCOL FOUND")
+      ]));
       return protocolList;
     }
 
@@ -155,20 +158,20 @@ class Biovia implements NotebookInterface {
       steps = [];
       var element = listedProcs[i];
       if (element['sectiondata'] != "") {
-        // debugPrint('this has sectiondata!');
-        // debugPrint(element['sectiondata'][0]['Formats'][0]['Content']);
         var rawSteps = element['sectiondata'][0]['Formats'][0]['Content'];
         var splitted = rawSteps.split(RegExp(r'~(\d+):'));
         splitted.forEach((step) => {
-              if (step != "") {protocolSteps.add(ProtocolStepModel(textContent: step))}
+              if (step != "")
+                {protocolSteps.add(ProtocolStepModel(textContent: step))}
             });
       }
       if (protocolSteps.length == 0) {
-        protocolList
-            .add(new ProtocolModel(descriptions: [new ProtocolStepModel(textContent : "NO PROTOCOL FOUND")]));
+        protocolList.add(new ProtocolModel(descriptions: [
+          new ProtocolStepModel(textContent: "NO PROTOCOL FOUND")
+        ]));
         return protocolList;
       }
-      
+
       ProtocolModel y = new ProtocolModel(descriptions: protocolSteps);
       try {
         String name = element['title'].split('- ')[1];
@@ -209,11 +212,12 @@ class Biovia implements NotebookInterface {
         count++;
       }
     }
-    debugPrint('the count is $count');
+    print('the count is $count');
     return count;
   }
 
-  Future<bool> sendTableToServer(ExperimentModel experimentModel, TableModel tableModel) async{
+  Future<bool> sendTableToServer(
+      ExperimentModel experimentModel, TableModel tableModel) async {
     return false;
   }
 
@@ -245,7 +249,7 @@ class Biovia implements NotebookInterface {
         }
       }
     } on PlatformException catch (ex) {
-      debugPrint(ex.message);
+      print(ex.message);
     }
 
     // FOR THE REMAINING TEXT NOTES, COMBINE THEM TOGETHER
@@ -282,13 +286,12 @@ class Biovia implements NotebookInterface {
       elementaService.createEvent('send_to_eln', {});
       return true;
     } on PlatformException catch (ex) {
-      debugPrint(ex.message);
+      print(ex.message);
       return false;
     }
   }
 
   Future<bool> createNote(NoteModel note, experimentID, descriptions) async {
-    debugPrint(sprintf(rootURL + BioviaAPI.noteObject.toString(), [descriptions]));
     var noteObject = BioviaAPI.noteObject;
     noteObject['sectiondata'][0]['Formats'][0]['Content'] = descriptions;
     var response = await networkService.post(
@@ -310,8 +313,8 @@ class Biovia implements NotebookInterface {
 
   Future<bool> createImageNote(NoteModel note, experimentID) async {
     List<int> postData = File(note.audioFile).readAsBytesSync();
-    var xml = sprintf(
-        BioviaAPI.xml, [note.imageCaption, base64.encode(postData)]);
+    var xml =
+        sprintf(BioviaAPI.xml, [note.imageCaption, base64.encode(postData)]);
     var response = await networkService.postImg(
         sprintf(rootURL + BioviaAPI.sections, [experimentID]),
         body: xml,

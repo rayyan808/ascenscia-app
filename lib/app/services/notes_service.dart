@@ -35,7 +35,7 @@ class NotesService extends GetxService {
   int untranscribedNotesAmount = 0;
   Future<void> deleteNote(note) async {
     debugPrint("DELETING FROM NATIVE..");
-    debugPrint(note.audioFile);
+    print(note.audioFile);
     if (note.audioFile != "") {
       var deleted = await activityService.deleteFile(note.audioFile) as bool;
       if (deleted) {
@@ -80,8 +80,6 @@ class NotesService extends GetxService {
     for (var i = 0; i < notes.length; i++) {
       if (notes[i].isImage == false) {
         if (notes[i].transcriptState != NoteModelTranscriptState.done) {
-          debugPrint(notes[i].toString());
-          debugPrint('note ${i}');
           transcribedNotesCount++;
           await getNoteTranscript(notes[i]);
         }
@@ -134,8 +132,7 @@ class NotesService extends GetxService {
       var imageNote = NoteModel.fromImage(response);
       if (settingsService.getAPI() == "SciNote") {
         imageNote.protocolID = experimentController.protocolModel.id;
-        debugPrint(
-            "CURRENT PROTOCOL ID! ${experimentController.protocolModel.id};");
+        print("CURRENT PROTOCOL ID! ${experimentController.protocolModel.id};");
       }
       notes.add(imageNote);
     }
@@ -166,21 +163,23 @@ class NotesService extends GetxService {
     var data = {
       "model": "gpt-4-turbo",
       "messages": [
-    {
-      "role": "system",
-      "content": "'You are a summarizer of text for lab researchers notes. The text is : $notedescriptions. Do not hallucinate and come up with extra text. Keep the text to a minimum.",
-    },
-  ],
-  "temperature": 0.5,
-  "max_tokens": 1000,
-  "top_p": 1,
-  "n": 1,
-  "stop": ["Summary:"]
+        {
+          "role": "system",
+          "content":
+              "'You are a summarizer of text for lab researchers notes. The text is : $notedescriptions. Do not hallucinate and come up with extra text. Keep the text to a minimum.",
+        },
+      ],
+      "temperature": 0.5,
+      "max_tokens": 1000,
+      "top_p": 1,
+      "n": 1,
+      "stop": ["Summary:"]
     };
     try {
       var response = await networkService.postOpenAIRequest(data);
       var jsonResponse = json.decode(response.body);
-      var summary = jsonResponse["choices"][0]["message"]["content"].toString().trim();
+      var summary =
+          jsonResponse["choices"][0]["message"]["content"].toString().trim();
       notes.add(NoteModel.fromText("SUMMARY OF NOTES: $summary"));
     } catch (e) {
       throw Exception("Failed to summarize");

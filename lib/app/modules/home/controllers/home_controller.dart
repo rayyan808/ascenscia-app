@@ -100,11 +100,11 @@ class HomeController extends GetxController {
         update();
         break;
       case "bluetoothEnabled":
-        debugPrint("BT Hardware set to ${methodCall.arguments}!");
+        print("BT Hardware set to ${methodCall.arguments}!");
         bluetoothAvailable = methodCall.arguments;
         break;
       default:
-        debugPrint("Recieved undefined Method Call at Bluetooth Service.");
+        print("Recieved undefined Method Call at Bluetooth Service.");
         break;
     }
     update();
@@ -180,7 +180,7 @@ class HomeController extends GetxController {
           await bluetoothChannel.invokeMethod('activateBluetooth');
       handleStatusChange(result);
     } on PlatformException catch (e) {
-      debugPrint(e.message);
+      print(e.message);
       return false;
     }
     return bluetoothToggleStatus;
@@ -192,7 +192,7 @@ class HomeController extends GetxController {
       platformService.redirectToBluetoothSettings();
       //handleStatusChange(result);
     } on PlatformException catch (e) {
-      debugPrint(e.message);
+      print(e.message);
       return;
     }
   }
@@ -405,7 +405,7 @@ class HomeController extends GetxController {
   }
 
   void setSelectedIndex(int index) {
-    debugPrint("[HOME CONTROLLER] Selected index: $index");
+    print("[HOME CONTROLLER] Selected index: $index");
     setAppBarTitle(index);
     this.selectedIndex = index;
     update();
@@ -441,12 +441,12 @@ class HomeController extends GetxController {
   }
 
   void setSilenceWindow(double val) {
-    debugPrint("[Flutter] Silence Slider $val");
+    print("[Flutter] Silence Slider $val");
     platformService.setSilenceWindow(val);
   }
 
   void setLowPass(double val) {
-    debugPrint("[Flutter] Low Pass $val");
+    print("[Flutter] Low Pass $val");
     platformService.setLowPass(val * 0.01);
   }
 
@@ -469,7 +469,7 @@ class HomeController extends GetxController {
           ? await notebookAPI.getAll()
           : await notebookAPI.searchAllExperiments(query);
       if ((finalExperimentCollection.data.length) > 0) {
-        debugPrint(
+        print(
             "[HOME CONTROLLER] Experiment API has formulated experiments. Loading State: done");
         if (finalExperimentCollection.data.length <
             currentExperimentCollectionLength + 10) {
@@ -477,7 +477,7 @@ class HomeController extends GetxController {
         }
         loadingState = LoadingState.done;
       } else {
-        debugPrint(
+        print(
             "[HOME CONTROLLER] Experiment API returned no data object. Loading State: empty");
         loadingState = LoadingState.empty;
       }
@@ -492,12 +492,12 @@ class HomeController extends GetxController {
       ErrorConfig.errorMessage = " ${e.message} : ${e.urlRequest}";
       disposeAndRouteTo(Routes.ELN);
     } on Exception catch (e) {
-      debugPrint("Error during Experiment Collection retrieval. $e");
+      print("Error during Experiment Collection retrieval. $e");
       loadingState = LoadingState.error;
       ErrorConfig.errorMessage = e.toString();
     } finally {
       loadingExperimentsForNewPage = false;
-      debugPrint("[Home Controller] UPDATING..");
+      print("[Home Controller] UPDATING..");
       update();
     }
   }
@@ -520,7 +520,6 @@ class HomeController extends GetxController {
     //if(filter.length > 2){
     // Go over each experiment and compare the name with the filter. If its a match add it to the list
     finalExperimentCollection.data.forEach((experimentModel) {
-      //debugPrint(value['name']);
       if (!experimentModel.name.toLowerCase().contains(filter)) {
         experimentModel.visible = false;
       } else {
@@ -616,7 +615,7 @@ class HomeController extends GetxController {
       await Get.delete<ExperimentController>();
       notebookAPI.dispose();
     } catch (e) {
-      debugPrint('ERROR IN DISPOSAL: $e');
+      print('ERROR IN DISPOSAL: $e');
     }
   }
 

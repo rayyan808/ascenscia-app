@@ -26,7 +26,7 @@ class UserSchema {
   }
 
   logAttributes() {
-    debugPrint(
+    print(
         "id: $id, username: $username, email: $email, role: $role, organization: $organization, loginCounter: $loginCounter");
   }
 }
