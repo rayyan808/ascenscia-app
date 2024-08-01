@@ -32,6 +32,7 @@ import 'package:ascenscia/app/services/protocol_service.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/app/services/timeline_service.dart';
 import 'package:ascenscia/app/services/user_stats_service.dart';
+import 'package:ascenscia/app/utilities/networking/LabOperatorInterceptor.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
@@ -44,6 +45,7 @@ class ExperimentController extends GetxController {
   ActivityService voiceService = Get.find<ActivityService>();
 
   ProtocolAPIService protocolAPIService = Get.find<ProtocolAPIService>();
+
   UserStatsService userStatsService = Get.find<UserStatsService>();
   PlatformService platformService = Get.find<PlatformService>();
   NotesService notesService = Get.find<NotesService>();
@@ -53,6 +55,7 @@ class ExperimentController extends GetxController {
   TimelineService timelineService = Get.find<TimelineService>();
   ElementaService elementaService = Get.find<ElementaService>();
   FlutterUIService flutterUIService = Get.find<FlutterUIService>();
+  LabOperatorInterceptor labOperatorInterceptor = new LabOperatorInterceptor();
 
   NotebookAPI notebookAPI = Get.find<NotebookAPI>();
   late StreamSubscription<InternetStatus> listener;
@@ -356,8 +359,8 @@ class ExperimentController extends GetxController {
   // This is where we sync with laboperator, so we know which step is active to send the trigger to
   updateStepLabOperator() async {
     await Future.delayed(Duration(seconds: 3));
-    dynamic rawResponse = await networkService.get(
-        sprintf(LabOperatorAPI.workflow, ["${experimentModel.projectID}"]));
+    dynamic rawResponse = await labOperatorInterceptor.get(
+        sprintf(settingsService.currentSettings.rootURL + LabOperatorAPI.workflow, ["${experimentModel.projectID}"]), headers: {'Authorization': 'Bearer ' + settingsService.getToken()});
     // inside response(workflow steps -> data) --> loop over list, take all 'id's and find the highest, this is the last step
     var idList = [];
     rawResponse.data['data']['relationships']['workflow_steps']['data']
@@ -368,8 +371,8 @@ class ExperimentController extends GetxController {
     print(currentStepID);
 
     // USE THE WORKFLOW STEP ID TO GET THE CURRENT SUBSTEP
-    dynamic response = await networkService
-        .get(sprintf(LabOperatorAPI.workflowStep, ["${currentStepID}"]));
+    dynamic response = await labOperatorInterceptor
+        .get(sprintf(settingsService.currentSettings.rootURL + LabOperatorAPI.workflowStep, ["${currentStepID}"]), headers: {'Authorization': 'Bearer ' + settingsService.getToken()});
     currentSubStep = response.data['data']['attributes']['current_substep'];
     currentStepLabOperator =
         '${idList.length}.${response.data['data']['attributes']['current_substep'] + 1}';
@@ -391,8 +394,9 @@ class ExperimentController extends GetxController {
   // Here we send the trigger to laboperator to execute the command
   performLabOperatorCommand(String command) async {
     // SEND API REQUEST WITH THE COMMAND
-    await networkService.post(
-        sprintf(LabOperatorAPI.workflowStepTrigger, [currentStepID]),
+    await labOperatorInterceptor.post(
+        sprintf(settingsService.currentSettings.rootURL + LabOperatorAPI.workflowStepTrigger, [currentStepID]),
+        headers: {'Authorization': 'Bearer ' + settingsService.getToken()},
         body: {
           "data": {"type": "manual", "substep": currentSubStep, "key": command}
         });
@@ -410,9 +414,10 @@ class ExperimentController extends GetxController {
       Map<String, Map<String, dynamic>> params = LabOperatorAPI.statusObject;
       params['data']!['attributes']['state'] = state ? "active" : "paused";
 
-      await networkService.patch(
+      await labOperatorInterceptor.patch(
           sprintf(
-              LabOperatorAPI.workflowStatus, ["${experimentModel.projectID}"]),
+              settingsService.currentSettings.rootURL + LabOperatorAPI.workflowStatus, ["${experimentModel.projectID}"]),
+          headers: {'Authorization': 'Bearer ' + settingsService.getToken()},
           body: jsonEncode(params));
     } catch (e) {
       debugPrint('error patching status $e');

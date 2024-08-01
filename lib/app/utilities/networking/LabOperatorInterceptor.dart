@@ -145,6 +145,11 @@ class LabOperatorInterceptor extends InterceptorsWrapper {
     }
   }
 
+  Future<Response> patch(url, {body, headers, query}) async {
+    return await _dio!.patch(url,
+        data: body, queryParameters: query, options: Options(headers: headers));
+  }
+
   Future<Response> post(url, {body, headers, query}) async {
     try {
       return await _dio!.post(url,
