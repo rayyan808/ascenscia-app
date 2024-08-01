@@ -12,6 +12,7 @@ import 'package:ascenscia/app/data/models/experiment_collection.dart';
 import 'package:ascenscia/app/data/models/experiment_model.dart';
 import 'package:ascenscia/app/data/models/protocol_model.dart';
 import 'package:ascenscia/app/data/models/sample_model.dart';
+import 'package:ascenscia/app/data/models/table_model.dart';
 import 'package:ascenscia/app/services/elementa_service.dart';
 import 'package:ascenscia/app/services/network_service.dart';
 import 'package:ascenscia/app/services/notes_service.dart';
@@ -80,7 +81,7 @@ class NotebookAPI extends GetxService {
       await Get.delete<NotebookAPI>();
     } catch (e) {
       debugPrint("[Notebook API] Error during disposable:");
-      print(e);
+      debugPrint(e.toString());
     }
   }
 
@@ -91,7 +92,7 @@ class NotebookAPI extends GetxService {
       notebookInterface.token = null;
     } catch (e) {
       debugPrint("[Notebook API] Error during NullifyToken:");
-      print(e);
+      debugPrint(e.toString());
     }
   }
 
@@ -101,7 +102,7 @@ class NotebookAPI extends GetxService {
       notebookInterface.token = settingsService.getAccessToken();
     } catch (e) {
       debugPrint("[Notebook API] Error during updateAccessToken");
-      print(e);
+      debugPrint(e.toString());
     }
   }
 
@@ -113,7 +114,7 @@ class NotebookAPI extends GetxService {
       throw ELNSessionExpired();
     } on SocketException catch (e) {
       debugPrint("[Notebook API] Error during getAll:");
-      print(e);
+      debugPrint(e.toString());
       throw e;
     }
   }
@@ -151,7 +152,7 @@ class NotebookAPI extends GetxService {
       throw e;
     } catch (e) {
       debugPrint("[Notebook API] Error during searchAllExperiments:");
-      print(e);
+      debugPrint(e.toString());
       throw e;
     }
   }
@@ -161,7 +162,17 @@ class NotebookAPI extends GetxService {
       await notebookInterface.sendNotesToServer(experimentModel);
       return true;
     } on ELNNoteSendingFailed catch (e) {
-      print(e.message);
+      debugPrint(e.message);
+      return false;
+    }
+  }
+
+  Future<bool> sendTableToServer(ExperimentModel experimentModel, TableModel tableModel) async {
+    try {
+      await notebookInterface.sendTableToServer(experimentModel, tableModel);
+      return true;
+    } on ELNTableSendingFailed catch (e) {
+      debugPrint(e.message);
       return false;
     }
   }
@@ -171,8 +182,17 @@ class NotebookAPI extends GetxService {
       return notebookInterface.experimentCollection!;
     } catch (e) {
       debugPrint("[Notebook API] Error during getCollection:");
-      print(e);
+      debugPrint(e.toString());
       return ExperimentCollection(data: []);
+    }
+  }
+
+  Future<List<TableModel>> getTables(ExperimentModel experimentModel) {
+    try {
+      return notebookInterface.getTables(experimentModel);
+    } catch (e) {
+      debugPrint("[Notebook API] Error during getTables");
+      throw e;
     }
   }
 

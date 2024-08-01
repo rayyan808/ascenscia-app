@@ -7,6 +7,7 @@ import androidx.lifecycle.MutableLiveData
 import com.konovalov.vad.VadConfig
 import io.flutter.plugin.common.MethodChannel
 import org.json.JSONObject
+import java.lang.reflect.Method
 
 const val DEBUG_MODE = true
 val logger : Log = Log()
@@ -15,19 +16,29 @@ fun runOnUiThread(runnable: Runnable) {
 }
 /*================== FLUTTER API CHANNELS =====================*/
 lateinit var activityChannel: MethodChannel
+lateinit var uiChannel: MethodChannel
+lateinit var protocolChannel: MethodChannel
+lateinit var tableChannel: MethodChannel
 lateinit var bluetoothChannel : MethodChannel
 lateinit var exoPlayerChannel: MethodChannel
 lateinit var platformChannel: MethodChannel
 lateinit var mainChannel: MethodChannel
-const val ACTIVITY_CHANNEL = "elementa.api/spokestack"
-const val EXOPLAYER_CHANNEL = "elementa.api/exoplayer"
-const val BLUETOOTH_CHANNEL = "elementa.api/bluetooth"
-const val PLATFORM_CHANNEL = "elementa.api/platform"
-const val MAIN_CHANNEL = "elementa.api/mainactivity"
+const val ACTIVITY_CHANNEL = "ascenscia.api/voice"
+const val UI_CHANNEL = "ascenscia.api/UI"
+const val PROTOCOL_CHANNEL = "ascenscia.api/protocol"
+const val TABLE_CHANNEL = "ascenscia.api/table"
+const val EXOPLAYER_CHANNEL = "ascenscia.api/audio"
+const val BLUETOOTH_CHANNEL = "ascenscia.api/bluetooth"
+const val PLATFORM_CHANNEL = "ascenscia.api/platform"
+const val MAIN_CHANNEL = "ascenscia.api/mainactivity"
 /*============================================================*/
 var experimentJSON : JSONObject? = null
 var attachedToUI : Boolean = true
 var requestStopNote : MutableLiveData<Boolean> = MutableLiveData<Boolean>()
+
+enum class PipelineState {
+    listenForWakeword, listenForIntent, recordSpeech, recordAudio
+}
 data class ExperimentObject (
     var didModifyExperiment: Boolean = false,
     var protocolStepCount: Int = 0,
@@ -106,8 +117,8 @@ internal enum class BluetoothState {
 var BLUETOOTH_MIC_PROFILE_MAP : Map<String, Int> = mapOf("Default" to MediaRecorder.AudioSource.DEFAULT, "Normal" to MediaRecorder.AudioSource.MIC, "Communication" to MediaRecorder.AudioSource.VOICE_COMMUNICATION, "Voice Recognition" to MediaRecorder.AudioSource.VOICE_RECOGNITION, "Voice Call" to MediaRecorder.AudioSource.VOICE_CALL, "Unprocessed" to MediaRecorder.AudioSource.UNPROCESSED)
 var BLUETOOTH_MIC_PROFILE : Int = BLUETOOTH_MIC_PROFILE_MAP["Communication"]!!
 var LANGUAGE_APPIDS : Map<String, String> = mapOf("en-US" to "e76c5d71-abeb-4968-ac13-f92471a2a127", "es-ES" to "6af0186a-41e4-4163-b14f-339058871941", "fr-FR" to "7b1fc786-75c9-499d-a196-177cab0500f1", "de-DE" to "946146cf-dfa3-4434-ac31-249b649c9a7e", "fi-FI" to "75e9d54d-a596-4fe1-aaf7-d0e239dde9fd")
-var LANGUAGE_SPEAKER : Map<String, String> = mapOf("en-US" to "en-US-JennyNeural", "es-ES" to "es-ES-ElviraNeural", "de-DE" to "de-DE-ElkeNeural", "fr-FR" to "fr-FR-DeniseNeural")
-
+var TTS_SPEAKER : String = "en-US-JennyNeural"
+var SSML_SPEAKER : String = "en-US-JennyNeural"
 var IS_INTERNET_AVAILABLE : Boolean = true
 
 // Different responses for different langs
@@ -146,7 +157,7 @@ var AND : Map<String, String> = mapOf("en-US" to "and ", "es-ES" to "y ", "de-DE
 var SECONDS : Map<String, String> = mapOf("en-US" to "seconds", "es-ES" to "segundos", "de-DE" to "Sekunden", "fr-FR" to "secondes")
 
 var CURRENT_TTS_LANGUAGE = "en-US"
-var CURRENT_PROTOCOL_TTS_LANGUAGE = "en-US"
+var CURRENT_SSML_LANGUAGE = "en-US"
 var CURRENT_LANGUAGE = "en-US"
 var CURRENT_VOICE_SPEED = "+0"
 var CURRENT_WAKEWORD = "ascenscia.table"
@@ -158,7 +169,16 @@ var VAD_AGGRESSION : String = "veryAggressive"
 var VAD_AGGRESSION_MAP : Map<String, VadConfig.Mode> = mapOf("quality" to VadConfig.Mode.NORMAL, "aggressive" to VadConfig.Mode.AGGRESSIVE,"veryAggressive" to VadConfig.Mode.VERY_AGGRESSIVE,"lowBitRate" to VadConfig.Mode.LOW_BITRATE)
 
 
-
+class TableModeConfig {
+    var CURRENT_TTS_LANGUAGE : String = "en-US"
+    var CURRENT_VOICE_SPEED : String = "+0"
+    var LANGUAGE_SPEAKER: Map<String, String> = mapOf("en-US" to "en-US-JennyNeural")
+    var sorry_i_didnt_get_that = "Sorry, I didn't get that"
+    var positivePhrases = listOf("How can I help?", "What is the value?")
+    var negativePhrases = listOf("Sorry, I didn't get that", "Table Complete", "Auto Mode Paused", "Leaving table")
+    var input_cell_phrase = "♕"
+    var what_is_the_value = "What is the value?"
+}
 
 var INTENTS_PROTOCOLMODE : List<String> = listOf("Test","makeANote", "makeAStepNote", "startProtocol", "next", "previous", "jump", "repeat", "setTimer", "setTimerSeconds", "help", "secretSalsa", "sampleSearch", "timerUpdate", "stopTimer", "switchProtocol", "None")
 var INTENTS_LABOPERATORMODE : List<String> = listOf("uberspringen", "weiter", "bestatigen", "start", "pause", "makeAStepNote", "sendNote")

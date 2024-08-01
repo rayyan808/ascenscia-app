@@ -7,6 +7,7 @@ import 'package:ascenscia/app/data/api/notebooks/notebook_interface.dart';
 import 'package:ascenscia/app/data/api/notebooks/rspace/constants.dart';
 import 'package:ascenscia/app/data/models/experiment_collection.dart';
 import 'package:ascenscia/app/data/models/note_model.dart';
+import 'package:ascenscia/app/data/models/protocol_step_model.dart';
 import 'package:ascenscia/app/data/models/table_model.dart';
 import 'package:ascenscia/app/services/elementa_service.dart';
 import 'package:ascenscia/app/services/network_service.dart';
@@ -133,7 +134,7 @@ class RSpace implements NotebookInterface {
     var sections = x.data['fields'];
     if (sections[0]['name'] == 'Data') {
       debugPrint('only data section found!');
-      protocolList.add(new ProtocolModel(descriptions: ['NO PROTOCOL FOUND']));
+      protocolList.add(new ProtocolModel(descriptions: [ProtocolStepModel(textContent: "NO PROTOCOL FOUND")]));
       return protocolList;
     }
 
@@ -161,10 +162,15 @@ class RSpace implements NotebookInterface {
       var steps = convertedSteps(processingList[i]);
       if (steps.length == 0) {
         protocolList
-            .add(new ProtocolModel(descriptions: ['NO PROTOCOL FOUND']));
+            .add(new ProtocolModel(descriptions: [ProtocolStepModel(textContent: "NO PROTOCOL FOUND")]));
       } else {
         // make protocol model from steps
-        ProtocolModel model = new ProtocolModel(descriptions: steps);
+        List<ProtocolStepModel> protocolStepList = steps.map((step) {
+          return ProtocolStepModel(
+            textContent: step,
+          );
+        }).toList();
+        ProtocolModel model = new ProtocolModel(descriptions: protocolStepList);
         i == 0 ? model.name = "Main protocol" : model.name = "Subprotocol ${i}";
         protocolList.add(model);
       }
@@ -300,6 +306,10 @@ class RSpace implements NotebookInterface {
     return [];
   }
 
+  Future<bool> sendTableToServer(ExperimentModel experimentModel,TableModel tableModel) async{
+    return false;
+  }
+
   Future<bool> sendNotesToServer(ExperimentModel experimentModel) async {
     dynamic experimentID = experimentModel.experimentID;
     // Current ids and their contents are retrieved, index of normal notes is 0
@@ -411,7 +421,7 @@ class RSpace implements NotebookInterface {
       elementaService.createEvent('send_to_eln', {});
       return true;
     } on PlatformException catch (ex) {
-      print(ex.message);
+      debugPrint(ex.message);
       return false;
     }
   }
@@ -478,7 +488,7 @@ class RSpace implements NotebookInterface {
 
   @override
   Future<void> setQueryParameters(Map<dynamic, String> params) async {
-    print("[RSPACE] setQueryParameters not implemented");
+    debugPrint("[RSPACE] setQueryParameters not implemented");
     return;
   }
 

@@ -42,18 +42,19 @@ class _ExperimentTabState extends State<ExperimentTab> {
     ExperimentCollection experimentCollection =
         homeController.finalExperimentCollection;
     _scrollController.addListener(() {
-      // print("Current Pixels: ${_scrollController.position.pixels}");
-      // print("Max Scroll Extent: ${_scrollController.position.maxScrollExtent}");
+      // debugPrint("Current Pixels: ${_scrollController.position.pixels}");
+      // debugPrint("Max Scroll Extent: ${_scrollController.position.maxScrollExtent}");
       if (_scrollController.position.pixels >=
           _scrollController.position.maxScrollExtent) {
         if (homeController.hasMoreExperiments) {
           if (homeController.loadingExperimentsForNewPage != true) {
             homeController.incrementCurrentPage();
             if (homeController.currentAPI == "ElabJournal" ||
-                homeController.currentAPI  == "RSpace" ||
-                homeController.currentAPI  == "Biovia" ||
-                homeController.currentAPI  == "ElabFTW" ||
-                homeController.currentAPI  == "SciNote") {
+                homeController.currentAPI == "RSpace" ||
+                homeController.currentAPI == "Biovia" ||
+                homeController.currentAPI == "ElabFTW" ||
+                homeController.currentAPI == "SciNote" ||
+                homeController.currentAPI == "LabFolder") {
               debugPrint('Reached end of the list. LOADING MORE EXPERIMENTS');
               widget.getExperiments(null);
             }
@@ -85,7 +86,9 @@ class _ExperimentTabState extends State<ExperimentTab> {
                           homeController.filter = value;
                           if (value.length > 3) {
                             if (homeController.currentAPI == 'RSpace' ||
-                                homeController.currentAPI == 'ElabJournal') {
+                                homeController.currentAPI == 'ElabJournal'
+                                || homeController.currentAPI == 'LabFolder'
+                                ) {
                               homeController.getExperiments(value);
                             } else {
                               homeController.filterExperiments();

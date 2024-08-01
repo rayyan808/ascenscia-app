@@ -34,14 +34,14 @@ class NotesService extends GetxService {
   int transcribedNotesCount = 0;
   int untranscribedNotesAmount = 0;
   Future<void> deleteNote(note) async {
-    print("DELETING FROM NATIVE..");
-    print(note.audioFile);
+    debugPrint("DELETING FROM NATIVE..");
+    debugPrint(note.audioFile);
     if (note.audioFile != "") {
       var deleted = await activityService.deleteFile(note.audioFile) as bool;
       if (deleted) {
-        print("File deleted.");
+        debugPrint("File deleted.");
       } else {
-        print("Failed to delete file from native.");
+        debugPrint("Failed to delete file from native.");
       }
     }
     var index = notes.indexOf(note);
@@ -52,7 +52,7 @@ class NotesService extends GetxService {
 
   void addNote(NoteModel noteModel) async {
     if (noteModel.description == "initial") {
-      print("[NOTE SERVICE] Saving untranscribed note.");
+      debugPrint("[NOTE SERVICE] Saving untranscribed note.");
     }
     userStatsService.addNotesTakenCount();
     notes.add(noteModel);
@@ -80,7 +80,7 @@ class NotesService extends GetxService {
     for (var i = 0; i < notes.length; i++) {
       if (notes[i].isImage == false) {
         if (notes[i].transcriptState != NoteModelTranscriptState.done) {
-          print(notes[i]);
+          debugPrint(notes[i].toString());
           debugPrint('note ${i}');
           transcribedNotesCount++;
           await getNoteTranscript(notes[i]);

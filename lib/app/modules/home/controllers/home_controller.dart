@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:ascenscia/app/app_constants.dart';
 import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/app_errors.dart';
 import 'package:ascenscia/app/app_theme.dart';
@@ -26,7 +27,8 @@ import 'package:internet_connection_checker_plus/internet_connection_checker_plu
 import '/app/app_config.dart';
 
 class HomeController extends GetxController {
-  static const bluetoothChannel = const MethodChannel('elementa.api/bluetooth');
+  static const bluetoothChannel =
+      const MethodChannel('ascenscia.api/bluetooth');
   NotificationService notificationService = Get.find();
 
   String version = "";
@@ -80,7 +82,6 @@ class HomeController extends GetxController {
   String voiceSensitivity = "aggressive";
   String bluetoothProfile = "Normal";
   bool bluetoothManagerBooted = false;
-
 
   // FILTERING (ELAB AND SCINOTE ONLY)
   String dropDownLayerOne = "";
@@ -179,7 +180,7 @@ class HomeController extends GetxController {
           await bluetoothChannel.invokeMethod('activateBluetooth');
       handleStatusChange(result);
     } on PlatformException catch (e) {
-      print(e.message);
+      debugPrint(e.message);
       return false;
     }
     return bluetoothToggleStatus;
@@ -191,7 +192,7 @@ class HomeController extends GetxController {
       platformService.redirectToBluetoothSettings();
       //handleStatusChange(result);
     } on PlatformException catch (e) {
-      print(e.message);
+      debugPrint(e.message);
       return;
     }
   }
@@ -216,13 +217,13 @@ class HomeController extends GetxController {
   }
 
   void getSettings() async {
-    language = settingsService.getLanguage();
+    language = settingsService.getVoiceInputLanguage();
     languageIndex = UiConstants.languageEncodings.keys.firstWhere(
         (element) => UiConstants.languageEncodings[element] == language);
     ttsLanguage = settingsService.getTTSLanguage();
     ttsLanguageIndex = UiConstants.languageEncodings.keys.firstWhere(
         (element) => UiConstants.languageEncodings[element] == ttsLanguage);
-    ttsProtocolLanguage = settingsService.getProtocolTTSLanguage();
+    ttsProtocolLanguage = settingsService.getSSMLLanguage();
     ttsProtocolLanguageIndex = UiConstants.languageEncodings.keys.firstWhere(
         (element) =>
             UiConstants.languageEncodings[element] == ttsProtocolLanguage);
@@ -365,8 +366,10 @@ class HomeController extends GetxController {
     }
   }
 
-  void setLanguage(String encoding) {
-    settingsService.setLanguage(encoding);
+  void setVoiceInputLanguage(String encoding) {
+    settingsService.setVoiceInputLanguage(encoding);
+    var luisAppID = LuisAppIDs().languageAppIDs[encoding]!;
+    settingsService.setLuisAppID(luisAppID);
     settingsService.saveSettings();
   }
 
@@ -375,8 +378,18 @@ class HomeController extends GetxController {
     settingsService.saveSettings();
   }
 
-  void setProtocolTTSLanguage(String encoding) {
-    settingsService.setProtocolTTSLanguage(encoding);
+  void setSSMLSpeaker(String encoding) {
+    settingsService.setSSMLSpeaker(AppConstants.speakers[encoding]!);
+    settingsService.saveSettings();
+  }
+
+  void setSSMLLanguage(String encoding) {
+    settingsService.setSSMLLanguage(encoding);
+    settingsService.saveSettings();
+  }
+
+  void setTTSSpeaker(String encoding) {
+    settingsService.setTTSSpeaker(AppConstants.speakers[encoding]!);
     settingsService.saveSettings();
   }
 
@@ -456,7 +469,7 @@ class HomeController extends GetxController {
           ? await notebookAPI.getAll()
           : await notebookAPI.searchAllExperiments(query);
       if ((finalExperimentCollection.data.length) > 0) {
-        print(
+        debugPrint(
             "[HOME CONTROLLER] Experiment API has formulated experiments. Loading State: done");
         if (finalExperimentCollection.data.length <
             currentExperimentCollectionLength + 10) {
@@ -464,7 +477,7 @@ class HomeController extends GetxController {
         }
         loadingState = LoadingState.done;
       } else {
-        print(
+        debugPrint(
             "[HOME CONTROLLER] Experiment API returned no data object. Loading State: empty");
         loadingState = LoadingState.empty;
       }
@@ -507,7 +520,7 @@ class HomeController extends GetxController {
     //if(filter.length > 2){
     // Go over each experiment and compare the name with the filter. If its a match add it to the list
     finalExperimentCollection.data.forEach((experimentModel) {
-      //print(value['name']);
+      //debugPrint(value['name']);
       if (!experimentModel.name.toLowerCase().contains(filter)) {
         experimentModel.visible = false;
       } else {

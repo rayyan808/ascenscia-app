@@ -1,5 +1,8 @@
+
+import 'package:ascenscia/app/data/models/protocol_step_model.dart';
+
 class ProtocolModel {
-  List<String> descriptions = [""];
+  List<ProtocolStepModel> descriptions = [];
   String name = "Unnamed Protocol";
   dynamic containerID =
       null; //Used by LabFolder to identify data element within entryID==expJournalID
@@ -13,7 +16,7 @@ class ProtocolModel {
 
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = new Map<String, dynamic>();
-    data['descriptions'] = this.descriptions;
+    data['descriptions'] = descriptions.map((e) => e.toJson()).toList();
     return data;
   }
 }

@@ -1,17 +1,16 @@
 import 'dart:async';
-import 'dart:convert';
 import 'dart:io';
 
-import 'package:ascenscia/app/app_api_url.dart';
 import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/app_errors.dart';
 import 'package:ascenscia/app/data/api/notebooks/labfolder/constants.dart';
 import 'package:ascenscia/app/data/api/notebooks/notebook_interface.dart';
+import 'package:ascenscia/app/data/models/experiment_collection.dart';
 import 'package:ascenscia/app/data/models/note_model.dart';
+import 'package:ascenscia/app/data/models/protocol_step_model.dart';
 import 'package:ascenscia/app/data/models/table_model.dart';
 import 'package:ascenscia/app/services/elementa_service.dart';
 import 'package:ascenscia/app/services/network_service.dart';
-import 'package:ascenscia/app/data/models/experiment_collection.dart';
 import 'package:ascenscia/app/services/notes_service.dart';
 import 'package:ascenscia/app/services/timeline_service.dart';
 import 'package:flutter/foundation.dart';
@@ -66,8 +65,9 @@ class LabFolder implements NotebookInterface {
 
   @override
   Future<ExperimentCollection> getExperiments([String? identifier]) async {
+    var skip = currentPage * 20;
     dynamic listOfProjects = await networkService.get(
-        sprintf(rootURL + LabFolderAPI.projects, []),
+        sprintf(rootURL + LabFolderAPI.entries, [skip]),
         headers: {'Authorization': 'Bearer ' + token});
     if (listOfProjects.statusCode == 401) {
       return (await authenticate()
@@ -75,15 +75,21 @@ class LabFolder implements NotebookInterface {
           : throw ELNSessionExpired());
     }
     List<dynamic> list = listOfProjects.data;
-    //Obtain a list of experiments and form an Experiment collection
-    experimentCollection = ExperimentCollection.fromLabFolderJson(list);
+    if (experimentCollection == null) {
+      //Obtain a list of experiments and form an Experiment collection
+
+      experimentCollection = ExperimentCollection.fromLabFolderJson(list);
+    } else {
+      experimentCollection!
+          .addPage(ExperimentCollection.fromLabFolderJson(list).data);
+    }
     return experimentCollection!;
   }
 
   @override
   Future<ExperimentCollection> searchExperiments([String? identifier]) async {
     dynamic listOfProjects = await networkService.get(
-        sprintf(rootURL + LabFolderAPI.projects, []),
+        sprintf(rootURL + LabFolderAPI.entriesSearch, [identifier]),
         headers: {'Authorization': 'Bearer ' + token});
     if (listOfProjects.statusCode == 401) {
       return (await authenticate()
@@ -110,6 +116,8 @@ class LabFolder implements NotebookInterface {
     }
 
     */
+
+  @override
   Future<List<ProtocolModel>> getProtocols(
       ExperimentModel experimentModel) async {
     // Empty current list
@@ -119,27 +127,33 @@ class LabFolder implements NotebookInterface {
     //Query all entries with studyID and add all protocols inside the project
     debugPrint("Getting protocols inside project ${experimentModel.projectID}");
     dynamic listOfEntries = await networkService.get(
-        sprintf(
-            rootURL + LabFolderAPI.protocols, ["${experimentModel.projectID}"]),
+        sprintf(rootURL + LabFolderAPI.entry, [experimentModel.projectID]),
         headers: {'Authorization': 'Bearer ' + token});
+
     ProtocolModel protocolModel = new ProtocolModel(descriptions: []);
-    print(listOfEntries);
-    for (var i = 0; i < listOfEntries.data.length; i++) {
-      var entry = listOfEntries.data[i];
-      //Every ENTRY is a protocol
-      for (var j = 0; j < entry['elements'].length; j++) {
-        var element = entry['elements'][j];
-        print(element); //Strictly if it contains a DATA element
-        if (element['type'] == "DATA") {
-          protocolModel = new ProtocolModel(descriptions: []);
-          protocolModel.expJournalID = entry['id'];
-          protocolModel.containerID = element['id'];
-          protocolModel.name = entry['title'];
-          protocolModel = await fillProtocolInformation(protocolModel);
-        }
+    var entry = listOfEntries.data;
+
+    // Every ENTRY is a protocol
+    for (var i = 0; i < entry['elements'].length; i++) {
+      var element = entry['elements'][i];
+      if (element['type'] == "DATA") {
+        protocolModel = new ProtocolModel(descriptions: []);
+        protocolModel.expJournalID = entry['id'];
+        protocolModel.containerID = element['id'];
+        protocolModel.name = entry['title'];
+        protocolModel = await fillProtocolInformation(protocolModel);
+        protocolList.add(protocolModel);
       }
     }
-    protocolList.add(protocolModel);
+
+    // If protocol isEmpty, add "NO PROTOCOL FOUND" protocol
+    if (protocolList.isEmpty) {
+      protocolModel = new ProtocolModel(descriptions: [
+        new ProtocolStepModel(textContent: "NO PROTOCOL FOUND")
+      ]);
+      protocolList.add(protocolModel);
+    }
+
     return protocolList;
   }
 
@@ -148,13 +162,12 @@ class LabFolder implements NotebookInterface {
     dynamic dataElement = await networkService.get(
         sprintf(rootURL + LabFolderAPI.protocol, ["${protocol.containerID}"]),
         headers: {'Authorization': 'Bearer ' + token});
-    print(dataElement);
     dataElement.data['data_elements'].forEach((dataE) => {
           protocol.name = dataE['title'], //{type, title}
-          dataE['children'].forEach((step) => {
-                protocol.descriptions
-                    .add(step['description']) //{type, title, descript}
-              })
+          dataE['children'].forEach((step) => 
+                protocol.descriptions.add(new ProtocolStepModel(
+                    textContent: step['description'])) //{type, title, descript}
+              ),
         });
     return protocol;
   }
@@ -170,8 +183,125 @@ class LabFolder implements NotebookInterface {
   }
 
   @override
-  Future<List<TableModel>> getTables(ExperimentModel model) async {
-    return await [];
+  Future<List<TableModel>> getTables(ExperimentModel experimentModel) async {
+    // Empty current tables
+    experimentModel.tables = [];
+    List<TableModel> tableList = [];
+    //Query all entries with project and add all protocols inside the project
+    dynamic listOfEntries = await networkService.get(
+        sprintf(rootURL + LabFolderAPI.entry, [experimentModel.projectID]),
+        headers: {'Authorization': 'Bearer ' + token});
+    var entry = listOfEntries.data;
+    TableModel table;
+    for (var i = 0; i < entry['elements'].length; i++) {
+      var element = entry['elements'][i];
+
+      if (element['type'] == "TABLE") {
+        table = await fillTableInformation(element['id']);
+        tableList.add(table);
+      }
+    }
+    return tableList;
+  }
+
+  Future<TableModel> fillTableInformation(String id) async {
+    dynamic tableInfo = await networkService.get(
+        sprintf(rootURL + LabFolderAPI.table, [id]),
+        headers: {'Authorization': 'Bearer ' + token});
+
+    var rawTableMatrix = convertToListOfLists(
+        tableInfo.data['content']['sheets']['Sheet1']['data']);
+
+    var table = TableModel(
+        matrix: rawTableMatrix,
+        numberOfColumns: rawTableMatrix.first.length,
+        numberOfRows: rawTableMatrix.length,
+        name: tableInfo.data['title'],
+        isReadOnly: false,
+        serverState: TableModelServerState.unsent,
+        elnReference: tableInfo.data['id']);
+
+    return table;
+  }
+
+  List<List<dynamic>> convertToListOfLists(Map<String, dynamic> data) {
+    final Map<String, dynamic> dataTable = data["dataTable"];
+    int numColumns = dataTable["0"].length;
+    List<List<dynamic>> dataList = [];
+    dataTable.forEach((rowKey, rowValue) {
+      List<dynamic> row = List.filled(numColumns, ""); // Create an empty row
+      rowValue.forEach((colKey, colValue) {
+        int colIndex = int.parse(colKey);
+        row[colIndex] = colValue["value"].toString();
+      });
+
+      dataList.add(row);
+    });
+    return dataList;
+  }
+
+  @override
+  Future<bool> sendTableToServer(
+      ExperimentModel experimentModel, TableModel tableModel) async {
+    try {
+
+      Map<String, dynamic> content = transformTableContent(tableModel.matrix);
+
+      Map<String, dynamic> body = {
+        "entry_id": experimentModel.projectID,
+        "title": tableModel.name,
+        "content": content,
+        "id": tableModel.elnReference,
+      };
+
+      var response = await networkService.put(
+          sprintf(rootURL + LabFolderAPI.table, [tableModel.elnReference]),
+          body: body,
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer ' + token
+          });
+
+      if (response.statusCode == 200) {
+        return true;
+      } else {
+        return false;
+      }
+    } catch (e) {
+      throw ELNTableSendingFailed(e.toString());
+    }
+  }
+
+  Map<String, dynamic> transformTableContent(List<List<dynamic>> tableMatrix) {
+    Map<String, dynamic> dataTable = {};
+
+    for (int i = 0; i < tableMatrix.length; i++) {
+      Map<String, dynamic> row = {};
+      for (int j = 0; j < tableMatrix[i].length; j++) {
+        if (tableMatrix[i][j] != null) {
+          row[j.toString()] = {"value": tableMatrix[i][j].toString()};
+        }
+      }
+      dataTable[i.toString()] = row;
+    }
+
+    return {
+      "sheets": {
+        "Sheet1": {
+          "name": "Sheet1",
+          "isSelected": true,
+          "activeCol": tableMatrix[0].length,
+          "visible": 1,
+          "theme": "Office",
+          "data": {
+            "dataTable": dataTable,
+            "defaultDataNode": {
+              "style": {"themeFont": "Body"}
+            }
+          }
+        }
+      }
+    };
   }
 
   @override
@@ -179,14 +309,15 @@ class LabFolder implements NotebookInterface {
     return await [];
   }
 
+  @override
   Future<bool> sendNotesToServer(ExperimentModel experimentModel) async {
     try {
-      var response = await networkService.post(
-        sprintf(
-            rootURL + LabFolderAPI.newEntry, []),
-        body: {"project_id" : "${experimentModel.projectID}","title" : "Ascenscia Notes"},
-        headers: {'Authorization': 'Bearer ' + token, 'Content-type' : 'application/json'});
-      print(response.data);
+      var response = await networkService.get(
+          sprintf(rootURL + LabFolderAPI.entry, [experimentModel.projectID]),
+          headers: {
+            'Authorization': 'Bearer ' + token,
+            'Content-type': 'application/json'
+          });
       for (var note in notes) {
         if (note.serverState == NoteModelServerState.sent ||
             note.serverState == NoteModelServerState.editedSent) {
@@ -213,7 +344,7 @@ class LabFolder implements NotebookInterface {
       elementaService.createEvent('send_to_eln', {});
       return true;
     } on PlatformException catch (ex) {
-      print(ex.message);
+      debugPrint(ex.message);
       return false;
     }
   }
@@ -230,7 +361,6 @@ class LabFolder implements NotebookInterface {
     } else {
       var requestUrl = sprintf(
           LabFolderAPI.noteImage, [entryID.toString(), note.imageCaption]);
-      print(requestUrl);
       List<int> fileData = File(note.audioFile).readAsBytesSync();
       response = await networkService.postImg(rootURL + requestUrl,
           body: Stream.fromIterable(fileData.map((e) => [e])),

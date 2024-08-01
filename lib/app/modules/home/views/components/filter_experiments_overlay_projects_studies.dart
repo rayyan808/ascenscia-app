@@ -1,6 +1,7 @@
 import 'package:ascenscia/app/data/models/experiment_collection.dart';
 import 'package:ascenscia/app/modules/home/controllers/home_controller.dart';
 import 'package:ascenscia/app/modules/home/views/components/dropdown_button_projects.dart';
+import 'package:ascenscia/app/services/notification_service.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -15,6 +16,7 @@ class FilterExperimentsOverlayProjectsStudies extends StatefulWidget {
 class _FilterExperimentsOverlayProjectsStudiesState
     extends State<FilterExperimentsOverlayProjectsStudies> {
   HomeController controller = Get.find<HomeController>();
+  NotificationService notificationService = Get.find<NotificationService>();
 
   @override
   Widget build(BuildContext context) {
@@ -28,9 +30,8 @@ class _FilterExperimentsOverlayProjectsStudiesState
     List<String> groupList = [];
     groupList.addAll(List.from(experimentCollection.groups.values));
     if (groupList.length < 1) {
-      throw ("NO GROUPS FOUND FOR USER..");
+      notificationService.notifyClientError("NO GROUPS FOUND FOR USER..");
     }
-    print(groupList);
 
     return Scaffold(
       backgroundColor: Colors.black.withOpacity(0.7),

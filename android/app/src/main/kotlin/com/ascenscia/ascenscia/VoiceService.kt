@@ -49,7 +49,9 @@ class VoiceService : Service(), Player.Listener {
     }
     private val mBinder: IBinder = MyBinder()
 
-
+    private var synthesisCompletedEventHandler : (() -> Unit)? = null
+    private var beepAudioFinishedPlaying : (() -> Unit)? = null
+    private var intentCallback : ((SpeechRecognitionEventArgs) -> Unit)? = null
     /*================== LIVE DATA OBSERVERS ==============*/
     private lateinit var microphoneObserver : Observer<Boolean>
     private lateinit var speechActive_Observer : Observer<Boolean>
@@ -68,6 +70,7 @@ class VoiceService : Service(), Player.Listener {
     /*================= AZURE SDK ====================*/
     private var synthesizer: SpeechSynthesizer? = null
     private var intentRecognizer: SpeechRecognizer? = null
+    private var speechRecognizer: SpeechRecognizer? = null
     private var keywordRecognizer: KeywordRecognizer? = null
     private var intentModel: LanguageUnderstandingModel? = LanguageUnderstandingModel.fromAppId("e76c5d71-abeb-4968-ac13-f92471a2a127")
     private var listeningForIntents: Boolean = false
@@ -109,8 +112,10 @@ class VoiceService : Service(), Player.Listener {
     private var intentOverride : Boolean = false
     //private var abbreviationsList : List<String> = listOf("A1", "A2", "A3", "A4", "A5", "A6", "A6", "A7", "A8", "A9", "A10", "A11", "A12", "B1", "B2", " B3", "B4", "B5", "B6", "B7", "B8", "B9", "B10", "B11", "B12", "C1", "C2", "C3", "C4", "C5", "C6", "C7", "C8", "C9", "C10", "C11", "C12", "D1", "D2", "D3", "D4", "D5", "D6", "D7", "D8", "D9", "D10", "D11", "D12", "E1", "E2", "E3", "E4", "E5", "E6", "E7", "E8", "E9", "E10", "E11", "E12", "F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8", "F9", "F10", "F11", "F12", "G1", "G2", "G3", "G4", "G5", "G6", "G7", "G8", "G9", "G10", "G11", "G12", "H1", "H2", "H3", "H4", "H5", "H6", "H7", "H8", "H9", "H10", "H11", "H12")
     //private var errorMessages = setOf<String>("Sorry I didn't get that", "You can't make a step note until you start the protocol.", "I can't recognize this number.", "I can't find a step with this number", "This experiment doesn't have a protocol", "There are no steps before this one.", "There are no steps after this one.", "Sorry I didn't get that")
+    private var questionPhrases : Set<String> = setOf("... This step contains a table, do you want to open it in table mode?", "do you want to sync this table with the ELN and go back to the protocol?")
     private var positivePhrases : Set<String> =
         setOf("How can I help?", "What is your note?", "What is your step note?", "¿Cuál es su nota?", "Wie lautet Ihre Notiz?", "Quelle est votre note?", "¿Cuál es su nota de paso?", "Wie lautet Ihre Schrittnotiz", "Quelle est votre note d'étape ?")
+    private var makeANotePhrases : Set<String> = setOf("What is your note?", "What is your step note?", "¿Cuál es su nota?", "Wie lautet Ihre Notiz?", "Quelle est votre note?", "¿Cuál es su nota de paso?", "Wie lautet Ihre Schrittnotiz", "Quelle est votre note d'étape ?");
     private var negativePhrases : Set<String> = setOf("Sorry I didn't get that", "This was not the intent you should speak.", "Starting timer", "Your note has been saved", "Invalid sample number", "Maximum number of timers reached",
     "Número de muestra no válido", " Ungültige Musternummer", "Numéro d'échantillon non valide",
     "Invalid timer number", "Número de temporizador no válido"," Ungültige timer nummer", "Numéro de minuterie non valide",
@@ -119,7 +124,9 @@ class VoiceService : Service(), Player.Listener {
     "Tu nota ha sido guardada", "Ihre Notiz wurde gespeichert", "Votre note a été enregistrée", 
     "Timer 1 cancelled", "temporizador 1 cancelado", "Timer 1 abgebrochen", "Minuterie 1 annulée",
     "Timer 2 cancelled", "temporizador 2 cancelado", "Timer 2 abgebrochen", "Minuterie 2 annulée",
-    "Timer 3 cancelled", "temporizador 3 cancelado", "Timer 3 abgebrochen", "Minuterie 3 annulée",)
+    "Timer 3 cancelled", "temporizador 3 cancelado", "Timer 3 abgebrochen", "Minuterie 3 annulée",
+    "Allright, staying here"
+    )
     private var nuetralPhrases: Set<String> = setOf("Timer 1 has ended", "Timer 2 has ended", "Timer 3 has ended", 
     "Temporizador 1 ha terminado", "Temporizador 2 ha terminado", "Temporizador 3 ha terminado",
      "Timer 1 ist abgelaufen",  "Timer 2 ist abgelaufen",  "Timer 3 ist abgelaufen",
@@ -129,10 +136,11 @@ class VoiceService : Service(), Player.Listener {
     private var positiveBeep: MediaItem? = null
     private var negativeBeep: MediaItem? = null
     private var isWakewordActive: Boolean = false
-    private var wakewordWaiting : Boolean = false
     private var wakewordOverride : Boolean = false
     private var pendingSpinnerUpdateValue : Boolean? = null
     private var pendingStopButtonUpdateValue : Boolean = false
+    public var voiceAssistantMode : String = "protocolMode"
+
     /*===================== BEEP TONES ==================*/
     private var positiveTone: ToneGenerator = ToneGenerator(AudioManager.STREAM_ALARM, 50)
     private var negativeTone: ToneGenerator = ToneGenerator(AudioManager.STREAM_ALARM, 50)
@@ -231,56 +239,174 @@ class VoiceService : Service(), Player.Listener {
         microphoneStream!!.initMic()*/
     }
     private var dir: File? = null
-    override fun onCreate() {
-        super.onCreate()
-        firebaseAnalytics = Firebase.analytics
-        incorrectClosure = false
-        dir = applicationContext.getExternalFilesDir(null)
-        audioEngine = AudioEngine(applicationContext)
-        microphoneStream = MicrophoneStream.instance
-        microphoneStream?.initMic()
-
-        //audioConfiguration?.impl.
-        val pm : PowerManager = getSystemService(Context.POWER_SERVICE) as PowerManager
-        this.mWakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "elementa:wakelock")
-        this.mWakeLock?.acquire(10*60*1000L)
-        wifiLock = (getSystemService(Context.WIFI_SERVICE) as WifiManager)
-            .createWifiLock(WifiManager.WIFI_MODE_FULL_HIGH_PERF, "elementa:wifilock")
-
-        wifiLock?.acquire()
-        /*============ MAIN INITILIAZATION ===============*/
-        
-        val first = Uri.parse("asset:///positive-beep.wav")
-        val second = Uri.parse("asset:///negative-beep.wav")
-        positiveBeep = MediaItem.fromUri(first)
-        negativeBeep = MediaItem.fromUri(second)
-        noteManager = NoteManager()
-      //  if(microphoneStream != null) {
-            noteManager!!.onCreate(this.applicationContext, microphoneStream!!)
-      /* } else {
-           logger.e(
-                logTag,
-                "[ERROR] Note Manager could not be created as Microphone Stream was null. Attempting fresh reini"
-            )
-            verifymicrophoneStream?()
-            noteManager!!.onCreate(this.applicationContext, microphoneStream!!)
-        }*/
-        /*============================== ACTIVITY CHANNEL API ==========================*/
-        activityChannel.setMethodCallHandler {
-            // Note: this method is invoked on the main thread.
-                call, result ->
-            if(call.method == "protocolStarted"){
-                experimentObject.selectedStep = 0
-            } else if(call.method == "stopTTS") {
-                if(speechActive.value == true){
-                    synthesizer?.StopSpeakingAsync()
-                }
+    fun tableChannelHandler(): MethodChannel.MethodCallHandler {
+        return MethodChannel.MethodCallHandler { call, result ->
+            val intent = call.method;
+            logger.i(logTag, intent)
+            if(intent == "recordCellValue") {
+                logger.i(logTag, "[Table Mode] Recording Cell Value")
+                speakSSML("What is the value?")
+            } else if(intent == "TTS"){
+                val speechText = call.arguments as String
+                speakSSML(speechText)
+            } else if(intent == "startWakeword"){
+                playBleep = PipelineState.listenForWakeword
+                keywordRecognizer!!.recognizeOnceAsync(wakewordModel)
             }
-            else if(call.method == "filterIntent"){
-                intentFilter = call.arguments as? String
-            } else if(call.method == "catchWakeword"){
+        }
+    }
+    fun protocolChannelHandler(): MethodChannel.MethodCallHandler {
+        return MethodChannel.MethodCallHandler { call, result ->
+            val intent = call.method;
+            
+            logger.i(logTag, intent)
+            if(intent  == "secretSalsa"){
+                speakText("Everybody say way hoe. way hoe")
+            }
+            else if(intent  == "None"){
+                logger.e(logTag, "Got None from flutter")
+                speakText(SORRY_I_DIDNT_GET_THAT[CURRENT_TTS_LANGUAGE]!!)
+
+            }
+            else if(call.method == "setNoProtocolMode"){
+                noProtocolMode = call.arguments as Boolean
+            }
+            else if (call.method == "TTS") {
+                val transcript = call.arguments as String
+                logger.i(logTag, "Got TTS called from Flutter with $transcript")
+                speakText(transcript)
+            }
+            else if (call.method == "SSML") {
+                val transcript = call.arguments as String
+                logger.i(logTag, "Got TTS called from Flutter with $transcript")
+                speakSSML(transcript)
+            }
+            else if (call.method == "cancelTimer") {
+                val args = call.arguments as? HashMap<String, Any>
+                val index = args?.get("index") as? Int
+                val silentKill = args?.get("silentKill") as? Boolean
+                stopTimer(index!!, silentKill!!)
+            }
+            else if (intent == "setTimer") {
+            val args = call.arguments as? HashMap<String, Any>
+            val number = args?.get("number") as? Int
+            val secondNumber = args?.get("secondNumber") as? Int;
+                if(!timerRunning){
+                    setTimer(number!!, secondNumber!!, 1, false)
+                } else{
+                    if(!timerTwoRunning){
+                            setTimer(number!!, secondNumber!!, 2, false)   
+                        } else{
+                            if(!timerThreeRunning){
+                                    setTimer(number!!, secondNumber!!, 3, false)
+                            } else {
+                                    speakText(MAXIMUM_TIMERS_REACHED[CURRENT_TTS_LANGUAGE]!!)
+                            }
+                        }
+                    }  
+            } else if (intent == "setTimerSeconds") {
+                val args = call.arguments as? HashMap<String, Any>
+                val number = args?.get("number") as? Int
+                    if(!timerRunning){
+                        setTimer(number!!, -1, 1, true)
+                        } else{
+                        if(!timerTwoRunning){
+                            setTimer(number!!, -1, 2, true)   
+                        } else{
+                            if(!timerThreeRunning){
+                                    setTimer(number!!, -1, 3, true)
+                            } else {
+                                    speakText(MAXIMUM_TIMERS_REACHED[CURRENT_TTS_LANGUAGE]!!)
+                            }
+                        }
+                    }
+            } else if (intent == "timerUpdate") {
+                var timerUpdate = "";
+                if(timerRunning){
+                    val timeLeftinMinutes = (timeLeft / 1000) / 60
+                    val timeLeftinSeconds = (timeLeft / 1000) % 60
+                    if ( timeLeftinMinutes > 0) {
+                        timerUpdate += "Timer 1: ${THERE_ARE[CURRENT_TTS_LANGUAGE]!!} $timeLeftinMinutes ${MINUTES_AND[CURRENT_TTS_LANGUAGE]!!} $timeLeftinSeconds ${SECONDS_LEFT[CURRENT_TTS_LANGUAGE]!!}. "
+                    } else {
+                        timerUpdate += "Timer 1: ${THERE_ARE[CURRENT_TTS_LANGUAGE]!!} $timeLeftinMinutes ${MINUTES_AND[CURRENT_TTS_LANGUAGE]!!} $timeLeftinSeconds ${SECONDS_LEFT[CURRENT_TTS_LANGUAGE]!!}. "
+                    }
+                }
+
+                if(timerTwoRunning){
+                    val timeLeftinMinutes = (timeLeftTwo / 1000) / 60
+                    val timeLeftinSeconds = (timeLeftTwo / 1000) % 60
+                    if ( timeLeftinMinutes > 0) {
+                        timerUpdate += "Timer 2: ${THERE_ARE[CURRENT_TTS_LANGUAGE]!!} $timeLeftinMinutes ${MINUTES_AND[CURRENT_TTS_LANGUAGE]!!} $timeLeftinSeconds ${SECONDS_LEFT[CURRENT_TTS_LANGUAGE]!!}. "
+                    } else {
+                        timerUpdate += "Timer 2: ${THERE_ARE[CURRENT_TTS_LANGUAGE]!!} $timeLeftinMinutes ${MINUTES_AND[CURRENT_TTS_LANGUAGE]!!} $timeLeftinSeconds ${SECONDS_LEFT[CURRENT_TTS_LANGUAGE]!!}. "
+                    }
+                } 
+
+                if(timerThreeRunning){
+                    val timeLeftinMinutes = (timeLeftThree / 1000) / 60
+                    val timeLeftinSeconds = (timeLeftThree / 1000) % 60
+                    if ( timeLeftinMinutes > 0) {
+                        timerUpdate += "Timer 3: ${THERE_ARE[CURRENT_TTS_LANGUAGE]!!} $timeLeftinMinutes ${MINUTES_AND[CURRENT_TTS_LANGUAGE]!!} $timeLeftinSeconds ${SECONDS_LEFT[CURRENT_TTS_LANGUAGE]!!}"
+                    } else {
+                        timerUpdate += "Timer 3: ${THERE_ARE[CURRENT_TTS_LANGUAGE]!!} $timeLeftinMinutes ${MINUTES_AND[CURRENT_TTS_LANGUAGE]!!} $timeLeftinSeconds ${SECONDS_LEFT[CURRENT_TTS_LANGUAGE]!!}"
+                    }
+                }
+                
+                if (timerUpdate != "") {
+                    speakText(timerUpdate)
+                } else {
+                    speakText(THERE_IS_NO_TIMER_RUNNING[CURRENT_TTS_LANGUAGE]!!)
+                }
+            } else if (intent == "stopTimer") {
+                val args = call.arguments as? HashMap<String, Any>
+                val number = args?.get("number") as? Int
+                logger.i(logTag, "NUMBER");
+                logger.i(logTag, number.toString());
+                if ( number != null  && number > 0 && number < 4){
+                    if(timerRunning || timerTwoRunning || timerThreeRunning){
+                        stopTimer(number, false)
+                    } else {
+                        speakText(THERE_IS_NO_TIMER_RUNNING[CURRENT_TTS_LANGUAGE]!!)
+                    }
+                } else{
+                    // SOMETHING WITH NO NUMBER
+                    speakText(INVALID_TIMER_NUMBER[CURRENT_TTS_LANGUAGE]!!);
+                }
+            } 
+            else if(intentOverride){ //Manual override deems lifecycle restart
+                overrideIntent()
+            }
+        }
+    }
+    fun voiceChannelHandler(): MethodChannel.MethodCallHandler {
+        return MethodChannel.MethodCallHandler { call, result ->
+            if(call.method == "catchWakeword"){
                 catchWakeword = call.arguments as Boolean
                 logger.i(logTag, "catch wakeword $catchWakeword")
+            } else if(call.method == "stopTTS"){
+                synthesizer!!.StopSpeakingAsync()
+            }else if(call.method == "setSSMLLanguage"){
+                val str = call.arguments as String
+                CURRENT_SSML_LANGUAGE = str
+            } else if(call.method == "setLanguageTTS"){
+                val str = call.arguments as String
+                CURRENT_TTS_LANGUAGE = str
+            }
+            else if(call.method == "setVoiceInputLanguage"){
+                val str = call.arguments as String
+                intentModel = LanguageUnderstandingModel.fromAppId(LANGUAGE_APPIDS[str]!!)
+                CURRENT_LANGUAGE = str
+                speechRecognitionConfig?.speechRecognitionLanguage = str
+                sourceLanguageConfig = SourceLanguageConfig.fromLanguage(str)
+            } else if(call.method == "setVoiceSpeed") {
+                val str = call.arguments as String
+                CURRENT_VOICE_SPEED = str
+            } else if(call.method == "setSSMLSpeaker"){
+                val str = call.arguments as String
+                SSML_SPEAKER = str;
+            }else if(call.method == "setTTSSpeaker"){
+                val str = call.arguments as String
+                TTS_SPEAKER = str;
             }
             else if (call.method == "loadState") {
                 jsonTokenizer = JSONTokener(call.arguments as String?)
@@ -307,15 +433,13 @@ class VoiceService : Service(), Player.Listener {
                 experimentObject.protocolStepCount = protocolArray.length()
                 for (i in 0 until protocolArray.length()) {
                     str = protocolArray[i] as String
-                   // val x = protocolArray.getJSONObject(i)
-                  //  str = x.getString("")
+                    // val x = protocolArray.getJSONObject(i)
+                    //  str = x.getString("")
                     experimentObject.protocolSteps = experimentObject.protocolSteps.plusElement(str)
                 }
-                
+
                 //logger.i(logTag, "index: ${experimentObject.selectedStep} protocols = ${experimentObject.protocols} notes = ${experimentObject.protocolStepCount} samples= ${experimentObject.samples}")
 
-            } else if (call.method == "startVoiceAssistant") {
-                    togglePipeline(true)
             }
             else if(call.method == "setWakeword"){
                 val str = call.arguments as String
@@ -328,9 +452,9 @@ class VoiceService : Service(), Player.Listener {
                     result.success(false)
                 }
             }
-            else if(call.method == "setAzureConfig"){
+            else if(call.method == "setAzureConfig") {
                 val args = call.arguments as? HashMap<String, Any>
-                var success = false 
+                var success = false
                 args?.let {
                     logger.i(logTag, args.toString())
                     onPremiseMode = args["onPremiseMode"] as? Boolean ?: false
@@ -343,35 +467,8 @@ class VoiceService : Service(), Player.Listener {
                     }
                     success = true
                 }
-                result.success(success) 
-            }
-            else if(call.method == "setSTTEndpoint"){
-                azureSTTEndpoint = call.arguments as String
-            }
-            else if(call.method == "setLanguage"){
-                val str = call.arguments as String
-                intentModel = LanguageUnderstandingModel.fromAppId(LANGUAGE_APPIDS[str]!!)
-                CURRENT_LANGUAGE = str 
-                speechRecognitionConfig?.speechRecognitionLanguage = str
-                sourceLanguageConfig = SourceLanguageConfig.fromLanguage(str)
-            // @TODO Rayyan if you want to refactor this is where i places the code
-            } else if(call.method == "setVoiceSpeed"){
-                val str = call.arguments as String
-                CURRENT_VOICE_SPEED = str 
-            }else if(call.method == "setLabOperatorMode"){
-                labOperatorMode = call.arguments as Boolean
-            } 
-            else if(call.method == "setNoProtocolMode"){
-                noProtocolMode = call.arguments as Boolean
-            }else if(call.method == "setLanguageTTS"){
-                val str = call.arguments as String
-                CURRENT_TTS_LANGUAGE = str 
-            }
-            else if(call.method == "setProtocolLanguageTTS"){
-                val str = call.arguments as String
-                CURRENT_PROTOCOL_TTS_LANGUAGE = str 
-            }
-            else if(call.method == "transcribeNote"){
+                result.success(success)
+            }else if(call.method == "transcribeNote"){
                 val str = call.arguments as String
                 logger.i(logTag, "Flutter wants to transcribe $str")
                 getTextFromWav(str, result)
@@ -382,36 +479,60 @@ class VoiceService : Service(), Player.Listener {
                 val file = File(path)
                 result.success(file.delete())
             }
-            else if(call.method == "releaseAzure"){
-                releaseAzure()
-                stopSelf()
-            }
             else if (call.method == "overrideWakeword") {
                 wakewordOverride = true
                 keywordRecognizer?.stopRecognitionAsync()
                 keywordActivated()
             }
             else if (call.method == "stopNote") {
+                logger.i(logTag, "[Voice Service] Stopping Note..")
                 manuallyStopNote()
-            } else if (call.method == "cancelTimer") {
-                val args = call.arguments as? HashMap<String, Any>
-                val index = args?.get("index") as? Int 
-                val silentKill = args?.get("silentKill") as? Boolean
-                stopTimer(index!!, silentKill!!)
-            }
-             else if (call.method == "stopVoiceAssistant") {
-                togglePipeline(false)
-            } else if (call.method == "TTS") {
-                val transcript = call.arguments
-                speakText(transcript.toString())
             } else if(call.method == "stopASR") {
+                logger.i(logTag, "[Voice Service] Stop ASR called. (intentOverride = true)")
                 intentOverride = true
-                logger.i(logTag, "Stop ASR called")
                 intentRecognizer!!.stopContinuousRecognitionAsync()
             } else {
                 result.notImplemented()
             }
         }
+    }
+    override fun onCreate() {
+        super.onCreate()
+        firebaseAnalytics = Firebase.analytics
+        incorrectClosure = false
+        dir = applicationContext.getExternalFilesDir(null)
+        audioEngine = AudioEngine(applicationContext)
+        microphoneStream = MicrophoneStream.instance
+        microphoneStream?.initMic()
+
+        //audioConfiguration?.impl.
+        val pm : PowerManager = getSystemService(Context.POWER_SERVICE) as PowerManager
+        this.mWakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "elementa:wakelock")
+        this.mWakeLock?.acquire(10*60*1000L)
+        wifiLock = (getSystemService(Context.WIFI_SERVICE) as WifiManager)
+            .createWifiLock(WifiManager.WIFI_MODE_FULL_HIGH_PERF, "elementa:wifilock")
+
+        wifiLock?.acquire()
+        /*============ MAIN INITILIAZATION ===============*/
+        
+        val first = Uri.parse("asset:///positive-beep.wav")
+        val second = Uri.parse("asset:///negative-beep.wav")
+        positiveBeep = MediaItem.fromUri(first)
+        negativeBeep = MediaItem.fromUri(second)
+        noteManager = NoteManager()
+      //  if(microphoneStream != null) {
+        noteManager!!.onCreate(this.applicationContext, microphoneStream!!)
+      /* } else {
+           logger.e(
+                logTag,
+                "[ERROR] Note Manager could not be created as Microphone Stream was null. Attempting fresh reini"
+            )
+            verifymicrophoneStream?()
+            noteManager!!.onCreate(this.applicationContext, microphoneStream!!)
+        }*/
+        protocolChannel.setMethodCallHandler(protocolChannelHandler())
+        tableChannel.setMethodCallHandler(tableChannelHandler())
+        activityChannel.setMethodCallHandler(voiceChannelHandler())
 
         /*============================== EXOPLAYER  API ==========================*/
 
@@ -426,15 +547,10 @@ class VoiceService : Service(), Player.Listener {
             pendingSpinnerUpdateValue = null
         }
     }
-    private fun updateState(){
-        logger.i(logTag, "Updating UI with backend state model...")
-        activityChannel.invokeMethod("updateState", Gson().toJson(experimentObject))
-        experimentObject.pendingNoteCount = 0
-        experimentObject.pendingNotes = arrayOf()
-        experimentObject.timelineEvents = hashMapOf()
-    }
-    fun didModifyExperiment() : Boolean {
-        return experimentObject.didModifyExperiment
+
+    fun cancelWakeword(result: MethodChannel.Result){
+        keywordRecognizer?.close()
+        result.success(true)
     }
     //@TODO: Future memory management improvement ==> Remove wakeword recognizer and use intent recognizer to retrieve keyword functions
     private fun refreshAudioSetup(){
@@ -460,7 +576,7 @@ class VoiceService : Service(), Player.Listener {
     private fun initializeIntentRecognizer(){
         speechRecognitionConfig?.speechRecognitionLanguage = CURRENT_LANGUAGE
         intentRecognizer = SpeechRecognizer(speechRecognitionConfig!!, audioConfiguration)
-        intentRecognizer!!.recognized.addEventListener { _, e -> handleIntentSpeechRecognized(e) }
+        intentRecognizer!!.recognized.addEventListener { _, e -> intentCallback!!(e)}
         intentRecognizer!!.canceled.addEventListener { _, e -> handleIntentCancelled(e) }
 
         luisAppID = if(labOperatorMode){
@@ -500,30 +616,30 @@ class VoiceService : Service(), Player.Listener {
     private var pipelineState = false
     /*==================== OBSERVER PATTERN   ================================*/
     /* Recieve notifications when system wishes to pause*/
-    private fun togglePipeline(pipelineToggle: Boolean) {
-        if(pipelineToggle != pipelineState ) {
-            pipelineState = pipelineToggle
-            if (pipelineToggle) {
-                logger.i(logTag, "Loading Azure Resources..") 
-                sourceLanguageConfig = SourceLanguageConfig.fromLanguage("en-US")
-                if(onPremiseMode){
-                    speechRecognitionConfig = SpeechConfig.fromHost(URI(azureSTTEndpoint))
-                    speechSynthesisConfig = SpeechConfig.fromHost(URI(azureTTSEndpoint))
-                } else {
-                    speechRecognitionConfig = SpeechConfig.fromSubscription(subscriptionKey, region)
-                    speechSynthesisConfig = SpeechConfig.fromSubscription(subscriptionKey, region)
-                }
-                speechSynthesisConfig?.speechSynthesisVoiceName = "en-US-JennyNeural"
-                val logFile = File(dir, "logfile_speech.txt")
-                speechSynthesisConfig?.setProperty(PropertyId.Speech_LogFilename, logFile.absolutePath)
-                wakewordModel = KeywordRecognitionModel.fromFile(copyAssetToCacheAndGetFilePath("ascenscia.table")!!.path)
-                speechRecognitionConfig!!.enableAudioLogging()
-                wakewordWaiting = true
-                verifyMicrophoneStream()
-            } else {
-                releaseAzure()
-            }
+    fun startPipeline(luisAppID: String, audioCallback: () -> Unit, synthesisCallback: () -> Unit, intentCallback: ((SpeechRecognitionEventArgs) -> Unit)) {
+        logger.i(logTag, "Loading Azure Resources..")
+        playBleep = PipelineState.listenForWakeword
+        synthesisCompletedEventHandler = synthesisCallback
+        beepAudioFinishedPlaying = audioCallback
+        this.intentCallback = intentCallback
+        sourceLanguageConfig = SourceLanguageConfig.fromLanguage("en-US")
+        if(onPremiseMode){
+            speechRecognitionConfig = SpeechConfig.fromHost(URI(azureSTTEndpoint))
+            speechSynthesisConfig = SpeechConfig.fromHost(URI(azureTTSEndpoint))
+        } else {
+            speechRecognitionConfig = SpeechConfig.fromSubscription(subscriptionKey, region)
+            speechSynthesisConfig = SpeechConfig.fromSubscription(subscriptionKey, region)
         }
+        speechSynthesisConfig?.speechSynthesisVoiceName = "en-US-JennyNeural"
+        val logFile = File(dir, "logfile_speech.txt")
+        speechSynthesisConfig?.setProperty(PropertyId.Speech_LogFilename, logFile.absolutePath)
+        wakewordModel = KeywordRecognitionModel.fromFile(copyAssetToCacheAndGetFilePath("ascenscia.table")!!.path)
+        speechRecognitionConfig!!.enableAudioLogging()
+        verifyMicrophoneStream()
+    }
+    fun stopPipeline(): Boolean {
+        logger.i(logTag, "[Voice Service] Stopping Pipeline...")
+        return releaseAzure()
     }
     /*===================== OBSERVER PATTERNS ===========================*/
 
@@ -538,14 +654,14 @@ class VoiceService : Service(), Player.Listener {
                         //@TODO: Play audio file with "No internet"
                         logger.i(logTag, "Tried to Refresh Recognizers with no internet!")
                     } else {
-                        //Restart lifecycle
-                        if(listeningForIntents){
+                        logger.i(logTag, "Pipeline State: $playBleep")
+                        if(playBleep == PipelineState.listenForIntent){
                             listeningForIntents = false
                             logger.i(logTag,"Listening for Intents..")
                             intentRecognizer!!.recognizeOnceAsync()
-                        } else if(wakewordWaiting) {
+                        } else if(playBleep == PipelineState.listenForWakeword) {
+                            intentRecognizer!!.stopContinuousRecognitionAsync()
                             updateSpinnerUI(false)
-                            wakewordWaiting = false
                             logger.i(logTag, "Listening for Wakeword..")
                             keywordRecognizer!!.recognizeOnceAsync(wakewordModel)
                         }
@@ -558,6 +674,8 @@ class VoiceService : Service(), Player.Listener {
         /*============== NOTE RECORDED TO BUFFER ===========*/
          noteRecorded_Observer = Observer<Boolean> { noteRecorded ->
             if (noteRecorded == true) {
+                playBleep = PipelineState.listenForWakeword
+
                 speakText(YOUR_NOTE_HAS_BEEN_SAVED[CURRENT_TTS_LANGUAGE]!!)
                 recorded.postValue(false)
                 updateStopButtonUI(false)
@@ -577,6 +695,7 @@ class VoiceService : Service(), Player.Listener {
         audioPath.observeForever(audioPath_Observer)
          makingNote_Observer =  Observer<Boolean?> { new ->
             makingNote = new
+             if(new){ this.playBleep = PipelineState.recordAudio }
         }
         NoteState.makingNote.observeForever(makingNote_Observer)
          speechActive_Observer = Observer<Boolean> {
@@ -615,7 +734,7 @@ class VoiceService : Service(), Player.Listener {
 
     /*==================================  WAKEWORD HANDLER   ======================================*/
     private var incorrectClosure : Boolean = false
-    private fun releaseAzure() {
+    private fun releaseAzure() : Boolean {
         try {
             keywordRecognizer?.stopRecognitionAsync()
             keywordRecognizer?.close()
@@ -624,18 +743,21 @@ class VoiceService : Service(), Player.Listener {
             synthesizer?.close()
         } catch (error: Error) {
             logger.i(logTag, "Error during release of Azure resources..: " + error.localizedMessage!!)
+            return false
         } catch (e : Throwable){
             incorrectClosure = true
             logger.i(logTag, "Error during Azure Resource disposal: " + e.localizedMessage!!)
+            return false
         }
+        return true
     }
-    /*==================== WAKEWORD HANDLER   ================================*/
+
     private fun keywordActivated() {
             isWakewordActive = false
-            wakewordWaiting = false
             updateSpinnerUI(true)
-            howCanIHelp()
-        }
+            playBleep = PipelineState.listenForIntent
+            playBleep(true)
+    }
         
     private fun wakewordCancelled(event: SpeechRecognitionCanceledEventArgs) {
         logger.i(
@@ -655,7 +777,6 @@ class VoiceService : Service(), Player.Listener {
                     verifyMicrophoneStream()
                 }
                 else -> {
-                    wakewordWaiting = true
                     verifyMicrophoneStream()
                 }
             }
@@ -688,31 +809,13 @@ class VoiceService : Service(), Player.Listener {
     }
 
     /*============================== TEXT-TO-SPEECH ===========================*/
- fun speakText(s: String) {
+ fun speakSSML(s: String) {
         audioEngine?.requestAudioFocus()
-        speechActive.postValue(true)
-        currentSpeech = s
-        speechSynthesisConfig?.speechSynthesisLanguage = CURRENT_TTS_LANGUAGE
-        speechSynthesisConfig?.speechSynthesisVoiceName = LANGUAGE_SPEAKER[CURRENT_TTS_LANGUAGE]!!
-            synthesizer = SpeechSynthesizer(speechSynthesisConfig)
-            
-           // val fut = synthesizer?.getVoicesAsync().await()
-               // logger.i(logTag, fut.toString())
-            synthesizer!!.SynthesisCompleted.addEventListener { _, _ ->
-                synthesisCompletedEventHandler()
-            }
-            //android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_AUDIO) 
-            synthesizer?.SpeakTextAsync(s)
-
-    }
-    
-        /*============================== TEXT-TO-SPEECH PROTOCOL ===========================*/
-        private fun speakTextProtocolStep(s: String) {
-            audioEngine?.requestAudioFocus()
-         val cleanText = s.replace("_", " ").replace("&", "and ").replace("'", "&apos ").replace(">", "&gt ").replace("<", "&lt ").replace("\"", "&quot ")
-         val ssml = """
-            <speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="$CURRENT_PROTOCOL_TTS_LANGUAGE">
-                <voice name="${LANGUAGE_SPEAKER[CURRENT_PROTOCOL_TTS_LANGUAGE]!!}">
+        val cleanText = s.replace("_", " ").replace("&", "and ").replace(">", "&gt ").replace("<", "&lt ").replace("\"", "&quot ")
+        logger.i(logTag, cleanText);
+        val ssml = """
+            <speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="$CURRENT_SSML_LANGUAGE">
+                <voice name="${SSML_SPEAKER}">
                     <lexicon uri="https://lexiconssml.blob.core.windows.net/lexicon/lexicon.xml"/>
                     <prosody rate="${CURRENT_VOICE_SPEED}.00%" pitch="+0Hz">
                         $cleanText
@@ -722,66 +825,81 @@ class VoiceService : Service(), Player.Listener {
             """
         speechActive.postValue(true)
         currentSpeech = s
-            speechSynthesisConfig?.speechSynthesisLanguage = CURRENT_PROTOCOL_TTS_LANGUAGE
-            speechSynthesisConfig?.speechSynthesisVoiceName = LANGUAGE_SPEAKER[CURRENT_PROTOCOL_TTS_LANGUAGE]!!
+        speechSynthesisConfig?.speechSynthesisLanguage = CURRENT_TTS_LANGUAGE
+        speechSynthesisConfig?.speechSynthesisVoiceName = SSML_SPEAKER
             synthesizer = SpeechSynthesizer(speechSynthesisConfig)
 
-           // val fut = synthesizer?.getVoicesAsync().await()
-            // logger.i(logTag, fut.toString())
             synthesizer!!.SynthesisCompleted.addEventListener { _, _ ->
-                synthesisCompletedEventHandler()
+                this.synthesisCompletedEventHandler!!.invoke();
             }
             //android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_AUDIO) 
             synthesizer?.SpeakSsmlAsync(ssml)
+
+    }
+    
+        /*============================== TEXT-TO-SPEECH PROTOCOL ===========================*/
+        private fun speakText(s: String) {
+            audioEngine?.requestAudioFocus()
+
+        speechActive.postValue(true)
+        currentSpeech = s
+            speechSynthesisConfig?.speechSynthesisLanguage = CURRENT_TTS_LANGUAGE
+            speechSynthesisConfig?.speechSynthesisVoiceName = TTS_SPEAKER
+            synthesizer = SpeechSynthesizer(speechSynthesisConfig)
+
+            synthesizer!!.SynthesisCompleted.addEventListener { _, _ ->
+                synthesisCompletedEventHandler!!.invoke()
+            }
+            //android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_AUDIO) 
+            synthesizer?.SpeakTextAsync(s);
     }
 
-    /*============================ HOW CAN I HELP BEEP REPLACEMENT ===========*/
-    /* This function is used to inject a TONE/WAV beep into the TTS-Intent command cycle
-    */
-    private fun howCanIHelp() {
-        this.playBleep = 1 //Enter the onIsBeepFinished lifecycle
-        positiveTone.startTone(ToneGenerator.TONE_CDMA_ALERT_CALL_GUARD, 200) // 200 is duration in ms
-        runBlocking {
-            launch {
-                delay(210) //@TODO: Note ms duration of Tone OR attach mediaPlayer completion callback for .WAV
-                onIsBeepFinished()
-            }
-        }
-    }
-    private var playBleep = 0
+    private var playBleep : PipelineState = PipelineState.listenForWakeword
     private var currentSpeech = ""
-    private fun synthesisCompletedEventHandler() {
+    fun synthesisCompletedEventHandler_ProtocolMode() {
         lastSpoken = currentSpeech
         logger.i(logTag, lastSpoken)
+        logger.i(logTag, this.playBleep.toString())
         synthesizer?.close()
         audioEngine?.releaseAudioFocus()
         speechActive.postValue(false)
         //synthesizer?.StopSpeakingAsync()
         when {
+            makeANotePhrases.any{ keyword -> lastSpoken.contains(keyword, ignoreCase = true) } -> {
 
+                logger.i(logTag, "Last spoke was a Note Query..Calling MakeAnNote()");
+                makeANote()
+                lastSpoken = ""
+                playBleep(true)
+                return
+            }
+            questionPhrases.any{ keyword -> lastSpoken.contains(keyword, ignoreCase = true) } -> {
+                var foundQuestionPhrase = questionPhrases.find { keyword -> lastSpoken.contains(keyword, ignoreCase = true) }
+                    if (foundQuestionPhrase != null) {
+                        if(foundQuestionPhrase == "... This step contains a table, do you want to open it in table mode?"){
+                            runOnUiThread {
+                                protocolChannel.invokeMethod("intentFilter", mapOf("lastIntent" to "openTable", "intentFilter" to "confirmYesNo"))
+                            }
+                            this.playBleep = PipelineState.listenForIntent
+                            lastSpoken = ""
+                            playBleep(true)
+                            return
+                        }
+                    } else {
+                        println("No keywords found in the input string.")
+                    } 
+            }
+            
             positivePhrases.contains(lastSpoken) -> {
-                this.playBleep = 1
+                this.playBleep = PipelineState.listenForIntent
                 lastSpoken = ""
-                positiveTone.startTone(ToneGenerator.TONE_CDMA_ALERT_CALL_GUARD, 200) // 200 is duration in ms
-                runBlocking {
-                    launch {
-                        delay(250)
-                        onIsBeepFinished()
-                    }
-                }
-                lastSpoken = ""
+                playBleep(true)
                 return
             }
             negativePhrases.contains(lastSpoken) -> {
-                this.playBleep = -1
-                negativeTone.startTone(ToneGenerator.TONE_CDMA_NETWORK_BUSY_ONE_SHOT, 200) // 200 is duration in ms
-                runBlocking {
-                    launch {
-                        delay(250)
-                        onIsBeepFinished()
-                    }
-                }
+                this.playBleep = PipelineState.listenForWakeword
                 lastSpoken = ""
+                playBleep(false)
                 return
             }
             nuetralPhrases.contains(lastSpoken) -> {
@@ -790,7 +908,63 @@ class VoiceService : Service(), Player.Listener {
             }
             else -> {
                 logger.i(logTag, "[VOICE SERVICE] Voice Command lifecycle ended. Restarting..")
-                wakewordWaiting = true
+                playBleep = PipelineState.listenForWakeword
+                verifyMicrophoneStream()
+            }
+        }
+
+    }
+    val tableModeConfig = TableModeConfig()
+    fun synthesisCompletedEventHandler_TableMode() {
+        lastSpoken = currentSpeech
+        logger.i(logTag, lastSpoken)
+        logger.i(logTag, this.playBleep.toString())
+        synthesizer?.close()
+        audioEngine?.releaseAudioFocus()
+        speechActive.postValue(false)
+        //synthesizer?.StopSpeakingAsync()
+        when {
+            questionPhrases.any{ keyword -> lastSpoken.contains(keyword, ignoreCase = true) } -> {
+                var foundQuestionPhrase = questionPhrases.find { keyword -> lastSpoken.contains(keyword, ignoreCase = true) }
+                    if (foundQuestionPhrase != null) {
+                        if(foundQuestionPhrase == "do you want to sync this table with the ELN and go back to the protocol?"){
+                            runOnUiThread {
+                                tableChannel.invokeMethod("intentFilter", mapOf("lastIntent" to "syncTable", "intentFilter" to "confirmYesNo"))
+                            }
+                            this.playBleep = PipelineState.listenForIntent
+                            lastSpoken = ""
+                            playBleep(true)
+                            return
+                        }
+                    } else {
+                        println("No keywords found in the input string.")
+                    } 
+            }
+
+            lastSpoken == tableModeConfig.what_is_the_value -> {
+                playBleep = PipelineState.recordSpeech
+                lastSpoken = ""
+                logger.i(logTag, "[Table Mode] Input Cell Phrase detected!")
+                playBleep(true)
+                return
+            }
+            lastSpoken.contains(tableModeConfig.input_cell_phrase) -> {
+                playBleep = PipelineState.recordSpeech
+                lastSpoken = ""
+                logger.i(logTag, "[Table Mode] Input Cell Phrase detected!")
+                playBleep(true)
+                return
+            }
+            tableModeConfig.negativePhrases.contains(lastSpoken) -> {
+                this.playBleep = PipelineState.listenForWakeword
+                lastSpoken = ""
+                logger.i(logTag, "[Table Mode] Negative Phrase detected! Invocating listen for Wakeword..")
+                playBleep(false)
+                return
+            }
+            else -> {
+                logger.i(logTag, "[Table Mode] Voice Command lifecycle ended. Restarting..")
+                playBleep = PipelineState.listenForWakeword
                 verifyMicrophoneStream()
             }
         }
@@ -810,507 +984,72 @@ class VoiceService : Service(), Player.Listener {
             intentRecognizer?.close()
         }
     }
-    private fun handleIntentSpeechRecognized(event: SpeechRecognitionEventArgs){
+    fun handleIntentSpeechRecognized_ProtocolMode(event: SpeechRecognitionEventArgs){
         val result = event.result
         if(result.text == ""){
-            handleIntentRecognized("", null, null)
+            logger.e(logTag, "[HandleIntentSpeechRecognized] Result text was empty, calling noIntentFound")
+            noIntentFound()
         } else {
-            logger.i(logTag, "Sending ${result.text} to Flutter...")
-            callLuisAPI(result.text) 
+            callLuisAPI_ProtocolMode(result.text)
         }
-        
     }
-    private fun callLuisAPI(query: String){
-        val input : HashMap<String, Any> = hashMapOf() 
-        input["query"] = query 
-        input["luisAppID"] = luisAppID 
+    fun handleIntentSpeechRecognized_TableMode(event: SpeechRecognitionEventArgs){
+        val result = event.result
+        if(result.text == ""){
+            logger.e(logTag, "[HandleIntentSpeechRecognized] Result text was empty, calling noIntentFound")
+            noIntentFound()
+        } else {
+            logger.i(logTag, "[Table Mode] Intent Speech Recognized: $result , sending to Flutter")
+            callLuisAPI_TableMode(result.text)
+        }
+    }
+    private fun noIntentFound(){
+        if(intentOverride){
+            overrideIntent()
+        } else {
+            logger.e(logTag, "[NoIntentFound] Couldn't find intent, calling Sorry I didnt get that")
+            speakText(SORRY_I_DIDNT_GET_THAT[CURRENT_TTS_LANGUAGE]!!)
+        }
+    }
 
+    private fun overrideIntent(){
+        intentOverride = false
+        playBleep = PipelineState.listenForWakeword
+        playBleep(false)
+    }
+    private fun playBleep(positive: Boolean){
+        if(positive){
+            positiveTone.startTone(ToneGenerator.TONE_CDMA_ALERT_CALL_GUARD, 200)
+        } else {
+            negativeTone.startTone(ToneGenerator.TONE_CDMA_NETWORK_BUSY_ONE_SHOT, 200)
+        }
+        runBlocking {
+            launch {
+                delay(250)
+                beepAudioFinishedPlaying!!.invoke()
+            }
+        }
+    }
+    private fun callLuisAPI_ProtocolMode(query: String){
+
+        logger.i(logTag, "[Protocol Mode] Calling LUIS for utterance $query ...")
         runOnUiThread {
-            activityChannel.invokeMethod("predictLUIS", Gson().toJson(input), object: MethodChannel.Result {
-                override fun success(result: Any?) {
-                    println("MethodChannel.Result， success: $result")
-                    val mappedResult: HashMap<String, Any> = result as HashMap<String, Any>
-                    val intent = mappedResult["intent"] 
-                    val number = mappedResult["number"]
-                    val secondNumber = mappedResult["secondNumber"] 
-                    handleIntentRecognized(intent as String, number as? Int, secondNumber as? Int) 
-                }
-
-                override fun error(errorCode: String, errorMessage: String?, errorDetails: Any?) {
-                    println("callFlutterMethod error: $errorCode, $errorMessage,$errorDetails")
-                }
-
-                override fun notImplemented() {
-                    throw Throwable("Android side not implebnted for Call LUIS API") 
-                }
-            }) 
+            protocolChannel.invokeMethod("predictLUIS", query)
         }
     }
-    private fun handleIntentRecognized(intent: String, number: Int?, secondNumber: Int?) {
-        logger.i(logTag, intent) 
-        logger.i(logTag, number.toString()) 
-        wakewordOverride = false //No longer in a state of overriding
-        val b = Bundle()
-        firebaseAnalytics.logEvent(intent, b)
-        //val timeStamp: String = SimpleDateFormat("yyyyMMdd_HHmmss").format(Date())
-        //runOnUiThread(java.lang.Runnable {
-            if(intentFilter != null){
-                if(intent != intentFilter) {
-                    logger.i(logTag, "ENABLED BUT NO INTENT FOUND")
-                    //Filter is enabled and the intent was NOT valid, utilize empty-block to restart lifecycle
-                    speakText("This was not the command you should say.") //No intent recognized
-                } else {
-                    //Filter is enabled and the intent was valid
-                    logger.i(logTag, "THE INTENT WAS FOUND")
-                    runOnUiThread {
-                        activityChannel.invokeMethod("intentCaught", null) 
-                    }
-                    if(intentFilter == "makeANote"){
-                        makeANote()
-                    }
-                    intentFilter = null
-                }
-                return  //Exit routine
-            }
-            if(intent  == "secretSalsa"){
-                speakText("Everybody say way hoe. way hoe")
-            }
-            else if(intent  == "None"){
-                //speakText("Sorry, I didn't get that.")
-                speakText(SORRY_I_DIDNT_GET_THAT[CURRENT_TTS_LANGUAGE]!!)
-            
-            } else if (intent == "makeANote") {
-                makeANote()
-            } 
-            // LABOPERATOR COMMANDS
-            // @TODO Rayyan if you want to refactor this is where i places the code
+    private fun callLuisAPI_TableMode(query: String){
 
-            else if (intent == "continue") {
-                speakText("performing continue command for this substep")
-                runOnUiThread {
-                        activityChannel.invokeMethod("labOperatorCommand", "continue")
-                }
-            }
-            else if (intent == "confirm") {
-                speakText("performing confirm command for this substep")
-                runOnUiThread {
-                        activityChannel.invokeMethod("labOperatorCommand", "confirm")
-                }
-            }
-            else if (intent == "done") {
-                speakText("performing done command for this substep")
-                runOnUiThread {
-                        activityChannel.invokeMethod("labOperatorCommand", "done")
-                }
-            }
-            else if (intent == "tare") {
-                speakText("performing tare command for this substep")
-                runOnUiThread {
-                        activityChannel.invokeMethod("labOperatorCommand", "set_zero")
-                }
-            }
-            else if (intent == "print") {
-                speakText("performing print command for this substep")
-                   runOnUiThread {
-                        activityChannel.invokeMethod("labOperatorCommand", "print")
-                }
-            }
-
-            // LABOPERATOR DEMO IUTA COMMANDS
-            else if (intent == "weiter") {
-                speakText("Wir gehen jetzt weiter in das protokoll")
-                runOnUiThread {
-                        activityChannel.invokeMethod("labOperatorCommand", "print")
-                }
-            }
-            else if (intent == "uberspringen") {
-                speakText("OK, ich überspringe diese sub-step")
-                runOnUiThread {
-                        activityChannel.invokeMethod("labOperatorCommand", "next")
-                }
-            }
-            else if (intent == "bestatigen") {
-                speakText("Bestätigen")
-                   runOnUiThread {
-                        activityChannel.invokeMethod("labOperatorCommand", "print")
-                }
-            } else if (intent == "pause") {
-                speakText("Ich pausiere diese workflow")
-                   runOnUiThread {
-                        activityChannel.invokeMethod("labOperatorWorkflowRunStatePatch", false)
-                }
-            } else if (intent == "start") {
-                speakText("Ich starte diese workflow")
-                   runOnUiThread {
-                        activityChannel.invokeMethod("labOperatorWorkflowRunStatePatch", true)
-                }
-            } else if (intent == "sendNote") {
-                speakText("Die notiz wird nach LabOperator gesended")
-                   runOnUiThread {
-                        activityChannel.invokeMethod("labOperatorSendNotes", null)
-                }
-            } else if (intent == "startProtocol") {
-                if(experimentObject.protocolCount > 0) {
-                    experimentObject.selectedStep = 0
-                    experimentObject.timelineEvents = experimentObject.timelineEvents.plus(Pair(intent, "| ${LocalDateTime.now()}"))
-                    //activityChannel.invokeMethod("selectedIndex", experimentObject.selectedStep) //Update UI
-                    experimentObject.didModifyExperiment = true
-                    experimentObject.experimentStarted = true
-                    speakTextProtocolStep(experimentObject.protocolSteps[0])
-                    updateUI()
-                } else {
-                    logger.i(logTag, "[DEBUG] Invoking Start Protocol (no protocols found)")
-                    speakText(THIS_EXPERIMENT_DOESNT_HAVE_A_PROTOCOL[CURRENT_TTS_LANGUAGE]!!)
-                }
-            } else if (intent == "makeAStepNote") {
-                if(experimentObject.selectedStep <0){
-                    speakText(YOU_CANT_MAKE_A_STEPNOTE[CURRENT_TTS_LANGUAGE]!!)
-                } else {
-                    currentNote = NoteObject()
-                    currentNote.isStepNote = true
-                    currentNote.stepNumber = experimentObject.selectedStep
-                    experimentObject.pendingNoteCount++
-                    speakText(WHAT_IS_YOUR_STEP_NOTE[CURRENT_TTS_LANGUAGE]!!)
-                    NoteState.makingNote.postValue(true)
-                    NoteState.startRecording = true
-                    updateStopButtonUI(true)
-                    updateUI()
-                }
-            } else if (intent == "next") {
-                when {
-                    experimentObject.selectedStep < 0 -> {
-                        speakText(YOU_DID_NOT_START_THE_PROTOCOL[CURRENT_TTS_LANGUAGE]!!)
-                    }
-                    experimentObject.selectedStep >= experimentObject.protocolStepCount-1 -> {
-                        speakText(THERE_ARE_NO_STEPS_AFTER[CURRENT_TTS_LANGUAGE]!!)
-                    }
-                    else -> {
-                        experimentObject.didModifyExperiment = true
-                        experimentObject.timelineEvents = experimentObject.timelineEvents.plus(Pair(intent, "Stepped from ${experimentObject.selectedStep+1} to ${experimentObject.selectedStep+1+1} | ${LocalDateTime.now()}"))
-                        experimentObject.selectedStep++
-                        updateUI()
-                        speakTextProtocolStep(experimentObject.protocolSteps[experimentObject.selectedStep])
-                        //activityChannel.invokeMethod("selectedIndex", experimentObject.selectedStep) //Update UI
-                    }
-                }
-            } else if (intent == "previous") {
-                when {
-                    experimentObject.selectedStep < 0 -> {
-                        speakText(YOU_DID_NOT_START_THE_PROTOCOL[CURRENT_TTS_LANGUAGE]!!)
-                    }
-                    experimentObject.selectedStep == 0 -> {
-                        speakText(THERE_ARE_NO_STEPS_BEFORE[CURRENT_TTS_LANGUAGE]!!)
-                    }
-                    else -> {
-                        experimentObject.didModifyExperiment = true
-                        experimentObject.timelineEvents = experimentObject.timelineEvents.plus(Pair(intent, "Stepped from ${experimentObject.selectedStep+1} to ${experimentObject.selectedStep+1-1} | ${LocalDateTime.now()}"))
-                        experimentObject.selectedStep--
-                        updateUI()
-                        speakTextProtocolStep(experimentObject.protocolSteps[experimentObject.selectedStep])
-                        //activityChannel.invokeMethod("selectedIndex", experimentObject.selectedStep) //Update UI //@TODO: Create updateUI function that is toggled when UI active ONLY
-                    }
-                }
-            } else if (intent == "repeat") {
-                if(experimentObject.selectedStep < 0){
-                    speakText(YOU_DID_NOT_START_THE_PROTOCOL[CURRENT_TTS_LANGUAGE]!!)
-                } else {
-                    updateUI()
-                    speakTextProtocolStep(experimentObject.protocolSteps[experimentObject.selectedStep])
-                }
-            } else if (intent == "help") {
-                speakText("I can help you in a lot of ways.. First you have to start your experiment by saying Start Protocol" +
-                    "Navigate your protocol with the commands Next Previous and Repeat..." +
-                    "You can also jump to a step by saying Jump to.. followed by the step you want to navigate to" +
-                    " Make notes by saying Make a note... or Make a note on a certain step by saying" +
-                    "Make a step note.. You can always check the help section, which is on the top right of this screen." +
-                    "I hope you have a wonderful experiment!")
-            } else if (intent == "jump") {
-                if(experimentObject.selectedStep == -1){
-                    speakText(YOU_DID_NOT_START_THE_PROTOCOL[CURRENT_TTS_LANGUAGE]!!)
-                } else {
-                    if (number != null) {
-                        if(number > -1 && number -1 < experimentObject.protocolStepCount) {
-                            experimentObject.timelineEvents = experimentObject.timelineEvents.plus(Pair(intent, "Jumped from ${experimentObject.selectedStep + 1} to ${number} | ${LocalDateTime.now()}"))
-                            experimentObject.selectedStep = number -1
-                            experimentObject.didModifyExperiment = true
-                            updateUI()
-                            speakTextProtocolStep(experimentObject.protocolSteps[experimentObject.selectedStep])
-                        } else {
-                            speakText(INVALID_STEP_NUMBER[CURRENT_TTS_LANGUAGE]!!)
-                        }
-                    } else {
-                        speakText(SORRY_I_DIDNT_GET_STEP_NUMBER[CURRENT_TTS_LANGUAGE]!!)
-                    }
-                }
-
-            } else if (intent == "switchProtocol") {
-                logger.i(logTag, "Switching protocol was called") 
-                logger.i(logTag, "${experimentObject.protocolCount}") 
-                if ( number != null  && number > 0 && number.minus(1) < experimentObject.protocolCount) {
-                speakText("Switching to protocol ${number}")
-                    runOnUiThread {
-                        activityChannel.invokeMethod("switchProtocol", number.minus(1))
-                    } 
-                }
-                else 
-                {
-                    speakText("No protocol found with this number") //TODO ADD MULITLANGUAGE
-                }
-            }else if (intent == "sampleSearch") {
-                if ( number != null  && number > 0 && number.minus(1) < experimentObject.sampleCount) {
-                         experimentObject.timelineEvents = experimentObject.timelineEvents.plus(Pair(intent, "Searched for sample $number | ${LocalDateTime.now()}"))
-                        updateUI()
-                        var finalStr = "${YOUR_SAMPLE_WITH_NAME[CURRENT_TTS_LANGUAGE]!!} ${experimentObject.samples[number.minus(1)].name} ${IS_LOCATED_AT[CURRENT_TTS_LANGUAGE]!!} "
-                    if(experimentObject.samples[number.minus(1)].location != "Location undefined") { finalStr += "${experimentObject.samples[number.minus(1)].location} .. "}
-                        if(experimentObject.samples[number.minus(1)].locationDrawer != "Drawer undefined") { finalStr += "${experimentObject.samples[number.minus(1)].locationDrawer} .. "}
-                        if(experimentObject.samples[number.minus(1)].locationBox != "Box undefined") { finalStr += "${experimentObject.samples[number.minus(1)].locationBox} .. " }
-                        if(experimentObject.samples[number.minus(1)].locationPosition != -1) { finalStr += "Position ${experimentObject.samples[number.minus(1)].locationPosition}." }
-                        speakText(finalStr) //Non-Nuetral phrase restarts lifecycle
-                    } else {
-                        speakText(INVALID_SAMPLE_NUMBER[CURRENT_TTS_LANGUAGE]!!)
-                    }
-            }
-            else if (intent == "setTimer") {
-                if(!timerRunning){
-                    setTimer(number!!, secondNumber!!, 1, false)
-                } else{
-                    if(!timerTwoRunning){
-                            setTimer(number!!, secondNumber!!, 2, false)   
-                        } else{
-                            if(!timerThreeRunning){
-                                    setTimer(number!!, secondNumber!!, 3, false)
-                            } else {
-                                    speakText(MAXIMUM_TIMERS_REACHED[CURRENT_TTS_LANGUAGE]!!)
-                            }
-                        }
-                    }  
-            } else if (intent == "setTimerSeconds") {
-                    if(!timerRunning){
-                        setTimer(number!!, secondNumber!!, 1, true)
-                        } else{
-                        if(!timerTwoRunning){
-                            setTimer(number!!, secondNumber!!, 2, true)   
-                        } else{
-                            if(!timerThreeRunning){
-                                    setTimer(number!!, secondNumber!!, 3, true)
-                            } else {
-                                    speakText(MAXIMUM_TIMERS_REACHED[CURRENT_TTS_LANGUAGE]!!)
-                            }
-                        }
-                    }
-            } 
-            else if (intent == "timerUpdate") {
-                var timerUpdate = "";
-                if(timerRunning){
-                    val timeLeftinMinutes = (timeLeft / 1000) / 60
-                    val timeLeftinSeconds = (timeLeft / 1000) % 60
-                    if ( timeLeftinMinutes > 0) {
-                        timerUpdate += "Timer 1: ${THERE_ARE[CURRENT_TTS_LANGUAGE]!!} $timeLeftinMinutes ${MINUTES_AND[CURRENT_TTS_LANGUAGE]!!} $timeLeftinSeconds ${SECONDS_LEFT[CURRENT_TTS_LANGUAGE]!!}. "
-                    } else {
-                        timerUpdate += "Timer 1: ${THERE_ARE[CURRENT_TTS_LANGUAGE]!!} $timeLeftinMinutes ${MINUTES_AND[CURRENT_TTS_LANGUAGE]!!} $timeLeftinSeconds ${SECONDS_LEFT[CURRENT_TTS_LANGUAGE]!!}. "
-                    }
-                }
-
-                if(timerTwoRunning){
-                    val timeLeftinMinutes = (timeLeftTwo / 1000) / 60
-                    val timeLeftinSeconds = (timeLeftTwo / 1000) % 60
-                    if ( timeLeftinMinutes > 0) {
-                        timerUpdate += "Timer 2: ${THERE_ARE[CURRENT_TTS_LANGUAGE]!!} $timeLeftinMinutes ${MINUTES_AND[CURRENT_TTS_LANGUAGE]!!} $timeLeftinSeconds ${SECONDS_LEFT[CURRENT_TTS_LANGUAGE]!!}. "
-                    } else {
-                        timerUpdate += "Timer 2: ${THERE_ARE[CURRENT_TTS_LANGUAGE]!!} $timeLeftinMinutes ${MINUTES_AND[CURRENT_TTS_LANGUAGE]!!} $timeLeftinSeconds ${SECONDS_LEFT[CURRENT_TTS_LANGUAGE]!!}. "
-                    }
-                } 
-
-                if(timerThreeRunning){
-                    val timeLeftinMinutes = (timeLeftThree / 1000) / 60
-                    val timeLeftinSeconds = (timeLeftThree / 1000) % 60
-                    if ( timeLeftinMinutes > 0) {
-                        timerUpdate += "Timer 3: ${THERE_ARE[CURRENT_TTS_LANGUAGE]!!} $timeLeftinMinutes ${MINUTES_AND[CURRENT_TTS_LANGUAGE]!!} $timeLeftinSeconds ${SECONDS_LEFT[CURRENT_TTS_LANGUAGE]!!}"
-                    } else {
-                        timerUpdate += "Timer 3: ${THERE_ARE[CURRENT_TTS_LANGUAGE]!!} $timeLeftinMinutes ${MINUTES_AND[CURRENT_TTS_LANGUAGE]!!} $timeLeftinSeconds ${SECONDS_LEFT[CURRENT_TTS_LANGUAGE]!!}"
-                    }
-                }
-                
-                if (timerUpdate != "") {
-                    speakText(timerUpdate)
-                } else {
-                    speakText(THERE_IS_NO_TIMER_RUNNING[CURRENT_TTS_LANGUAGE]!!)
-                }
-            } else if (intent == "stopTimer") {
-                if ( number != null  && number > 0 && number < 4){
-                    if(timerRunning || timerTwoRunning || timerThreeRunning){
-                        stopTimer(number, false)
-                    } else {
-                        speakText(THERE_IS_NO_TIMER_RUNNING[CURRENT_TTS_LANGUAGE]!!)
-                    }
-                } else{
-                    // SOMETHING WITH NO NUMBER
-                    speakText(INVALID_TIMER_NUMBER[CURRENT_TTS_LANGUAGE]!!);
-                }
-            } else {
-                if(intentOverride){ //Manual override deems lifecycle restart
-                    intentOverride = false
-                    this.playBleep = -1
-                    negativeTone.startTone(ToneGenerator.TONE_CDMA_NETWORK_BUSY_ONE_SHOT, 200) // 200 is duration in ms
-                    runBlocking {
-                        launch {
-                            delay(250)
-                            onIsBeepFinished()
-                        }
-                    }
-                } else {
-                    //speakText("Sorry I didn't get that")
-                    speakText(SORRY_I_DIDNT_GET_THAT[CURRENT_TTS_LANGUAGE]!!) //No intent recognized
-                }
-            }
-        //}) //End of UI Thread
-    } //End of Classify
-     /*======================== TIMER CODE =========================*/
-    private fun setTimer(number: Int, secondNumber: Int, timerNumber: Int, inSeconds: Boolean){
-        if (number != -1) {
-            var timeInMs = 0;
-            if(inSeconds){
-                timeInMs = number!! * 1000
-            } else {
-                timeInMs = number!! * 60 * 1000
-            }
-            if(inSeconds){
-                speakText("Timer $timerNumber : ${STARTING_TIMER_FOR[CURRENT_TTS_LANGUAGE]!!} $number ${SECONDS[CURRENT_TTS_LANGUAGE]!!}")
-            } else{
-                if(secondNumber != -1 ) {
-                    timeInMs = timeInMs + (secondNumber!! * 1000)
-                    speakText("Timer $timerNumber : ${STARTING_TIMER_FOR[CURRENT_TTS_LANGUAGE]!!} $number ${MINUTES[CURRENT_TTS_LANGUAGE]!!} ${AND[CURRENT_TTS_LANGUAGE]!!} $secondNumber ${SECONDS[CURRENT_TTS_LANGUAGE]!!} ")
-                } else{
-                    speakText("Timer $timerNumber : ${STARTING_TIMER_FOR[CURRENT_TTS_LANGUAGE]!!} $number ${MINUTES[CURRENT_TTS_LANGUAGE]!!}")
-                }
-            } 
-            logger.i(
-                logTag,
-                "[Set Timer Intent] Setting timer for ${timeInMs.toLong()} (ms)"
-            )
-            updateUI()
-            if(timerNumber == 1){
-                timerRunning = true
-            } else if(timerNumber == 2){
-                timerTwoRunning = true
-            } else if(timerNumber == 3){
-                timerThreeRunning = true
-            }
-            
-            runOnUiThread {
-                if(timerNumber == 1){
-                timer = object : CountDownTimer(timeInMs.toLong(), 1000) {
-                    override fun onTick(millisUntilFinished: Long) {
-                        timeLeft = millisUntilFinished.toInt()
-                        updateTimerUI(false, 1)
-                    }
-                    override fun onFinish() {
-                        timeLeft = 0
-                        timerRunning = false
-                        logger.i(logTag, "[Set Timer Intent] Time ended.")
-                        if (speechActive.value == true) {
-                            timerNotification = true
-                        } else {
-                            speakText(TIMER_ONE_HAS_ENDED[CURRENT_TTS_LANGUAGE]!!)
-                        }
-                    }
-                }.start()
-                } else if(timerNumber == 2){
-                    timerTwo = object : CountDownTimer(timeInMs.toLong(), 1000) {
-                        override fun onTick(millisUntilFinished: Long) {
-                            timeLeftTwo = millisUntilFinished.toInt()
-                            updateTimerUI(false, 2)
-                        }
-    
-    
-                        override fun onFinish() {
-                            timeLeftTwo = 0
-                            timerTwoRunning = false
-                            logger.i(logTag, "[Set Timer Intent] Time ended.")
-                            if (speechActive.value == true) {
-                                timerNotificationTwo = true
-                            } else {
-                                speakText(TIMER_TWO_HAS_ENDED[CURRENT_TTS_LANGUAGE]!!)
-                            }
-                        }
-                    }.start()
-                } else if(timerNumber == 3){
-                    timerThree = object : CountDownTimer(timeInMs.toLong(), 1000) {
-                        override fun onTick(millisUntilFinished: Long) {
-                            timeLeftThree = millisUntilFinished.toInt()
-                            updateTimerUI(false, 3)
-                        }
-    
-    
-                        override fun onFinish() {
-                            timeLeftThree = 0
-                            timerThreeRunning = false
-                            logger.i(logTag, "[Set Timer Intent] Time ended.")
-                            if (speechActive.value == true) {
-                                timerNotificationThree = true
-                            } else {
-                                speakText(TIMER_THREE_HAS_ENDED[CURRENT_TTS_LANGUAGE]!!)
-                            }
-                        }
-                    }.start()
-            }
-        else {
-            speakText(SORRY_I_DIDNT_GET_THE_NUMBER_OF_MINUTES[CURRENT_TTS_LANGUAGE]!!)
-        }
+        logger.i(logTag, "[Table Mode] Calling LUIS for utterance $query ...")
+        runOnUiThread {
+            tableChannel.invokeMethod("predictLUIS", query)
         }
     }
-    }
-
-    private fun stopTimer(number: Int, silentKill : Boolean){
-        logger.i(logTag, "Stop timer called")
-        when (number!!) {
-            1 -> if (timerRunning) {
-                timeLeft = 0
-                timerRunning = false
-                timer.cancel()
-                updateTimerUI(true, 1)
-                if(!silentKill){
-                    if(speechActive.value == true) { 
-                        timerNotification = true  } 
-                        else {
-                        speakText(TIMER_ONE_CANCELLED[CURRENT_TTS_LANGUAGE]!!)
-                    }
-                }
-            }
-            2 -> if (timerTwoRunning) {
-                timeLeftTwo = 0
-                timerTwoRunning = false
-                timerTwo.cancel()
-                updateTimerUI(true, 2)
-                if(speechActive.value == true) { 
-                    timerNotification = true  } 
-                    else {
-                    speakText(TIMER_TWO_CANCELLED[CURRENT_TTS_LANGUAGE]!!)
-                }
-            }
-            3 -> if (timerThreeRunning) {
-                timeLeftThree = 0
-                timerThreeRunning = false
-                timerThree.cancel()
-                updateTimerUI(true, 3)
-                if(speechActive.value == true) { 
-                    timerNotification = true  } 
-                    else {
-                    speakText(TIMER_THREE_CANCELLED[CURRENT_TTS_LANGUAGE]!!)
-                }
-            }
-        }     
-    }
-
-
-
-
     /*======================== ACTIVITY-SERVICE UI COMMUNICATION =========================*/
     private fun updateStopButtonUI(value: Boolean) {
         if(attachedToUI) {
             try {
                 runOnUiThread {
-                    activityChannel.invokeMethod("toggleStopButton", value)
+                    uiChannel.invokeMethod("toggleStopButton", value)
                 }
             } catch (e: FlutterException) {
                 logger.e(logTag, e.toString())
@@ -1322,8 +1061,14 @@ class VoiceService : Service(), Player.Listener {
     private fun updateSpinnerUI(value: Boolean) {
         if(attachedToUI) {
             try {
-                runOnUiThread {
-                    activityChannel.invokeMethod("toggleSpinner", value)
+                if(voiceAssistantMode == "tableMode"){
+                    runOnUiThread {
+                        uiChannel.invokeMethod("toggleSpinnerTable", value)
+                    }
+                } else{
+                    runOnUiThread {
+                        uiChannel.invokeMethod("toggleSpinner", value)
+                    }
                 }
             } catch (e: FlutterException) {
                 logger.e(logTag, e.toString())
@@ -1332,16 +1077,18 @@ class VoiceService : Service(), Player.Listener {
             pendingSpinnerUpdateValue = value
         }
     }
-    fun updateUI() {
+
+    private fun updateSpinnerTableUI(value: Boolean) {
         if(attachedToUI) {
-            logger.i(logTag, "[VOICE SERVICE] Updating UI..")
             try {
                 runOnUiThread {
-                    updateState()
+                    uiChannel.invokeMethod("toggleSpinnerTable", value)
                 }
             } catch (e: FlutterException) {
                 logger.e(logTag, e.toString())
             }
+        } else {
+            pendingSpinnerUpdateValue = value
         }
     }
 
@@ -1350,33 +1097,33 @@ class VoiceService : Service(), Player.Listener {
             if(stopTimer){
                 if(timerNumber == 1){
                     runOnUiThread{
-                        activityChannel.invokeMethod("updateTimer", 0)
+                        uiChannel.invokeMethod("updateTimer", 0)
                     }
 
                 } else if(timerNumber == 2){
                     runOnUiThread{
-                        activityChannel.invokeMethod("updateTimerTwo", 0)
+                        uiChannel.invokeMethod("updateTimerTwo", 0)
                     }
 
                 } else if(timerNumber == 3){
                     runOnUiThread{
-                        activityChannel.invokeMethod("updateTimerThree", 0)
+                        uiChannel.invokeMethod("updateTimerThree", 0)
                     }
                 }
             } else {
                 if(timerNumber == 1){
                     runOnUiThread{
-                        activityChannel.invokeMethod("updateTimer", timeLeft/1000)
+                        uiChannel.invokeMethod("updateTimer", timeLeft/1000)
                     }
 
                 } else if(timerNumber == 2){
                     runOnUiThread{
-                        activityChannel.invokeMethod("updateTimerTwo", timeLeftTwo/1000)
+                        uiChannel.invokeMethod("updateTimerTwo", timeLeftTwo/1000)
                     }
 
                 } else if(timerNumber == 3){
                     runOnUiThread{
-                        activityChannel.invokeMethod("updateTimerThree", timeLeftThree/1000)
+                        uiChannel.invokeMethod("updateTimerThree", timeLeftThree/1000)
                     }
                 }
             }
@@ -1390,9 +1137,8 @@ class VoiceService : Service(), Player.Listener {
         currentNote.stepNumber = -1
         experimentObject.pendingNoteCount++
         experimentObject.didModifyExperiment = true
-        speakText(WHAT_IS_YOUR_NOTE[CURRENT_TTS_LANGUAGE]!!)
+        playBleep = PipelineState.recordAudio
         updateStopButtonUI(true)
-        updateUI()
     }
     /* If user is currently attached to the UI, we simply push all data through the activity channel*/
     private fun updateNotesUI() {
@@ -1437,31 +1183,83 @@ class VoiceService : Service(), Player.Listener {
             Player.STATE_BUFFERING -> { logger.i(logTag, "[${Thread.currentThread().name}] Buffering..") }
         }
     }
-    private fun onIsBeepFinished() {
-            if(this.playBleep == -1) {
-                listeningForIntents = false 
-                this.playBleep = 0
+    fun beepFinishedPlaying_TableMode() {
+        logger.i(logTag, "BEEP FINISHED WITH $playBleep on Table Mode")
+        synthesizer = null
+        if(this.playBleep == PipelineState.listenForWakeword) {
+            listeningForIntents = false
+            logger.i(logTag, "${this.playBleep}")
+            verifyMicrophoneStream()
+        } else if(this.playBleep == PipelineState.listenForIntent) {
+            listeningForIntents = true
+            verifyMicrophoneStream()
+        } else if(this.playBleep == PipelineState.recordSpeech) {
+            recordShortSpeech()
+        } else {
+            logger.e(logTag, "[TABLE MODE] Invalid Pipeline State inside beepFinishedPlaying $playBleep")
+        }
+
+    }
+    fun beepFinishedPlaying_ProtocolMode() {
+        logger.i(logTag, "BEEP FINISHED WITH $playBleep on Protocol Mode")
+            synthesizer = null
+            if(this.playBleep == PipelineState.listenForWakeword) {
+                listeningForIntents = false
                 logger.i(logTag, "${this.playBleep}")
-                wakewordWaiting = true
                 verifyMicrophoneStream()
-            } else if(this.playBleep == 1) {
-                this.playBleep = 0
+            } else if(this.playBleep == PipelineState.listenForIntent) {
+                listeningForIntents = true
+                verifyMicrophoneStream()
+            }
+            else if(this.playBleep == PipelineState.recordAudio){
+
+                makeANote()
                 logger.i(logTag, "${this.playBleep}")
                 if(NoteState.makingNote.value!!){
                     val randomName = (System.currentTimeMillis() / 1000).toString()
                     //@TODO: confirm getApplicationContext usage when app is closed
                     noteManager!!.start("${applicationContext.getExternalFilesDir(null)?.absolutePath}${File.separator}recording_${randomName}")
-                } else {
-                    listeningForIntents = true
-                    verifyMicrophoneStream()
                 }
-            } else if(this.playBleep == 69){
-                //PLAYING NOTE DO NOTHING
-                this.playBleep = 0
-                logger.i(logTag, "${this.playBleep}")
+            } else {
+                logger.e(logTag, "[PROTOCOL MODE] Invalid Pipeline State inside beepFinishedPlaying $playBleep")
             }
+
     }
 
+    fun recordShortSpeech() {
+        logger.i(logTag, "[Speech Recognizer] Recording Short Speech..")
+        speechRecognizer = SpeechRecognizer(speechRecognitionConfig)
+        speechRecognizer!!.recognized.addEventListener { _, e -> handleShortSpeechRecognized(e)}
+        speechRecognizer!!.recognizeOnceAsync()
+        playBleep = PipelineState.listenForWakeword
+    }
+    var emptyVoiceInputCounter = 0
+
+    fun handleShortSpeechRecognized(speechRecognitionEventArgs: SpeechRecognitionEventArgs){
+        val cellInput = speechRecognitionEventArgs.result.text
+        if(cellInput == null || cellInput == ""){
+            if(emptyVoiceInputCounter == 0){
+                logger.i(logTag, "[Short Speech Recognizer] No speech detected, retrying...")
+                emptyVoiceInputCounter++
+                playBleep = PipelineState.recordSpeech
+                playBleep(true)
+            } else {
+                emptyVoiceInputCounter = 0
+                runOnUiThread {
+                    tableChannel.invokeMethod("inputCellValue", cellInput)
+                }
+            }
+        } else if(cellInput.lowercase().replace(".", "") == "pause"){
+            runOnUiThread {
+                tableChannel.invokeMethod("pause", null)
+            }
+        }
+        else {
+            runOnUiThread {
+                tableChannel.invokeMethod("inputCellValue", cellInput)
+            }
+        }
+    }
 
     override fun onPlaybackStateChanged(playbackState: Int) {
         logger.i(logTag, "Playback State changed:..")
@@ -1499,4 +1297,142 @@ class VoiceService : Service(), Player.Listener {
             activityChannel.invokeMethod("notifyClient", message)
         }
     }
+
+         /*======================== TIMER CODE =========================*/
+    private fun setTimer(number: Int, secondNumber: Int, timerNumber: Int, inSeconds: Boolean){
+            if (number != -1) {
+                var timeInMs = 0;
+                if(inSeconds){
+                    timeInMs = number!! * 1000
+                } else {
+                    timeInMs = number!! * 60 * 1000
+                }
+                if(inSeconds){
+                    speakText("Timer $timerNumber : ${STARTING_TIMER_FOR[CURRENT_TTS_LANGUAGE]!!} $number ${SECONDS[CURRENT_TTS_LANGUAGE]!!}")
+                } else{
+                    if(secondNumber != -1 ) {
+                        timeInMs = timeInMs + (secondNumber!! * 1000)
+                        speakText("Timer $timerNumber : ${STARTING_TIMER_FOR[CURRENT_TTS_LANGUAGE]!!} $number ${MINUTES[CURRENT_TTS_LANGUAGE]!!} ${AND[CURRENT_TTS_LANGUAGE]!!} $secondNumber ${SECONDS[CURRENT_TTS_LANGUAGE]!!} ")
+                    } else{
+                        speakText("Timer $timerNumber : ${STARTING_TIMER_FOR[CURRENT_TTS_LANGUAGE]!!} $number ${MINUTES[CURRENT_TTS_LANGUAGE]!!}")
+                    }
+                } 
+                logger.i(
+                    logTag,
+                    "[Set Timer Intent] Setting timer for ${timeInMs.toLong()} (ms)"
+                )
+                if(timerNumber == 1){
+                    timerRunning = true
+                } else if(timerNumber == 2){
+                    timerTwoRunning = true
+                } else if(timerNumber == 3){
+                    timerThreeRunning = true
+                }
+                
+                runOnUiThread {
+                    if(timerNumber == 1){
+                    timer = object : CountDownTimer(timeInMs.toLong(), 1000) {
+                        override fun onTick(millisUntilFinished: Long) {
+                            timeLeft = millisUntilFinished.toInt()
+                            updateTimerUI(false, 1)
+                        }
+                        override fun onFinish() {
+                            timeLeft = 0
+                            timerRunning = false
+                            logger.i(logTag, "[Set Timer Intent] Time ended.")
+                            if (speechActive.value == true) {
+                                timerNotification = true
+                            } else {
+                                speakText(TIMER_ONE_HAS_ENDED[CURRENT_TTS_LANGUAGE]!!)
+                            }
+                        }
+                    }.start()
+                    } else if(timerNumber == 2){
+                        timerTwo = object : CountDownTimer(timeInMs.toLong(), 1000) {
+                            override fun onTick(millisUntilFinished: Long) {
+                                timeLeftTwo = millisUntilFinished.toInt()
+                                updateTimerUI(false, 2)
+                            }
+        
+        
+                            override fun onFinish() {
+                                timeLeftTwo = 0
+                                timerTwoRunning = false
+                                logger.i(logTag, "[Set Timer Intent] Time ended.")
+                                if (speechActive.value == true) {
+                                    timerNotificationTwo = true
+                                } else {
+                                    speakText(TIMER_TWO_HAS_ENDED[CURRENT_TTS_LANGUAGE]!!)
+                                }
+                            }
+                        }.start()
+                    } else if(timerNumber == 3){
+                        timerThree = object : CountDownTimer(timeInMs.toLong(), 1000) {
+                            override fun onTick(millisUntilFinished: Long) {
+                                timeLeftThree = millisUntilFinished.toInt()
+                                updateTimerUI(false, 3)
+                            }
+        
+        
+                            override fun onFinish() {
+                                timeLeftThree = 0
+                                timerThreeRunning = false
+                                logger.i(logTag, "[Set Timer Intent] Time ended.")
+                                if (speechActive.value == true) {
+                                    timerNotificationThree = true
+                                } else {
+                                    speakText(TIMER_THREE_HAS_ENDED[CURRENT_TTS_LANGUAGE]!!)
+                                }
+                            }
+                        }.start()
+                }
+            else {
+                speakText(SORRY_I_DIDNT_GET_THE_NUMBER_OF_MINUTES[CURRENT_TTS_LANGUAGE]!!)
+            }
+            }
+        }
+        }
+
+
+    private fun stopTimer(number: Int, silentKill : Boolean){
+        logger.i(logTag, "Stop timer called")
+        when (number!!) {
+            1 -> if (timerRunning) {
+                timeLeft = 0
+                timerRunning = false
+                timer.cancel()
+                updateTimerUI(true, 1)
+                if(!silentKill){
+                    if(speechActive.value == true) { 
+                        timerNotification = true  } 
+                        else {
+                        speakText(TIMER_ONE_CANCELLED[CURRENT_TTS_LANGUAGE]!!)
+                    }
+                }
+            }
+            2 -> if (timerTwoRunning) {
+                timeLeftTwo = 0
+                timerTwoRunning = false
+                timerTwo.cancel()
+                updateTimerUI(true, 2)
+                if(speechActive.value == true) { 
+                    timerNotification = true  } 
+                    else {
+                    speakText(TIMER_TWO_CANCELLED[CURRENT_TTS_LANGUAGE]!!)
+                }
+            }
+            3 -> if (timerThreeRunning) {
+                timeLeftThree = 0
+                timerThreeRunning = false
+                timerThree.cancel()
+                updateTimerUI(true, 3)
+                if(speechActive.value == true) { 
+                    timerNotification = true  } 
+                    else {
+                    speakText(TIMER_THREE_CANCELLED[CURRENT_TTS_LANGUAGE]!!)
+                }
+            }
+        }     
+    }
+
 }

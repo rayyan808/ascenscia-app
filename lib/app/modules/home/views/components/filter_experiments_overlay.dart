@@ -30,7 +30,6 @@ class _FilterExperimentsOverlayState extends State<FilterExperimentsOverlay> {
     if (groupList.length < 1) {
       throw ("NO GROUPS FOUND FOR USER..");
     }
-    print(groupList);
 
     return Scaffold(
       backgroundColor: Colors.black.withOpacity(0.7),

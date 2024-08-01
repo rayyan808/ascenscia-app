@@ -1,9 +1,9 @@
-
 import 'package:get/get.dart';
-//@deprecated 
-class BluetoothService extends GetxService { 
+
+//@deprecated
+class BluetoothService extends GetxService {
   /*
-  static const bluetoothChannel = const MethodChannel('elementa.api/bluetooth');
+  static const bluetoothChannel = const MethodChannel('ascenscia.api/bluetooth');
   NotificationService notificationService = Get.find();
   bool deviceSupported = true;
   bool isAdapterReady = false;
@@ -47,7 +47,7 @@ class BluetoothService extends GetxService {
         return false;
       }
     } on PlatformException catch (e) {
-      print(e.message);
+      debugPrint(e.message);
       return false;
     }
   }

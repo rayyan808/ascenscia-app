@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:ascenscia/app/app_constants.dart';
 import 'package:ascenscia/app/modules/home/controllers/home_controller.dart';
 import 'package:ascenscia/app/modules/home/views/components/settings_dropdown_tile.dart';
 import 'package:ascenscia/app/modules/home/views/components/settings_group.dart';
@@ -142,7 +143,8 @@ class _SettingsTabWithState extends State<SettingsTab> {
         enabled: settingsService.getOnPremiseMode() ? false : true,
         selected: controller.languageIndex,
         onChanged: (value) {
-          controller.setLanguage(UiConstants.languageEncodings[value]!);
+          controller
+              .setVoiceInputLanguage(UiConstants.languageEncodings[value]!);
           debugPrint('Language : $value');
         },
       );
@@ -177,8 +179,11 @@ class _SettingsTabWithState extends State<SettingsTab> {
         selected: controller.ttsLanguageIndex,
         enabled: settingsService.getOnPremiseMode() ? false : true,
         onChanged: (value) {
-          controller.setTTSLanguage(UiConstants.languageEncodings[value]!);
-          debugPrint('General TTS language : $value');
+          var languageEncoding = UiConstants.languageEncodings[value]!;
+          controller.setTTSLanguage(languageEncoding);
+          controller.setTTSSpeaker(languageEncoding);
+          debugPrint(
+              'General TTS language : $value, TTS Speaker set to: ${settingsService.getTTSSpeaker()}');
         },
       );
 
@@ -194,9 +199,10 @@ class _SettingsTabWithState extends State<SettingsTab> {
         selected: controller.ttsProtocolLanguageIndex,
         enabled: settingsService.getOnPremiseMode() ? false : true,
         onChanged: (value) {
-          controller
-              .setProtocolTTSLanguage(UiConstants.languageEncodings[value]!);
-          debugPrint('Protocol TTS language : $value');
+          controller.setSSMLLanguage(UiConstants.languageEncodings[value]!);
+          controller.setSSMLSpeaker(UiConstants.languageEncodings[value]!);
+          debugPrint(
+              'SSML language : $value, SSML Speaker: ${settingsService.getSSMLSpeaker()}');
         },
       );
 
@@ -252,7 +258,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
           buildVoiceSpeed(),
         ],
       ));
-  
+
   Widget buildVADSensitivity() => SettingsDropDownTile<int>(
         title: SettingsTitle.sensitivity,
         subtitle: 'How strict the engine is in detecting speech',

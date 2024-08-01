@@ -30,7 +30,6 @@ class _FilterExperimentsOverlayProjectsExperimentsState
     if (teamList.length < 1) {
       throw ("NO GROUPS FOUND FOR USER..");
     }
-    print(teamList);
 
     return Scaffold(
       backgroundColor: Colors.black.withOpacity(0.7),

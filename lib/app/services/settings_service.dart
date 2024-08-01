@@ -27,10 +27,12 @@ class SettingsService extends GetxService {
       bluetoothProfile: "empty",
       rootURL: "empty",
       currentAPI: "empty",
-      language: "en-US",
+      voiceInputLanguage: "en-US",
       translationLanguage: "fr",
       ttsLanguage: "en-US",
-      protocolTTSLanguage: "en-US",
+      ssmlLanguage: "en-US",
+      ssmlSpeaker: "en-US-JennyNeural",
+      ttsSpeaker: "en-US-JennyNeural",
       applicationID: "empty",
       secret: "empty",
       wakeword: 'ascenscia.table',
@@ -39,9 +41,13 @@ class SettingsService extends GetxService {
       onPremiseMode: false,
       elementaRefreshToken: "empty",
       refreshToken: '',
+      luisAppID: '',
       organizationName: '');
 
   SettingsModel loadSettings() {
+    this.currentSettings.luisAppID = box.read('luisAppID') != null
+        ? box.read('luisAppID')
+        : "e76c5d71-abeb-4968-ac13-f92471a2a127";
     this.currentSettings.applicationID =
         box.read('applicationID') != null ? box.read('applicationID') : "empty";
     this.currentSettings.voiceSpeed =
@@ -83,10 +89,14 @@ class SettingsService extends GetxService {
     this.currentSettings.currentAPI =
         box.read('API') != null ? box.read('API') : "empty";
     this.currentSettings.isDataPrivate = box.read('isDataPrivate') ?? false;
-    this.currentSettings.language = box.read('language') ?? "en-US";
+    this.currentSettings.voiceInputLanguage =
+        box.read('voiceInputLanguage') ?? "en-US";
+    this.currentSettings.ssmlSpeaker =
+        box.read('ssmlSpeaker') ?? "en-US-JennyNeural";
+    this.currentSettings.ttsSpeaker =
+        box.read('ttsSpeaker') ?? "en-US-JennyNeural";
     this.currentSettings.ttsLanguage = box.read('ttsLanguage') ?? "en-US";
-    this.currentSettings.protocolTTSLanguage =
-        box.read('protocolTTSLanguage') ?? "en-US";
+    this.currentSettings.ssmlLanguage = box.read('ssmlLanguage') ?? "en-US";
     this.currentSettings.translationLanguage =
         box.read('translationLanguage') ?? "FR";
     this.currentSettings.wakeword = box.read('wakeword') ?? "ascenscia.table";
@@ -260,8 +270,8 @@ class SettingsService extends GetxService {
     };
   }
 
-  void setLanguage(String lan) {
-    this.currentSettings.language = lan;
+  void setVoiceInputLanguage(String lan) {
+    this.currentSettings.voiceInputLanguage = lan;
     notificationService.notifyClient("Language saved to $lan");
     box.write('language', lan);
   }
@@ -276,12 +286,28 @@ class SettingsService extends GetxService {
     return this.currentSettings.ttsLanguage;
   }
 
-  String getProtocolTTSLanguage() {
-    return this.currentSettings.protocolTTSLanguage;
+  String getSSMLLanguage() {
+    return this.currentSettings.ssmlLanguage;
   }
 
-  String getLanguage() {
-    return this.currentSettings.language;
+  String getVoiceInputLanguage() {
+    return this.currentSettings.voiceInputLanguage;
+  }
+
+  String getSSMLSpeaker() {
+    return this.currentSettings.ssmlSpeaker;
+  }
+
+  void setSSMLSpeaker(String speaker) {
+    this.currentSettings.ssmlSpeaker = speaker;
+  }
+
+  String getTTSSpeaker() {
+    return this.currentSettings.ttsSpeaker;
+  }
+
+  void setTTSSpeaker(String speaker) {
+    this.currentSettings.ttsSpeaker = speaker;
   }
 
   void setTranslationLanguage(String lan) {
@@ -302,23 +328,36 @@ class SettingsService extends GetxService {
     return this.currentSettings.wakeword;
   }
 
-  void setOrganizationname(String name) {
+  void setOrganizationName(String name) {
     this.currentSettings.organizationName = name;
     box.write('organizationName', this.currentSettings.organizationName);
   }
 
-  String? getOrganizationname() {
+  String? getOrganizationName() {
     return this.currentSettings.organizationName;
+  }
+
+  String getLuisAppID() {
+    return this.currentSettings.luisAppID;
+  }
+
+  void setLuisAppID(String val) {
+    this.currentSettings.luisAppID = val;
+    box.write('luisAppID', val);
   }
 
   Future<void> saveSettings() async {
     debugPrint("Writing Settings file..");
+    box.write('luisAppID', this.currentSettings.luisAppID);
     box.write('darkMode', this.currentSettings.darkMode);
     box.write('admin', this.currentSettings.admin);
     box.write('isDataPrivate', this.currentSettings.isDataPrivate);
-    box.write('language', this.currentSettings.language);
+    box.write('voiceInputLanguage', this.currentSettings.voiceInputLanguage);
     box.write('ttsLanguage', this.currentSettings.ttsLanguage);
-    box.write('protocolTTSLanguage', this.currentSettings.protocolTTSLanguage);
+
+    box.write('ssmlSpeaker', this.currentSettings.ssmlSpeaker);
+    box.write('ttsSpeaker', this.currentSettings.ttsSpeaker);
+    box.write('ssmlLanguage', this.currentSettings.ssmlLanguage);
     box.write('translationLanguage', this.currentSettings.translationLanguage);
     box.write('wakeword', this.currentSettings.wakeword);
     box.write('agreementSigned', this.currentSettings.agreementSigned);
@@ -465,9 +504,9 @@ class SettingsService extends GetxService {
         "], user must use QR");
   }
 
-  void setProtocolTTSLanguage(String lan) {
-    this.currentSettings.protocolTTSLanguage = lan;
+  void setSSMLLanguage(String lan) {
+    this.currentSettings.ssmlLanguage = lan;
     notificationService.notifyClient("Protocol TTS Language saved to $lan");
-    box.write('protocolTTSLanguage', lan);
+    box.write('ssmlLanguage', lan);
   }
 }

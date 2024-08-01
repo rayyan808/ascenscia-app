@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:ascenscia/app/app_enum.dart';
@@ -8,12 +9,14 @@ import 'package:ascenscia/app/data/api/notebooks/notebook_interface.dart';
 import 'package:ascenscia/app/data/models/experiment_collection.dart';
 import 'package:ascenscia/app/data/models/experiment_model.dart';
 import 'package:ascenscia/app/data/models/note_model.dart';
+import 'package:ascenscia/app/data/models/protocol_step_model.dart';
 import 'package:ascenscia/app/data/models/table_model.dart';
 import 'package:ascenscia/app/services/elementa_service.dart';
 import 'package:ascenscia/app/services/network_service.dart';
 import 'package:ascenscia/app/services/notes_service.dart';
 import 'package:ascenscia/app/services/timeline_service.dart';
 import 'package:flutter/foundation.dart';
+import 'package:html/dom.dart';
 import 'package:html/parser.dart';
 import 'package:sprintf/sprintf.dart';
 
@@ -88,10 +91,10 @@ class ElabJournal implements NotebookInterface {
     debugPrint(query);
     var res =
         (await networkService.get(query, headers: {'Authorization': token}));
-    print(res.statusCode);
+    debugPrint(res.statusCode.toString());
     var studies = res.data;
     debugPrint("Refreshing studies using projectID $currentProject");
-    print(query);
+    debugPrint(query);
     studyRegister = {};
     for (var p in studies['data']) {
       studyRegister.addAll({p['studyID']: p['name']});
@@ -157,7 +160,7 @@ class ElabJournal implements NotebookInterface {
         body: group.key,
         headers: {'Authorization': token}));
     if (activationResponse.statusCode == 204) {
-      print(
+      debugPrint(
           "Assigned new group ID $groupID with response ${activationResponse.statusCode}");
       experimentCollection!.data = []; //Empty the previous search results
       await getProjects();
@@ -222,7 +225,6 @@ class ElabJournal implements NotebookInterface {
           : throw ELNSessionExpired());
     }
     collectionResponse = res1.data;
-    print(collectionResponse);
     for (var v in collectionResponse['data']) {
       if (!experimentList
           .any((element) => element.experimentID == v['experimentID'])) {
@@ -248,7 +250,7 @@ class ElabJournal implements NotebookInterface {
   @override
   Future<List<ProtocolModel>> getProtocols(
       ExperimentModel experimentModel) async {
-    print(
+    debugPrint(
         "[ELABJOURNAL] Getting all protocols for experiment ${experimentModel.experimentID}");
     //Reset the experiment models protocols and make new list
     experimentModel.protocols = [];
@@ -268,7 +270,7 @@ class ElabJournal implements NotebookInterface {
     // IF THERE ARE NO PROCEDURE SECTIONS
 
     if (listedProcs.length == 0) {
-      ProtocolModel y = ProtocolModel(descriptions: ["NO PROTOCOL FOUND"]);
+      ProtocolModel y = ProtocolModel(descriptions: [ProtocolStepModel(textContent: "NO PROTOCOL FOUND")]);
       protocolList.add(y);
       return protocolList;
     }
@@ -290,8 +292,10 @@ class ElabJournal implements NotebookInterface {
       // PARSING TEXT PROTOCOL FOR VOICE ASSISTANT
 
       if (response.data["contents"] != null) {
-        List<String> steps = await convert(response.data["contents"]);
-        ProtocolModel y = ProtocolModel(descriptions: steps);
+        debugPrint("LETS GO");
+
+        List<ProtocolStepModel> protocolStepList = await convert(response.data["contents"]);
+        ProtocolModel y = ProtocolModel(descriptions: protocolStepList);
         y.name = element['sectionHeader'];
         y.expJournalID = element['expJournalID'].toString();
         protocolList.add(y);
@@ -327,8 +331,8 @@ class ElabJournal implements NotebookInterface {
           for (var data in sampleData) {
             try {
               var sampleResponse = await networkService.get(
-                  sprintf(
-                      rootURL + ElabJournalAPI.samplesFromBarcodes, [data['barcode']]),
+                  sprintf(rootURL + ElabJournalAPI.samplesFromBarcodes,
+                      [data['barcode']]),
                   headers: {'Authorization': token});
               if (sampleResponse.data != null &&
                   sampleResponse.data['data'] != null &&
@@ -352,7 +356,7 @@ class ElabJournal implements NotebookInterface {
 
   @override
   Future<String> getOriginalProtocol(ExperimentModel model) async {
-    print(
+    debugPrint(
         "[ELAB JOURNAL] Getting original protocol for experiment ${model.experimentID}");
     //Reset the experiment models protocols
     String url = "";
@@ -375,7 +379,7 @@ class ElabJournal implements NotebookInterface {
       var checkIfContainsCalculatedValues = true;
       //response.data.toString().contains('protVar');
       if (checkIfContainsCalculatedValues) {
-        print(
+        debugPrint(
             'THIS EXPERIMENT HAS CALCULATED VALUES ${checkIfContainsCalculatedValues}');
         var protVersionID = response.data["meta"][0]['val'];
         debugPrint('prot version ID = $protVersionID');
@@ -391,10 +395,10 @@ class ElabJournal implements NotebookInterface {
   Future<List<TableModel>> getTables(ExperimentModel model) async {
     var experimentID = model.experimentID;
     List<TableModel> tableList = [];
-    try{
-    var response = await networkService.get(
-        sprintf(rootURL + ElabJournalAPI.sections, [experimentID]),
-        headers: {'Authorization': token});
+    try {
+      var response = await networkService.get(
+          sprintf(rootURL + ElabJournalAPI.sections, [experimentID]),
+          headers: {'Authorization': token});
       var sections = response.data["data"] as List;
       var tableSections = sections
           .where((section) => section["sectionType"] == "DATATABLE")
@@ -402,19 +406,29 @@ class ElabJournal implements NotebookInterface {
       if (tableSections.isEmpty) {
         return [];
       }
-      for(var section in tableSections){
+      for (var section in tableSections) {
         var expJournalID = section["expJournalID"];
         response = await networkService.get(
-        sprintf(rootURL + ElabJournalAPI.tables, [expJournalID]),
-        headers: {'Authorization': token});
+            sprintf(rootURL + ElabJournalAPI.tables, [expJournalID]),
+            headers: {'Authorization': token});
         if (response.data != null) {
-          List<List> tableData = [];
-          debugPrint('${response.data}');
+          List<dynamic> tableData = [];
+          List<List<dynamic>> rowedMatrix = List.from(response.data);
+          var numberOfColumns = rowedMatrix[0].length;
+          var numberOfRows = rowedMatrix.length;
           response.data.forEach((row) => {tableData.add(row.toList())});
-          var table = TableModel(name: section['sectionHeader'], isReadOnly: false, cellData: tableData);
+          var table = TableModel(
+              elnReference : expJournalID,
+              name: section['sectionHeader'],
+              isReadOnly: false,
+              matrix: rowedMatrix,
+              numberOfColumns: numberOfColumns,
+              numberOfRows: numberOfRows,
+              serverState: TableModelServerState.unsent);
           tableList.add(table);
+        }
       }
-    }} catch (e) {
+    } catch (e) {
       throw ELNTableLoadingException(e.toString());
     }
     return tableList;
@@ -429,7 +443,7 @@ class ElabJournal implements NotebookInterface {
         headers: {'Authorization': token});
     var sections = response.data["data"] as List;
     //debugPrint('SECTIONS ARE');
-    //print(sections);
+    //debugPrint(sections);
     var customSections =
         sections.where((element) => element["sectionType"] == "CUSTOM");
     var list = customSections.toList();
@@ -438,8 +452,45 @@ class ElabJournal implements NotebookInterface {
       var expID = list[i]["expJournalID"].toString();
       expJournalIDList.add(expID);
     }
-    print(customSections);
     return expJournalIDList;
+  }
+
+  Future<bool> sendTableToServer(
+      ExperimentModel experimentModel, TableModel tableModel) async {
+    try {
+      var response = await networkService.put(
+          sprintf(rootURL + ElabJournalAPI.tables, [tableModel.elnReference]),
+          body: json.encode(tableModel.matrix),
+          headers: {"contentType": 'application/json', 'Authorization': token});
+      debugPrint(response.statusMessage);
+      if (response.statusCode == 204) {
+        return true;
+      } else {
+        return false;
+      }
+    } catch (e) {
+      throw ELNTableSendingFailed(e.toString());
+    }
+  }
+
+  List<List<String>> createListOfLists(List<dynamic> singleList, int columns) {
+    if (columns <= 0) {
+      throw ArgumentError("Number of columns must be greater than zero");
+    }
+    List<List<String>> listOfLists = [];
+    int rows = (singleList.length ~/ columns);
+
+    for (int i = 0; i < rows; i++) {
+      List<String> row = [];
+      for (int j = 0; j < columns; j++) {
+        int index = i * columns + j;
+        if (index < singleList.length) {
+          row.add(singleList[index].toString());
+        }
+      }
+      listOfLists.add(row);
+    }
+    return listOfLists;
   }
 
   Future<void> sendNotesToServer(ExperimentModel experimentModel) async {
@@ -579,6 +630,12 @@ class ElabJournal implements NotebookInterface {
     //   sprintf(experimentQuery, [currentPage, currentProject, currentStudy]);
   }
 
+
+  Future<bool> updateTable() async {
+
+    return false;
+  }
+
   void buildQuery() {
     experimentQuery =
         sprintf(rootURL + ElabJournalAPI.experiments, [currentPage]);
@@ -598,11 +655,33 @@ class ElabJournal implements NotebookInterface {
     experimentCollection!.data = [];
   }
 
-  Future<List<String>> convert(contents) async {
+  Future<List<ProtocolStepModel>> convert(contents) async {
     var document = parse(contents);
     var steps = document.getElementsByClassName("step");
-    List<String> protocols = [];
+    List<ProtocolStepModel> protocolSteps = [];
     steps.forEach((element) {
+      ProtocolStepModel protocolStep = new ProtocolStepModel(textContent: "");
+      
+      try{
+              // Find the table
+      Element? table = document.querySelector('table');
+      // Initialize the list to store table data
+      List<List<String>> tableData = [];
+      if (table != null) {
+        // Extract rows
+        List<Element> rows = table.querySelectorAll('tr');
+
+        for (Element row in rows) {
+          List<Element> cells = row.querySelectorAll('td');
+          List<String> rowData = cells.map((cell) => cell.text.trim()).toList();
+          tableData.add(rowData);
+        }
+        protocolStep.tableData = new TableModel(name: "Protocol step table", isReadOnly: false, matrix: tableData, numberOfColumns: tableData[0].length, numberOfRows: tableData.length, serverState: TableModelServerState.unsent);
+        }
+        }catch(e){
+          debugPrint(e.toString());
+        }
+
       // IF THE STEP IS AN ATTACHMENT, IT DOES NOT HAVE A STEP TITLE
       var checkIfNotAttachement =
           element.getElementsByClassName('stepTitle').length > 0;
@@ -617,11 +696,12 @@ class ElabJournal implements NotebookInterface {
         string = string.replaceAll("&amp;", "&");
         string = string.replaceAll("&gt;", ">");
         string = string.replaceAll("&lt;", "<");
-        protocols.add(string);
+        protocolStep.textContent = string;
+        protocolSteps.add(protocolStep);
         // }
       }
     });
-    return protocols;
+    return protocolSteps;
   }
 
   Future<String> getCalculatedValuesProtocol(protVersion) async {

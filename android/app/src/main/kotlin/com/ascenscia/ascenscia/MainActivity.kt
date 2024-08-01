@@ -8,13 +8,10 @@ import android.net.Uri
 import android.os.Bundle
 import android.os.IBinder
 import android.provider.Settings
-import android.text.TextUtils
-import androidx.annotation.NonNull
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 import pub.devrel.easypermissions.EasyPermissions
-import java.lang.reflect.Method
 
 class MainActivity: FlutterActivity() {
 
@@ -33,9 +30,9 @@ class MainActivity: FlutterActivity() {
     /* Passes string value directly to the Flutter notfiyClient function */
     fun notifyClient(message: String) {
         logger.i(logTag, "[MAIN ACTIVITY] NotifyClient($message)")
-        this@MainActivity.runOnUiThread( {
+        this@MainActivity.runOnUiThread {
             activityChannel.invokeMethod("notifyClient", message)
-        })
+        }
     }
 
 
@@ -104,11 +101,17 @@ class MainActivity: FlutterActivity() {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         EasyPermissions.onRequestPermissionsResult(requestCode,permissions,grantResults)
     }
-    override fun configureFlutterEngine(@NonNull flutterEngine: FlutterEngine) {
+    override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         /*================= INITIALIZATION ===============*/
         activityChannel =
             MethodChannel(flutterEngine.dartExecutor.binaryMessenger, ACTIVITY_CHANNEL)
+        uiChannel =
+            MethodChannel(flutterEngine.dartExecutor.binaryMessenger, UI_CHANNEL)
+        protocolChannel =
+            MethodChannel(flutterEngine.dartExecutor.binaryMessenger, PROTOCOL_CHANNEL)
+        tableChannel =
+            MethodChannel(flutterEngine.dartExecutor.binaryMessenger, TABLE_CHANNEL)
         platformChannel =
             MethodChannel(flutterEngine.dartExecutor.binaryMessenger, PLATFORM_CHANNEL)
         bluetoothChannel =
@@ -153,10 +156,6 @@ class MainActivity: FlutterActivity() {
         //voiceService?.awaitingMicrophoneStreamReboot = false
         if(voiceServiceBound) {
             voiceService!!.toggleUIAttachement(true)
-            if (voiceService!!.didModifyExperiment() == true) {
-                logger.i(logTag, "[MAIN ACTIVITY] onResume() called: UPDATING UI STATE")
-                voiceService!!.updateUI()
-            }
         } else {
            logger.i(logTag, "[MAIN ACTIVITY] onResume() called")
        }
@@ -218,9 +217,40 @@ class MainActivity: FlutterActivity() {
                     logger.e(logTag, e.toString())
                     result.success(false)
                 }
-            } else if(call.method == "startBluetoothManager"){
+            } else if(call.method == "startTableMode"){
+                val args = call.arguments as? Map<String, Any>
+                val luisAppID = args?.get("luisAppID") as? String
+                logger.i(logTag, "[Platform Method Handler] Calling Start Pipeline with $luisAppID")
+                voiceService!!.startPipeline(
+                    luisAppID!!,
+                    voiceService!!::beepFinishedPlaying_TableMode,
+                    voiceService!!::synthesisCompletedEventHandler_TableMode,
+                    voiceService!!::handleIntentSpeechRecognized_TableMode
+                )
+                voiceService!!.voiceAssistantMode = "tableMode"
+                result.success(true)
+            } else if(call.method == "stopTableMode"){
+                result.success(voiceService!!.stopPipeline())
+            } else if(call.method == "startProtocolMode") {
+                val args = call.arguments as? Map<String, Any>
+                val luisAppID = args?.get("luisAppID") as? String
+                voiceService!!.startPipeline(
+                    luisAppID!!,
+                    voiceService!!::beepFinishedPlaying_ProtocolMode ,
+                    voiceService!!::synthesisCompletedEventHandler_ProtocolMode,
+                    voiceService!!::handleIntentSpeechRecognized_ProtocolMode
+                )
+                voiceService!!.voiceAssistantMode = "protocolMode"
+            }
+            else if(call.method == "stopProtocolMode"){
+                result.success(voiceService!!.stopPipeline())
+            }
+            else if(call.method == "startBluetoothManager"){
                 logger.i(logTag, "Flutter invoked startBluetoothManager")
                 result.success(bluetoothManager.configureAdapter(applicationContext))
+            }
+            else if(call.method == "cancelWakeword"){
+                voiceService!!.cancelWakeword(result)
             }
             else if(call.method == "redirectToBluetoothSettings"){
                 startActivity( Intent(android.provider.Settings.ACTION_BLUETOOTH_SETTINGS));

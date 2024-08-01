@@ -2,6 +2,7 @@ import 'package:ascenscia/app/modules/experiment/controllers/experiment_controll
 import 'package:ascenscia/app/ui_constants.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:slide_to_act/slide_to_act.dart';
 import 'package:wakelock/wakelock.dart';
 
@@ -37,40 +38,19 @@ class _LockedScreenOverlayWithState extends State<LockedScreenOverlay> {
                           SizedBox(
                             height: 20,
                           ),
-                          controller.timerTime != 0
-                          ? Container(
-                              alignment: Alignment.center,
-                              padding: EdgeInsets.fromLTRB(10, 5, 10, 5),
-                              decoration: BoxDecoration(
-                                  color: controller.timerTime == 0
-                                      ? Theme.of(context).disabledColor
-                                      : Theme.of(context).colorScheme.primary,
-                                  borderRadius: BorderRadius.circular(10)),
-                              width: 110,
-                              height: 40,
-                              child: Row(
-                                children: [
-                                  Container(
-                                    child: Icon(
-                                      Icons.timer,
-                                      color: Theme.of(context).colorScheme.background,
-                                    ),
-                                  ),
-                                  SizedBox(
-                                    width: 5,
-                                  ),
-                                  Text("${controller.timerString}",
-                                          style: Theme.of(context).textTheme.labelLarge!.copyWith(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w600)),
-                                ],
-                              ),
-                            ) : Container(),
-                          Container(),
+                          Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      controller.timerTime != 0 ? _timer("Timer 1", controller.timerString, 1, controller.timerOneExpanded) : Container(),
+                      controller.timerTimeTwo != 0 ? _timer("Timer 2", controller.timerStringTwo, 2, controller.timerTwoExpanded) : Container(),
+                      controller.timerTimeThree != 0 ? _timer("Timer 3", controller.timerStringThree, 3, controller.timerThreeExpanded) : Container(),
+                  ],),
                                 SizedBox(
                                   height: 20,
                                 ),
                                 controller.selectedStep != -1
                                     ? Text(
-                                        'Current step: ${controller.protocolModel.descriptions[controller.selectedStep]}',
+                                        'Current step: ${controller.protocolModel.descriptions[controller.selectedStep].textContent}',
                                         style: Theme.of(context)
                                             .textTheme
                                             .displayLarge!
@@ -118,4 +98,65 @@ class _LockedScreenOverlayWithState extends State<LockedScreenOverlay> {
               ),
             ));
   }
+
+    _timer(
+      String timerTitle, String timerTimeString, int index, bool _isExpanded) {
+    return GetBuilder<ExperimentController>(
+        builder: (controller) => Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                GestureDetector(
+                  onLongPress: () {
+                    if(!controller.speechActive && !controller.spinnerState){
+                      controller.setTimerExpansion(index);
+                    }
+                  },
+                  child: AnimatedContainer(
+                    duration: Duration(milliseconds: 200),
+                    padding: EdgeInsets.fromLTRB(10, 5, 10, 5),
+                    margin: EdgeInsets.fromLTRB(0, 0, 5, 0),
+                    decoration: BoxDecoration(
+                        color: _isExpanded
+                            ? UiConstants.redAccent
+                            : Theme.of(context).colorScheme.primary,
+                        borderRadius: BorderRadius.circular(10)),
+                    child: Row(children: [
+                      _isExpanded
+                          ? GestureDetector(
+                              onTap: () => {                            
+                                  controller.cancelTimer(index),
+                                  },
+                              child: Icon(
+                                Icons.cancel,
+                                color: Colors.white,
+                              ))
+                          : Container(),
+                      _isExpanded
+                          ? SizedBox(
+                              width: 5,
+                            )
+                          : Container(),
+                      Column(children: [
+                        Container(
+                            child: Text(
+                          timerTitle,
+                          style: Theme.of(context)
+                              .textTheme
+                              .bodyMedium!
+                              .copyWith(color: Colors.white),
+                        )),
+                        Container(
+                          child: Text(timerTimeString,
+                              style: GoogleFonts.openSans(
+                                  color: Colors.white,
+                                  fontSize: 20,
+                                  fontWeight: FontWeight.w600)),
+                        )
+                      ]),
+                    ]),
+                  ),
+                )
+              ],
+            ));
+      }
 }

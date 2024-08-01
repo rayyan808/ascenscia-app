@@ -26,13 +26,12 @@ class _FilterTeamsOverlayState extends State<FilterTeamsOverlay> {
     var  sciNoteExperimentList = ['Any'];
     sciNoteExperimentList.addAll(List.from(experimentCollection.sciNoteExperiments.values));
     List<String> teamList = [];
-    print("TEAMS");
-    print("${experimentCollection.teams}");
+    debugPrint("TEAMS");
+    debugPrint("${experimentCollection.teams}");
     teamList.addAll(List.from(experimentCollection.teams.values));
     if (teamList.length < 1) {
       throw ("NO GROUPS FOUND FOR USER..");
     }
-    print(teamList);
 
     return Scaffold(
       backgroundColor: Colors.black.withOpacity(0.7),
@@ -103,7 +102,7 @@ class _FilterTeamsOverlayState extends State<FilterTeamsOverlay> {
                            shadowColor: Colors.transparent
                         ),
                         onPressed: () async {
-                          print(homeController.dropDownLayerOne);
+                          debugPrint(homeController.dropDownLayerOne);
                           await homeController.setQueryParameters({'team': homeController.dropDownLayerOne});
                           Get.dialog(FilterOverlayLayerTwo());
                         },

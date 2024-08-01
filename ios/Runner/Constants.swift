@@ -4,7 +4,22 @@
 //
 //  Created by Rayyan Jafri on 18/08/2021.
 //
+
+/*** THIS FILE SHOULD ONLY CONTAIN VARIABLES FOR APPDELEGATE AND THE CARE CASES THAT MUST BE  SHARED BY ALL COMPONENT CONFIG CLASSES */
+
+func cleanUpTextForSSML(inputText: String) -> String {
+    return inputText.replacingOccurrences(of: "_", with: " ").replacingOccurrences(of: "&", with: "&amp;").replacingOccurrences(of: "'", with: "&apos;").replacingOccurrences(of: ">", with: "&gt;").replacingOccurrences(of: "<", with: "&lt;").replacingOccurrences(of: "\"", with: "&quot;")
+}
+
+
+
 import Foundation
+enum PipelineState {
+    case listenForWakeword; //0
+    case recordSpeech;
+    case recordAudio;
+    case listenForIntent;
+}
 extension Notification.Name {
 static let makingNoteNotification = Notification.Name("co.elementa.makingNote")
 static let ttsTranscriptNotification = Notification.Name("co.elementa.ttsTranscript")
@@ -36,16 +51,11 @@ struct RuntimeError: Error {
         return message;
     }
 }
-var activityChannel: FlutterMethodChannel? = nil;
 var playbackChannel: FlutterMethodChannel? = nil;
 var platformChannel: FlutterMethodChannel? = nil;
 /* Any class should be able to communicate with the user at a given instance. Hence,
  Global usage. */
-func notifyClient(toast: String) -> Void {
-    DispatchQueue.main.async {
-        activityChannel?.invokeMethod("notifyClient", arguments: toast);
-    }
-}
+
 //public class VADConfig {
 var SAMPLE_RATE: Double = 48000
 var GAP_LIMIT: Int = 3 //How many 1's needed to break a silenceCount streak
@@ -56,11 +66,11 @@ var WAKEWORD_MODEL : String = "ascenscia.table"
 var STOP_NOTE_MODEL : String = "stop_note_wakeword.table";
 var STOP_TTS_MODEL : String = "stop_tts_wakeword.table";
 
-var INTENTS_PROTOCOLMODE : [String] = ["Test","makeANote", "makeAStepNote", "startProtocol", "next", "previous", "jump", "repeat", "setTimer", "setTimerSeconds", "help", "secretSalsa", "sampleSearch", "timerUpdate", "stopTimer", "switchProtocol", "None"]
+var INTENTS_PROTOCOLMODE : [String] = ["Test","makeANote", "makeAStepNote", "startProtocol", "next", "previous", "jump", "repeat", "setTimer", "setTimerSeconds", "help", "secretSalsa", "sampleSearch", "stopTimer", "switchProtocol", "None"]
 var INTENTS_LABOPERATORMODE : [String] = ["uberspringen", "weiter", "bestatigen", "start", "pause", "makeAStepNote"]
-var INTENTS_NOPROTOCOLMODE : [String] = ["makeANote", "setTimer", "setTimerSeconds", "help", "sampleSearch", "timerUpdate", "stopTimer", "None"]
-var LANGUAGE_SPEAKER: [String: String] = ["en-US": "en-US-JennyNeural", "es-ES": "es-ES-ElviraNeural", "de-DE": "de-DE-ElkeNeural", "fr-FR": "fr-FR-DeniseNeural"]
-var LANGUAGE_APPIDS : [String: String] = ["en-US" : "e76c5d71-abeb-4968-ac13-f92471a2a127", "es-ES" : "6af0186a-41e4-4163-b14f-339058871941", "fr-FR" : "7b1fc786-75c9-499d-a196-177cab0500f1", "de-DE" : "946146cf-dfa3-4434-ac31-249b649c9a7e", "fi-FI" : "75e9d54d-a596-4fe1-aaf7-d0e239dde9fd"]
+var INTENTS_NOPROTOCOLMODE : [String] = ["makeANote", "setTimer", "setTimerSeconds", "help", "sampleSearch", "stopTimer", "None"]
+
+
 
 
 // Different responses for different langs

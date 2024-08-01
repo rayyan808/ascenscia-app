@@ -10,11 +10,33 @@ enum NoteModelTranscriptState { failed, done, waiting, loading }
 
 enum NoteModelServerState { sent, unsent, failed, editedNotSent, editedSent }
 
+enum TableModelServerState { sent, unsent, failed, editedNotSent, editedSent }
+
 enum SelectingState { multi, single }
 
 enum FeedbackState { normal, edit }
 
 enum ChosenConnection { elab, rspace, drive }
+
+enum HelpType { experiment, table }
+
+enum TableDirection {
+  leftToRight,
+  rightToLeft,
+  topToBottom,
+  bottomToTop;
+}
+
+enum TableMode {
+  checkMode,
+  readMode,
+  fillingMode
+}
+
+enum CellType {
+  fillingCell,
+  guidanceCells
+}
 
 enum Eln {
   ElabJournal("ElabJournal"),

@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+
 class UserSchema {
   late String id;
   late String username;
@@ -24,7 +26,7 @@ class UserSchema {
   }
 
   logAttributes() {
-    print(
+    debugPrint(
         "id: $id, username: $username, email: $email, role: $role, organization: $organization, loginCounter: $loginCounter");
   }
 }

@@ -19,6 +19,16 @@ class ELNSamplesException implements Exception {
   ELNSamplesException(this.message);
 }
 
+class MatrixMovementException implements Exception {
+  String message = "No more cells in this direction";
+  MatrixMovementException(this.message);
+}
+
+class SelectedTableMovementException implements Exception {
+  String message = "No more selected cells in this direction";
+  SelectedTableMovementException();
+}
+
 class ELNTableLoadingException implements Exception {
   String message = "Error loading tables";
   ELNTableLoadingException(this.message);
@@ -32,6 +42,11 @@ class ELNProtocolException implements Exception {
 class ELNNoteSendingFailed implements Exception {
   String message = "Failed to send Note";
   ELNNoteSendingFailed(this.message);
+}
+
+class ELNTableSendingFailed implements Exception {
+  String message = "Failed to sync table";
+  ELNTableSendingFailed(this.message);
 }
 
 class ELNInvalidPermissions implements Exception {

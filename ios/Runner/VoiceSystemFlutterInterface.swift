@@ -1,0 +1,150 @@
+//
+//  VoiceSystemFlutterInterface.swift
+//  Runner
+//
+//  Created by Rayyan Jafri on 12/05/2024.
+//
+
+import Foundation
+import Flutter
+import MicrosoftCognitiveServicesSpeech
+extension VoiceSystem {
+    
+    func toggleTTSActive(v: Bool){
+        ttsActive = v;
+        DispatchQueue.main.async {
+            self.voiceChannel.invokeMethod("toggleSpeechActive", arguments: v)
+         }
+    }
+    
+    func methodChannelHandler(call: FlutterMethodCall, result: @escaping FlutterResult) {
+        switch call.method {
+            
+        case "isInternetAvailable":
+            let available = call.arguments as! Bool;
+            self.isInternetAvailable = available
+            break;
+        case "catchWakeword":
+            catchWakeword = call.arguments as! Bool
+            break;
+        case "stopTTS":
+            try! synthesizer?.stopSpeaking()
+            flutterUIChannel.updateSpinner(value: false)
+            flutterUIChannel.updateSpinnerTable(value: false)
+            break;
+        case "stopASR":
+            print("Stop ASR called")
+            intentOverride = true
+            try! intentRecognizer?.stopContinuousRecognition()
+            flutterUIChannel.updateSpinner(value: false)
+            flutterUIChannel.updateSpinnerTable(value: false)
+            break;
+        case "setAzureConfig":
+            if let args = call.arguments as? Dictionary<String, Any> {
+                print(args);
+                onPremiseMode = args["onPremiseMode"] as! Bool
+                if(!onPremiseMode){
+                    subscriptionKey = args["subscriptionKey"] as! String
+                    region = args["region"] as! String
+                } else {
+                    azureTTSEndpoint = args["azureTTSEndpoint"] as! String
+                    azureSTTEndpoint = args["azureSTTEndpoint"] as! String
+                }
+            }
+            result(true);
+            break;
+        case "setVoiceSpeed":
+            let str = call.arguments as! String
+            print("[iOS] Setting the voice speed to \(str)")
+            voiceSystemConfig.CURRENT_VOICE_SPEED = str;
+            break;
+        case "setSSMLLanguage":
+            let str = call.arguments as! String
+            print("[iOS] Setting the protocol tts language to \(str)")
+            voiceSystemConfig.CURRENT_SSML_LANGUAGE = str
+            break;
+        case "setVoiceInputLanguage":
+            let str = call.arguments as! String
+            print("[iOS] Setting the Voice Input Language to \(str)")
+            voiceSystemConfig.VOICE_INPUT_LANGUAGE = str
+            break;
+        case "setTTSSpeaker":
+            let str = call.arguments as! String
+            print("[iOS] Setting the TTS Speaker to \(str)")
+            voiceSystemConfig.TTS_SPEAKER = str
+            break;
+        case "setLanguageTTS":
+            let str = call.arguments as! String
+            print("[iOS] Setting the TTS Language to \(str)")
+            voiceSystemConfig.CURRENT_TTS_LANGUAGE = str
+            break;
+        case "setSSMLSpeaker":
+            let str = call.arguments as! String
+            print("[iOS] Setting the SSML Speaker to \(str)")
+            voiceSystemConfig.SSML_SPEAKER = str
+            break;
+        case "stopNote":
+            audioQueueRecorder?.stopRecord()
+            print("Stopping Stop Note Recognizer..")
+            try! self.stopNoteRecognizer?.stopRecognitionAsync({(bool: Bool,err: Error?) -> Void in print(err?.localizedDescription ?? "Stop Note Recognition had no localized description")});
+            break;
+        case "setWakeword":
+            do {
+                WAKEWORD_MODEL = call.arguments as! String
+                let str = (call.arguments as! String).components(separatedBy: ".")[0]
+                let model = URL(fileURLWithPath:Bundle.main.path(forResource: str, ofType: "table")!);
+                wakewordModel = try SPXKeywordRecognitionModel(fromFile: model.path);
+                result(true);
+            } catch let error {
+                print("Error during Custom wakeword set: " + error.localizedDescription);
+                result(false);
+            }
+            break;
+        case "transcribeNote":
+            let str = call.arguments as! String
+            print("Transcribing File @ \(str)")
+            let audioPath : URL = URL(fileURLWithPath: str, isDirectory: false)
+            transcribeNote(audioPath: audioPath, flutterResult: result)
+            break;
+        case "deleteFile":
+            let path = call.arguments as! String
+            print("Deleting File @ \(path)")
+            do {
+                    try FileManager.default.removeItem(atPath: path)
+            } catch {
+                result(false)
+                break;
+            }
+            result(true)
+            break;
+        case "overrideWakeword":
+            if(connectionStatus && ttsActive == false){
+                print("Manually overriding wakeword..");
+                 if(listeningForWakeword == true){
+                    print("Stopping wakeword...");
+                    listeningForWakeword = false;
+                    self.healthyCancel = true
+                     try! wakewordRecognizer?.stopRecognitionAsync({(bool: Bool,err: Error?) -> Void in print(err?.localizedDescription ?? "Stop Recognition Error had no localized description")})
+                    //speakText(inputText: "How can I help?")
+                    triggerIntentRecognition()
+                } else {
+                    //speakText(inputText: "How can I help?")
+                    triggerIntentRecognition()
+                }
+            } else {
+                flutterUIChannel.updateSpinner(value: false)
+            }
+            break;
+        case "TTS":
+            let inputText = call.arguments as! String
+                speakText(inputText: inputText);
+            print("[AppDelegate] TTS called from Flutter");
+            ///Try to play audio for given string (if exists), else forward to TTS as last resort
+            let x = call.arguments as! String;
+            break;
+        default:
+            print("Method not implemented. ")
+        }
+        
+    }
+}

@@ -76,7 +76,7 @@ class _DropdownButtonFilterProjectsState
                     .setQueryParameters({widget.identifier: newValue});
                 dropdownValue = newValue;
                 var newDrops = [''];
-                print("CALL FROM DROPDOWN BUTTON");
+                debugPrint("CALL FROM DROPDOWN BUTTON");
                 newDrops.addAll(homeController
                     .finalExperimentCollection.studies.values
                     .toList());
@@ -85,7 +85,7 @@ class _DropdownButtonFilterProjectsState
                       Duration.zero,
                       () => setState(() {
                             widget.dropDownItemsStudies.addAll(newDrops);
-                          })).then((value) => print(
+                          })).then((value) => debugPrint(
                       "Injecting studies \n ${widget.dropDownItemsStudies}"));
                   setState(() {
                     dropdownValueStudies = widget.dropDownItemsStudies[0];

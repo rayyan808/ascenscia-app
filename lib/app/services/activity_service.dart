@@ -1,7 +1,5 @@
-import 'dart:convert';
-
-import 'package:ascenscia/app/app_config.dart';
 import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
+import 'package:ascenscia/app/modules/table/controllers/table_controller.dart';
 import 'package:ascenscia/app/services/network_service.dart';
 import 'package:ascenscia/app/services/notes_service.dart';
 import 'package:ascenscia/app/services/platform_service.dart';
@@ -11,7 +9,6 @@ import 'package:ascenscia/app/services/user_stats_service.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
-import 'package:sprintf/sprintf.dart';
 
 import './service_helpers.dart/activity_helper.dart';
 
@@ -22,8 +19,9 @@ class ActivityService extends GetxService {
   late NotesService notesService;
   late UserStatsService userStatsService;
   late TimelineService timelineService;
-  static const activityChannel = const MethodChannel('elementa.api/spokestack');
+  static const activityChannel = const MethodChannel('ascenscia.api/voice');
   late ExperimentController experimentController;
+  late TableController tableController;
 
   Future<T?> invokeMethod<T>(String method, [dynamic arguments]) {
     // activityChannel.invokeMap
@@ -42,48 +40,9 @@ class ActivityService extends GetxService {
     }
   }
 
-  /* Notifies Intent Recognizer to only accept _intent */
-  void setIntentFilter(String _intent) {
-    ActivityService.activityChannel.invokeMethod("filterIntent", _intent);
-  }
-
   Future<dynamic> deleteFile(String audioPath) {
     return ActivityService.activityChannel
         .invokeMethod("deleteFile", audioPath);
-  }
-
-  Future<Map<String, dynamic>> predictLUIS(String query, String appID) async {
-    var number = -1;
-    var secondNumber = -1;
-    var onPremiseMode = settingsService.getOnPremiseMode();
-    var url = sprintf(
-        onPremiseMode
-            ? AzureConfig.onPremiseLUISEndpoint
-            : AzureConfig.cloudLUISEndpoint,
-        [appID, query]);
-    print("URL: " + url);
-    var res = await networkService.get(url, headers: {
-      "Accept": "application/json",
-      "Content-Type": 'application/json'
-    });
-    var objEncoded = json.encode(res.data);
-    var obj2 = json.decode(objEncoded);
-    var intent = obj2!['prediction']['topIntent'];
-    var entities = obj2!['prediction']['entities'];
-
-    if(entities != null && entities.toString() != "{}"){
-      if(entities["number"].length == 1){
-       number =
-        entities == null || entities.isEmpty ? {} : entities["number"][0];
-      }
-      if(entities["number"].length == 2){
-        number =
-        entities == null || entities.isEmpty ? {} : entities["number"][0];
-        secondNumber =
-        entities == null || entities.isEmpty ? {} : entities["number"][1];
-      }     
-    }
-    return {"intent": intent, "number": number, "secondNumber" : secondNumber};
   }
 
   /* Notifies Wakeword Recognizer to abort lifecycle trigger after Wakeword Recognition */
@@ -96,6 +55,10 @@ class ActivityService extends GetxService {
     timelineService = Get.find<TimelineService>();
     userStatsService = Get.find<UserStatsService>();
     notesService = Get.find<NotesService>();
+  }
+  
+  void latchTableController(TableController tableController) { 
+    this.tableController = tableController; 
   }
 
   @override
@@ -113,7 +76,6 @@ class ActivityService extends GetxService {
 
   @override
   void onClose() {
-    // TODO: implement onClose
     super.onClose();
   }
 }

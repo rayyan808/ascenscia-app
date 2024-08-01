@@ -42,7 +42,7 @@ class _ElementaLoginViewWithState extends State<ElementaLoginView> {
         if (element.hasFocus) {
           setState(() {
             _isVisible = false;
-            print(_isVisible);
+            debugPrint(_isVisible.toString());
           });
         } else {
           setState(() {
@@ -52,7 +52,7 @@ class _ElementaLoginViewWithState extends State<ElementaLoginView> {
       });
     });
 
-    controller.inputOrganization = settingsService.getOrganizationname() ?? '';
+    controller.inputOrganization = settingsService.getOrganizationName() ?? '';
   }
 
   @override
@@ -148,7 +148,7 @@ class _ElementaLoginViewWithState extends State<ElementaLoginView> {
                                         controller.switcherValue =
                                             controller.options[index];
                                       });
-                                      print(controller.switcherValue);
+                                      debugPrint(controller.switcherValue);
                                     },
                                   )),
                               SizedBox(
@@ -188,7 +188,7 @@ class _ElementaLoginViewWithState extends State<ElementaLoginView> {
                                     TextFormField(
                                       focusNode: _focusNodes[0],
                                       initialValue:
-                                          settingsService.getOrganizationname(),
+                                          settingsService.getOrganizationName(),
                                       style: Theme.of(context)
                                           .textTheme
                                           .labelLarge!

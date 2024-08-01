@@ -3,13 +3,43 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
+import 'dart:io' as io;
 
 class PlatformService extends GetxService {
-  static const platformChannel = const MethodChannel('elementa.api/platform');
+  static const platformChannel = const MethodChannel('ascenscia.api/platform');
 
   Future<bool> startService() async {
     debugPrint("Starting Android Service..");
     return await platformChannel.invokeMethod("startService");
+  }
+
+  Future<bool> cancelWakeword() async {
+    return await platformChannel.invokeMethod("cancelWakeword");
+  }
+
+  Future<bool> stopProtocolMode() async {
+    var stopped = await platformChannel.invokeMethod("stopProtocolMode");
+    return stopped;
+  }
+
+  void startProtocolMode(String luisAppID) async {
+    //If android, the service should be started first
+    if (io.Platform.isAndroid) await startService();
+    platformChannel.invokeMethod("startProtocolMode", {"luisAppID": luisAppID});
+  }
+
+  Future<void> startTableMode(String luisAppID) async {
+    //If android, the service should be started first
+    if (io.Platform.isAndroid) await startService();
+
+    debugPrint("[Platform Service] Calling Start Table Mode..");
+    await platformChannel
+        .invokeMethod("startTableMode", {"luisAppID": luisAppID});
+  }
+
+  Future<bool> stopTableMode() async {
+    var stopped = await platformChannel.invokeMethod("stopTableMode");
+    return stopped;
   }
 
   Future<bool> checkAllPermissions() async {

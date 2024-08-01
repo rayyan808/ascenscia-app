@@ -38,7 +38,6 @@ class ExperimentCollection {
   ExperimentCollection.fromLabFolderJson(List<dynamic> listOfProjects) {
     //Cast dynamic to List<dynamic>
     //  List<dynamic> listOfProjects = projectsCombined as List<dynamic>;
-    print(listOfProjects);
     recordCount = listOfProjects.length;
     listOfProjects.forEach((projectData) {
       //if(projectData['title'] == ""){ projectData['title'] = "undefined";}
@@ -54,12 +53,11 @@ class ExperimentCollection {
   ExperimentCollection.fromSciNoteJson(List<dynamic> listOfProjects, String projectName, String expName) {
     //Cast dynamic to List<dynamic>
     //  List<dynamic> listOfProjects = projectsCombined as List<dynamic>;
-    print(listOfProjects);
     recordCount = listOfProjects.length;
     listOfProjects.forEach((projectData) {
       //if(projectData['title'] == ""){ projectData['title'] = "undefined";}
-      print(projectData['id']);
-      print( projectData['attributes']['name']);
+      debugPrint(projectData['id']);
+      debugPrint( projectData['attributes']['name']);
       data.add(new ExperimentModel.fromSciNoteJson(
           projectData['attributes']['name'], int.parse(projectData['id']), projectName, expName));
     });
@@ -99,7 +97,7 @@ class ExperimentCollection {
     } else {
       data = [];
     }
-    print(
+    debugPrint(
         "[EXPERIMENT COLLECTION] Experiment Collection length: ${data.length}");
   }
 

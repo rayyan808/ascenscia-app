@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:ascenscia/app/app_errors.dart';
 import 'package:ascenscia/app/data/api/notebooks/laboperator/constants.dart';
+import 'package:ascenscia/app/data/models/protocol_step_model.dart';
 import 'package:ascenscia/app/data/models/table_model.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/app/utilities/networking/LabOperatorInterceptor.dart';
@@ -93,7 +94,7 @@ class LabOperator implements NotebookInterface {
           ? searchExperiments()
           : throw ELNSessionExpired();
     }
-    //print(response.data['data']);
+    //debugPrint(response.data['data']);
     List<dynamic> listOfProjects = response.data['data'];
     //Obtain a list of experiments and form an Experiment collection
     experimentCollection = /*listOfProjects == null ? ExperimentCollection.fromExperimentList([]) :*/
@@ -105,10 +106,10 @@ class LabOperator implements NotebookInterface {
       ExperimentModel experimentModel) async {
     List<ProtocolModel> protocolList = [];
     ProtocolModel protocolModel;
-    List<String> stepsList = [];
+    List<ProtocolStepModel> protocolSteps = [];
     //Query all entries with studyID and add all protocols inside the project
     debugPrint("Getting protocols inside project ${experimentModel.projectID}");
-    print(sprintf(
+    debugPrint(sprintf(
         rootURL + LabOperatorAPI.workflow, ["${experimentModel.projectID}"]));
     Response rawResponse = await apiService.get(
         sprintf(rootURL + LabOperatorAPI.workflow,
@@ -120,7 +121,7 @@ class LabOperator implements NotebookInterface {
           : throw "Session Expired and Re-Authentication failed";
     }
     // POPULATE THE PROTOCOL (TEXT)
-    //print(rawResponse.data['data']['attributes']['template']['steps']);
+    //debugPrint(rawResponse.data['data']['attributes']['template']['steps']);
     // FOR EACH STEP, GET THE SUBSTEPS (THESE ARE CALLED PRIMARY)
 
     var steps = 0;
@@ -136,11 +137,11 @@ class LabOperator implements NotebookInterface {
                       {
                         substeps = substeps + 1,
                         //debugPrint('$steps $substeps') (leaving for later debugging)
-                        stepsList.add('$title: $steps.$substeps')
+                        protocolSteps.add(ProtocolStepModel(textContent: '$title: $steps.$substeps'))
                       }
                   }),
             });
-    protocolModel = new ProtocolModel(descriptions: stepsList);
+    protocolModel = new ProtocolModel(descriptions: protocolSteps);
     protocolModel.expJournalID = 'test';
     protocolModel.containerID = 'test';
     protocolModel.name = 'test';
@@ -168,6 +169,10 @@ class LabOperator implements NotebookInterface {
     return [];
   }
 
+  Future<bool> sendTableToServer(ExperimentModel experimentModel, TableModel tableModel) async{
+    return false;
+  }
+
   Future<bool> sendNotesToServer(ExperimentModel experimentModel) async {
     try {
       for (var note in notes) {
@@ -189,7 +194,7 @@ class LabOperator implements NotebookInterface {
       elementaService.createEvent('send_to_eln', {});
       return true;
     } on PlatformException catch (ex) {
-      print(ex.message);
+      debugPrint(ex.message);
       return false;
     }
   }
@@ -215,7 +220,7 @@ class LabOperator implements NotebookInterface {
           }
         }
       };
-      print(params);
+      debugPrint(params.toString());
       var response;
       response = await apiService
           .post(sprintf(rootURL + LabOperatorAPI.comments, []), //elements/text
