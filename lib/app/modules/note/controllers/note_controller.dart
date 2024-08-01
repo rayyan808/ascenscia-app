@@ -223,7 +223,6 @@ class NoteController extends GetxController {
       experimentController.saveableQueryExecuted(true);
     }
     note.description = newNoteDescrption;
-    update();
     Get.back();
   }
 
@@ -232,7 +231,6 @@ class NoteController extends GetxController {
     newNoteDescrption = note.description;
     noteState = NoteState.edit;
     elementaService.createEvent('edit_note', {});
-    update();
   }
 
   int durationReadable(int durationRaw) {
