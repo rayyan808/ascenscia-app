@@ -18,6 +18,7 @@ class TableModel {
   String currentColumnName = "Unassigned Column";
   Direction movementDirection = Direction.downwards; //Default to downwards
   TableModelServerState serverState = TableModelServerState.unsent;
+  dynamic elnStepReference;
 
   TableModel(
       {required this.name,
@@ -26,7 +27,8 @@ class TableModel {
       required this.numberOfColumns,
       required this.numberOfRows,
       required this.serverState,
-      this.elnReference});
+      this.elnReference,
+      this.elnStepReference});
 
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = new Map<String, dynamic>();

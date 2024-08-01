@@ -271,7 +271,7 @@ class SciNote implements NotebookInterface {
 
   String buildTablesQuery(
       bool useV2, bool table, ExperimentModel experimentModel,
-      [dynamic stepID]) {
+      [dynamic stepID, dynamic tableID]) {
     // Build basic query
     buildExperimentQuery(useV2);
     var tablesQuery = experimentQuery;
@@ -284,6 +284,11 @@ class SciNote implements NotebookInterface {
       // RETURNS ALL CHECKLISTS
       tablesQuery += "/" + stepID + "/" + SciNoteApi.tables;
     }
+
+    if (tableID != null) {
+      tablesQuery += "/" + tableID;
+    }
+
     debugPrint("Using query for tables: $tablesQuery");
     return tablesQuery;
   }
@@ -343,22 +348,25 @@ class SciNote implements NotebookInterface {
           protSteps.add(ProtocolStepModel(
               textContent: "$protocolStepHeader: $cleanedString"));
           stepIDs.add(stepID);
+
+          // FOR EACH PROTOCOL, TAKE THE ID AND GET THE CHECKLISTS OF THAT STEP ID
+          var prot = ProtocolModel(descriptions: protSteps);
+          prot.stepIDs = stepIDs;
+          prot.id = protocolID;
+          prot.name = protocolName;
+          protocolList.add(prot);
         } catch (e) {
           steps.add("error loading step");
           stepIDs.add(stepID);
         }
-      } else {
-        protocolList.add(new ProtocolModel(descriptions: [
-          new ProtocolStepModel(textContent: "NO PROTOCOL FOUND")
-        ]));
       }
     }
-    // FOR EACH PROTOCOL, TAKE THE ID AND GET THE CHECKLISTS OF THAT STEP ID
-    var prot = ProtocolModel(descriptions: protSteps);
-    prot.stepIDs = stepIDs;
-    prot.id = protocolID;
-    prot.name = protocolName;
-    protocolList.add(prot);
+
+    if (protocolList.isEmpty) {
+      protocolList.add(new ProtocolModel(descriptions: [
+        new ProtocolStepModel(textContent: "NO PROTOCOL FOUND")
+      ]));
+    }
 
     return protocolList;
   }
@@ -398,8 +406,10 @@ class SciNote implements NotebookInterface {
                 matrix: tableData,
                 name: table['attributes']['name'],
                 isReadOnly: false,
-                serverState: TableModelServerState.unsent);
-                
+                serverState: TableModelServerState.unsent,
+                elnReference: table['id'],
+                elnStepReference: int.parse(stepID));
+
             tableList.add(finalTable);
           }
         }
@@ -442,9 +452,53 @@ class SciNote implements NotebookInterface {
     throw UnimplementedError();
   }
 
+  @override
   Future<bool> sendTableToServer(
       ExperimentModel experimentModel, TableModel tableModel) async {
-    return false;
+    try {
+      var requestUrl = buildTablesQuery(
+          true,
+          true,
+          experimentModel,
+          tableModel.elnStepReference.toString(),
+          tableModel.elnReference.toString());
+
+      Map<String, dynamic> body = transformTableContent(tableModel);
+
+      var response = await apiService
+          .patch(requestUrl, body: body, headers: {'Api-key': token});
+      print(response.statusCode);
+
+      if (response.statusCode == 200) {
+        return true;
+      } else {
+        return false;
+      }
+    } catch (e) {
+      throw ELNTableSendingFailed(e.toString());
+    }
+  }
+
+  Map<String, dynamic> transformTableContent(TableModel tableModel) {
+    // Convert the table content into the required JSON string format
+    String contents = jsonEncode({
+      "data": tableModel.matrix
+          .map((row) => row.map((item) => item.toString()).toList())
+          .toList()
+    });
+
+    // Construct the final structure
+    return {
+      "data": {
+        "id": tableModel.elnReference,
+        "type": "tables",
+        "attributes": {
+          "name": tableModel.name,
+          "position": 0,
+          "contents": contents,
+        }
+      }
+    };
   }
 
   @override
