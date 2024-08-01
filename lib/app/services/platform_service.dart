@@ -22,10 +22,12 @@ class PlatformService extends GetxService {
     return stopped;
   }
 
-  void startProtocolMode(String luisAppID) async {
+  Future<void> startProtocolMode(String luisAppID) async {
     //If android, the service should be started first
     if (io.Platform.isAndroid) await startService();
-    platformChannel.invokeMethod("startProtocolMode", {"luisAppID": luisAppID});
+    var result = await platformChannel
+        .invokeMethod("startProtocolMode", {"luisAppID": luisAppID});
+    print("START PROTOCOL MODE RETURNED $result");
   }
 
   Future<void> startTableMode(String luisAppID) async {

@@ -91,7 +91,7 @@ class VoiceSystem {
     
     /* Recieve notifications when system wishes to pause*/
     @objc
-    func startPipeline(luisAppID: String, audioCallback: @escaping (AVAudioPlayer, Bool) -> (), synthesisCallback: @escaping (SPXSpeechSynthesizer, SPXSpeechSynthesisEventArgs) -> ()) -> Void {
+    func startPipeline(result: @escaping FlutterResult, luisAppID: String, audioCallback: @escaping (AVAudioPlayer, Bool) -> (), synthesisCallback: @escaping (SPXSpeechSynthesizer, SPXSpeechSynthesisEventArgs) -> ()) -> Void {
             print("Loading Azure Resources....")
             synthesisCompletedEventHandler = synthesisCallback
             audioPlayerDidFinishPlaying = audioCallback
@@ -104,17 +104,17 @@ class VoiceSystem {
             try! loadStopNoteRecognizer();
             print("Turning on Wakeword, current val:" + listeningForWakeword.description);
             try! loadWakeword();
-            try! startWakeword();
             try! loadIntentRecognizer(appID: luisAppID);
+        
+        return try! startWakeword(flutterResult: result);
     }
     
     @objc
-    func stopPipeline() -> Bool {
+    func stopPipeline(result: @escaping FlutterResult) -> Void {
         print("Turning off Wakeword, current val: " + listeningForWakeword.description);
-        try! releaseAzure();
         synthesisCompletedEventHandler = nil;
         audioPlayerDidFinishPlaying = nil;
-        return true;
+        try! releaseAzure(result: result);
     }
     @objc
     func cancelWakeword(result: @escaping FlutterResult) -> Void {
@@ -133,7 +133,7 @@ class VoiceSystem {
     }
         
     @objc
-    func startWakeword() throws -> Void {
+    func startWakeword(flutterResult: (@escaping FlutterResult)) throws -> Void {
         if(isInternetAvailable){
             if(playingNote == true){
                 ///We cannot activate recognizer during playback. Re-try in a bit
@@ -145,9 +145,10 @@ class VoiceSystem {
                     do {
                         print("Listening for Wakeword..");
                         try self.wakewordRecognizer?.recognizeOnceAsync(self.wakewordActivated, keywordModel: self.wakewordModel!)
-                        
+                        flutterResult(true)
                         
                     } catch let error {
+                        flutterResult(false)
                         throw RuntimeError(error.localizedDescription);
                     }
             } else {
@@ -222,8 +223,7 @@ class VoiceSystem {
         
         switch wakewordResult.reason {
         case SPXResultReason.canceled:
-            print("Wakeword was cancelled..");
-            try! startWakeword()
+            print("Wakeword successfully cancelled");
             break;
         case SPXResultReason.recognizedKeyword:
             if(listeningForWakeword == true && ttsActive == false){
@@ -262,43 +262,45 @@ class VoiceSystem {
     }
     
     
-    private func releaseAzure() throws -> Void {
+    private func releaseAzure(result: @escaping FlutterResult) throws -> Void {
         listeningForWakeword = false;
         print("Stopping All Recognizers and Synthesizers..");
         do {
+            
+            try! synthesizer?.stopSpeaking();
+            try! intentRecognizer?.stopContinuousRecognition()
+            try! speechRecognizer?.stopContinuousRecognition()
+            try! noteRecognizer?.stopContinuousRecognition()
             try wakewordRecognizer?.stopRecognitionAsync( {(bool: Bool,err: Error?) -> Void in
                 if(!bool){
                     print("Error during release of Wakeword Recognizer: " + err!.localizedDescription);
+                    result(false)
                 } else {
                     self.listeningForWakeword = false;
                     self.healthyCancel = true;
                     print("Stopped listening to WakeWord Recognizer.");
+                    try! self.stopNoteRecognizer?.stopRecognitionAsync({(bool: Bool,err: Error?) -> Void in
+                        if(!bool){
+                            print("Error during release of StopNote Recognizer: " + err!.localizedDescription);
+                            result(false)
+                        } else {
+                            print("Stopped listening to StopNote Recognizer.");
+                            try! self.stopTTSRecognizer?.stopRecognitionAsync({(bool: Bool,err: Error?) -> Void in
+                                if(!bool){
+                                    print("Error during release of TTS Recognizer: " + err!.localizedDescription);
+                                } else {
+                                    print("Stopped listening to TTS Recognizer.");
+                                    result(true)
+                                }
+                            })
+                        }
+                    })
                 }
             });
-            try! intentRecognizer?.stopContinuousRecognition()
-            try stopNoteRecognizer?.stopRecognitionAsync({(bool: Bool,err: Error?) -> Void in
-                if(!bool){
-                    print("Error during release of StopNote Recognizer: " + err!.localizedDescription);
-                } else {
-                    self.listeningForWakeword = false;
-                    self.healthyCancel = true;
-                    print("Stopped listening to StopNote Recognizer.");
-                }
-            })
-            try stopTTSRecognizer?.stopRecognitionAsync({(bool: Bool,err: Error?) -> Void in
-                if(!bool){
-                    print("Error during release of TTS Recognizer: " + err!.localizedDescription);
-                } else {
-                    self.listeningForWakeword = false;
-                    self.healthyCancel = true;
-                    print("Stopped listening to TTS Recognizer.");
-                }
-            })
-            try speechRecognizer?.stopContinuousRecognition()
-            try noteRecognizer?.stopContinuousRecognition()
+           
             listeningForIntent = false
-            try! synthesizer?.stopSpeaking();
         } catch let error {
+            result(false)
             throw RuntimeError("Error during release of Azure resources..: " + error.localizedDescription);
         }
     }
@@ -307,7 +309,6 @@ class VoiceSystem {
         
         toggleTTSActive(v: true)
         lastSpoken = inputText;
-        print("Speaking: " + inputText);
         speechSynthesisConfig!.speechSynthesisLanguage = voiceSystemConfig.CURRENT_TTS_LANGUAGE;
         speechSynthesisConfig!.speechSynthesisVoiceName = voiceSystemConfig.TTS_SPEAKER;
         synthesizer = try! SPXSpeechSynthesizer(speechSynthesisConfig!);
@@ -317,7 +318,8 @@ class VoiceSystem {
            
         try! self.stopTTSRecognizer?.recognizeOnceAsync(self.stopTTSInvoked, keywordModel: self.stopTTSModel!);
         print("Stop TTS Recognizer started");
-        let result = try! self.synthesizer?.startSpeakingText(inputText)
+        print("startSpeakingText: " + inputText);
+        let result = try! self.synthesizer?.speakText(inputText)
         if result!.reason == SPXResultReason.canceled
         {
             let cancellationDetails = try! SPXSpeechSynthesisCancellationDetails(fromCanceledSynthesisResult: result!)
@@ -377,7 +379,15 @@ class VoiceSystem {
            print("Recognized Stop Note");
            audioQueueRecorder!.stopRecord();
            print("Stopping Stop Note Recognizer..")
-           try! self.stopNoteRecognizer?.stopRecognitionAsync({(bool: Bool,err: Error?) -> Void in print(err?.localizedDescription ?? "Stop Note Recognition error has no localized description")});
+           try! self.stopNoteRecognizer?.stopRecognitionAsync({(bool: Bool,err: Error?) -> Void in
+               if(bool){
+                   print("Stop Note Recognizer stopped successfully.")
+               } else {
+                   print("Stop Note Recognizer FAILED to stop")
+                   print(err ?? "Error object is null")
+                   print(err?.localizedDescription ?? "Stop Note Recognition error has no localized description")
+               }
+            })
        default:
            return;
        }

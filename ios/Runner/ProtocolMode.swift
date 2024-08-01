@@ -83,15 +83,23 @@ class ProtocolMode : VoiceSystemImplementer {
     
     func synthesisCompletedEventHandler(recognizer: SPXSpeechSynthesizer, results: SPXSpeechSynthesisEventArgs){
         print("TTS Finished speaking.");
+        voiceSystem.toggleTTSActive(v: false)
         try! voiceSystem.synthesizer?.stopSpeaking();
         print("Stopping Stop TTS Recognizer..")
-        try! voiceSystem.stopTTSRecognizer?.stopRecognitionAsync({(bool: Bool,err: Error?) -> Void in print(err?.localizedDescription ?? "Stop TTS Recognition had no localized description")});
+        try? voiceSystem.stopTTSRecognizer?.stopRecognitionAsync({(bool: Bool,err: Error?) -> Void in
+            if(bool){
+                print("Stop TTS Recognizer was stopped successfully")
+            } else {
+                print("Stop TTS Recognizer FAILED to stop")
+                print(err ?? "Error object was null")
+                print(err?.localizedDescription ?? "Error object has no message to show")
+            }
+        });
         if(voiceSystem.lastSpoken == protocolModeConfig.make_a_note || voiceSystem.lastSpoken == protocolModeConfig.make_a_step_note){
             voiceSystem.playBleep = PipelineState.recordAudio
             audioSystem.playBleep(positive: true, callback: audioPlayerDidFinishPlaying)
             return;
         }
-        voiceSystem.toggleTTSActive(v: false)
         if(protocolModeConfig.positivePhrases.contains(voiceSystem.lastSpoken)){
             voiceSystem.playBleep = PipelineState.listenForIntent;
             voiceSystem.lastSpoken = "";
@@ -128,7 +136,7 @@ class ProtocolMode : VoiceSystemImplementer {
         else {
             voiceSystem.playBleep = PipelineState.listenForWakeword;
             flutterUIChannel.updateSpinner(value: false)
-            try! voiceSystem.startWakeword();
+            try! voiceSystem.startWakeword(flutterResult: { _ in return });
         }
         
     }
@@ -145,7 +153,7 @@ class ProtocolMode : VoiceSystemImplementer {
             print("Bleep Value \(voiceSystem.playBleep)")
         }
         if(voiceSystem.playBleep == PipelineState.listenForWakeword) {
-            try! voiceSystem.startWakeword();
+            try! voiceSystem.startWakeword(flutterResult: { _ in return });
         } else if(voiceSystem.playBleep == PipelineState.recordAudio) {
             voiceSystem.prepareNoteTaking(language: protocolModeConfig.VOICE_INPUT_LANGUAGE)
             voiceSystem.recordAudio()

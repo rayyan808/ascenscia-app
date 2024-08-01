@@ -121,7 +121,8 @@ class TableController extends GetxController {
           selectCells(CellType.guidanceCells, foundGuidanceIndices);
           currentCell = fillingCells[1];
         } else {
-          debugPrint('No filling cells specified, loading with all guidance cells');
+          debugPrint(
+              'No filling cells specified, loading with all guidance cells');
         }
         // SET MODE
         await navigateTabs(3);
@@ -202,9 +203,11 @@ class TableController extends GetxController {
 
   void exitTableMode() async {
     spinnerState = false;
-    await platformService.stopTableMode();
-    experimentController.setupLanguageValues();
-    platformService.startProtocolMode(settingsService.getLuisAppID());
+    var stoppedTable = await platformService.stopTableMode();
+    if(stoppedTable) {
+      experimentController.setupLanguageValues();
+      await platformService.startProtocolMode(settingsService.getLuisAppID());
+    }
     Get.back();
   }
 
