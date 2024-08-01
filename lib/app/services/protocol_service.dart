@@ -89,7 +89,6 @@ class ProtocolAPIService extends GetxService {
     var obj2 = json.decode(objEncoded);
     var intent = obj2!['prediction']['topIntent'];
     var entities = obj2!['prediction']['entities'];
-    debugPrint(obj2);
 
     if (entities != null && entities.toString() != "{}") {
       if (entities["YesNo"] != null) {
