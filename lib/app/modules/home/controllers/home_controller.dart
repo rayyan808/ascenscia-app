@@ -180,7 +180,7 @@ class HomeController extends GetxController {
           await bluetoothChannel.invokeMethod('activateBluetooth');
       handleStatusChange(result);
     } on PlatformException catch (e) {
-      print(e.message);
+      debugPrint(e.message);
       return false;
     }
     return bluetoothToggleStatus;
@@ -192,7 +192,7 @@ class HomeController extends GetxController {
       platformService.redirectToBluetoothSettings();
       //handleStatusChange(result);
     } on PlatformException catch (e) {
-      print(e.message);
+      debugPrint(e.message);
       return;
     }
   }
@@ -469,7 +469,7 @@ class HomeController extends GetxController {
           ? await notebookAPI.getAll()
           : await notebookAPI.searchAllExperiments(query);
       if ((finalExperimentCollection.data.length) > 0) {
-        print(
+        debugPrint(
             "[HOME CONTROLLER] Experiment API has formulated experiments. Loading State: done");
         if (finalExperimentCollection.data.length <
             currentExperimentCollectionLength + 10) {
@@ -477,7 +477,7 @@ class HomeController extends GetxController {
         }
         loadingState = LoadingState.done;
       } else {
-        print(
+        debugPrint(
             "[HOME CONTROLLER] Experiment API returned no data object. Loading State: empty");
         loadingState = LoadingState.empty;
       }
@@ -520,7 +520,7 @@ class HomeController extends GetxController {
     //if(filter.length > 2){
     // Go over each experiment and compare the name with the filter. If its a match add it to the list
     finalExperimentCollection.data.forEach((experimentModel) {
-      //print(value['name']);
+      //debugPrint(value['name']);
       if (!experimentModel.name.toLowerCase().contains(filter)) {
         experimentModel.visible = false;
       } else {

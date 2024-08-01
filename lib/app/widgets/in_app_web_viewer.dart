@@ -145,7 +145,7 @@ class _InAppWebViewerState extends State<InAppWebViewer> {
                   });
                 },
                 onConsoleMessage: (controller, consoleMessage) {
-                  print(consoleMessage);
+                  debugPrint(consoleMessage.toString());
                 },
               ),
             ],

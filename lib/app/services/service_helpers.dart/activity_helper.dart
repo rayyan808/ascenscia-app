@@ -26,7 +26,7 @@ extension ActivityHelper on ActivityService {
         break;
       //REFACTOR THIS TO GENERAL PURPOSE USAGE, NOT NOTE SPECIFIC
       case "makeNoteWithAudioPath":
-        print("Flutter got ${methodCall.arguments["audioFile"]}");
+        debugPrint("Flutter got ${methodCall.arguments["audioFile"]}");
         var filePath = methodCall.arguments["audioFile"] as String;
         filePath = io.Platform.isIOS ? filePath.substring(7) : filePath;
         NoteModel note = NoteModel(audioFile: filePath, description: "");

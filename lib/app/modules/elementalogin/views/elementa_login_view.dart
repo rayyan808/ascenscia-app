@@ -42,7 +42,7 @@ class _ElementaLoginViewWithState extends State<ElementaLoginView> {
         if (element.hasFocus) {
           setState(() {
             _isVisible = false;
-            print(_isVisible);
+            debugPrint(_isVisible.toString());
           });
         } else {
           setState(() {
@@ -148,7 +148,7 @@ class _ElementaLoginViewWithState extends State<ElementaLoginView> {
                                         controller.switcherValue =
                                             controller.options[index];
                                       });
-                                      print(controller.switcherValue);
+                                      debugPrint(controller.switcherValue);
                                     },
                                   )),
                               SizedBox(

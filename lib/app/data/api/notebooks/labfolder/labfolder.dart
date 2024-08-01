@@ -344,7 +344,7 @@ class LabFolder implements NotebookInterface {
       elementaService.createEvent('send_to_eln', {});
       return true;
     } on PlatformException catch (ex) {
-      print(ex.message);
+      debugPrint(ex.message);
       return false;
     }
   }

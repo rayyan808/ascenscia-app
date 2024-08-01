@@ -63,7 +63,7 @@ class NetworkService extends GetxService {
       options.headers.addAll(await userAgentClientHintsHeader());
       handler.next(options);
     }));
-    print(_dio?.interceptors.length);
+    debugPrint(_dio?.interceptors.length.toString());
   }
 
   String getRandString(int len) {
@@ -81,7 +81,7 @@ class NetworkService extends GetxService {
           options: Options(headers: headers));
     } catch (e) {
       if (e is DioException) {
-        print(e.response);
+        debugPrint(e.response.toString());
         // The request was made and the server responded with a status code
         // that falls out of the range of 2xx and is also not 304.
         throw Exception("${e.message}");
@@ -102,7 +102,7 @@ class NetworkService extends GetxService {
           options: Options(headers: headers));
     } catch (e) {
       if (e is DioException) {
-        print(e.response);
+        debugPrint(e.response.toString());
         // The request was made and the server responded with a status code
         // that falls out of the range of 2xx and is also not 304.
         throw Exception("${e.message}");
@@ -186,7 +186,7 @@ class NetworkService extends GetxService {
       return response;
     } catch (e) {
       if (e is DioException) {
-        print(e);
+        debugPrint(e.toString());;
         // The request was made and the server responded with a status code
         // that falls out of the range of 2xx and is also not 304.
         throw Exception("${e.message}");
@@ -210,7 +210,7 @@ class NetworkService extends GetxService {
           headers: headers, body: json.encode(body));
     } catch (e) {
       if (e is DioException) {
-        print(e.response);
+        debugPrint(e.response.toString());
         // The request was made and the server responded with a status code
         // that falls out of the range of 2xx and is also not 304.
         throw Exception("${e.message}");

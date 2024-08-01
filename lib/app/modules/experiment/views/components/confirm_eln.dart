@@ -63,7 +63,6 @@ class ConfirmEln extends StatelessWidget {
                     ),
                     onRatingUpdate: (rating) {
                       feedbackRating = rating.toString();
-                      print(rating);
                     },
                   ),
                   SizedBox(

@@ -56,7 +56,7 @@ class NoteController extends GetxController {
       update();
     }
     translationLanguage = settingsService.getTranslationLanguage();
-    print(translationLanguage);
+    debugPrint(translationLanguage);
     final Directory? directory = Platform.isAndroid
         ? await getExternalStorageDirectory()
         : await getApplicationDocumentsDirectory();
@@ -169,7 +169,7 @@ class NoteController extends GetxController {
         elementaService.createEvent('translate_note', {});
       }
     } catch (e) {
-      print(e);
+      debugPrint(e.toString());
       notificationService.notifyClientError("Error translating: $e");
     }
   }

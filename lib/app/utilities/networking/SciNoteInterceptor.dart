@@ -27,7 +27,7 @@ class SciNoteInterceptor extends InterceptorsWrapper {
   SciNoteInterceptor(String rootURL) {
     this.rootURL = rootURL;
     _dio.interceptors.add(InterceptorsWrapper(onError: (error, handler) async {
-      print(error.requestOptions.path);
+      debugPrint(error.requestOptions.path);
       if (retry) {
         handler.resolve(error.response!);
         retry = false;
@@ -48,16 +48,16 @@ class SciNoteInterceptor extends InterceptorsWrapper {
               throw "Failed to Refresh Token! Handle Fallback logic";
             } else {
               debugPrint("Updating Access and Refresh Tokens...");
-              print(response.data);
+              debugPrint(response.data);
               var refreshToken = response.data['refresh_token'];
               settingsService.setRefreshToken(refreshToken!);
               var accessToken = response.data['access_token'];
               settingsService.setAccessToken(accessToken!);
               notebookAPI.updateAccessToken();
               settingsService.saveCredentials();
-              print("Retrying original query...");
+              debugPrint("Retrying original query...");
               var newRequestOptions = error.requestOptions;
-              print("THIS WAS CALLED");
+              debugPrint("THIS WAS CALLED");
               newRequestOptions.headers['Authorization'] =
                   'Bearer ' + accessToken!;
               var retryAttemptResponse = await _retry(newRequestOptions);
@@ -140,7 +140,7 @@ class SciNoteInterceptor extends InterceptorsWrapper {
       if (e is DioError) {
         switch (e.response?.statusCode) {
           case 400:
-            print(e.message);
+            debugPrint(e.message);
             throw ELNRequestSyntax(e.requestOptions.path);
           default:
             throw e;
@@ -162,7 +162,7 @@ class SciNoteInterceptor extends InterceptorsWrapper {
           options: Options(headers: headers));
     } catch (e) {
       if (e is DioError) {
-        print(e.response);
+        debugPrint(e.response.toString());
         // The request was made and the server responded with a status code
         // that falls out of the range of 2xx and is also not 304.
         throw Exception("${e.message}");
@@ -183,7 +183,7 @@ class SciNoteInterceptor extends InterceptorsWrapper {
           options: Options(headers: headers));
     } catch (e) {
       if (e is DioError) {
-        print(e.response);
+        debugPrint(e.response.toString());
         // The request was made and the server responded with a status code
         // that falls out of the range of 2xx and is also not 304.
         throw Exception("${e.message}");

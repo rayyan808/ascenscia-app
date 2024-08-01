@@ -58,7 +58,7 @@ class Biovia implements NotebookInterface {
   Future<bool> authenticate() async {
     try {
       if (token == null) {
-        print("Tokenn null");
+        debugPrint("Tokenn null");
         var bytes = utf8.encode("$username:$password");
         var base64Str = base64.encode(bytes);
         var headers = {"Authorization": "Basic $base64Str"};
@@ -156,7 +156,7 @@ class Biovia implements NotebookInterface {
       var element = listedProcs[i];
       if (element['sectiondata'] != "") {
         // debugPrint('this has sectiondata!');
-        // print(element['sectiondata'][0]['Formats'][0]['Content']);
+        // debugPrint(element['sectiondata'][0]['Formats'][0]['Content']);
         var rawSteps = element['sectiondata'][0]['Formats'][0]['Content'];
         var splitted = rawSteps.split(RegExp(r'~(\d+):'));
         splitted.forEach((step) => {
@@ -174,7 +174,7 @@ class Biovia implements NotebookInterface {
         String name = element['title'].split('- ')[1];
         y.name = name;
       } catch (error) {
-        print('error');
+        debugPrint('error');
       }
       protocolList.add(y);
     }
@@ -245,7 +245,7 @@ class Biovia implements NotebookInterface {
         }
       }
     } on PlatformException catch (ex) {
-      print(ex.message);
+      debugPrint(ex.message);
     }
 
     // FOR THE REMAINING TEXT NOTES, COMBINE THEM TOGETHER
@@ -282,13 +282,13 @@ class Biovia implements NotebookInterface {
       elementaService.createEvent('send_to_eln', {});
       return true;
     } on PlatformException catch (ex) {
-      print(ex.message);
+      debugPrint(ex.message);
       return false;
     }
   }
 
   Future<bool> createNote(NoteModel note, experimentID, descriptions) async {
-    print(sprintf(rootURL + BioviaAPI.noteObject.toString(), [descriptions]));
+    debugPrint(sprintf(rootURL + BioviaAPI.noteObject.toString(), [descriptions]));
     var noteObject = BioviaAPI.noteObject;
     noteObject['sectiondata'][0]['Formats'][0]['Content'] = descriptions;
     var response = await networkService.post(

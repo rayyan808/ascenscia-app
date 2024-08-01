@@ -23,7 +23,7 @@ class LabOperatorInterceptor extends InterceptorsWrapper {
 
   LabOperatorInterceptor() {
     _dio.interceptors.add(InterceptorsWrapper(onError: (error, handler) async {
-      print(error.requestOptions.path);
+      debugPrint(error.requestOptions.path);
       if (retry) {
         handler.resolve(error.response!);
         retry = false;
@@ -45,13 +45,13 @@ class LabOperatorInterceptor extends InterceptorsWrapper {
               throw "Failed to Refresh Token! Handle Fallback logic";
             } else {
               debugPrint("Updating Access and Refresh Tokens...");
-              print(response.data);
+              debugPrint(response.data);
               var refreshToken = response.data['refresh_token'];
               settingsService.setRefreshToken(refreshToken!);
               var accessToken = response.data['access_token'];
               settingsService.setAccessToken(accessToken!);
               settingsService.saveCredentials();
-              print("Retrying original query...");
+              debugPrint("Retrying original query...");
               var newRequestOptions = error.requestOptions;
               newRequestOptions.headers['Authorization'] =
                   'Bearer ' + accessToken!;
@@ -131,7 +131,7 @@ class LabOperatorInterceptor extends InterceptorsWrapper {
       if (e is DioError) {
         switch (e.response?.statusCode) {
           case 400:
-            print(e.message);
+            debugPrint(e.message);
             throw ELNRequestSyntax(e.requestOptions.path);
           default:
             throw e;
@@ -158,7 +158,7 @@ class LabOperatorInterceptor extends InterceptorsWrapper {
           options: Options(headers: headers));
     } catch (e) {
       if (e is DioError) {
-        print(e.response);
+        debugPrint(e.response.toString());
         // The request was made and the server responded with a status code
         // that falls out of the range of 2xx and is also not 304.
         throw Exception("${e.message}");

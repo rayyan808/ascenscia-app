@@ -109,12 +109,12 @@ class ElnLoginController extends GetxController {
         mode: LaunchMode.externalApplication);
     await for (Uri? link in uriLinkStream) {
       if (link != null) {
-        print("DEEP LINK: $link");
-        print(link.queryParameters.toString());
+        debugPrint("DEEP LINK: $link");
+        debugPrint(link.queryParameters.toString());
         uriLinkStream.drain();
         final authCode = link.queryParameters["code"]!;
         params['code'] = authCode;
-        print("Sending OAUTH Exchange..");
+        debugPrint("Sending OAUTH Exchange..");
         try {
           var response = await networkService.post(LabOperatorAPI.oAuthExchange,
               body: params,
@@ -132,7 +132,7 @@ class ElnLoginController extends GetxController {
           }
         } catch (e) {
           loginFailed(product, token, LabOperatorAPI.oAuthExchange);
-          print("CAUGHT EXCEPTION HERE.");
+          debugPrint("CAUGHT EXCEPTION HERE.");
         }
       }
     }

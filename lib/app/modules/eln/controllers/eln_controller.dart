@@ -112,7 +112,7 @@ class ElnController extends GetxController {
       debugPrint("Attempting to verify previous client ID and secret..");
 
       var organization = settingsService.getELNOrganization();
-      print("READING STORAGE VALUE: $organization");
+      debugPrint("READING STORAGE VALUE: $organization");
       var auth = await notebookAPI.loadAPI(
           "LabOperator",
           sprintf(LabOperatorAPI.defaultURL, [organization]),

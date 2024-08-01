@@ -24,7 +24,7 @@ extension TableHelper on TableService {
         }
       }
     } else {
-    print("No intent filter on, parsing intents for $intent");
+    debugPrint("No intent filter on, parsing intents for $intent");
     switch (intent) {
       case "startTable":
         if (tableController.isPaused) {
@@ -49,7 +49,7 @@ extension TableHelper on TableService {
         }
         break;
       case "check":
-        print("Adding checklist value");
+        debugPrint("Adding checklist value");
         tableController.changeCellValue("X");
         if (tableController.isAutoMode) {
           if (tableController.hasFillingTableEnded()) {
@@ -115,7 +115,7 @@ extension TableHelper on TableService {
           if(tableController.lastIntent == "syncTable"){
             bool complete = await tableController.syncTableWithELN();
             if(complete){
-              print("exiting..");
+              debugPrint("exiting..");
               tableController.exitTableMode();
             }    
           }
@@ -129,7 +129,7 @@ extension TableHelper on TableService {
       return message;
     } else {
       tableController.selectCell(requestedCell);
-      print(tableController.currentCellStatus().toString());
+      debugPrint(tableController.currentCellStatus().toString());
       return(tableController.currentCellStatus().toString());
     }
   }
@@ -137,7 +137,6 @@ extension TableHelper on TableService {
   Future<String> _performJump(int? slotValue) async {
     int len = tableController.getCellListByTableMode().length;
     int? skipCells;
-    print(slotValue);
     if (slotValue == null) {
       debugPrint("SLOT VALUE WAS NULL");
       return 'No value';
@@ -173,7 +172,7 @@ extension TableHelper on TableService {
             ? AzureConfig.onPremiseLUISEndpoint
             : AzureConfig.cloudLUISEndpoint,
         [appID, query]);
-    print("URL: " + url);
+    debugPrint("URL: " + url);
     var res = await networkService.get(url, headers: {
       "Accept": "application/json",
       "Content-Type": 'application/json'
@@ -188,7 +187,7 @@ extension TableHelper on TableService {
 
     if (entities != null && entities.toString() != "{}") {
       if(entities["YesNo"] != null){
-        print("CONTAINED YESNO");
+        debugPrint("CONTAINED YESNO");
         customEntity = entities["YesNo"][0];
       } else {
       if (entities["number"].length == 1) {

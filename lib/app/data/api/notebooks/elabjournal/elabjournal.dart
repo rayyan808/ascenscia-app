@@ -91,10 +91,10 @@ class ElabJournal implements NotebookInterface {
     debugPrint(query);
     var res =
         (await networkService.get(query, headers: {'Authorization': token}));
-    print(res.statusCode);
+    debugPrint(res.statusCode.toString());
     var studies = res.data;
     debugPrint("Refreshing studies using projectID $currentProject");
-    print(query);
+    debugPrint(query);
     studyRegister = {};
     for (var p in studies['data']) {
       studyRegister.addAll({p['studyID']: p['name']});
@@ -160,7 +160,7 @@ class ElabJournal implements NotebookInterface {
         body: group.key,
         headers: {'Authorization': token}));
     if (activationResponse.statusCode == 204) {
-      print(
+      debugPrint(
           "Assigned new group ID $groupID with response ${activationResponse.statusCode}");
       experimentCollection!.data = []; //Empty the previous search results
       await getProjects();
@@ -225,7 +225,6 @@ class ElabJournal implements NotebookInterface {
           : throw ELNSessionExpired());
     }
     collectionResponse = res1.data;
-    print(collectionResponse);
     for (var v in collectionResponse['data']) {
       if (!experimentList
           .any((element) => element.experimentID == v['experimentID'])) {
@@ -251,7 +250,7 @@ class ElabJournal implements NotebookInterface {
   @override
   Future<List<ProtocolModel>> getProtocols(
       ExperimentModel experimentModel) async {
-    print(
+    debugPrint(
         "[ELABJOURNAL] Getting all protocols for experiment ${experimentModel.experimentID}");
     //Reset the experiment models protocols and make new list
     experimentModel.protocols = [];
@@ -293,7 +292,7 @@ class ElabJournal implements NotebookInterface {
       // PARSING TEXT PROTOCOL FOR VOICE ASSISTANT
 
       if (response.data["contents"] != null) {
-        print("LETS GO");
+        debugPrint("LETS GO");
 
         List<ProtocolStepModel> protocolStepList = await convert(response.data["contents"]);
         ProtocolModel y = ProtocolModel(descriptions: protocolStepList);
@@ -357,7 +356,7 @@ class ElabJournal implements NotebookInterface {
 
   @override
   Future<String> getOriginalProtocol(ExperimentModel model) async {
-    print(
+    debugPrint(
         "[ELAB JOURNAL] Getting original protocol for experiment ${model.experimentID}");
     //Reset the experiment models protocols
     String url = "";
@@ -380,7 +379,7 @@ class ElabJournal implements NotebookInterface {
       var checkIfContainsCalculatedValues = true;
       //response.data.toString().contains('protVar');
       if (checkIfContainsCalculatedValues) {
-        print(
+        debugPrint(
             'THIS EXPERIMENT HAS CALCULATED VALUES ${checkIfContainsCalculatedValues}');
         var protVersionID = response.data["meta"][0]['val'];
         debugPrint('prot version ID = $protVersionID');
@@ -444,7 +443,7 @@ class ElabJournal implements NotebookInterface {
         headers: {'Authorization': token});
     var sections = response.data["data"] as List;
     //debugPrint('SECTIONS ARE');
-    //print(sections);
+    //debugPrint(sections);
     var customSections =
         sections.where((element) => element["sectionType"] == "CUSTOM");
     var list = customSections.toList();
@@ -453,7 +452,6 @@ class ElabJournal implements NotebookInterface {
       var expID = list[i]["expJournalID"].toString();
       expJournalIDList.add(expID);
     }
-    print(customSections);
     return expJournalIDList;
   }
 
@@ -464,7 +462,7 @@ class ElabJournal implements NotebookInterface {
           sprintf(rootURL + ElabJournalAPI.tables, [tableModel.elnReference]),
           body: json.encode(tableModel.matrix),
           headers: {"contentType": 'application/json', 'Authorization': token});
-      print(response.statusMessage);
+      debugPrint(response.statusMessage);
       if (response.statusCode == 204) {
         return true;
       } else {
@@ -681,7 +679,7 @@ class ElabJournal implements NotebookInterface {
         protocolStep.tableData = new TableModel(name: "Protocol step table", isReadOnly: false, matrix: tableData, numberOfColumns: tableData[0].length, numberOfRows: tableData.length, serverState: TableModelServerState.unsent);
         }
         }catch(e){
-          print(e);
+          debugPrint(e.toString());
         }
 
       // IF THE STEP IS AN ATTACHMENT, IT DOES NOT HAVE A STEP TITLE

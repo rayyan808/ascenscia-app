@@ -467,7 +467,7 @@ class SciNote implements NotebookInterface {
 
       var response = await apiService
           .patch(requestUrl, body: body, headers: {'Api-key': token});
-      print(response.statusCode);
+      debugPrint(response.statusCode.toString());
 
       if (response.statusCode == 200) {
         return true;

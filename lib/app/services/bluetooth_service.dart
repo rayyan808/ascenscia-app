@@ -47,7 +47,7 @@ class BluetoothService extends GetxService {
         return false;
       }
     } on PlatformException catch (e) {
-      print(e.message);
+      debugPrint(e.message);
       return false;
     }
   }

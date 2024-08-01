@@ -94,7 +94,7 @@ class LabOperator implements NotebookInterface {
           ? searchExperiments()
           : throw ELNSessionExpired();
     }
-    //print(response.data['data']);
+    //debugPrint(response.data['data']);
     List<dynamic> listOfProjects = response.data['data'];
     //Obtain a list of experiments and form an Experiment collection
     experimentCollection = /*listOfProjects == null ? ExperimentCollection.fromExperimentList([]) :*/
@@ -109,7 +109,7 @@ class LabOperator implements NotebookInterface {
     List<ProtocolStepModel> protocolSteps = [];
     //Query all entries with studyID and add all protocols inside the project
     debugPrint("Getting protocols inside project ${experimentModel.projectID}");
-    print(sprintf(
+    debugPrint(sprintf(
         rootURL + LabOperatorAPI.workflow, ["${experimentModel.projectID}"]));
     Response rawResponse = await apiService.get(
         sprintf(rootURL + LabOperatorAPI.workflow,
@@ -121,7 +121,7 @@ class LabOperator implements NotebookInterface {
           : throw "Session Expired and Re-Authentication failed";
     }
     // POPULATE THE PROTOCOL (TEXT)
-    //print(rawResponse.data['data']['attributes']['template']['steps']);
+    //debugPrint(rawResponse.data['data']['attributes']['template']['steps']);
     // FOR EACH STEP, GET THE SUBSTEPS (THESE ARE CALLED PRIMARY)
 
     var steps = 0;
@@ -194,7 +194,7 @@ class LabOperator implements NotebookInterface {
       elementaService.createEvent('send_to_eln', {});
       return true;
     } on PlatformException catch (ex) {
-      print(ex.message);
+      debugPrint(ex.message);
       return false;
     }
   }
@@ -220,7 +220,7 @@ class LabOperator implements NotebookInterface {
           }
         }
       };
-      print(params);
+      debugPrint(params.toString());
       var response;
       response = await apiService
           .post(sprintf(rootURL + LabOperatorAPI.comments, []), //elements/text

@@ -31,7 +31,6 @@ class _NoteCardWithState extends State<NoteCard> {
           controller.multiSelectedNote(widget.note);
         },
         onTap: () {
-          print(controller.selectingState);
           if (controller.selectingState == SelectingState.multi) {
             controller.multiSelectedNote(widget.note);
           } else {
@@ -229,7 +228,7 @@ class _NoteCardWithState extends State<NoteCard> {
                 backgroundColor: Theme.of(context).colorScheme.primary,
               ),
               onPressed: () {
-                print(widget.note.transcriptState);
+                debugPrint(widget.note.transcriptState.toString());
               },
               child: LinearProgressIndicator(color: Colors.white)));
     }

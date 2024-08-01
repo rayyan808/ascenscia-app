@@ -70,7 +70,7 @@ class ProtocolCard extends StatelessWidget {
                   )
                 ],
               ),
-              protocolStep.tableData.name != ''
+              protocolStep.tableData.numberOfColumns != 0
                   ? ProtocolCardTable(tableModel: protocolStep.tableData, isActive: isActive)
                   : Container()
             ],

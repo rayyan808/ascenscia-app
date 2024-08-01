@@ -132,7 +132,7 @@ class GoogleService extends GetxService {
           });
       throw Exception("Could not obtain a list of your drives.");
     }
-    print(list.drives
+    debugPrint(list.drives
         ?.fold("", (previousValue, element) => "$previousValue" + "$element"));
     try {
       list.drives?.forEach((element) {
@@ -234,7 +234,7 @@ class GoogleService extends GetxService {
   }
 
   Future<bool> createParentFolder(String queryFolderName) async {
-    print(
+    debugPrint(
         "[GOOGLE SERVICE] Query Folder $queryFolderName not found, creating..");
     File fileMetadata = new File();
     fileMetadata.name = queryFolderName;
@@ -281,7 +281,7 @@ class GoogleService extends GetxService {
       throw "Attempted to write empty buffer lol";
     }
     var absPath = '${dir?.path}/${fileName}';
-    print(absPath);
+    debugPrint(absPath);
     dartIO.File saveFile = dartIO.File(absPath);
     if (saveFile.existsSync()) {
       debugPrint("[GOOGLE SERVICE] File exists, overwriting");
@@ -317,7 +317,7 @@ class GoogleService extends GetxService {
   }
 
   void throwAPIError(ApiRequestError error) {
-    print(
+    debugPrint(
         "[GOOGLE SERVICE] [ERROR] Error during API Request ${error.message}!");
   }
 
@@ -329,7 +329,7 @@ class GoogleService extends GetxService {
     try {
       drive.Media response = (await googleDrive?.files.get(gdID,
           downloadOptions: drive.DownloadOptions.fullMedia)) as drive.Media;
-      print(response.stream);
+      debugPrint(response.stream);
       Future<void> waitStream = response.stream.listen((data) async {
         //Recieve the content as a STREAM of binary data
         debugPrint("New dump given: ${dump.length}");
@@ -406,7 +406,7 @@ class GoogleService extends GetxService {
             experimentName);
       } else if (note.isStepNote) {
         //Append description to Step-Notes
-        print(
+        debugPrint(
             "Adding ${note.description} to column $STEPNOTE_INDEX row ${note.stepNumber + 1}");
         ex.sheets.entries.first.value.updateCell(
             CellIndex.indexByColumnRow(
@@ -432,7 +432,7 @@ class GoogleService extends GetxService {
         "Notes for ${experimentName}-${DateTime.now().toString().substring(0, 16).replaceAll("T", " ")}.xlsx",
         experimentName);
     //var res2 = await updateFile(experimentFile, experimentName + '.xlsx', experimentID);
-    print(res.toString());
+    debugPrint(res.toString());
     return res != null ? true : false;
   }
 

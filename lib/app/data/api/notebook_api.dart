@@ -81,7 +81,7 @@ class NotebookAPI extends GetxService {
       await Get.delete<NotebookAPI>();
     } catch (e) {
       debugPrint("[Notebook API] Error during disposable:");
-      print(e);
+      debugPrint(e.toString());
     }
   }
 
@@ -92,7 +92,7 @@ class NotebookAPI extends GetxService {
       notebookInterface.token = null;
     } catch (e) {
       debugPrint("[Notebook API] Error during NullifyToken:");
-      print(e);
+      debugPrint(e.toString());
     }
   }
 
@@ -102,7 +102,7 @@ class NotebookAPI extends GetxService {
       notebookInterface.token = settingsService.getAccessToken();
     } catch (e) {
       debugPrint("[Notebook API] Error during updateAccessToken");
-      print(e);
+      debugPrint(e.toString());
     }
   }
 
@@ -114,7 +114,7 @@ class NotebookAPI extends GetxService {
       throw ELNSessionExpired();
     } on SocketException catch (e) {
       debugPrint("[Notebook API] Error during getAll:");
-      print(e);
+      debugPrint(e.toString());
       throw e;
     }
   }
@@ -152,7 +152,7 @@ class NotebookAPI extends GetxService {
       throw e;
     } catch (e) {
       debugPrint("[Notebook API] Error during searchAllExperiments:");
-      print(e);
+      debugPrint(e.toString());
       throw e;
     }
   }
@@ -162,7 +162,7 @@ class NotebookAPI extends GetxService {
       await notebookInterface.sendNotesToServer(experimentModel);
       return true;
     } on ELNNoteSendingFailed catch (e) {
-      print(e.message);
+      debugPrint(e.message);
       return false;
     }
   }
@@ -172,7 +172,7 @@ class NotebookAPI extends GetxService {
       await notebookInterface.sendTableToServer(experimentModel, tableModel);
       return true;
     } on ELNTableSendingFailed catch (e) {
-      print(e.message);
+      debugPrint(e.message);
       return false;
     }
   }
@@ -182,7 +182,7 @@ class NotebookAPI extends GetxService {
       return notebookInterface.experimentCollection!;
     } catch (e) {
       debugPrint("[Notebook API] Error during getCollection:");
-      print(e);
+      debugPrint(e.toString());
       return ExperimentCollection(data: []);
     }
   }

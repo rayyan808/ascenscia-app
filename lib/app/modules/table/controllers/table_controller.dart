@@ -93,7 +93,7 @@ class TableController extends GetxController {
           (i) => TextEditingController());
 
       if (autoLoadTable) {
-        print("AUTOLOAD TABLE");
+        debugPrint("AUTOLOAD TABLE");
         // SET DIRECTION, AND MODE
         tableDirection = TableDirection.topToBottom;
         tableMode = TableMode.fillingMode;
@@ -114,14 +114,14 @@ class TableController extends GetxController {
             .toList();
 
         if (foundIndices.isNotEmpty) {
-          print('Filling cells speficied, loading in FillingMode');
+          debugPrint('Filling cells speficied, loading in FillingMode');
           foundIndices.forEach((index) {
             handleLongPress(index, -1, CellType.fillingCell);
           });
           selectCells(CellType.guidanceCells, foundGuidanceIndices);
           currentCell = fillingCells[1];
         } else {
-          print('No filling cells specified, loading with all guidance cells');
+          debugPrint('No filling cells specified, loading with all guidance cells');
         }
         // SET MODE
         await navigateTabs(3);
@@ -161,7 +161,7 @@ class TableController extends GetxController {
       _tableModel!.changedCells = [];
       return true;
     } catch (e) {
-      print("ERROR LOADING TABLE IN TABLE MODE" +
+      debugPrint("ERROR LOADING TABLE IN TABLE MODE" +
           e.toString()); // TODO MAKE A WARNING
       return false;
     }
@@ -183,7 +183,7 @@ class TableController extends GetxController {
               .tableData
               .serverState = tableServerState;
         } catch (e) {
-          print("no table found");
+          debugPrint("no table found");
         }
 
         return true;
@@ -228,11 +228,9 @@ class TableController extends GetxController {
             .tableData
             .matrix = getTable(tableList);
         experimentController.update();
-        print('SAVED');
-        print(experimentController.protocolModel
-            .descriptions[experimentController.selectedStep].tableData.matrix);
+        debugPrint('SAVED');
       } catch (e) {
-        print(e);
+        debugPrint(e.toString());;
       }
     }
     update();
@@ -243,7 +241,7 @@ class TableController extends GetxController {
     this.selectedIndex = selectedIndex + step;
     if (selectedIndex == 3) {
       var wakewordCancelled = await platformService.cancelWakeword();
-      print("[Table Controller] Wakeword Cancelled: $wakewordCancelled");
+      debugPrint("[Table Controller] Wakeword Cancelled: $wakewordCancelled");
       setupLanguageValues();
       await platformService
           .startTableMode("519cf9a1-6394-40ae-aa20-a3ab11009b2d");
@@ -359,7 +357,7 @@ class TableController extends GetxController {
   void selectCell(int selectCell) {
     (fillingCellsCheck(selectCell) || guidanceCellsCheck(selectCell))
         ? currentCell = selectCell
-        : print('Row/column is not available, refocusing on current cell');
+        : debugPrint('Row/column is not available, refocusing on current cell');
     update();
   }
 

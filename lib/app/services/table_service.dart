@@ -21,8 +21,8 @@ class TableService extends GetxService {
   Future<dynamic> tableMethodCallHandler(
     MethodCall methodCall,
   ) async {
-    print("TABLE METHOD CALL HANDLER CALLED...");
-    print(methodCall.method);
+    debugPrint("TABLE METHOD CALL HANDLER CALLED...");
+    debugPrint(methodCall.method);
     switch (methodCall.method) {
       case "None":
         break;
@@ -41,29 +41,29 @@ class TableService extends GetxService {
         tableController.intentFilter = methodCall.arguments['intentFilter'];
       break;
       case "inputCellValue":
-        print("Input cell value called");
+        debugPrint("Input cell value called");
         var inputValue = methodCall.arguments as String;
 
-        print("Assigning current cell value to $inputValue");
+        debugPrint("Assigning current cell value to $inputValue");
         if (tableController.tableMode == TableMode.checkMode) {
           tableController.changeCellValue("X");
         } else {
           tableController.changeCellValue(inputValue);
         }
         if (tableController.isAutoMode) {
-          print("INSIDE AUTOMODE");
+          debugPrint("INSIDE AUTOMODE");
           var x = tableController.hasFillingTableEnded();
-          print(x);
+          debugPrint(x.toString());
           if (x) {
             speakTTS("Table Complete, do you want to sync this table with the ELN and go back to the protocol?");
           } else {
-            print("going to next cell");
+            debugPrint("going to next cell");
             int nextCell = await tableController.nextCell();
             tableController.selectCell(nextCell);
             speakTTS("♕ " + tableController.currentCellStatus().toString());
           }
         } else {
-          print("NOT INSIDE AUTOMODE");
+          debugPrint("NOT INSIDE AUTOMODE");
           var x = tableController.hasFillingTableEnded();
           if (x) {
             speakTTS("Table Complete, do you want to sync this table with the ELN and go back to the protocol?");

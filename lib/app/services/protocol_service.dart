@@ -40,13 +40,13 @@ class ProtocolAPIService extends GetxService {
   ) async {
     switch (methodCall.method) {
       case "predictLUIS":
-        print("predict luis on flutter");
+        debugPrint("predict luis on flutter");
         var query = methodCall.arguments as String;
         predictLUIS(query);
         break;
       //Android only for some reason
       case "intentFilter":
-        print("INTENT TRIGGER");
+        debugPrint("INTENT TRIGGER");
         experimentController.lastIntent = methodCall.arguments['lastIntent'];
         experimentController.intentFilter =
             methodCall.arguments['intentFilter'];
@@ -80,7 +80,7 @@ class ProtocolAPIService extends GetxService {
             ? AzureConfig.onPremiseLUISEndpoint
             : AzureConfig.cloudLUISEndpoint,
         [appID, query]);
-    print("URL: " + url);
+    debugPrint("URL: " + url);
     var res = await networkService.get(url, headers: {
       "Accept": "application/json",
       "Content-Type": 'application/json'
@@ -89,11 +89,11 @@ class ProtocolAPIService extends GetxService {
     var obj2 = json.decode(objEncoded);
     var intent = obj2!['prediction']['topIntent'];
     var entities = obj2!['prediction']['entities'];
-    print(obj2);
+    debugPrint(obj2);
 
     if (entities != null && entities.toString() != "{}") {
       if (entities["YesNo"] != null) {
-        print("CONTAINED YESNO");
+        debugPrint("CONTAINED YESNO");
         customEntity = entities["YesNo"][0];
       } else {
         if (entities["number"].length == 1) {
@@ -121,14 +121,14 @@ class ProtocolAPIService extends GetxService {
         return;
       } else {
         if (intent == "confirmYesNo") {
-          print("confirm yes no intent filter");
+          debugPrint("confirm yes no intent filter");
           _perfomConfirmYesNo(customEntity);
           experimentController.intentFilter = "";
           return;
         }
       }
     } else {
-      print("No intent filter on, parsing intents for $intent");
+      debugPrint("No intent filter on, parsing intents for $intent");
       switch (intent) {
         case "startProtocol":
           speakSSML(await _performProtocolCommand());
@@ -240,7 +240,7 @@ class ProtocolAPIService extends GetxService {
 
   void _performSwitchProtocol(int index) async {
     index = index - 1; // FOR ZERO INDEXING
-    print(experimentController.protocolNamesList.length);
+    debugPrint(experimentController.protocolNamesList.length.toString());
     if (experimentController.protocolNamesList.length <= 1) {
       speakTTS(AppConstants
           .there_are_no_other_protocols[settingsService.getTTSLanguage()]!
@@ -386,7 +386,7 @@ class ProtocolAPIService extends GetxService {
   Future<String> _performNextStep() async {
     String currentTTSLanguage = settingsService.getTTSLanguage();
     if (experimentController.selectedStep < 0) {
-      print("Returning you did not start protocol");
+      debugPrint("Returning you did not start protocol");
       return AppConstants.you_did_not_start_the_protocol[currentTTSLanguage]!
           .toString();
     }
@@ -398,7 +398,7 @@ class ProtocolAPIService extends GetxService {
         experimentController.protocolModel.descriptions.length) {
       experimentController.selectedStep =
           experimentController.protocolModel.descriptions.length - 1;
-      print(AppConstants.there_are_no_steps_after[currentTTSLanguage]!
+      debugPrint(AppConstants.there_are_no_steps_after[currentTTSLanguage]!
           .toString());
       return AppConstants.there_are_no_steps_after[currentTTSLanguage]!
           .toString();
@@ -408,8 +408,6 @@ class ProtocolAPIService extends GetxService {
         experimentController.scrollToStep();
       }
       experimentController.update();
-      print(experimentController
-          .protocolModel.descriptions[experimentController.selectedStep]);
 
       var speakText = experimentController.protocolModel
           .descriptions[experimentController.selectedStep].textContent;

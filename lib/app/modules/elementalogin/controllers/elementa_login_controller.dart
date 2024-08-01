@@ -61,10 +61,10 @@ class ElementaLoginController extends GetxController {
         debugPrint("Attempting to Auto-Login with saved Access Token..");
         elementaService.initializeElementaConfig(savedOrganization,
             savedUrl); //Must provide the service with its own copy
-        print(savedUrl);
+        debugPrint(savedUrl);
         var response = await elementaService.verifySession(
             savedUsername, savedOrganization, accessToken, savedUrl);
-        print("Response from verify Session: ${response.statusCode}");
+        debugPrint("Response from verify Session: ${response.statusCode}");
         if (response.statusCode == 200) {
           //DIO Interceptor has injected the new tokens, we dont need to re-save
           await loadConfig(null, null, savedUsername, savedOrganization,
@@ -78,7 +78,7 @@ class ElementaLoginController extends GetxController {
       } catch (e) {
         loadingState = false;
         update();
-        print(e);
+        debugPrint(e.toString());
         notificationService.notifyClientError("Security Token expired!");
       }
     } else {
@@ -106,14 +106,14 @@ class ElementaLoginController extends GetxController {
           inputPassword,
           AppConfig.ascensciaRootUrl); //Throwable
       if (response.statusCode != 201) {
-        print("didnt get 201 FROM LOGIN.");
+        debugPrint("didnt get 201 FROM LOGIN.");
         throw "Failed to Login";
       } else {
         spinnerStop = true;
         update();
 
         if (response.data != null) {
-          print("reading accessToken");
+          debugPrint("reading accessToken");
           var accessToken = response.data['accessToken']!;
           var refreshToken = response.data['refreshToken']!;
           await loadConfig(
@@ -131,14 +131,14 @@ class ElementaLoginController extends GetxController {
         }
       }
     } catch (e) {
-      print(e);
+      debugPrint(e.toString());
       switch (e.runtimeType) {
         case DioException:
           notificationService
               .notifyClientError("${(e as DioException).response!.data!}");
           break;
         default:
-          print(e);
+          debugPrint(e.toString());
           notificationService.notifyClientError(e.toString());
           break;
       }
@@ -193,7 +193,7 @@ class ElementaLoginController extends GetxController {
         update();
       }
     } catch (e) {
-      print(e);
+      debugPrint(e.toString());
       notificationService.notifyClientError(e.toString());
     }
   }

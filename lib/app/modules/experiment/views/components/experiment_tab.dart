@@ -355,7 +355,7 @@ class _ExperimentTabWithState extends State<ExperimentTab>
         .sublist(1)
         .map((row) => List<String>.from(row))
         .toList();
-    print(rows);
+    debugPrint(rows.toString());
 
     return Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

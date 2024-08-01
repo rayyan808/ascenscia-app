@@ -107,8 +107,6 @@ class _LockedScreenOverlayWithState extends State<LockedScreenOverlay> {
               children: [
                 GestureDetector(
                   onLongPress: () {
-                    print(controller.speechActive);
-                    print(controller.spinnerState);
                     if(!controller.speechActive && !controller.spinnerState){
                       controller.setTimerExpansion(index);
                     }

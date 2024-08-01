@@ -218,10 +218,10 @@ class ExperimentController extends GetxController {
       debugPrint("Platform service await complete.");
     }
 
-    print("setAzureConfig");
+    debugPrint("setAzureConfig");
     await voiceService.invokeMethod("setAzureConfig", packAzureConfig());
 
-    print("setWakeword");
+    debugPrint("setWakeword");
     await voiceService
         .invokeMethod("setWakeword", settingsService.getWakeword())
         .then((v) => {
@@ -378,7 +378,7 @@ class ExperimentController extends GetxController {
     idList.sort((b, a) => a.compareTo(b));
     currentStepID = idList[0];
     debugPrint('THE CURRENTSTEP ID');
-    print(currentStepID);
+    debugPrint(currentStepID);
 
     // USE THE WORKFLOW STEP ID TO GET THE CURRENT SUBSTEP
     dynamic response = await labOperatorInterceptor
@@ -515,8 +515,7 @@ class ExperimentController extends GetxController {
   /*=============================================================================================================================================*/
   /*  Start up assisant */
   Future<void> initVoiceAssistant(ProtocolModel procs) async {
-    print("initVoiceAssisant");
-    print(selectedStep);
+    debugPrint("initVoiceAssisant");
     try {
       await getSamples().then((_) => {
             if (io.Platform.isAndroid)
@@ -542,7 +541,7 @@ class ExperimentController extends GetxController {
             voiceModeActive = true,
           });
     } on PlatformException catch (err) {
-      print(err.message);
+      debugPrint(err.message);
       notificationService.notifyClient(err.message!);
     }
   }
@@ -573,7 +572,7 @@ class ExperimentController extends GetxController {
       var response = await elementaService.uploadActivity();
       experimentUploaded = response.statusCode == 201 ? true : false;
     } catch (e) {
-      print("Failed to Upload Activity. Saving locally..");
+      debugPrint("Failed to Upload Activity. Saving locally..");
       //@TODO: Local Storage system
     }
     if (androidState.didModifyExperiment || didModifyExperiment) {
@@ -813,14 +812,14 @@ class ExperimentController extends GetxController {
 
   void switchProtocols(int index) async {
     if (index == -1) {
-      print("NO PROTOCOL NUMBER");
+      debugPrint("NO PROTOCOL NUMBER");
       return;
     } else {
       loadingState = LoadingState.waiting;
       // Save old selected step in protocol model
       experimentModel.protocols[protocolIndex].selectedProtocolStep =
           selectedStep;
-      print(experimentModel.protocols[protocolIndex].selectedProtocolStep);
+      debugPrint(experimentModel.protocols[protocolIndex].selectedProtocolStep);
 
       // Switch to new protocol
       protocolIndex = index;
@@ -877,7 +876,7 @@ class ExperimentController extends GetxController {
         debugPrint("Failed to upload..");
       }
     } on PlatformException catch (ex) {
-      print(ex.message);
+      debugPrint(ex.message);
     } finally {
       sendToElnState = LoadingState.done;
       update();

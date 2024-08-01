@@ -421,7 +421,7 @@ class RSpace implements NotebookInterface {
       elementaService.createEvent('send_to_eln', {});
       return true;
     } on PlatformException catch (ex) {
-      print(ex.message);
+      debugPrint(ex.message);
       return false;
     }
   }
@@ -488,7 +488,7 @@ class RSpace implements NotebookInterface {
 
   @override
   Future<void> setQueryParameters(Map<dynamic, String> params) async {
-    print("[RSPACE] setQueryParameters not implemented");
+    debugPrint("[RSPACE] setQueryParameters not implemented");
     return;
   }
 

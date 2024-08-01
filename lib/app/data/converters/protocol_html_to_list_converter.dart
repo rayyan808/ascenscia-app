@@ -7,7 +7,6 @@ class ProtcolHtmlToListConverter {
     debugPrint('contents: ' + contents);
     var document = parse(contents);
     var steps = document.getElementsByClassName("step");
-    print(steps);
     List<String> protocols = [];
     steps.forEach((element) {
       // IF THE STEP IS AN ATTACHMENT, IT DOES NOT HAVE A STEP TITLE
@@ -15,7 +14,7 @@ class ProtcolHtmlToListConverter {
           element.getElementsByClassName('stepTitle').length > 0;
       if (checkIfNotAttachement == true) {
         var string = element.getElementsByClassName("stepTitle")[0].innerHtml;
-        print(string);
+        debugPrint(string);
         string +=
             " " + element.getElementsByClassName("stepContents")[0].innerHtml;
         string = string.replaceAll(RegExp("\<(.*?)\>"), "");

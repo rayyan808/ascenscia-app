@@ -32,7 +32,7 @@ class PlatformService extends GetxService {
     //If android, the service should be started first
     if (io.Platform.isAndroid) await startService();
 
-    print("[Platform Service] Calling Start Table Mode..");
+    debugPrint("[Platform Service] Calling Start Table Mode..");
     await platformChannel
         .invokeMethod("startTableMode", {"luisAppID": luisAppID});
   }

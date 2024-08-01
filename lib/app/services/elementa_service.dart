@@ -41,7 +41,7 @@ class ElementaService extends GetxService {
         ._dio
         .interceptors
         .add(network.InterceptorsWrapper(onError: (error, handler) async {
-      print(error.requestOptions.path);
+      debugPrint(error.requestOptions.path);
       if (retry) {
         handler.resolve(error.response!);
         retry = false;
@@ -67,7 +67,7 @@ class ElementaService extends GetxService {
               var elementaToken = response.data['accessToken'];
               settingsService.setElementaToken(elementaToken!);
               settingsService.saveCredentials();
-              print("Retrying original query...");
+              debugPrint("Retrying original query...");
               var newRequestOptions = error.requestOptions;
               newRequestOptions.headers['Authorization'] =
                   'Bearer ' + elementaToken!;
@@ -206,7 +206,7 @@ class ElementaService extends GetxService {
       return await _dio.get(url + ElementaApi.verifySession);
     } catch (e) {
       if (e is network.DioException) {
-        print(e.response);
+        debugPrint(e.response.toString());
         // The request was made and the server responded with a status code
         // that falls out of the range of 2xx and is also not 304.
         throw Exception("${e.message}");
@@ -244,7 +244,7 @@ class ElementaService extends GetxService {
       var user = UserSchema.fromJson(res.data!);
       this.currentActivity!.user_id = user.id;
     } catch (e) {
-      print(e);
+      debugPrint(e.toString());;
     }
   }
 
