@@ -203,8 +203,11 @@ class TableController extends GetxController {
 
   void exitTableMode() async {
     spinnerState = false;
-    await platformService.stopTableMode();
-    await platformService.startProtocolMode(settingsService.getLuisAppID());
+    var stoppedTable = await platformService.stopTableMode();
+    if(stoppedTable) {
+      experimentController.setupLanguageValues();
+      await platformService.startProtocolMode(settingsService.getLuisAppID());
+    }
     Get.back();
   }
 
