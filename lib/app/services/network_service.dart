@@ -74,12 +74,13 @@ class NetworkService extends GetxService {
 
   Future<Response> post(url, {body, headers, query}) async {
     try {
-      _dio!.options.headers.addAll({"content-Type": "application/json"});
+      //_dio!.options.headers.addAll({"content-Type": "application/json"});
       return await _dio!.post(url,
           data: body,
           queryParameters: query,
           options: Options(headers: headers));
     } catch (e) {
+      print(e.toString());
       if (e is DioException) {
         print(e.response.toString());
         // The request was made and the server responded with a status code

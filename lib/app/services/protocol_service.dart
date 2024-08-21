@@ -42,7 +42,7 @@ class ProtocolAPIService extends GetxService {
       case "predictLUIS":
         debugPrint("predict luis on flutter");
         var query = methodCall.arguments as String;
-        predictLUIS(query);
+        sendPromptToOpenAI(query);
         break;
       //Android only for some reason
       case "intentFilter":
@@ -67,6 +67,87 @@ class ProtocolAPIService extends GetxService {
         experimentController.update();
         break;
     }
+  }
+
+  Future<void> sendPromptToOpenAI(String text) async {
+  // Your Azure OpenAI API key and endpoint URL
+  String apiKey = '5e045030e418478dac73fa26712f0f5a';
+  String endpoint = 'https://azureopenaiascenscia.openai.azure.com/openai/deployments/ascenscia-gpt4o/chat/completions?api-version=2024-02-15-preview';
+
+  // Request headers
+  final headers = {
+    'Content-Type': 'application/json',
+    "api-key": "$apiKey",
+  };
+
+  // Improved prompt
+  var prompt = {
+    "messages": [
+      {
+        "role": "system",
+        "content": [
+          {"type": "text", 
+          "text": '''
+          I want you to be a classifier of commands. I will give you a list of commands and phrases to activate them.  For instance: the prompt "make a note" corresponds with the command makeANote. When I give you an example phrase after you should respond with the corresponding command.
+         The following is your list of available commands with their corresponding example phrases:
+
+         - The "makeANote" command with example phrases: "make a note"
+         - The "makeAStepNote" command with example phrases: "make a step note"
+         - The "next" command with example phrases: "next step"
+         - The "previous" command with example phrases: "previous step"
+         - The "repeat" command with example phrases: "repeat step"
+         - The "startProtocol" command with example phrases: "start protocol", "begin protocol"
+         - The "timerUpdate" command with example phrases: "how much time left"
+        
+        These commands can contain entities.
+
+         - The "sampleSearch" command with example: "find sample 1", "where is sample 5"
+         - The "setTimer" command with example: "set a timer for 2 minutes and 30 seconds", "start a timer for 5 minutes"
+         - The "setTimerSeconds" command with example: "set a timer for 20 seconds"
+         - The "stopTimer" command with example: "stop timer 1", "cancel timer 3"
+         - The "jump" command with example: "jump to step 4", "jump to 10"
+         - The "confirmYesNo" command with example: "yes", "no"
+         - The "switchProtocol" command with example: "switch to protocol 3"
+        
+         Make sure you only answer with the corresponding command. If it contains entities (numbers or yes or no for the confirmYesNo command), please add them in a json structure to the content) If you are not sure you can answer with "None".
+         Finally, you are multilingual and can understand all languages.'''
+        }
+        ]
+      },
+      {
+        "role": "user",
+        "content": [
+          {"type": "text", "text": "$text"}
+        ]
+      }
+    ],
+    "temperature": 0.7,
+    "top_p": 0.95,
+    "max_tokens": 50
+  };
+
+  try {
+    // Make the POST request
+    final response = await networkService.post(
+      endpoint,
+      headers: headers,
+      body: prompt,
+    );
+
+    print(response.data);
+
+    // Check if the request was successful
+    if (response.statusCode == 200) {
+      print(response);
+      final command = response.data['choices'][0]['message']['content'];
+      print('Classified Command: $command');
+      speakTTS('Classified Command: $command');
+    } else {
+      print('Failed to classify command. Status code: ${response.statusCode}');
+    }
+  } catch (e) {
+    print('Error sending request: $e');
+  }
   }
 
   void predictLUIS(String query) async {
