@@ -21,11 +21,12 @@ class NoteView extends GetView<NoteController> {
       child: GetBuilder<NoteController>(
           builder: (noteController) => SafeArea(
                 top: false,
+                bottom: false,
                 child: Scaffold(
-                    bottomNavigationBar: _animatedNavBarNotes(),
+                    //bottomNavigationBar: _animatedNavBarNotes(),
                     extendBody: true,
                     floatingActionButtonLocation:
-                        FloatingActionButtonLocation.centerDocked,
+                        FloatingActionButtonLocation.centerFloat,
                     floatingActionButton:
                         noteController.noteState != NoteState.edit
                             ? _fab(noteController)

@@ -38,7 +38,6 @@ extension TableHelper on TableService {
         }
         break;
       case "exitTable":
-        speakTTS("Leaving table");
         tableController.exitTableMode();
         break;
       case "noteValue":
@@ -101,7 +100,7 @@ extension TableHelper on TableService {
         break;
       case "syncTable":
         speakTTS("Allright, updating the ELN with your new table");
-        tableController.syncTableWithELN();
+        await tableController.syncTableWithELN();
         break;
       default:
         speakTTS("Sorry, I didn't get that");

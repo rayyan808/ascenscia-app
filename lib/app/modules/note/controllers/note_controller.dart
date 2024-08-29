@@ -230,6 +230,7 @@ class NoteController extends GetxController {
     oldNoteDescription = note.description;
     newNoteDescrption = note.description;
     noteState = NoteState.edit;
+    update();
     elementaService.createEvent('edit_note', {});
   }
 

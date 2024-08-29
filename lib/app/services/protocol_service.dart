@@ -129,7 +129,7 @@ class ProtocolAPIService extends GetxService {
       print("No intent filter on, parsing intents for $intent");
       switch (intent) {
         case "startProtocol":
-          speakSSML(await _performProtocolCommand());
+          await _performProtocolCommand();
           break;
         case "switchProtocol":
           if (number != null) {
@@ -189,16 +189,16 @@ class ProtocolAPIService extends GetxService {
           experimentController.performLabOperatorCommand("print");
           break;
         case "next":
-          speakSSML(await _performNextStep());
+          await _performNextStep();
           break;
         case "previous":
-          speakSSML(await _performPreviousStep());
+          await _performPreviousStep();
           break;
         case "repeat":
-          speakSSML(await _performRepeatStep());
+          await _performRepeatStep();
           break;
         case "jump":
-          speakSSML(await _performJump(number));
+          await _performJump(number);
           break;
         case "sampleSearch":
           speakTTS(await _performSampleSearch(number!));
@@ -324,7 +324,7 @@ class ProtocolAPIService extends GetxService {
   }
 
   // This is for the startProtocol intent (so basically starting the experiment)
-  Future<String> _performProtocolCommand() async {
+  _performProtocolCommand() async {
     experimentController.saveableQueryExecuted(true);
     experimentController.selectedStep = 0;
     if (experimentController.protocolModel.descriptions.isNotEmpty) {
@@ -337,28 +337,27 @@ class ProtocolAPIService extends GetxService {
         speakText +=
             ("... This step contains a table, do you want to open it in table mode?");
       }
-      return speakText;
+      speakSSML(speakText);
     } else {
       notificationService
           .notifyClient("This experiment doesn't have a protocol.");
-      return "No experiment";
     }
   }
 
-  Future<String> _performJump(int? slotValue) async {
+  _performJump(int? slotValue) async {
     String currentTTSLanguage = settingsService.getTTSLanguage();
     experimentController.saveableQueryExecuted(true);
     var old = experimentController.selectedStep;
     int len = experimentController.protocolModel.descriptions.length;
     if (slotValue == null) {
       debugPrint("SLOT VALUE WAS NULL");
-      return AppConstants.invalid_step_number[currentTTSLanguage]!.toString();
+      speakTTS(AppConstants.invalid_step_number[currentTTSLanguage]!.toString());
     } else {
       if (slotValue > len || slotValue - 1 < 0) {
-        return AppConstants.invalid_step_number[currentTTSLanguage]!.toString();
+        speakTTS(AppConstants.invalid_step_number[currentTTSLanguage]!.toString());
       } else if (experimentController.selectedStep < 0) {
-        return AppConstants.you_did_not_start_the_protocol[currentTTSLanguage]!
-            .toString();
+        speakTTS(AppConstants.you_did_not_start_the_protocol[currentTTSLanguage]!
+            .toString());
       }
       experimentController.selectedStep = slotValue - 1;
       userStatsService.addProtocolStepCount();
@@ -375,17 +374,17 @@ class ProtocolAPIService extends GetxService {
         speakText +=
             ("... This step contains a table, do you want to open it in table mode?");
       }
-      return speakText;
+      speakSSML(speakText);
     }
   }
 
   /*======= NAVIGATE TO NEXT STEP IN PROTOCOL iOS ONLY =============*/
-  Future<String> _performNextStep() async {
+  _performNextStep() async {
     String currentTTSLanguage = settingsService.getTTSLanguage();
     if (experimentController.selectedStep < 0) {
       debugPrint("Returning you did not start protocol");
-      return AppConstants.you_did_not_start_the_protocol[currentTTSLanguage]!
-          .toString();
+      speakTTS(AppConstants.you_did_not_start_the_protocol[currentTTSLanguage]!
+          .toString());
     }
     experimentController.saveableQueryExecuted(true);
     experimentController.selectedStep++;
@@ -395,8 +394,8 @@ class ProtocolAPIService extends GetxService {
         experimentController.protocolModel.descriptions.length) {
       experimentController.selectedStep =
           experimentController.protocolModel.descriptions.length - 1;
-      return AppConstants.there_are_no_steps_after[currentTTSLanguage]!
-          .toString();
+      speakTTS(AppConstants.there_are_no_steps_after[currentTTSLanguage]!
+          .toString());
     } else {
       timelineService.stepComplete(experimentController.selectedStep, experimentController.selectedStep + 1);
       if (experimentController.isMultiView == true) {
@@ -412,22 +411,22 @@ class ProtocolAPIService extends GetxService {
         speakText +=
             ("... This step contains a table, do you want to open it in table mode?");
       }
-      return speakText;
+      speakSSML(speakText);
     }
   }
 
   /*======= NAVIGATE TO PREVIOUS STEP IN PROTOCOL iOS ONLY =============*/
-  Future<String> _performPreviousStep() async {
+  _performPreviousStep() async {
     String currentTTSLanguage = settingsService.getTTSLanguage();
     if (experimentController.selectedStep < 0) {
-      return AppConstants.you_did_not_start_the_protocol[currentTTSLanguage]!
-          .toString();
+      speakTTS(AppConstants.you_did_not_start_the_protocol[currentTTSLanguage]!
+          .toString());
     }
     experimentController.saveableQueryExecuted(true);
     var returnVal = "";
     if (experimentController.selectedStep == 0) {
-      returnVal = AppConstants.there_are_no_steps_before[currentTTSLanguage]!
-          .toString();
+      speakTTS(AppConstants.there_are_no_steps_before[currentTTSLanguage]!
+          .toString());
     } else {
       experimentController.selectedStep--;
       userStatsService.addProtocolStepCount();
@@ -445,15 +444,15 @@ class ProtocolAPIService extends GetxService {
             ("... This step contains a table, do you want to open it in table mode?");
       }
     }
-    return returnVal;
+    speakSSML(returnVal);
   }
 
   /*======= REPEAT STEP IN PROTOCOL =============*/
-  Future<String> _performRepeatStep() async {
+  _performRepeatStep() async {
     String currentTTSLanguage = settingsService.getTTSLanguage();
     if (experimentController.selectedStep < 0) {
-      return AppConstants.you_did_not_start_the_protocol[currentTTSLanguage]!
-          .toString();
+      speakTTS(AppConstants.you_did_not_start_the_protocol[currentTTSLanguage]!
+          .toString());
     }
     var speakText = experimentController.protocolModel
         .descriptions[experimentController.selectedStep].textContent;
@@ -463,7 +462,7 @@ class ProtocolAPIService extends GetxService {
       speakText +=
           ("... This step contains a table, do you want to open it in table mode?");
     }
-    return speakText;
+    speakSSML(speakText);
   }
 
   /*======= HELP COMMAND =============*/

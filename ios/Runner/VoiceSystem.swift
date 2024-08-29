@@ -319,7 +319,7 @@ class VoiceSystem {
         try! self.stopTTSRecognizer?.recognizeOnceAsync(self.stopTTSInvoked, keywordModel: self.stopTTSModel!);
         print("Stop TTS Recognizer started");
         print("startSpeakingText: " + inputText);
-        let result = try! self.synthesizer?.speakText(inputText)
+        let result = try! self.synthesizer?.startSpeakingText(inputText)
         if result!.reason == SPXResultReason.canceled
         {
             let cancellationDetails = try! SPXSpeechSynthesisCancellationDetails(fromCanceledSynthesisResult: result!)
