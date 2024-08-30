@@ -88,29 +88,33 @@ class ProtocolAPIService extends GetxService {
         "content": [
           {"type": "text", 
           "text": '''
-          I want you to be a classifier of commands. I will give you a list of commands and phrases to activate them.  For instance: the prompt "make a note" corresponds with the command makeANote. When I give you an example phrase after you should respond with the corresponding command.
-         The following is your list of available commands with their corresponding example phrases:
+          You are a command classifier. I will give you a phrase, and you should return the corresponding command and any recognized entities.
+          
+          Commands and Example Phrases:
 
-         - The "makeANote" command with example phrases: "make a note"
-         - The "makeAStepNote" command with example phrases: "make a step note"
-         - The "next" command with example phrases: "next step"
-         - The "previous" command with example phrases: "previous step"
-         - The "repeat" command with example phrases: "repeat step"
-         - The "startProtocol" command with example phrases: "start protocol", "begin protocol"
-         - The "timerUpdate" command with example phrases: "how much time left"
-        
-        These commands can contain entities.
+          "makeANote": "make a note"
+          "makeAStepNote": "make a step note"
+          "next": "next step"
+          "previous": "previous step"
+          "repeat": "repeat step"
+          "startProtocol": "start protocol", "begin protocol"
+          "timerUpdate": "how much time left"
+          "sampleSearch": "find sample 1", "where is sample 5"
+          "setTimer": "set a timer for 2 minutes", "start a timer for 5 minutes"
+          "setTimerSeconds": "set a timer for 20 seconds"
+          "stopTimer": "stop timer 1", "cancel timer 3"
+          "jump": "jump to step 4", "jump to 10"
+          "confirmYesNo": "yes", "no"
+          "switchProtocol": "switch to protocol 3"
 
-         - The "sampleSearch" command with example: "find sample 1", "where is sample 5"
-         - The "setTimer" command with example: "set a timer for 2 minutes and 30 seconds", "start a timer for 5 minutes"
-         - The "setTimerSeconds" command with example: "set a timer for 20 seconds"
-         - The "stopTimer" command with example: "stop timer 1", "cancel timer 3"
-         - The "jump" command with example: "jump to step 4", "jump to 10"
-         - The "confirmYesNo" command with example: "yes", "no"
-         - The "switchProtocol" command with example: "switch to protocol 3"
-        
-         Make sure you only answer with the corresponding command. If it contains entities (numbers or yes or no for the confirmYesNo command), please add them in a json structure to the content) If you are not sure you can answer with "None".
-         Finally, you are multilingual and can understand all languages.'''
+          Response Format:
+          {
+            "command": "[COMMAND OR NONE]",
+            "number": "[FIRST NUMBER OR NONE]",
+            "secondNumber": "[SECOND NUMBER OR NONE]",
+            "confirm": "[YES/NO OR NONE]"
+          }
+          If unsure, return "None". Support all languages.'''
         }
         ]
       },
