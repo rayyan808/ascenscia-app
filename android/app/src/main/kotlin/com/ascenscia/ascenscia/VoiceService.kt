@@ -20,11 +20,11 @@ import com.google.android.exoplayer2.Player
 import com.google.firebase.analytics.FirebaseAnalytics
 import com.google.firebase.analytics.ktx.analytics
 import com.google.firebase.ktx.Firebase
-import com.google.gson.Gson
 import com.microsoft.cognitiveservices.speech.*
 import com.microsoft.cognitiveservices.speech.audio.AudioConfig
 import com.microsoft.cognitiveservices.speech.intent.*
 import io.flutter.plugin.common.FlutterException
+import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -34,6 +34,7 @@ import org.json.JSONTokener
 import java.io.File
 import java.io.FileOutputStream
 import java.io.InputStream
+import java.lang.reflect.Method
 import java.net.URI
 import java.time.LocalDateTime
 import java.util.*
@@ -140,7 +141,11 @@ class VoiceService : Service(), Player.Listener {
     private var pendingSpinnerUpdateValue : Boolean? = null
     private var pendingStopButtonUpdateValue : Boolean = false
     public var voiceAssistantMode : String = "protocolMode"
-
+    /*==================== METHOD CHANNELS ==============*/
+    lateinit var voiceChannel: MethodChannel
+    lateinit var uiChannel: MethodChannel
+    lateinit var protocolChannel: MethodChannel
+    lateinit var tableChannel: MethodChannel
     /*===================== BEEP TONES ==================*/
     private var positiveTone: ToneGenerator = ToneGenerator(AudioManager.STREAM_ALARM, 50)
     private var negativeTone: ToneGenerator = ToneGenerator(AudioManager.STREAM_ALARM, 50)
@@ -239,8 +244,7 @@ class VoiceService : Service(), Player.Listener {
         microphoneStream!!.initMic()*/
     }
     private var dir: File? = null
-    fun tableChannelHandler(): MethodChannel.MethodCallHandler {
-        return MethodChannel.MethodCallHandler { call, result ->
+    fun tableChannelHandler(call: MethodCall, result: MethodChannel.Result) {
             val intent = call.method;
             logger.i(logTag, intent)
             if(intent == "recordCellValue") {
@@ -253,10 +257,8 @@ class VoiceService : Service(), Player.Listener {
                 playBleep = PipelineState.listenForWakeword
                 keywordRecognizer!!.recognizeOnceAsync(wakewordModel)
             }
-        }
     }
-    fun protocolChannelHandler(): MethodChannel.MethodCallHandler {
-        return MethodChannel.MethodCallHandler { call, result ->
+    fun protocolChannelHandler(call: MethodCall, result: MethodChannel.Result) {
             val intent = call.method;
             
             logger.i(logTag, intent)
@@ -376,124 +378,133 @@ class VoiceService : Service(), Player.Listener {
             else if(intentOverride){ //Manual override deems lifecycle restart
                 overrideIntent()
             }
-        }
     }
-    fun voiceChannelHandler(): MethodChannel.MethodCallHandler {
-        return MethodChannel.MethodCallHandler { call, result ->
-            if(call.method == "catchWakeword"){
-                catchWakeword = call.arguments as Boolean
-                logger.i(logTag, "catch wakeword $catchWakeword")
-            } else if(call.method == "stopTTS"){
-                synthesizer!!.StopSpeakingAsync()
-            }else if(call.method == "setSSMLLanguage"){
-                val str = call.arguments as String
-                CURRENT_SSML_LANGUAGE = str
-            } else if(call.method == "setLanguageTTS"){
-                val str = call.arguments as String
-                CURRENT_TTS_LANGUAGE = str
-            }
-            else if(call.method == "setVoiceInputLanguage"){
-                val str = call.arguments as String
-                intentModel = LanguageUnderstandingModel.fromAppId(LANGUAGE_APPIDS[str]!!)
-                CURRENT_LANGUAGE = str
-                speechRecognitionConfig?.speechRecognitionLanguage = str
-                sourceLanguageConfig = SourceLanguageConfig.fromLanguage(str)
-            } else if(call.method == "setVoiceSpeed") {
-                val str = call.arguments as String
-                CURRENT_VOICE_SPEED = str
-            } else if(call.method == "setSSMLSpeaker"){
-                val str = call.arguments as String
-                SSML_SPEAKER = str;
-            }else if(call.method == "setTTSSpeaker"){
-                val str = call.arguments as String
-                TTS_SPEAKER = str;
-            }
-            else if (call.method == "loadState") {
-                jsonTokenizer = JSONTokener(call.arguments as String?)
-                experimentJSON = jsonTokenizer?.nextValue() as JSONObject
-                experimentObject.selectedStep = experimentJSON!!.getInt("selectedStep")
-                experimentObject.didModifyExperiment = experimentJSON!!.getBoolean("didModifyExperiment")
-                val protocolArray = experimentJSON!!.getJSONArray("protocolSteps")
-                val sampleArray = experimentJSON!!.getJSONArray("samples")
-                experimentObject.protocolCount = experimentJSON!!.getInt("protocolCount")
 
-                var str : String
-                //Overwrite existing samples
-                experimentObject.samples = arrayOf()
-                for(i in 0 until sampleArray.length()){
-                    val sample = sampleArray.getJSONObject(i)
-                    val sampleObj = SampleObject(sample.getString("name"),sample.getString("location"),sample.getString("locationDrawer"),sample.getString("locationBox"),sample.getInt("locationPosition"))
-                    experimentObject.samples = experimentObject.samples.plusElement(sampleObj)
-                }
-                experimentObject.sampleCount = sampleArray.length()
-                //Reset Notes List
-                experimentObject.pendingNotes = arrayOf()
-                //Reset Protocol List
-                experimentObject.protocolSteps = arrayOf()
-                experimentObject.protocolStepCount = protocolArray.length()
-                for (i in 0 until protocolArray.length()) {
-                    str = protocolArray[i] as String
-                    // val x = protocolArray.getJSONObject(i)
-                    //  str = x.getString("")
-                    experimentObject.protocolSteps = experimentObject.protocolSteps.plusElement(str)
-                }
+    fun initializeMethodChannels(voiceChannel: MethodChannel, protocolChannel: MethodChannel, tableChannel: MethodChannel, uiChannel: MethodChannel){
+        protocolChannel.setMethodCallHandler { call, result -> protocolChannelHandler(call, result) }
+        tableChannel.setMethodCallHandler { call, result -> tableChannelHandler(call, result) }
+        voiceChannel.setMethodCallHandler { call, result -> voiceChannelHandler(call, result) }
+        this.protocolChannel = protocolChannel
+        this.tableChannel = tableChannel
+        this.voiceChannel = voiceChannel
+        this.uiChannel = uiChannel
+        startObservers()
+    }
 
-                //logger.i(logTag, "index: ${experimentObject.selectedStep} protocols = ${experimentObject.protocols} notes = ${experimentObject.protocolStepCount} samples= ${experimentObject.samples}")
+    fun voiceChannelHandler(call: MethodCall, result: MethodChannel.Result) {
+        if (call.method == "catchWakeword") {
+            catchWakeword = call.arguments as Boolean
+            logger.i(logTag, "catch wakeword $catchWakeword")
+        } else if (call.method == "stopTTS") {
+            synthesizer!!.StopSpeakingAsync()
+        } else if (call.method == "setSSMLLanguage") {
+            val str = call.arguments as String
+            CURRENT_SSML_LANGUAGE = str
+        } else if (call.method == "setLanguageTTS") {
+            val str = call.arguments as String
+            CURRENT_TTS_LANGUAGE = str
+        } else if (call.method == "setVoiceInputLanguage") {
+            val str = call.arguments as String
+            intentModel = LanguageUnderstandingModel.fromAppId(LANGUAGE_APPIDS[str]!!)
+            CURRENT_LANGUAGE = str
+            speechRecognitionConfig?.speechRecognitionLanguage = str
+            sourceLanguageConfig = SourceLanguageConfig.fromLanguage(str)
+        } else if (call.method == "setVoiceSpeed") {
+            val str = call.arguments as String
+            CURRENT_VOICE_SPEED = str
+        } else if (call.method == "setSSMLSpeaker") {
+            val str = call.arguments as String
+            SSML_SPEAKER = str;
+        } else if (call.method == "setTTSSpeaker") {
+            val str = call.arguments as String
+            TTS_SPEAKER = str;
+        } else if (call.method == "loadState") {
+            jsonTokenizer = JSONTokener(call.arguments as String?)
+            experimentJSON = jsonTokenizer?.nextValue() as JSONObject
+            experimentObject.selectedStep = experimentJSON!!.getInt("selectedStep")
+            experimentObject.didModifyExperiment =
+                experimentJSON!!.getBoolean("didModifyExperiment")
+            val protocolArray = experimentJSON!!.getJSONArray("protocolSteps")
+            val sampleArray = experimentJSON!!.getJSONArray("samples")
+            experimentObject.protocolCount = experimentJSON!!.getInt("protocolCount")
 
+            var str: String
+            //Overwrite existing samples
+            experimentObject.samples = arrayOf()
+            for (i in 0 until sampleArray.length()) {
+                val sample = sampleArray.getJSONObject(i)
+                val sampleObj = SampleObject(
+                    sample.getString("name"),
+                    sample.getString("location"),
+                    sample.getString("locationDrawer"),
+                    sample.getString("locationBox"),
+                    sample.getInt("locationPosition")
+                )
+                experimentObject.samples = experimentObject.samples.plusElement(sampleObj)
             }
-            else if(call.method == "setWakeword"){
-                val str = call.arguments as String
-                try {
-                    wakewordModel = KeywordRecognitionModel.fromFile(copyAssetToCacheAndGetFilePath(str)!!.path)
-                    CURRENT_WAKEWORD = str
-                    result.success(true)
+            experimentObject.sampleCount = sampleArray.length()
+            //Reset Notes List
+            experimentObject.pendingNotes = arrayOf()
+            //Reset Protocol List
+            experimentObject.protocolSteps = arrayOf()
+            experimentObject.protocolStepCount = protocolArray.length()
+            for (i in 0 until protocolArray.length()) {
+                str = protocolArray[i] as String
+                // val x = protocolArray.getJSONObject(i)
+                //  str = x.getString("")
+                experimentObject.protocolSteps = experimentObject.protocolSteps.plusElement(str)
+            }
+
+            //logger.i(logTag, "index: ${experimentObject.selectedStep} protocols = ${experimentObject.protocols} notes = ${experimentObject.protocolStepCount} samples= ${experimentObject.samples}")
+
+        } else if (call.method == "setWakeword") {
+            val str = call.arguments as String
+            try {
+                wakewordModel =
+                    KeywordRecognitionModel.fromFile(copyAssetToCacheAndGetFilePath(str)!!.path)
+                CURRENT_WAKEWORD = str
+                result.success(true)
+            } catch (e: FlutterException) {
+                result.success(false)
+            }
+        } else if (call.method == "setAzureConfig") {
+            val args = call.arguments as? HashMap<String, Any>
+            var success = false
+            args?.let {
+                logger.i(logTag, args.toString())
+                onPremiseMode = args["onPremiseMode"] as? Boolean ?: false
+                if (!onPremiseMode) {
+                    subscriptionKey = args["subscriptionKey"] as? String ?: "failure"
+                    region = args["region"] as? String ?: ""
+                } else {
+                    azureTTSEndpoint = args["azureTTSEndpoint"] as? String ?: "failure"
+                    azureSTTEndpoint = args["azureSTTEndpoint"] as? String ?: "failure"
                 }
-                catch (e : FlutterException){
-                    result.success(false)
-                }
+                success = true
             }
-            else if(call.method == "setAzureConfig") {
-                val args = call.arguments as? HashMap<String, Any>
-                var success = false
-                args?.let {
-                    logger.i(logTag, args.toString())
-                    onPremiseMode = args["onPremiseMode"] as? Boolean ?: false
-                    if (!onPremiseMode) {
-                        subscriptionKey = args["subscriptionKey"] as? String ?: "failure"
-                        region = args["region"] as? String ?: ""
-                    } else {
-                        azureTTSEndpoint = args["azureTTSEndpoint"] as? String ?: "failure"
-                        azureSTTEndpoint = args["azureSTTEndpoint"] as? String ?: "failure"
-                    }
-                    success = true
-                }
-                result.success(success)
-            }else if(call.method == "transcribeNote"){
-                val str = call.arguments as String
-                logger.i(logTag, "Flutter wants to transcribe $str")
-                getTextFromWav(str, result)
-            }
-            else if(call.method == "deleteFile"){
-                val path = call.arguments as String
-                logger.i(logTag, "Flutter wants to delete file $path")
-                val file = File(path)
-                result.success(file.delete())
-            }
-            else if (call.method == "overrideWakeword") {
-                wakewordOverride = true
-                keywordRecognizer?.stopRecognitionAsync()
-                keywordActivated()
-            }
-            else if (call.method == "stopNote") {
-                logger.i(logTag, "[Voice Service] Stopping Note..")
-                manuallyStopNote()
-            } else if(call.method == "stopASR") {
-                logger.i(logTag, "[Voice Service] Stop ASR called. (intentOverride = true)")
-                intentOverride = true
-                intentRecognizer!!.stopContinuousRecognitionAsync()
-            } else {
-                result.notImplemented()
-            }
+            result.success(success)
+        } else if (call.method == "transcribeNote") {
+            val str = call.arguments as String
+            logger.i(logTag, "Flutter wants to transcribe $str")
+            getTextFromWav(str, result)
+        } else if (call.method == "deleteFile") {
+            val path = call.arguments as String
+            logger.i(logTag, "Flutter wants to delete file $path")
+            val file = File(path)
+            result.success(file.delete())
+        } else if (call.method == "overrideWakeword") {
+            wakewordOverride = true
+            keywordRecognizer?.stopRecognitionAsync()
+            keywordActivated()
+        } else if (call.method == "stopNote") {
+            logger.i(logTag, "[Voice Service] Stopping Note..")
+            manuallyStopNote()
+        } else if (call.method == "stopASR") {
+            logger.i(logTag, "[Voice Service] Stop ASR called. (intentOverride = true)")
+            intentOverride = true
+            intentRecognizer!!.stopContinuousRecognitionAsync()
+        } else {
+            result.notImplemented()
         }
     }
     override fun onCreate() {
@@ -530,13 +541,6 @@ class VoiceService : Service(), Player.Listener {
             verifymicrophoneStream?()
             noteManager!!.onCreate(this.applicationContext, microphoneStream!!)
         }*/
-        protocolChannel.setMethodCallHandler(protocolChannelHandler())
-        tableChannel.setMethodCallHandler(tableChannelHandler())
-        activityChannel.setMethodCallHandler(voiceChannelHandler())
-
-        /*============================== EXOPLAYER  API ==========================*/
-
-        startObservers()
         logger.i(logTag, "SERVICE CREATED")
     }
     fun toggleUIAttachement(bool : Boolean){
@@ -616,26 +620,33 @@ class VoiceService : Service(), Player.Listener {
     private var pipelineState = false
     /*==================== OBSERVER PATTERN   ================================*/
     /* Recieve notifications when system wishes to pause*/
-    fun startPipeline(luisAppID: String, audioCallback: () -> Unit, synthesisCallback: () -> Unit, intentCallback: ((SpeechRecognitionEventArgs) -> Unit)) {
+    fun startPipeline(result: MethodChannel.Result, luisAppID: String, audioCallback: () -> Unit, synthesisCallback: () -> Unit, intentCallback: ((SpeechRecognitionEventArgs) -> Unit)) {
         logger.i(logTag, "Loading Azure Resources..")
-        playBleep = PipelineState.listenForWakeword
-        synthesisCompletedEventHandler = synthesisCallback
-        beepAudioFinishedPlaying = audioCallback
-        this.intentCallback = intentCallback
-        sourceLanguageConfig = SourceLanguageConfig.fromLanguage("en-US")
-        if(onPremiseMode){
-            speechRecognitionConfig = SpeechConfig.fromHost(URI(azureSTTEndpoint))
-            speechSynthesisConfig = SpeechConfig.fromHost(URI(azureTTSEndpoint))
-        } else {
-            speechRecognitionConfig = SpeechConfig.fromSubscription(subscriptionKey, region)
-            speechSynthesisConfig = SpeechConfig.fromSubscription(subscriptionKey, region)
+        try {
+            playBleep = PipelineState.listenForWakeword
+
+            synthesisCompletedEventHandler = synthesisCallback
+            beepAudioFinishedPlaying = audioCallback
+            this.intentCallback = intentCallback
+            sourceLanguageConfig = SourceLanguageConfig.fromLanguage("en-US")
+            if (onPremiseMode) {
+                speechRecognitionConfig = SpeechConfig.fromHost(URI(azureSTTEndpoint))
+                speechSynthesisConfig = SpeechConfig.fromHost(URI(azureTTSEndpoint))
+            } else {
+                speechRecognitionConfig = SpeechConfig.fromSubscription(subscriptionKey, region)
+                speechSynthesisConfig = SpeechConfig.fromSubscription(subscriptionKey, region)
+            }
+            speechSynthesisConfig?.speechSynthesisVoiceName = "en-US-JennyNeural"
+            val logFile = File(dir, "logfile_speech.txt")
+            speechSynthesisConfig?.setProperty(PropertyId.Speech_LogFilename, logFile.absolutePath)
+            wakewordModel =
+                KeywordRecognitionModel.fromFile(copyAssetToCacheAndGetFilePath("ascenscia.table")!!.path)
+            speechRecognitionConfig!!.enableAudioLogging()
+            verifyMicrophoneStream()
+        } catch(e: Error){
+            result.success(false)
         }
-        speechSynthesisConfig?.speechSynthesisVoiceName = "en-US-JennyNeural"
-        val logFile = File(dir, "logfile_speech.txt")
-        speechSynthesisConfig?.setProperty(PropertyId.Speech_LogFilename, logFile.absolutePath)
-        wakewordModel = KeywordRecognitionModel.fromFile(copyAssetToCacheAndGetFilePath("ascenscia.table")!!.path)
-        speechRecognitionConfig!!.enableAudioLogging()
-        verifyMicrophoneStream()
+        result.success(true)
     }
     fun stopPipeline(): Boolean {
         logger.i(logTag, "[Voice Service] Stopping Pipeline...")
@@ -700,7 +711,7 @@ class VoiceService : Service(), Player.Listener {
         NoteState.makingNote.observeForever(makingNote_Observer)
          speechActive_Observer = Observer<Boolean> {
             talking ->
-             activityChannel.invokeMethod("toggleSpeechActive", talking)
+             voiceChannel.invokeMethod("toggleSpeechActive", talking)
             if(!talking){
                 //Check if timer notification is waiting
                 if(timerNotification){
@@ -1152,7 +1163,7 @@ class VoiceService : Service(), Player.Listener {
                     arguments["audioFile"] = currentNote.audioFile
                     arguments["timeStamp"] = currentNote.timeStamp
                     runOnUiThread {
-                        activityChannel.invokeMethod("makeNoteWithAudioPath", arguments)
+                        voiceChannel.invokeMethod("makeNoteWithAudioPath", arguments)
                     }
             } catch (e: FlutterException) {
                 logger.e(logTag, e.toString())
@@ -1294,7 +1305,7 @@ class VoiceService : Service(), Player.Listener {
     /* Passes string value directly to the Flutter notfiyClient function */
     fun notifyClient(message: String) {
         runOnUiThread {
-            activityChannel.invokeMethod("notifyClient", message)
+            voiceChannel.invokeMethod("notifyClient", message)
         }
     }
 

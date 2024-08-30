@@ -23,15 +23,19 @@ class MainActivity: FlutterActivity() {
     private val logTag = javaClass.simpleName
     private val permissionManager : PermissionManager = PermissionManager(this.context, this)
     private var bluetoothManager : BluetoothManager = BluetoothManager(this.context)
-    /*====================== MAIN ACTIVITY =========================*/
-
+    /*====================== METHOD CHANNELS =========================*/
+    lateinit var voiceChannel: MethodChannel
+    lateinit var uiChannel: MethodChannel
+    lateinit var protocolChannel: MethodChannel
+    lateinit var tableChannel: MethodChannel
+    lateinit var platformChannel: MethodChannel
 
 
     /* Passes string value directly to the Flutter notfiyClient function */
     fun notifyClient(message: String) {
         logger.i(logTag, "[MAIN ACTIVITY] NotifyClient($message)")
         this@MainActivity.runOnUiThread {
-            activityChannel.invokeMethod("notifyClient", message)
+            voiceChannel.invokeMethod("notifyClient", message)
         }
     }
 
@@ -70,11 +74,12 @@ class MainActivity: FlutterActivity() {
             voiceService = binder.service;
             voiceServiceBound = true
             if(voiceService != null) {
-                logger.i(logTag, "ACCESSABILITY SERVICE IS NOT NULL YAY")
+                logger.i(logTag, "Android Voice Service started!")
                 voiceServiceBound = true
                 serviceSetupResult.success(true)
+                voiceService!!.initializeMethodChannels(voiceChannel, protocolChannel, tableChannel, uiChannel)
             } else {
-                logger.i(logTag, "ACCESSABILITY SERVICE WAS NULL!")
+                logger.i(logTag, "Android Voice Service startup failure!")
                 voiceServiceBound = false //Zombie instance was still running and we couldn't latch
                 serviceSetupResult.error("N-S","Service was null (Couldn't bind properly)","");
             }
@@ -104,8 +109,8 @@ class MainActivity: FlutterActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         /*================= INITIALIZATION ===============*/
-        activityChannel =
-            MethodChannel(flutterEngine.dartExecutor.binaryMessenger, ACTIVITY_CHANNEL)
+        voiceChannel =
+            MethodChannel(flutterEngine.dartExecutor.binaryMessenger, VOICE_CHANNEL)
         uiChannel =
             MethodChannel(flutterEngine.dartExecutor.binaryMessenger, UI_CHANNEL)
         protocolChannel =
@@ -116,10 +121,9 @@ class MainActivity: FlutterActivity() {
             MethodChannel(flutterEngine.dartExecutor.binaryMessenger, PLATFORM_CHANNEL)
         bluetoothChannel =
             MethodChannel(flutterEngine.dartExecutor.binaryMessenger, BLUETOOTH_CHANNEL)
-        exoPlayerChannel =
+        audioChannel =
             MethodChannel(flutterEngine.dartExecutor.binaryMessenger, EXOPLAYER_CHANNEL)
 
-        mainChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, MAIN_CHANNEL)
         logger.i(logTag, "Flutter Engine Configured")
         startObservers()
     }
@@ -222,6 +226,7 @@ class MainActivity: FlutterActivity() {
                 val luisAppID = args?.get("luisAppID") as? String
                 logger.i(logTag, "[Platform Method Handler] Calling Start Pipeline with $luisAppID")
                 voiceService!!.startPipeline(
+                    result,
                     luisAppID!!,
                     voiceService!!::beepFinishedPlaying_TableMode,
                     voiceService!!::synthesisCompletedEventHandler_TableMode,
@@ -235,6 +240,7 @@ class MainActivity: FlutterActivity() {
                 val args = call.arguments as? Map<String, Any>
                 val luisAppID = args?.get("luisAppID") as? String
                 voiceService!!.startPipeline(
+                    result,
                     luisAppID!!,
                     voiceService!!::beepFinishedPlaying_ProtocolMode ,
                     voiceService!!::synthesisCompletedEventHandler_ProtocolMode,

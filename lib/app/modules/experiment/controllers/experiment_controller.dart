@@ -197,14 +197,6 @@ class ExperimentController extends GetxController {
     print("ON READY IS CALLED");
     loadingState = LoadingState.waiting;
     update();
-    setupLanguageValues();
-    // Set the voice speed
-    voiceService.invokeMethod("setVoiceSpeed", settingsService.getVoiceSpeed());
-    notesService.assignExperimentController(this);
-    notesService.reset();
-    // timelineService.reset()
-    elementaService.incrementExperimentViews();
-    currentAPI = settingsService.getAPI();
     if (io.Platform.isAndroid) {
       bool serviceStarted = await platformService.startService();
       if (!serviceStarted) {
@@ -218,6 +210,13 @@ class ExperimentController extends GetxController {
           samples: samples);
       debugPrint("Platform service await complete.");
     }
+    // Set the voice speed
+    voiceService.invokeMethod("setVoiceSpeed", settingsService.getVoiceSpeed());
+    notesService.assignExperimentController(this);
+    notesService.reset();
+    // timelineService.reset()
+    elementaService.incrementExperimentViews();
+    currentAPI = settingsService.getAPI();
 
     debugPrint("setAzureConfig");
     await voiceService.invokeMethod("setAzureConfig", packAzureConfig());
@@ -247,6 +246,7 @@ class ExperimentController extends GetxController {
     }
 
     await initVoiceAssistant(await loadProtocol(protocolIndex));
+    print("Voice mode turned on!");
     notificationService.notifyClientSuccess("Voice mode turned on!");
     await getTables();
 
@@ -541,8 +541,7 @@ class ExperimentController extends GetxController {
                     selectedStep: selectedStep,
                     samples: samples,
                     protocolCount: experimentModel.protocols.length),
-                debugPrint(
-                    "Loading State Model.."), //@todo this should await service start
+                debugPrint("Loading State Model.."),
                 voiceService.invokeMethod(
                     "loadState", jsonEncode(androidState.toJson())),
                 selectedStep = selectedStep,
@@ -560,6 +559,7 @@ class ExperimentController extends GetxController {
       print(err.message);
       notificationService.notifyClient(err.message!);
     }
+    return;
   }
 
   void onLongPressProtocolStep(int step) async {
