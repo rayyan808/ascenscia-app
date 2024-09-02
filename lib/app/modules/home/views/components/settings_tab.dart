@@ -92,7 +92,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
   Widget buildWakeword() => SettingsDropDownTile<int>(
         title: SettingsTitle.wakeword,
         subtitle: SettingsSubtitle.activateCommands,
-        values: <int, String>{2: 'Ascenscia', 3: 'Hey Elly', 4: 'Jarvis'},
+        values: <int, String>{2: 'Ascenscia', 3: 'Hey Elly', 4: 'Jarvis', 5 : 'Sophia'},
         selected: controller.wakewordIndex,
         onChanged: (value) {
           controller.setWakeword(UiConstants.wakewordEncodings[value]!);

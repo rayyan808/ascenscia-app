@@ -31,6 +31,7 @@
 		97C146FC1CF9000F007C117D /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FA1CF9000F007C117D /* Main.storyboard */; };
 		97C146FE1CF9000F007C117D /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FD1CF9000F007C117D /* Assets.xcassets */; };
 		97C147011CF9000F007C117D /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FF1CF9000F007C117D /* LaunchScreen.storyboard */; };
+		CEA6A1CD2C81D60D0083691E /* sophianew.table in Resources */ = {isa = PBXBuildFile; fileRef = CEA6A1CC2C81D60D0083691E /* sophianew.table */; };
 		CED9ED672A8A353600EFB855 /* ascenscia.table in Resources */ = {isa = PBXBuildFile; fileRef = CED9ED662A8A353600EFB855 /* ascenscia.table */; };
 		DAAA82DB53ACB0FD49A90674 /* Pods_Runner.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 7335A207A539ABE2821E4F29 /* Pods_Runner.framework */; };
 		FF20208027DF71D90013AABC /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = FF20207F27DF71D90013AABC /* GoogleService-Info.plist */; };
@@ -95,6 +96,7 @@
 		97C147001CF9000F007C117D /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/LaunchScreen.storyboard; sourceTree = "<group>"; };
 		97C147021CF9000F007C117D /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		BB82BD32210C7B9606B81250 /* Pods-Runner.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner.debug.xcconfig"; path = "Target Support Files/Pods-Runner/Pods-Runner.debug.xcconfig"; sourceTree = "<group>"; };
+		CEA6A1CC2C81D60D0083691E /* sophianew.table */ = {isa = PBXFileReference; lastKnownFileType = file; path = sophianew.table; sourceTree = "<group>"; };
 		CED9ED662A8A353600EFB855 /* ascenscia.table */ = {isa = PBXFileReference; lastKnownFileType = file; path = ascenscia.table; sourceTree = "<group>"; };
 		FEC24C35FF4272E0405B8150 /* Pods-Runner.profile.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner.profile.xcconfig"; path = "Target Support Files/Pods-Runner/Pods-Runner.profile.xcconfig"; sourceTree = "<group>"; };
 		FF20207F27DF71D90013AABC /* GoogleService-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = "GoogleService-Info.plist"; sourceTree = SOURCE_ROOT; };
@@ -148,6 +150,7 @@
 		97C146E51CF9000F007C117D = {
 			isa = PBXGroup;
 			children = (
+				CEA6A1CC2C81D60D0083691E /* sophianew.table */,
 				FFB41A5226FD7E4700372379 /* negative-beep.wav */,
 				FFB41A5326FD7E4900372379 /* positive-beep.wav */,
 				FF9CD5562865E448008F8E3C /* heyelly.table */,
@@ -299,6 +302,7 @@
 				FFB41A5526FD7EBC00372379 /* positive-beep.wav in Resources */,
 				FFB41A5426FD7EBA00372379 /* negative-beep.wav in Resources */,
 				97C146FE1CF9000F007C117D /* Assets.xcassets in Resources */,
+				CEA6A1CD2C81D60D0083691E /* sophianew.table in Resources */,
 				97C146FC1CF9000F007C117D /* Main.storyboard in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
