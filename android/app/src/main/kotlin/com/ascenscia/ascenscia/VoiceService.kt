@@ -997,7 +997,7 @@ class VoiceService : Service(), Player.Listener {
     }
     fun handleIntentSpeechRecognized_ProtocolMode(event: SpeechRecognitionEventArgs){
         val result = event.result
-        if(result.text == ""){
+        if(result.text == null || result.text == ""){
             logger.e(logTag, "[HandleIntentSpeechRecognized] Result text was empty, calling noIntentFound")
             noIntentFound()
         } else {

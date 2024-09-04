@@ -48,7 +48,7 @@ class ProtocolMode : VoiceSystemImplementer {
     
     func handleIntentSpeechRecognized(result: SPXSpeechRecognitionResult){
         print("Calling LUIS for utterance: \(String(describing: result.text))")
-        if(result.text == ""){
+        if(result.text == nil || result.text == ""){
             noIntentFound()
         } else {
             callLuisAPI(query: result.text!);
