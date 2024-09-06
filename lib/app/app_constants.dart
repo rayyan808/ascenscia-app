@@ -243,4 +243,11 @@ class AppConstants {
     "de-DE": "Ich kann keine Muster für dieses Experiment finden",
     "fr-FR": "Je ne trouve pas d'échantillons pour cette experience"
   };
+
+  static final Map<String, String> allright_staying_here = {
+    "en-US" : "Allright, staying here", 
+    "de-DE": "Ich bleibe hier", 
+    "es-ES": "Muy bien, quédate aquí", 
+     "fr-FR":"D'accord, je reste ici",
+  };
 }

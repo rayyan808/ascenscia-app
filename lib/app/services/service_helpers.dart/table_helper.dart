@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:ascenscia/app/app_config.dart';
+import 'package:ascenscia/app/app_constants.dart';
 import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/modules/table/views/table_view.dart';
 import 'package:ascenscia/app/services/table_service.dart';
@@ -119,7 +120,7 @@ extension TableHelper on TableService {
             }    
           }
       } else{
-        speakTTS("Allright, staying here");
+        speakTTS(AppConstants.allright_staying_here[settingsService.getTTSLanguage()]!.toString());
       }
   }
 

@@ -273,7 +273,7 @@ class ProtocolAPIService extends GetxService {
             true);
       }
     } else {
-      speakTTS("Allright, staying here");
+      speakTTS(AppConstants.allright_staying_here[settingsService.getTTSLanguage()]!.toString());
     }
   }
 
