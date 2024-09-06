@@ -144,7 +144,9 @@ class AppConstants {
     "en-US": "en-US-JennyNeural",
     "es-ES": "es-ES-ElviraNeural",
     "de-DE": "de-DE-ElkeNeural",
-    "fr-FR": "fr-FR-DeniseNeural"
+    "fr-FR": "fr-FR-DeniseNeural",
+    "fi-FI": "fi-FI-SelmaNeural",
+    "nl-NL": "nl-NL-FennaNeural"
   };
   static List<String> elnDescriptions = [
     "by Bio-ITech",
