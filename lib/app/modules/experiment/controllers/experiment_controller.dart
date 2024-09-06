@@ -58,55 +58,12 @@ class ExperimentController extends GetxController implements ManagedState {
 
   NotebookAPI notebookAPI = Get.find<NotebookAPI>();
   late StreamSubscription<InternetStatus> listener;
-  int selectedIndex = 0;
-  int selectedStep = -1;
-  int untranscribedNotesBadge = 0;
-  bool singleView = false;
-  int timerTime = 0;
-  int timerTimeTwo = 0;
-  int timerTimeThree = 0;
-  String timerString = "";
-  String timerStringTwo = "";
-  String timerStringThree = "";
-  String experimentName = "";
-  String currentAPI = "";
-  int protocolIndex = 0;
-  bool isMultiView = true;
-  bool available = false;
-  bool hasTables = false;
-  bool hasCustomSections = false;
-  bool emptyProtocol = false;
-  bool voiceModeActive = false;
-  bool hasCalculatedValues = false;
-  bool experimentUploaded = false;
-  String originalProtocolUrl = "";
-  List<TableModel> tables = [];
-  List<String> excelExpJournalID = [];
-  List<String> protocolNamesList = [];
-  List<String> tablesNamesList = [];
-  String currentStepID = "";
-  String currentStepLabOperator = "";
-  int currentSubStep = 0;
   late StreamSubscription<NoteModel> notesServiceStream;
   late String targetAudioFilePath;
   late NoteModel currentNote =
       new NoteModel(audioFile: "initial", description: "initial");
   late ExperimentModel experimentModel;
   final ItemScrollController itemScrollController = ItemScrollController();
-  /*=============== STATE VARIABLES ===========*/
-  bool wasStepNote = false;
-  bool speechActive = false;
-  bool didModifyExperiment = false;
-  bool spinnerState = false;
-  bool notesAreTranscribed = true;
-  bool stopButton = false;
-  int untranscribedNotesCount = 0;
-  String lastIntent = "";
-  String intentFilter = "";
-
-  bool timerOneExpanded = false;
-  bool timerTwoExpanded = false;
-  bool timerThreeExpanded = false;
 
   /*==============================================*/
 
@@ -181,7 +138,7 @@ class ExperimentController extends GetxController implements ManagedState {
     notesService.reset();
     // timelineService.reset()
     elementaService.incrementExperimentViews();
-    currentAPI = settingsService.getAPI();
+    state.currentAPI = settingsService.getAPI();
 
     debugPrint("setAzureConfig");
     await voiceService.invokeMethod("setAzureConfig", packAzureConfig());
@@ -393,8 +350,9 @@ class ExperimentController extends GetxController implements ManagedState {
                 LabOperatorAPI.workflowStep,
             ["${state.currentStepID}"]),
         headers: {'Authorization': 'Bearer ' + settingsService.getToken()});
-    currentSubStep = response.data['data']['attributes']['current_substep'];
-    currentStepLabOperator =
+    state.currentSubStep =
+        response.data['data']['attributes']['current_substep'];
+    state.currentStepLabOperator =
         '${idList.length}.${response.data['data']['attributes']['current_substep'] + 1}';
 
     // FIND INDEX THAT MATCHES THE SUBSTEP ON LABOPERATOR, UPDATE UI AND ANDROID STATE
@@ -703,13 +661,13 @@ class ExperimentController extends GetxController implements ManagedState {
         .invokeMethod("cancelTimer", {"index": index, "silentKill": false});
     switch (index) {
       case 1:
-        timerOneExpanded = false;
+        state.timerOneExpanded = false;
         break;
       case 2:
-        timerTwoExpanded = false;
+        state.timerTwoExpanded = false;
         break;
       case 3:
-        timerThreeExpanded = false;
+        state.timerThreeExpanded = false;
         break;
       default:
     }
@@ -718,18 +676,18 @@ class ExperimentController extends GetxController implements ManagedState {
 
   void cancelAllTimers() {
     debugPrint("CANCELLING ALL TIMERS..");
-    if (timerTime != 0) {
-      timerOneExpanded = false;
+    if (state.timerTime != 0) {
+      state.timerOneExpanded = false;
       protocolAPIService
           .invokeMethod("cancelTimer", {"index": 1, "silentKill": true});
     }
-    if (timerTimeTwo != 0) {
-      timerOneExpanded = false;
+    if (state.timerTimeTwo != 0) {
+      state.timerOneExpanded = false;
       protocolAPIService
           .invokeMethod("cancelTimer", {"index": 2, "silentKill": true});
     }
-    if (timerTimeThree != 0) {
-      timerOneExpanded = false;
+    if (state.timerTimeThree != 0) {
+      state.timerOneExpanded = false;
       protocolAPIService
           .invokeMethod("cancelTimer", {"index": 3, "silentKill": true});
     }
@@ -738,21 +696,21 @@ class ExperimentController extends GetxController implements ManagedState {
   void setTimerExpansion(int index) {
     switch (index) {
       case 1:
-        timerOneExpanded = !timerOneExpanded;
-        timerTwoExpanded = false;
-        timerThreeExpanded = false;
+        state.timerOneExpanded = !state.timerOneExpanded;
+        state.timerTwoExpanded = false;
+        state.timerThreeExpanded = false;
         update();
         break;
       case 2:
-        timerOneExpanded = false;
-        timerTwoExpanded = !timerTwoExpanded;
-        timerThreeExpanded = false;
+        state.timerOneExpanded = false;
+        state.timerTwoExpanded = !state.timerTwoExpanded;
+        state.timerThreeExpanded = false;
         update();
         break;
       case 3:
-        timerOneExpanded = false;
-        timerTwoExpanded = false;
-        timerThreeExpanded = !timerThreeExpanded;
+        state.timerOneExpanded = false;
+        state.timerTwoExpanded = false;
+        state.timerThreeExpanded = !state.timerThreeExpanded;
         update();
         break;
       default:
@@ -819,8 +777,8 @@ class ExperimentController extends GetxController implements ManagedState {
     } else {
       state.loadingState = LoadingState.waiting;
       // Save old selected step in protocol model
-      experimentModel.protocols[protocolIndex].selectedProtocolStep =
-          selectedStep;
+      experimentModel.protocols[state.protocolIndex].selectedProtocolStep =
+          state.selectedStep;
 
       // Switch to new protocol
       state.protocolIndex = index;

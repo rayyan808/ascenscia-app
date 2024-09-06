@@ -13,6 +13,7 @@ import 'package:ascenscia/app/data/models/protocol_step_model.dart';
 import 'package:ascenscia/app/data/models/sample_model.dart';
 import 'package:ascenscia/app/data/models/table_model.dart';
 import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
+import 'package:ascenscia/app/modules/experiment/states/controller_state.dart';
 import 'package:ascenscia/app/services/elementa_service.dart';
 import 'package:ascenscia/app/services/network_service.dart';
 import 'package:ascenscia/app/services/notes_service.dart';
@@ -643,8 +644,8 @@ class SciNote implements NotebookInterface {
 
   Future<bool> createImageNote(
       NoteModel note, ExperimentModel experimentModel) async {
-    ExperimentController experimentController =
-        Get.find<ExperimentController>();
+    ExperimentControllerState experimentState =
+        Get.find<ExperimentController>().state;
     var statusCode;
     String postUrl = buildProtocolQuery(
         true,
@@ -659,8 +660,7 @@ class SciNote implements NotebookInterface {
     print("POSTING AT " +
         postUrl +
         "/" +
-        experimentModel
-            .protocols[0].stepIDs[experimentController.selectedStep] +
+        experimentModel.protocols[0].stepIDs[experimentState.selectedStep] +
         "/" +
         SciNoteApi.images);
     var encoded = base64.encode(postData);
@@ -674,12 +674,12 @@ class SciNote implements NotebookInterface {
           }}''';
     try {
       var stepToSendTo = "";
-      if (experimentController.selectedStep == -1) {
+      if (experimentState.selectedStep == -1) {
         stepToSendTo =
             experimentModel.protocols[0].stepIDs[0]; // SEND TO THE FIRST STEP
       } else {
-        stepToSendTo = experimentModel.protocols[0].stepIDs[
-            experimentController.selectedStep]; // SEND TO THE FIRST STEP
+        stepToSendTo = experimentModel.protocols[0]
+            .stepIDs[experimentState.selectedStep]; // SEND TO THE FIRST STEP
       }
       var uploadStatus = await apiService.post(
           postUrl + "/" + stepToSendTo.toString() + "/" + SciNoteApi.images,

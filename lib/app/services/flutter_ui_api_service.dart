@@ -69,15 +69,15 @@ class FlutterUIService extends GetxService {
         experimentController.update();
         break;
       case "updateTimerTwo":
-        experimentController.timerTimeTwo = methodCall.arguments as int;
-        experimentController.timerStringTwo =
-            formatMinutesSeconds(experimentController.timerTimeTwo);
+        experimentControllerState.timerTimeTwo = methodCall.arguments as int;
+        experimentControllerState.timerStringTwo =
+            formatMinutesSeconds(experimentControllerState.timerTimeTwo);
         experimentController.update();
         break;
       case "updateTimerThree":
-        experimentController.timerTimeThree = methodCall.arguments as int;
-        experimentController.timerStringThree =
-            formatMinutesSeconds(experimentController.timerTimeThree);
+        experimentControllerState.timerTimeThree = methodCall.arguments as int;
+        experimentControllerState.timerStringThree =
+            formatMinutesSeconds(experimentControllerState.timerTimeThree);
         experimentController.update();
         break;
     }

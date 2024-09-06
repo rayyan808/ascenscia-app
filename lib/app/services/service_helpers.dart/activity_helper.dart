@@ -29,7 +29,7 @@ extension ActivityHelper on ActivityService {
         var filePath = methodCall.arguments["audioFile"] as String;
         filePath = io.Platform.isIOS ? filePath.substring(7) : filePath;
         NoteModel note = NoteModel(audioFile: filePath, description: "");
-        var isStepNote = experimentController.wasStepNote;
+        var isStepNote = experimentControllerState.wasStepNote;
         debugPrint("READING AUDIO FILE FOR LENGTH..");
         final player = AudioPlayer(); // Create a player
         await player.setSourceDeviceFile(// Load a URL
@@ -38,10 +38,11 @@ extension ActivityHelper on ActivityService {
 
         note.audioLength = duration.toString();
         note.timeStamp = DateTime.now().toString();
-        note.stepNumber = isStepNote ? experimentController.selectedStep : -2;
-        note.protocolNumber = experimentController.protocolIndex;
-        note.protocolName = experimentController
-            .protocolNamesList[experimentController.protocolIndex];
+        note.stepNumber =
+            isStepNote ? experimentControllerState.selectedStep : -2;
+        note.protocolNumber = experimentControllerState.protocolIndex;
+        note.protocolName = experimentControllerState
+            .protocolNamesList[experimentControllerState.protocolIndex];
         note.isStepNote = isStepNote;
 
         note.transcriptState = NoteModelTranscriptState.waiting;
@@ -52,12 +53,12 @@ extension ActivityHelper on ActivityService {
           note.protocolID = experimentControllerState.protocolModel.id;
         } else if (settingsService.getAPI() == "LabOperator") {
           note.labOperatorStepID =
-              int.parse(experimentController.currentStepID);
+              int.parse(experimentControllerState.currentStepID);
           notesService.getNoteTranscript(note);
         }
-        experimentController.untranscribedNotesBadge++;
+        experimentControllerState.untranscribedNotesBadge++;
         timelineService.noteComplete(note.stepNumber + 1);
-        experimentController.wasStepNote = false;
+        experimentControllerState.wasStepNote = false;
         experimentController.update();
         break;
       case "fallback":

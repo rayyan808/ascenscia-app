@@ -4,9 +4,7 @@ import 'package:ascenscia/app/data/models/sample_model.dart';
 import 'package:ascenscia/app/data/models/table_model.dart';
 
 class ExperimentControllerState {
-  int selectedIndex = 0;
-  int selectedStep = -1;
-  bool isMultiView = true;
+  /*=============== STATE VARIABLES ===========*/
   bool wasStepNote = false;
   bool speechActive = false;
   bool didModifyExperiment = false;
@@ -14,6 +12,11 @@ class ExperimentControllerState {
   bool notesAreTranscribed = true;
   bool stopButton = false;
   int untranscribedNotesCount = 0;
+  String lastIntent = "";
+  String intentFilter = "";
+  int selectedIndex = 0;
+  int selectedStep = -1;
+  bool isMultiView = true;
   int untranscribedNotesBadge = 0;
   bool singleView = false;
   int timerTime = 0;
@@ -38,6 +41,15 @@ class ExperimentControllerState {
   String currentStepID = "";
   String currentStepLabOperator = "";
   int currentSubStep = 0;
+  int timerTimeTwo = 0;
+  int timerTimeThree = 0;
+  String timerStringTwo = "";
+  String timerStringThree = "";
+
+  bool timerOneExpanded = false;
+  bool timerTwoExpanded = false;
+  bool timerThreeExpanded = false;
+
   LoadingState loadingState = LoadingState.waiting;
   LoadingState sendToElnState = LoadingState.done;
   LoadingState transcriptionState = LoadingState.waiting;

@@ -574,26 +574,23 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            experimentController.timerTime != 0
-                                ? _timer(
-                                    "Timer 1",
-                                    experimentController.timerString,
-                                    1,
-                                    experimentController.timerOneExpanded)
+                            experimentState.timerTime != 0
+                                ? _timer("Timer 1", experimentState.timerString,
+                                    1, experimentState.timerOneExpanded)
                                 : Container(),
-                            experimentController.timerTimeTwo != 0
+                            experimentState.timerTimeTwo != 0
                                 ? _timer(
                                     "Timer 2",
-                                    experimentController.timerStringTwo,
+                                    experimentState.timerStringTwo,
                                     2,
-                                    experimentController.timerTwoExpanded)
+                                    experimentState.timerTwoExpanded)
                                 : Container(),
-                            experimentController.timerTimeThree != 0
+                            experimentState.timerTimeThree != 0
                                 ? _timer(
                                     "Timer 3",
-                                    experimentController.timerStringThree,
+                                    experimentState.timerStringThree,
                                     3,
-                                    experimentController.timerThreeExpanded)
+                                    experimentState.timerThreeExpanded)
                                 : Container(),
                           ],
                         ),
@@ -686,8 +683,8 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                                   {experimentController.sendToEln()}
                               }),
                   ],
-                  if (experimentController.currentAPI != "SciNote" ||
-                      experimentController.currentAPI == "SciNote" &&
+                  if (experimentState.currentAPI != "SciNote" ||
+                      experimentState.currentAPI == "SciNote" &&
                           experimentState
                                   .protocolModel.descriptions[0].textContent !=
                               "NO PROTOCOL FOUND")
@@ -987,7 +984,8 @@ class _ExperimentViewWithState extends State<ExperimentView> {
               children: [
                 GestureDetector(
                   onLongPress: () {
-                    if (!controller.speechActive && !controller.spinnerState) {
+                    if (!experimentState.speechActive &&
+                        !experimentState.spinnerState) {
                       controller.setTimerExpansion(index);
                     }
                   },
