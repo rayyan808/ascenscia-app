@@ -52,9 +52,9 @@ class ActivityService extends GetxService {
     ActivityService.activityChannel.invokeMethod("catchWakeword", _val);
   }
 
-  void latchExperimentController() {
-    experimentController = Get.find<ExperimentController>();
-    experimentControllerState = experimentController.state;
+  void latchExperimentController(ExperimentController controller) {
+    this.experimentController = controller;
+    experimentControllerState = controller.state;
     timelineService = Get.find<TimelineService>();
     userStatsService = Get.find<UserStatsService>();
     notesService = Get.find<NotesService>();

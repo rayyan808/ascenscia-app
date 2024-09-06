@@ -605,9 +605,9 @@ class ProtocolAPIService extends GetxService {
     super.onReady();
   }
 
-  void latchExperimentController() {
-    experimentController = Get.find<ExperimentController>();
-    experimentState = experimentController.state;
+  void latchExperimentController(ExperimentController controller) {
+    this.experimentController = controller;
+    experimentState = controller.state;
     timelineService = Get.find<TimelineService>();
     userStatsService = Get.find<UserStatsService>();
     notesService = Get.find<NotesService>();

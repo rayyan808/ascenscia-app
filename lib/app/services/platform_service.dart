@@ -56,7 +56,8 @@ class PlatformService extends GetxService {
     print(
         "[Platform Service] App Process Created [Previous State: $previousState]");
     if (previousState) {
-      HomeControllerState homeState = await homeController!.loadState();
+      HomeControllerState? homeState = await homeController!.loadState();
+      if (homeState == null) return;
       ExperimentController experimentController =
           Get.put<ExperimentController>(ExperimentController());
       latchExperimentController(experimentController);
@@ -70,6 +71,7 @@ class PlatformService extends GetxService {
   Future<void> removePreviousState() async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     await prefs.setBool(AppConstants.previousState, false);
+    print("[Platform Service] App Process State set to: False");
   }
 
   Future<void> saveManagedStates() async {

@@ -197,8 +197,8 @@ class ExperimentController extends GetxController implements ManagedState {
                 }
             });
     state.experimentName = experimentModel.name;
-    voiceService.latchExperimentController();
-    protocolAPIService.latchExperimentController();
+    voiceService.latchExperimentController(this);
+    protocolAPIService.latchExperimentController(this);
     flutterUIService.latchExperimentController(this);
 
     // IF THERE IS NO PROTOCOL SECTION
@@ -571,13 +571,13 @@ class ExperimentController extends GetxController implements ManagedState {
         cancelAllTimers();
         await saveExperiment();
         platformService.stopProtocolMode();
-        releaseExperimentResources();
+        await releaseExperimentResources();
         Get.offAndToNamed(Routes.HOME);
       } else if (result == false) {
         //Exit
         cancelAllTimers();
         platformService.stopProtocolMode();
-        releaseExperimentResources();
+        await releaseExperimentResources();
         Get.offAndToNamed(Routes.HOME);
       } else {
         //Cancel
@@ -588,16 +588,16 @@ class ExperimentController extends GetxController implements ManagedState {
     } else {
       //Exit
       cancelAllTimers();
-      platformService.removePreviousState();
       platformService.stopProtocolMode();
-      releaseExperimentResources();
+      await releaseExperimentResources();
       Get.offAndToNamed(Routes.HOME);
     }
   }
 
-  void releaseExperimentResources() {
+  Future<void> releaseExperimentResources() async {
     timelineService.reset();
     experimentModel.protocols = [];
+    await platformService.removePreviousState();
   }
 
   void onMicTap() {

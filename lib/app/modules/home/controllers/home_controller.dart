@@ -618,6 +618,7 @@ class HomeController extends GetxController implements ManagedState {
     settingsService.resetELNCredentials();
     try {
       await Get.delete<NetworkService>();
+
       await Get.delete<ExperimentController>();
       notebookAPI.dispose();
     } catch (e) {
@@ -632,12 +633,17 @@ class HomeController extends GetxController implements ManagedState {
   }
 
   @override
-  Future<HomeControllerState> loadState() async {
+  Future<HomeControllerState?> loadState() async {
     print("[Home Controller] Loading State..");
     final box = GetStorage();
-    var stateJSON = box.read(AppConstants.homeControllerState);
+    Map<String, dynamic> stateJSON =
+        box.read(AppConstants.homeControllerState) ?? {"experimentModel": null};
+    if (stateJSON['experimentModel'] == null) {
+      return null;
+    }
     this.state = HomeControllerState.fromJson(stateJSON);
-    print('[Home Controller] Loading Protocols..');
+
+    print('[Home Controller] Protocols loaded from storage: ${stateJSON}..');
     // loadingState = LoadingState.waiting;
     //  update();
     List<ProtocolModel> protocols =

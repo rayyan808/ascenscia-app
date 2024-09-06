@@ -388,7 +388,6 @@ class VoiceService : Service(), Player.Listener {
         this.tableChannel = tableChannel
         this.voiceChannel = voiceChannel
         this.uiChannel = uiChannel
-        startObservers()
     }
 
     fun voiceChannelHandler(call: MethodCall, result: MethodChannel.Result) {
@@ -631,6 +630,7 @@ class VoiceService : Service(), Player.Listener {
             wakewordModel =
                 KeywordRecognitionModel.fromFile(copyAssetToCacheAndGetFilePath("ascenscia.table")!!.path)
             speechRecognitionConfig!!.enableAudioLogging()
+            startObservers()
             verifyMicrophoneStream()
         } catch(e: Error){
             result.success(false)
