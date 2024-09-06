@@ -52,6 +52,12 @@ class AzureConfig {
       "${HttpProtocols.websocket}${AppConfig.onPremiseEndpoint}:${OnPremiseConfig.sttPort}";
 }
 
+class AIConfig {
+  static String apiKey =
+      "5e045030e418478dac73fa26712f0f5a"; //@TODO: Security Fix: Move this to ENV
+  static String endpoint = "https://azureopenaiascenscia.openai.azure.com/openai/deployments/ascenscia-gpt4o/chat/completions?api-version=2024-02-15-preview";
+}
+
 class LoadingConfig {
   static int itemNumber = 1;
   static String msg = "Getting things ready";

@@ -887,7 +887,7 @@ final class SettingsSubtitle {
       "Language to translate your notes";
   static final String languageTTS = "Text-to-speech language";
   static final String privateTurnOff =
-      "Turn off protocolize, summarize, and translation";
+      "Don't use AI for intents, protocolization, summerization, translation and cleaning text";
   static final String voiceSettings = "Sensitivity, Cut off, Gap, Voice Speed";
   static final String voiceSensitivity =
       "How strict the engine is in detecting speech";

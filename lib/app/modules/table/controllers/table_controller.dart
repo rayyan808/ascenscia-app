@@ -5,6 +5,7 @@ import 'package:ascenscia/app/modules/experiment/controllers/experiment_controll
 import 'package:ascenscia/app/modules/table/controllers/helpers/table_settings.dart';
 import 'package:ascenscia/app/services/activity_service.dart';
 import 'package:ascenscia/app/services/flutter_ui_api_service.dart';
+import 'package:ascenscia/app/services/network_service.dart';
 import 'package:ascenscia/app/services/notification_service.dart';
 import 'package:ascenscia/app/services/platform_service.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
@@ -23,6 +24,7 @@ class TableController extends GetxController {
   FlutterUIService flutterUIService = Get.find<FlutterUIService>();
   NotebookAPI notebookAPI = Get.find<NotebookAPI>();
   NotificationService notificationService = Get.find<NotificationService>();
+  NetworkService networkService = Get.find<NetworkService>();
 
   // Table
   int currentCell = 0;
@@ -549,12 +551,14 @@ class TableController extends GetxController {
   }
 
   // Editing table
-  void changeCellValue(String value) {
-    controllers[currentCell].text = cleanText(value);
-    setTableHasBeenChanged();
+  Future<bool> changeCellValue(String value) async {
+    var useAI = settingsService.getDataPrivacy();
+    controllers[currentCell].text = useAI ? await cleanInputWithAI(value) : cleanInputLocally(value);
     _tableModel!.changedCells.add(currentCell);
+    setTableHasBeenChanged();
     saveTable();
     update();
+    return true;
   }
 
   void clearCellSelection() {
@@ -568,7 +572,7 @@ class TableController extends GetxController {
         tableDirection == TableDirection.rightToLeft;
   }
 
-  String cleanText(String input) {
+  String cleanInputLocally(String input) {
     if (input.contains("microliter") || input.contains("microliters")) {
       input =
           input.replaceAll("microliters", "μl").replaceAll("microliter", "μl");
@@ -602,6 +606,76 @@ class TableController extends GetxController {
     }
     return input;
   }
+
+   Future<String> cleanInputWithAI(String text) async {
+    String apiKey = '5e045030e418478dac73fa26712f0f5a';
+    String endpoint = 'https://azureopenaiascenscia.openai.azure.com/openai/deployments/ascenscia-gpt4o/chat/completions?api-version=2024-02-15-preview';
+    
+    final headers = {
+      'Content-Type': 'application/json',
+      "api-key": "$apiKey",
+    };
+
+    var prompt = {
+      "messages": [
+        {
+          "role": "system",
+          "content": [
+            {"type": "text", 
+            "text": '''Standardize the text by correcting misspellings, replacing variations of these terms with correct scientific abbreviations, and converting written numbers to digits:
+              'micro molar' → 'μM'
+              'nanoliter' → 'nL'
+              'microliter' → 'μL'
+              'millimolar' → 'mM'
+              'milliliter' → 'mL'
+              'nanomolar' → 'nM'
+              'micrometer' → 'μm'
+              'gram' → 'g'
+              'milligram' → 'mg'
+              'microgram' → 'μg'
+              'nanogram' → 'ng'
+              
+              Clean the text I will send you.
+
+              Ensure numbers are in numeric format and return the cleaned text.'''
+          }
+          ]
+        },
+        {
+          "role": "user",
+          "content": [
+            {"type": "text", "text": "$text"}
+          ]
+        }
+      ],
+      "temperature": 0.7,
+      "top_p": 0.95,
+      "max_tokens": 50
+    };
+
+    try {
+      final response = await networkService.post(
+        endpoint,
+        headers: headers,
+        body: prompt,
+      );
+
+      if (response.statusCode == 200) {
+        final cleanedText = response.data['choices'][0]['message']['content'];
+        if (cleanedText.isNotEmpty && cleanedText.endsWith('.')) {
+            return cleanedText.substring(0, cleanedText.length - 1);
+        }
+        return cleanedText;
+      } else {
+        print('Failed to change value. Status code: ${response.statusCode}');
+        return text;
+      }
+    } catch (e) {
+      print('Error sending request: $e');
+      return text;
+    }
+  }
+
 
   List<int> getCellListByTableMode() {
     return TableMode.readMode == tableMode ? guidanceCells : fillingCells;

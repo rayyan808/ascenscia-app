@@ -27,8 +27,13 @@ class TableService extends GetxService {
       case "None":
         break;
       case "predictLUIS":
-        predictLUIS(methodCall.arguments as String,
+       String query = methodCall.arguments as String;
+       if(settingsService.getDataPrivacy()){
+          sendPromptToOpenAI(query);
+        } else{
+         predictLUIS(query,
             "519cf9a1-6394-40ae-aa20-a3ab11009b2d" /*settingsService.getLuisAppID()*/);
+        } 
         break;
       case "pause":
         if (tableController.isAutoMode && !tableController.isPaused) {
@@ -46,7 +51,7 @@ class TableService extends GetxService {
         if (tableController.tableMode == TableMode.checkMode) {
           tableController.changeCellValue("X");
         } else {
-          tableController.changeCellValue(inputValue);
+          var completed = await tableController.changeCellValue(inputValue);
         }
         if (tableController.isAutoMode) {
           debugPrint("INSIDE AUTOMODE");

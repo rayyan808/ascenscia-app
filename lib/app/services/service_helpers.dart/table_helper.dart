@@ -9,7 +9,7 @@ import 'package:get/get.dart';
 import 'package:sprintf/sprintf.dart';
 
 extension TableHelper on TableService {
-  void handleLUISResponse(String intent, int? number, int? secondNumber, dynamic? customEntity) async {
+  void handleIntentResponse(String intent, int? number, int? secondNumber, dynamic? customEntity) async {
       if(tableController.intentFilter != ""){
         if(tableController.intentFilter != intent){
           debugPrint("INTENT WAS NOT RECOGNIZED");
@@ -18,7 +18,7 @@ extension TableHelper on TableService {
           return;
         } else{
         if(intent == "confirmYesNo"){
-          _perfomConfirmYesNo(customEntity);
+          _perfomConfirmYesNo(customEntity.toString().toLowerCase());
           tableController.intentFilter = "";
           return;
         }
@@ -110,7 +110,7 @@ extension TableHelper on TableService {
   }
 
    void _perfomConfirmYesNo(String customEntity) async {
-      if(customEntity == "Yes"){
+      if(customEntity == "yes"){
           if(tableController.lastIntent == "syncTable"){
             bool complete = await tableController.syncTableWithELN();
             if(complete){
@@ -200,6 +200,106 @@ extension TableHelper on TableService {
       }
     }
 
-    handleLUISResponse(intent, number, secondNumber, customEntity);
+    handleIntentResponse(intent, number, secondNumber, customEntity);
+  }
+
+  Future<void> sendPromptToOpenAI(String text) async {
+  
+  var number = -1;
+  var secondNumber = -1;
+  var customEntity = "empty";
+  // Request headers
+  final headers = {
+    'Content-Type': 'application/json',
+    "api-key": "${AIConfig.apiKey}",
+  };
+
+  // Improved prompt
+  var prompt = {
+    "messages": [
+      {
+        "role": "system",
+        "content": [
+          {"type": "text", 
+          "text": '''
+          You are a command classifier. I will give you a phrase, and you should return the corresponding command and any recognized entities.
+          
+          Commands and Example Phrases:
+          "startTable": "start table"
+          "exitTable": "exit table"
+          "resume": "resume table", "continue table"
+          "nextCell": "next cell"
+          "nextRow": "next row"
+          "nextColumn": "next column"
+          "previousCell": "previous cell"
+          "previousRow": "previous row"
+          "previousColumn": "previous column"
+          "noteValue": "change value", "change cell"
+          "skipCells": "skip 5 cells"
+          "check": "check"
+          "syncTable": "sink table", "sync table"
+          "confirmYesNo": "yes", "no"
+
+          Response Format:
+          {
+            "command": "[COMMAND OR NONE]",
+            "number": "[FIRST NUMBER OR NONE]",
+            "secondNumber": "[SECOND NUMBER OR NONE]",
+            "confirm": "[YES/NO OR NONE]"
+          }
+          If unsure, return "None" as command. Support all languages.
+          Respond with the JSON data only, and ensure no extra text, code blocks, or formatting characters are included.
+          '''
+        }
+        ]
+      },
+      {
+        "role": "user",
+        "content": [
+          {"type": "text", "text": "$text"}
+        ]
+      }
+    ],
+    "temperature": 0.7,
+    "top_p": 0.95,
+    "max_tokens": 50
+  };
+
+  try {
+    // Make the POST request
+    final response = await networkService.post(
+      AIConfig.endpoint,
+      headers: headers,
+      body: prompt,
+    );
+
+    print(response.data);
+
+    // Check if the request was successful
+    if (response.statusCode == 200) {
+      final command = response.data['choices'][0]['message']['content'];
+      print('Classified Command: $command');
+      var jsonCommand = json.decode(command);
+      if(jsonCommand['number'].toString().toLowerCase() != "none"){
+        print(jsonCommand['number'].toString().toLowerCase());
+        number = int.parse(jsonCommand['number']);
+      }
+      if(jsonCommand['secondNumber'].toString().toLowerCase() != "none"){
+        print(jsonCommand['secondNumber'].toString().toLowerCase());
+        secondNumber = int.parse(jsonCommand['secondNumber']);
+      }
+      if(jsonCommand['confirm'].toString().toLowerCase() != "none"){
+        print(jsonCommand['confirm'].toString().toLowerCase());
+        customEntity =jsonCommand['confirm'];
+      }
+      handleIntentResponse(jsonCommand['command'], number, secondNumber, customEntity);
+    } else {
+      print('Failed to classify command. Status code: ${response.statusCode}');
+      handleIntentResponse("None", number, secondNumber, "No");
+    }
+  } catch (e) {
+    print('Error sending request: $e');
+    handleIntentResponse("None", number, secondNumber, "No");
+  }
   }
 }
