@@ -541,8 +541,7 @@ class RSpace implements NotebookInterface {
     var count = 0;
     for (var note in notes) {
       if (note.isStepNote == false &&
-          note.isImage == false &&
-          note.serverState != NoteModelServerState.sent) {
+          note.isUnsentTextNote()) {
         count++;
       }
     }

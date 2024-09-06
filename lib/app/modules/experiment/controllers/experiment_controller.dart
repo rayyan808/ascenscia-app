@@ -502,7 +502,7 @@ class ExperimentController extends GetxController {
     selectedStep = decode['selectedStep'];
     var newStep = selectedStep;
     if (oldStep != newStep) {
-      userStatsService.addProtocolStepCount();
+      userStatsService.incrementProtocolStepsTaken();
     }
     debugPrint("DECODING BACKEND TIMELINE EVENTS..");
     dynamic backendTimelineEvents = decode['timelineEvents'];
@@ -895,22 +895,43 @@ class ExperimentController extends GetxController {
   }
 
   void sendToEln() async {
-    try {
-      sendToElnState = LoadingState.waiting;
-      update();
-      bool jobDone = await notebookAPI.sendNotesToServer(experimentModel);
-      if (jobDone == true) {
-        settingsService.getAPI() == "LabOperator"
-            ? print('job done')
-            : Get.dialog(ConfirmEln());
-      } else {
-        print("Failed to upload..");
+    var allNotesSent = notesService.checkIfAllNotesSent();
+    if(!allNotesSent){
+      try {
+        sendToElnState = LoadingState.waiting;
+        notesService.countNoteWords();
+        update();
+        bool jobDone = await notebookAPI.sendNotesToServer(experimentModel);
+        if (jobDone == true) {
+          userStatsService.incrementTimeSaved(notesService.timeSaved);
+          userStatsService.incrementPaperSaved(notesService.paperSaved);
+          settingsService.getAPI() == "LabOperator"
+              ? print('job done')
+              : Get.dialog(ConfirmEln());
+        } else {
+          print("Failed to upload..");
+        }
+      } on PlatformException catch (ex) {
+        print(ex.message);
+      } finally {
+        sendToElnState = LoadingState.done;
+        update();
       }
-    } on PlatformException catch (ex) {
-      print(ex.message);
-    } finally {
-      sendToElnState = LoadingState.done;
-      update();
+    }
+    else{
+      notificationService.notifyClientSuccess("All notes already sent!");
+    }
+  }
+
+  bool showNotesFab() {
+    if(selectingState == SelectingState.multi){
+      return false;
+    }
+    else if(sendToElnState == LoadingState.waiting){
+      return false;
+    }
+    else{
+      return true;
     }
   }
 }

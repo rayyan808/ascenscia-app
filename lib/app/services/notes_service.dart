@@ -33,6 +33,10 @@ class NotesService extends GetxService {
   int transcribeCount = 1;
   int transcribedNotesCount = 0;
   int untranscribedNotesAmount = 0;
+  int totalWords = 0;
+  double paperSaved = 0.0;
+  double timeSaved = 0;
+
   Future<void> deleteNote(note) async {
     debugPrint("DELETING FROM NATIVE..");
     print(note.audioFile);
@@ -50,11 +54,20 @@ class NotesService extends GetxService {
     experimentController.update();
   }
 
+  bool checkIfAllNotesSent(){
+    for(var note in notes){
+      if(note.serverState != NoteModelServerState.sent && note.serverState != NoteModelServerState.editedSent){
+        return false;
+      }
+    }
+    return true;
+  }
+
   void addNote(NoteModel noteModel) async {
     if (noteModel.description == "initial") {
       debugPrint("[NOTE SERVICE] Saving untranscribed note.");
     }
-    userStatsService.addNotesTakenCount();
+    userStatsService.incrementNotesTaken();
     notes.add(noteModel);
     experimentController.saveableQueryExecuted(true);
   }
@@ -188,6 +201,22 @@ class NotesService extends GetxService {
       experimentController.saveableQueryExecuted(true);
       experimentController.update();
     }
+  }
+
+  void countNoteWords() {
+    int totalWords = 0;
+    paperSaved = 0;
+    timeSaved = 0;
+    for(var note in notes){
+      if(note.isUnsentTextNote()){
+         // Split the string by spaces and filter out any empty elements
+        List<String> words = note.description.split(' ').where((word) => word.isNotEmpty).toList();
+        int wordCount = words.length;
+        totalWords = totalWords + wordCount;
+      }
+    }
+    paperSaved = totalWords/100;
+    timeSaved = (((totalWords * 60) / 40) * 2)/60;
   }
 
   /*=================== VIEW LINKAGES ==============*/

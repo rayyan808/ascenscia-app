@@ -226,11 +226,10 @@ class ElabFTW implements NotebookInterface {
   int checkLengthNotesElabftw() {
     var count = 0;
     for (var note in notes) {
-      if (note.isImage == false &&
-          note.serverState != NoteModelServerState.sent) {
-        count++;
+       if(note.isUnsentTextNote()){
+          count++;
+       }    
       }
-    }
     return count;
   }
 

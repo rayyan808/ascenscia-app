@@ -25,7 +25,6 @@ dependencies:
   bubble: ^1.2.1
   intro_slider: ^3.0.5
   url_launcher: ^6.1.2
-  flutter_rating_bar: ^4.0.1
   animated_bottom_navigation_bar: ^1.1.0
   flutter_speed_dial: ^7.0.0
   wakelock: ^0.6.1+1
@@ -109,6 +108,7 @@ flutter:
     - assets/lottie/sending_eln.json
     - assets/lottie/error.json
     - assets/lottie/empty.json
+    - assets/lottie/confetti.json
     - assets/lottie/nointernet.json
     - assets/images/connection_logos/drive.png
     - assets/images/connection_logos/elab.jpg

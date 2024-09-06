@@ -63,7 +63,7 @@ class ProtocolAPIService extends GetxService {
           experimentController.androidState.selectedStep =
               experimentController.selectedStep;
         experimentController.saveableQueryExecuted(true);
-        userStatsService.addProtocolStepCount();
+        userStatsService.incrementProtocolStepsTaken();
         experimentController.update();
         break;
     }
@@ -360,7 +360,7 @@ class ProtocolAPIService extends GetxService {
             .toString());
       }
       experimentController.selectedStep = slotValue - 1;
-      userStatsService.addProtocolStepCount();
+      userStatsService.incrementProtocolStepsTaken();
       timelineService.stepComplete(old + 1, experimentController.selectedStep + 1);
       if (experimentController.isMultiView == true) {
         experimentController.scrollToStep();
@@ -388,7 +388,7 @@ class ProtocolAPIService extends GetxService {
     }
     experimentController.saveableQueryExecuted(true);
     experimentController.selectedStep++;
-    experimentController.userStatsService.addProtocolStepCount();
+    experimentController.userStatsService.incrementProtocolStepsTaken();
     experimentController.update();
     if (experimentController.selectedStep >=
         experimentController.protocolModel.descriptions.length) {
@@ -429,7 +429,7 @@ class ProtocolAPIService extends GetxService {
           .toString());
     } else {
       experimentController.selectedStep--;
-      userStatsService.addProtocolStepCount();
+      userStatsService.incrementProtocolStepsTaken();
       timelineService.stepComplete((experimentController.selectedStep + 1) +1, experimentController.selectedStep + 1);
       if (experimentController.isMultiView == true) {
         experimentController.scrollToStep();

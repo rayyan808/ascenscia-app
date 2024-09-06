@@ -651,10 +651,7 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                 animatedIcon: AnimatedIcons.menu_close,
                 foregroundColor: Theme.of(context).colorScheme.secondary,
                 backgroundColor: Theme.of(context).colorScheme.surface,
-                visible:
-                    experimentController.selectingState == SelectingState.single
-                        ? true
-                        : false,
+                visible: experimentController.showNotesFab(),
                 children: [
                   ...[
                     if (notesService.notes.isNotEmpty)

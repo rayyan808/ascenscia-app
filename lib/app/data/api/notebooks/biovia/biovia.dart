@@ -206,12 +206,10 @@ class Biovia implements NotebookInterface {
   int checkLengthNotesBiovia() {
     var count = 0;
     for (var note in notes) {
-      if (note.isImage == false &&
-          note.serverState != NoteModelServerState.sent) {
+       if (note.isUnsentTextNote()){
         count++;
-      }
+       }  
     }
-    print('the count is $count');
     return count;
   }
 
