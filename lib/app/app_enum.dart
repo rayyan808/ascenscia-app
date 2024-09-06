@@ -10,6 +10,8 @@ enum NoteModelTranscriptState { failed, done, waiting, loading }
 
 enum NoteModelServerState { sent, unsent, failed, editedNotSent, editedSent }
 
+enum TableModelServerState { sent, unsent, failed, editedNotSent, editedSent }
+
 enum SelectingState { multi, single }
 
 enum FeedbackState { normal, edit }
@@ -40,6 +42,7 @@ enum Eln {
   ElabJournal("ElabJournal"),
   RSpace("RSpace"),
   LabFolder("LabFolder"),
+  LabGuru("LabGuru"),
   LabOperator("LabOperator"),
   Biovia("Biovia"),
   ElabFTW("ElabFTW"),

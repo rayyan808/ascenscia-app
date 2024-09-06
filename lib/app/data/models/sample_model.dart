@@ -47,7 +47,7 @@ class SampleModel {
   }
 
   void printDetails() {
-    debugPrint(
+    print(
         "name: ${this.name} |  location: ${this.location}  drawer: ${this.locationDrawer}  box: ${this.locationBox} position: ${this.locationPosition}");
   }
 }

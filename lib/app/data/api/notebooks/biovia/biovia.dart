@@ -8,6 +8,7 @@ import 'package:ascenscia/app/data/api/notebooks/biovia/constants.dart';
 import 'package:ascenscia/app/data/api/notebooks/notebook_interface.dart';
 import 'package:ascenscia/app/data/models/experiment_collection.dart';
 import 'package:ascenscia/app/data/models/note_model.dart';
+import 'package:ascenscia/app/data/models/protocol_step_model.dart';
 import 'package:ascenscia/app/data/models/table_model.dart';
 import 'package:ascenscia/app/services/elementa_service.dart';
 import 'package:ascenscia/app/services/network_service.dart';
@@ -57,7 +58,7 @@ class Biovia implements NotebookInterface {
   Future<bool> authenticate() async {
     try {
       if (token == null) {
-        print("Tokenn null");
+        debugPrint("Tokenn null");
         var bytes = utf8.encode("$username:$password");
         var base64Str = base64.encode(bytes);
         var headers = {"Authorization": "Basic $base64Str"};
@@ -68,7 +69,6 @@ class Biovia implements NotebookInterface {
           return false;
         } else {
           token = base64Str;
-          debugPrint(token);
           return true;
         }
       } else {
@@ -133,45 +133,50 @@ class Biovia implements NotebookInterface {
         headers: {'Authorization': 'Basic $token'});
     var sections = x.data;
     if (sections[0]['name'] == 'Data') {
-      protocolList.add(new ProtocolModel(descriptions: ['NO PROTOCOL FOUND']));
+      protocolList.add(new ProtocolModel(descriptions: [
+        new ProtocolStepModel(textContent: "NO PROTOCOL FOUND")
+      ]));
       return protocolList;
     }
 
     var protocolSections = sections.where((element) =>
         element['title'].toString().contains('Ascenscia Protocol'));
-    // debugPrint('protocol sections are: ' + protocolSections.toString());
     var listedProcs = protocolSections.toList();
     if (listedProcs.length == 0) {
       notificationService
           .notifyClientError('This experiment is not formatted for Ascenscia');
-      protocolList.add(new ProtocolModel(descriptions: ['NO PROTOCOL FOUND']));
+      protocolList.add(new ProtocolModel(descriptions: [
+        new ProtocolStepModel(textContent: "NO PROTOCOL FOUND")
+      ]));
       return protocolList;
     }
 
     // Convert the protocol steps, add to list of protocol steps.
     for (int i = 0; i < listedProcs.length; i++) {
+      List<ProtocolStepModel> protocolSteps = [];
       steps = [];
       var element = listedProcs[i];
       if (element['sectiondata'] != "") {
-        // debugPrint('this has sectiondata!');
-        // print(element['sectiondata'][0]['Formats'][0]['Content']);
         var rawSteps = element['sectiondata'][0]['Formats'][0]['Content'];
         var splitted = rawSteps.split(RegExp(r'~(\d+):'));
         splitted.forEach((step) => {
-              if (step != "") {steps.add(step)}
+              if (step != "")
+                {protocolSteps.add(ProtocolStepModel(textContent: step))}
             });
       }
-      if (steps.length == 0) {
-        protocolList
-            .add(new ProtocolModel(descriptions: ['NO PROTOCOL FOUND']));
+      if (protocolSteps.length == 0) {
+        protocolList.add(new ProtocolModel(descriptions: [
+          new ProtocolStepModel(textContent: "NO PROTOCOL FOUND")
+        ]));
         return protocolList;
       }
-      ProtocolModel y = new ProtocolModel(descriptions: steps);
+
+      ProtocolModel y = new ProtocolModel(descriptions: protocolSteps);
       try {
         String name = element['title'].split('- ')[1];
         y.name = name;
       } catch (error) {
-        print('error');
+        debugPrint('error');
       }
       protocolList.add(y);
     }
@@ -201,13 +206,16 @@ class Biovia implements NotebookInterface {
   int checkLengthNotesBiovia() {
     var count = 0;
     for (var note in notes) {
-      if (note.isImage == false &&
-          note.serverState != NoteModelServerState.sent) {
+       if (note.isUnsentTextNote()){
         count++;
-      }
+       }  
     }
-    debugPrint('the count is $count');
     return count;
+  }
+
+  Future<bool> sendTableToServer(
+      ExperimentModel experimentModel, TableModel tableModel) async {
+    return false;
   }
 
   Future<bool> sendNotesToServer(ExperimentModel experimentModel) async {
@@ -281,7 +289,6 @@ class Biovia implements NotebookInterface {
   }
 
   Future<bool> createNote(NoteModel note, experimentID, descriptions) async {
-    print(sprintf(rootURL + BioviaAPI.noteObject.toString(), [descriptions]));
     var noteObject = BioviaAPI.noteObject;
     noteObject['sectiondata'][0]['Formats'][0]['Content'] = descriptions;
     var response = await networkService.post(
@@ -303,8 +310,8 @@ class Biovia implements NotebookInterface {
 
   Future<bool> createImageNote(NoteModel note, experimentID) async {
     List<int> postData = File(note.audioFile).readAsBytesSync();
-    var xml = sprintf(
-        BioviaAPI.xml, [note.imageCaption, base64.encode(postData)]);
+    var xml =
+        sprintf(BioviaAPI.xml, [note.imageCaption, base64.encode(postData)]);
     var response = await networkService.postImg(
         sprintf(rootURL + BioviaAPI.sections, [experimentID]),
         body: xml,

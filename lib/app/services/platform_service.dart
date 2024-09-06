@@ -96,23 +96,26 @@ class PlatformService extends GetxService {
     return stopped;
   }
 
-  void startProtocolMode(String currentLanguage, String luisAppID) async {
+  Future<void> startProtocolMode(String luisAppID) async {
     //If android, the service should be started first
     if (io.Platform.isAndroid) await startService();
-    platformChannel.invokeMethod("startProtocolMode",
-        {"currentLanguage": currentLanguage, "luisAppID": luisAppID});
+    var result = await platformChannel
+        .invokeMethod("startProtocolMode", {"luisAppID": luisAppID});
+    print("START PROTOCOL MODE RETURNED $result");
   }
 
-  void startTableMode(String currentLanguage, String luisAppID) async {
+  Future<void> startTableMode(String luisAppID) async {
     //If android, the service should be started first
     if (io.Platform.isAndroid) await startService();
-    print("[Platform Service] Calling Start Table Mode..");
-    platformChannel.invokeMethod("startTableMode",
-        {"currentLanguage": currentLanguage, "luisAppID": luisAppID});
+
+    debugPrint("[Platform Service] Calling Start Table Mode..");
+    await platformChannel
+        .invokeMethod("startTableMode", {"luisAppID": luisAppID});
   }
 
-  void stopTableMode() {
-    platformChannel.invokeMethod("stopTableMode");
+  Future<bool> stopTableMode() async {
+    var stopped = await platformChannel.invokeMethod("stopTableMode");
+    return stopped;
   }
 
   Future<bool> checkAllPermissions() async {

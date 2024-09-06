@@ -97,29 +97,31 @@ import Network
             break;
             
         case "startProtocolMode":
-            print("Start Protocol Mode called")
+            print("Start Protocol Mode called, loading TTS responses...")
+            try! protocolMode?.protocolModeConfig.loadTTSResponses(language: voiceSystem?.voiceSystemConfig.CURRENT_TTS_LANGUAGE ?? "en-US")
             if let args = call.arguments as? Dictionary<String, Any>,
-                let luisAppID = args["luisAppID"] as? String,
-            let currentLanguage = args["currentLanguage"] as? String {
-                    print("[Voice System] Calling Pipeline with: " + currentLanguage + "and App ID: " + luisAppID)
-                voiceSystem?.startPipeline(currentLanguage: currentLanguage, luisAppID: luisAppID, audioCallback: protocolMode!.audioPlayerDidFinishPlaying, synthesisCallback: protocolMode!.synthesisCompletedEventHandler)
+               let luisAppID = args["luisAppID"] as? String {
+                    print("[Voice System] Calling Pipeline with: App ID: " + luisAppID)
+                voiceSystem?.startPipeline(result: result, luisAppID: luisAppID, audioCallback: protocolMode!.audioPlayerDidFinishPlaying, synthesisCallback: protocolMode!.synthesisCompletedEventHandler)
                 }
+            voiceSystem?.voiceAssistantMode = "protocolMode";
             break;
         case "stopProtocolMode":
             print("Stop Protocol Mode called..")
-            result(voiceSystem?.stopPipeline())
+            voiceSystem?.stopPipeline(result: result)
             break;
         case "startTableMode":
-            print("Start Table Mode called..")
+            print("Start Table Mode called, calling (empty) TTS Responses")
+            try! tableMode?.tableModeConfig.loadTTSResponses()
             if let args = call.arguments as? Dictionary<String, Any>,
-                let luisAppID = args["luisAppID"] as? String,
-            let currentLanguage = args["currentLanguage"] as? String {
-                voiceSystem?.startPipeline(currentLanguage: currentLanguage, luisAppID: luisAppID, audioCallback: tableMode!.audioPlayerDidFinishPlaying, synthesisCallback: tableMode!.synthesisCompletedEventHandler)
+               let luisAppID = args["luisAppID"] as? String {
+                voiceSystem?.startPipeline(result: result, luisAppID: luisAppID, audioCallback: tableMode!.audioPlayerDidFinishPlaying, synthesisCallback: tableMode!.synthesisCompletedEventHandler)
                 }
+            voiceSystem?.voiceAssistantMode = "tableMode";
             break;
         case "stopTableMode":
             print("Stop Table Mode called..")
-            result(voiceSystem?.stopPipeline())
+            voiceSystem?.stopPipeline(result: result)
             break;
         case "cancelWakeword":
             print("[Platform Service] Cancelling Wakeword")
@@ -158,19 +160,5 @@ import Network
     private func throwableFunction(str: String) throws {
         throw RuntimeError(str)
     }
-    
-    /*
-     THESE OBSERVERS SHOULD BE REMOVED AFTER PR SELF-REVIEW
-    private func notifyFlutter_Transcription(result: @escaping FlutterResult, transcription: String, audioPath: String){
-        result(["description":transcription, "audioFile":audioPath])
-    }
-
-    /* Callback function for Azure MICROPHONE ASR
-     * Notifies all observers of Note Transcript Completion.*/
-    private func handleASRResult(result: SPXSpeechRecognitionResult) -> Void {
-        guard let transcript = result.text else { print("Error during Microphone ASR Result handling"); return}
-        print("[AppDelegate (Thread: " + Thread.current.description + "] Recieved Microphone text from ASR Recognizer: " + transcript.description);
-    }
-    */
     
 }

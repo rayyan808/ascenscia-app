@@ -41,7 +41,6 @@ class FlutterUIService extends GetxService {
   Future<dynamic> methodCallHandler(
     MethodCall methodCall,
   ) async {
-    print("Flutter UI channel called. ${methodCall.method}");
     switch (methodCall.method) {
       case "notifyClient":
         notificationService.notifyClient(methodCall.arguments.toString());
@@ -50,6 +49,11 @@ class FlutterUIService extends GetxService {
         var toggleVal = methodCall.arguments as bool;
         experimentControllerState.spinnerState = toggleVal;
         experimentController.update();
+        // tableController.spinnerState = toggleVal;
+        // tableController.update();
+        break;
+      case "toggleSpinnerTable":
+        var toggleVal = methodCall.arguments as bool;
         tableController.spinnerState = toggleVal;
         tableController.update();
         break;
@@ -64,7 +68,23 @@ class FlutterUIService extends GetxService {
             formatMinutesSeconds(experimentControllerState.timerTime);
         experimentController.update();
         break;
+      case "updateTimerTwo":
+        experimentController.timerTimeTwo = methodCall.arguments as int;
+        experimentController.timerStringTwo =
+            formatMinutesSeconds(experimentController.timerTimeTwo);
+        experimentController.update();
+        break;
+      case "updateTimerThree":
+        experimentController.timerTimeThree = methodCall.arguments as int;
+        experimentController.timerStringThree =
+            formatMinutesSeconds(experimentController.timerTimeThree);
+        experimentController.update();
+        break;
     }
+  }
+
+  Future<T?> invokeMethod<T>(String method, [dynamic arguments]) {
+    return methodChannel.invokeMethod(method, arguments);
   }
 
   String formatMinutesSeconds(int totalSeconds) {

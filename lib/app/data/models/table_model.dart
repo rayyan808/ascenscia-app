@@ -1,3 +1,4 @@
+import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/app_errors.dart';
 import 'package:ascenscia/app/data/converters/Matrix.dart';
 import 'package:flutter/foundation.dart';
@@ -8,19 +9,26 @@ class TableModel {
   int matrixPointer = 0;
   int numberOfColumns;
   int numberOfRows;
-  List<dynamic> matrix;
+  dynamic elnReference;
+  List<List<dynamic>> matrix;
   List<int> activeIndices = []; //used for selected cells i.e Fill in Mode
+  List<int> changedCells = [];
   int indexPointer = 0;
   String currentRowName = "Unassigned Row";
   String currentColumnName = "Unassigned Column";
   Direction movementDirection = Direction.downwards; //Default to downwards
+  TableModelServerState serverState = TableModelServerState.unsent;
+  dynamic elnStepReference;
 
   TableModel(
       {required this.name,
       required this.isReadOnly,
       required this.matrix,
       required this.numberOfColumns,
-      required this.numberOfRows});
+      required this.numberOfRows,
+      required this.serverState,
+      this.elnReference,
+      this.elnStepReference});
 
   Map<String, dynamic> toJson() {
     return {
@@ -35,6 +43,7 @@ class TableModel {
       'currentRowName': currentRowName,
       'currentColumnName': currentColumnName,
       'movementDirection': movementDirection.index,
+      'serverState': serverState
     };
   }
 
@@ -42,9 +51,10 @@ class TableModel {
     return TableModel(
       name: json['name'],
       isReadOnly: json['isReadOnly'],
-      matrix: List<dynamic>.from(json['matrix']),
+      matrix: List<List<dynamic>>.from(json['matrix']),
       numberOfColumns: json['numberOfColumns'],
       numberOfRows: json['numberOfRows'],
+      serverState: json['serverState'],
     )
       ..matrixPointer = json['matrixPointer']
       ..activeIndices = List<int>.from(json['activeIndices'])
@@ -64,7 +74,7 @@ class TableModel {
     matrix[matrixPointer] = value;
   }
 
-  setMatrix(List<dynamic> table) {
+  setMatrix(List<List<dynamic>> table) {
     this.matrix = table;
   }
 

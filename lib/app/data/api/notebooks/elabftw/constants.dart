@@ -1,5 +1,5 @@
 class ElabFTWAPI {
-  static String experiments = "experiments?limit=20&offset=%s";
+  static String experiments = "experiments?cat=1&limit=20&offset=%s";
   static String experiment = "experiments/%s";
   static String protocols = "experiments/%s";
   static String status = "info";

@@ -38,7 +38,9 @@ class _ElnLoginState extends State<ElnLogin> {
   ElnLoginController controller = Get.find<ElnLoginController>();
   List<String>? _dropDownItems;
   String? _dropdownValue;
-  late List<FormItem> _shownFormItems;
+  List<FormItem>? _shownFormItems;
+
+  GlobalKey<FormState> _formKey = new GlobalKey<FormState>();
 
   @override
   void initState() {
@@ -131,23 +133,28 @@ class _ElnLoginState extends State<ElnLogin> {
                                 ),
                               ),
                             ],
-                            if (widget.formItems != null) ...[
-                              ListView.builder(
-                                shrinkWrap: true,
-                                itemCount: _shownFormItems.length,
-                                itemBuilder: ((context, index) {
-                                  return Column(
-                                    children: [
-                                      Padding(
-                                        padding:
-                                            const EdgeInsets.only(top: 20.0),
-                                        child: Row(children: [
-                                          Expanded(
-                                            flex: 5,
-                                            child: TextFormField(
-                                                initialValue: _shownFormItems[index]
-                                                        .initialValue ??
-                                                    '',
+                            if (_shownFormItems != null) ...[
+                              Form(
+                                key: _formKey,
+                                child: ListView.builder(
+                                  shrinkWrap: true,
+                                  itemCount: _shownFormItems?.length,
+                                  itemBuilder: ((context, index) {
+                                    return Column(
+                                      children: [
+                                        Padding(
+                                          padding:
+                                              const EdgeInsets.only(top: 20.0),
+                                          child: Row(children: [
+                                            Expanded(
+                                              flex: 5,
+                                              child: TextFormField(
+                                                onSaved: _shownFormItems?[index]
+                                                    .onChanged,
+                                                initialValue:
+                                                    _shownFormItems?[index]
+                                                            .initialValue ??
+                                                        null,
                                                 style: Theme.of(context)
                                                     .textTheme
                                                     .labelLarge!
@@ -157,31 +164,39 @@ class _ElnLoginState extends State<ElnLogin> {
                                                             .secondary),
                                                 textInputAction:
                                                     TextInputAction.done,
-                                                obscureText: _shownFormItems[index]
-                                                        .obscureText ==
-                                                    true,
+                                                obscureText:
+                                                    _shownFormItems?[index]
+                                                            .obscureText ==
+                                                        true,
                                                 decoration: InputDecoration(
                                                     hintText:
-                                                        _shownFormItems[index]
+                                                        _shownFormItems?[index]
                                                             .hintText,
                                                     fillColor: Theme.of(context)
                                                         .colorScheme
                                                         .surface),
-                                                onChanged: _shownFormItems[index].onChanged),
-                                          ),
-                                          // IF button != null
-                                          _shownFormItems[index].button != null
-                                              ? Expanded(
-                                                  flex: 2,
-                                                  child: _shownFormItems[index]
-                                                      .button!,
-                                                )
-                                              : Container()
-                                        ]),
-                                      ),
-                                    ],
-                                  );
-                                }),
+                                                onChanged: (value) {
+                                                  _shownFormItems?[index]
+                                                      .value = value;
+                                                },
+                                              ),
+                                            ),
+                                            // IF button != null
+                                            _shownFormItems?[index].button !=
+                                                    null
+                                                ? Expanded(
+                                                    flex: 2,
+                                                    child:
+                                                        _shownFormItems![index]
+                                                            .button!,
+                                                  )
+                                                : Container()
+                                          ]),
+                                        ),
+                                      ],
+                                    );
+                                  }),
+                                ),
                               ),
                             ],
                             Spacer(),
@@ -198,9 +213,15 @@ class _ElnLoginState extends State<ElnLogin> {
                                         shape: RoundedRectangleBorder(
                                             borderRadius:
                                                 BorderRadius.circular(12))),
-                                    onPressed: () {
-                                      controller.login(widget.eln);
-                                    },
+                                    onPressed: loginCheck() == true
+                                        ? () {
+                                            if (_shownFormItems?.isNotEmpty ??
+                                                false) {
+                                              _formKey.currentState!.save();
+                                            }
+                                            controller.login(widget.eln);
+                                          }
+                                        : null,
                                     child: Text(
                                       "Login".toUpperCase(),
                                       style: Theme.of(Get.context!)
@@ -226,23 +247,35 @@ class _ElnLoginState extends State<ElnLogin> {
     widget.selectedDropdown!(dropdownValue);
   }
 
-  List<FormItem> shownFormItems(String? dropdownValue) {
+  List<FormItem>? shownFormItems(String? dropdownValue) {
     switch (dropdownValue) {
       case "RSpace Community":
         return [widget.formItems![1]];
       case "RSpace Demos":
         return [widget.formItems![1]];
       default:
-        return widget.formItems!;
+        return widget.formItems ?? null;
+    }
+  }
+
+  bool loginCheck() {
+    if (_shownFormItems == null) {
+      return true;
+    } else if (_shownFormItems!.every(
+        (formItem) => (formItem.value != null && formItem.value!.isNotEmpty))) {
+      return true;
+    } else {
+      return false;
     }
   }
 }
 
 class FormItem {
   final String hintText;
-  final Function(String) onChanged;
+  final void Function(String?)? onChanged;
   final bool? obscureText;
   final String? initialValue;
+  String? value;
   final Widget? button;
 
   FormItem(
@@ -250,5 +283,6 @@ class FormItem {
       required this.onChanged,
       this.button,
       this.obscureText,
+      this.value,
       this.initialValue});
 }

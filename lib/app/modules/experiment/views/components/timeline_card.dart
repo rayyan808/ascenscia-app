@@ -129,7 +129,7 @@ class _TimelineCardWithState extends State<TimelineCard> {
   //               primary: Theme.of(context).colorScheme.primary,
   //             ),
   //             onPressed: () {
-  //               print(widget.note.transcriptState);
+  //               debugPrint(widget.note.transcriptState);
   //             },
   //             child: LinearProgressIndicator(color: Colors.white)
   //         ));

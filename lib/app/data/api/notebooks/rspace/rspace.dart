@@ -7,6 +7,7 @@ import 'package:ascenscia/app/data/api/notebooks/notebook_interface.dart';
 import 'package:ascenscia/app/data/api/notebooks/rspace/constants.dart';
 import 'package:ascenscia/app/data/models/experiment_collection.dart';
 import 'package:ascenscia/app/data/models/note_model.dart';
+import 'package:ascenscia/app/data/models/protocol_step_model.dart';
 import 'package:ascenscia/app/data/models/table_model.dart';
 import 'package:ascenscia/app/services/elementa_service.dart';
 import 'package:ascenscia/app/services/network_service.dart';
@@ -22,7 +23,6 @@ import 'package:sprintf/sprintf.dart';
 import '../../../models/experiment_model.dart';
 import '../../../models/protocol_model.dart';
 import '../../../models/sample_model.dart';
-import '/app/app_api_url.dart';
 
 class RSpace implements NotebookInterface {
   NotificationService notificationService = Get.find<NotificationService>();
@@ -52,17 +52,16 @@ class RSpace implements NotebookInterface {
   late String rootURL;
   Future<bool> authenticate() async {
     try {
-      debugPrint("Requesting to ${rootURL} ${RSpaceAPI.whoAmI}");
+      print("Requesting to ${rootURL} ${RSpaceAPI.whoAmI}");
       var statusResponse = await networkService.get(
           sprintf(rootURL + RSpaceAPI.whoAmI, []),
           headers: {'apiKey': token});
       if (statusResponse.statusCode != 200) {
-        debugPrint(statusResponse.data);
+        print(statusResponse.data);
         reportEvent("AUTHORIZATION FAILED", {'api': 'RSpace'});
         return false;
       }
     } catch (e) {
-      throw e;
       return false;
     }
     return true;
@@ -71,7 +70,7 @@ class RSpace implements NotebookInterface {
   @override
   Future<ExperimentCollection> getExperiments([String? identifier]) async {
     var endpoint = sprintf(rootURL + RSpaceAPI.experiments, [currentPage]);
-    debugPrint("[RSpace Interface] Requesting to $endpoint");
+    print("[RSpace Interface] Requesting to $endpoint");
     var response =
         await networkService.get(endpoint, headers: {'apiKey': token});
     if (response.statusCode == 401) {
@@ -90,8 +89,6 @@ class RSpace implements NotebookInterface {
 
   @override
   Future<ExperimentCollection> searchExperiments(String query) async {
-    var endpoint = sprintf(rootURL + RSpaceAPI.search, [query]);
-    debugPrint("Searching for experiment at $endpoint");
     var response = await networkService.get(
         sprintf(rootURL + RSpaceAPI.search, [query]),
         headers: {'apiKey': token});
@@ -131,11 +128,11 @@ class RSpace implements NotebookInterface {
       }
     }
     // Find the right fields that contain the 'protocol step' title, and convert them in to protocol steps
-    // debugPrint('data from this experiment: ' + x.data.toString());
     var sections = x.data['fields'];
     if (sections[0]['name'] == 'Data') {
       debugPrint('only data section found!');
-      protocolList.add(new ProtocolModel(descriptions: ['NO PROTOCOL FOUND']));
+      protocolList.add(new ProtocolModel(
+          descriptions: [ProtocolStepModel(textContent: "NO PROTOCOL FOUND")]));
       return protocolList;
     }
 
@@ -162,11 +159,17 @@ class RSpace implements NotebookInterface {
       // convert the steps
       var steps = convertedSteps(processingList[i]);
       if (steps.length == 0) {
-        protocolList
-            .add(new ProtocolModel(descriptions: ['NO PROTOCOL FOUND']));
+        protocolList.add(new ProtocolModel(descriptions: [
+          ProtocolStepModel(textContent: "NO PROTOCOL FOUND")
+        ]));
       } else {
         // make protocol model from steps
-        ProtocolModel model = new ProtocolModel(descriptions: steps);
+        List<ProtocolStepModel> protocolStepList = steps.map((step) {
+          return ProtocolStepModel(
+            textContent: step,
+          );
+        }).toList();
+        ProtocolModel model = new ProtocolModel(descriptions: protocolStepList);
         i == 0 ? model.name = "Main protocol" : model.name = "Subprotocol ${i}";
         protocolList.add(model);
       }
@@ -302,11 +305,15 @@ class RSpace implements NotebookInterface {
     return [];
   }
 
+  Future<bool> sendTableToServer(
+      ExperimentModel experimentModel, TableModel tableModel) async {
+    return false;
+  }
+
   Future<bool> sendNotesToServer(ExperimentModel experimentModel) async {
     dynamic experimentID = experimentModel.experimentID;
     // Current ids and their contents are retrieved, index of normal notes is 0
     List originalHTMLText = await getOriginalHtmlSteps(experimentID);
-    // debugPrint('original html text + ' + originalHTMLText.toString());
 
     // Get id of the the general notes section, and the original content
     String generalNotesContent = originalHTMLText[0]['content'].toString();
@@ -315,7 +322,6 @@ class RSpace implements NotebookInterface {
     // Sending normal notes count is used to check if it is the last normal note
     int sendingNormalNotesCount = 0;
     int normalNotesLen = checkLengthGeneralNotes();
-    // debugPrint('normal notes count = ' + normalNotesLen.toString());
 
     try {
       for (var note in notes) {
@@ -431,7 +437,7 @@ class RSpace implements NotebookInterface {
       ]
     }, headers: {
       'apiKey': token,
-      'Content-type' : 'application/json'
+      'Content-type': 'application/json'
     });
     return true;
   }
@@ -448,7 +454,7 @@ class RSpace implements NotebookInterface {
       ]
     }, headers: {
       'apiKey': token,
-      'Content-type' : 'application/json'
+      'Content-type': 'application/json'
     });
     return true;
   }
@@ -480,7 +486,7 @@ class RSpace implements NotebookInterface {
 
   @override
   Future<void> setQueryParameters(Map<dynamic, String> params) async {
-    print("[RSPACE] setQueryParameters not implemented");
+    debugPrint("[RSPACE] setQueryParameters not implemented");
     return;
   }
 
@@ -535,8 +541,7 @@ class RSpace implements NotebookInterface {
     var count = 0;
     for (var note in notes) {
       if (note.isStepNote == false &&
-          note.isImage == false &&
-          note.serverState != NoteModelServerState.sent) {
+          note.isUnsentTextNote()) {
         count++;
       }
     }

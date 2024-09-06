@@ -18,7 +18,7 @@ class NotificationService extends GetxService {
   }
 
   void notifyClientError(String s) async {
-    debugPrint("Notfying client: " + s);
+    print("Notfying client: " + s);
     Get.snackbar("Message: ", s,
         duration: Duration(seconds: 3),
         backgroundColor: Colors.red,
@@ -30,7 +30,7 @@ class NotificationService extends GetxService {
   }
 
   void notifyClientSuccess(String s) async {
-    debugPrint("Notfying client: " + s);
+    print("Notfying client: " + s);
     Get.snackbar("Message: ", s,
         duration: Duration(seconds: 2),
         margin: EdgeInsets.all(10),
@@ -41,7 +41,7 @@ class NotificationService extends GetxService {
   }
 
   void notifyClientNegative(String s) async {
-    debugPrint("Notfying client: " + s);
+    print("Notfying client: " + s);
     Get.snackbar("Message: ", s,
         duration: Duration(seconds: 2),
         backgroundColor: Theme.of(context!).colorScheme.primary,

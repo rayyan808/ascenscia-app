@@ -23,6 +23,7 @@ class AppConstants {
   static const previousState = 'PREVIOUS_STATE';
   static const exoPlayerChannel =
       const MethodChannel('ascenscia.api/exoplayer');
+  static const audioChannel = const MethodChannel('ascenscia.api/audio');
   static const RETRY_LIMIT = 2;
   static List<String> sentences = [
     "yes",
@@ -131,6 +132,7 @@ class AppConstants {
     "assets/images/connection_logos/biovia_logo.png",
     "assets/images/connection_logos/elabftw-logo.png",
     "assets/images/connection_logos/scinote-logo.png",
+    "assets/images/connection_logos/labguru.png",
   ];
 
   static List<String> elnTitles = [
@@ -140,9 +142,17 @@ class AppConstants {
     "LabOperator",
     "Notebook",
     "ElabFTW",
-    "SciNote"
+    "SciNote",
+    "LabGuru"
   ];
-
+  static Map<String, String> speakers = {
+    "en-US": "en-US-JennyNeural",
+    "es-ES": "es-ES-ElviraNeural",
+    "de-DE": "de-DE-ElkeNeural",
+    "fr-FR": "fr-FR-DeniseNeural",
+    "fi-FI": "fi-FI-SelmaNeural",
+    "nl-NL": "nl-NL-FennaNeural"
+  };
   static List<String> elnDescriptions = [
     "by Bio-ITech",
     "by Research Space",
@@ -150,7 +160,8 @@ class AppConstants {
     "by LabForward",
     "by BIOVIA",
     "by ElabFTW",
-    "by SciNote"
+    "by SciNote",
+    "by LabGuru",
   ];
 
   static String expirementStorage = "expirementStorage";

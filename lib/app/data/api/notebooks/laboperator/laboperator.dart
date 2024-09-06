@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:ascenscia/app/app_errors.dart';
 import 'package:ascenscia/app/data/api/notebooks/laboperator/constants.dart';
+import 'package:ascenscia/app/data/models/protocol_step_model.dart';
 import 'package:ascenscia/app/data/models/table_model.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/app/utilities/networking/LabOperatorInterceptor.dart';
@@ -67,7 +68,7 @@ class LabOperator implements NotebookInterface {
 
   @override
   Future<ExperimentCollection> getExperiments([String? identifier]) async {
-    debugPrint(rootURL + LabOperatorAPI.workflows);
+    print(rootURL + LabOperatorAPI.workflows);
     Response response = await apiService.get(
         sprintf(rootURL + LabOperatorAPI.workflows, []),
         headers: {'Authorization': 'Bearer ' + token});
@@ -93,7 +94,7 @@ class LabOperator implements NotebookInterface {
           ? searchExperiments()
           : throw ELNSessionExpired();
     }
-    //print(response.data['data']);
+    //debugPrint(response.data['data']);
     List<dynamic> listOfProjects = response.data['data'];
     //Obtain a list of experiments and form an Experiment collection
     experimentCollection = /*listOfProjects == null ? ExperimentCollection.fromExperimentList([]) :*/
@@ -105,9 +106,9 @@ class LabOperator implements NotebookInterface {
       ExperimentModel experimentModel) async {
     List<ProtocolModel> protocolList = [];
     ProtocolModel protocolModel;
-    List<String> stepsList = [];
+    List<ProtocolStepModel> protocolSteps = [];
     //Query all entries with studyID and add all protocols inside the project
-    debugPrint("Getting protocols inside project ${experimentModel.projectID}");
+    print("Getting protocols inside project ${experimentModel.projectID}");
     print(sprintf(
         rootURL + LabOperatorAPI.workflow, ["${experimentModel.projectID}"]));
     Response rawResponse = await apiService.get(
@@ -119,9 +120,6 @@ class LabOperator implements NotebookInterface {
           ? getProtocols(experimentModel)
           : throw "Session Expired and Re-Authentication failed";
     }
-    // POPULATE THE PROTOCOL (TEXT)
-    //print(rawResponse.data['data']['attributes']['template']['steps']);
-    // FOR EACH STEP, GET THE SUBSTEPS (THESE ARE CALLED PRIMARY)
 
     var steps = 0;
     String title = '';
@@ -135,12 +133,12 @@ class LabOperator implements NotebookInterface {
                     if (substepKey.containsKey('primary'))
                       {
                         substeps = substeps + 1,
-                        //debugPrint('$steps $substeps') (leaving for later debugging)
-                        stepsList.add('$title: $steps.$substeps')
+                        protocolSteps.add(ProtocolStepModel(
+                            textContent: '$title: $steps.$substeps'))
                       }
                   }),
             });
-    protocolModel = new ProtocolModel(descriptions: stepsList);
+    protocolModel = new ProtocolModel(descriptions: protocolSteps);
     protocolModel.expJournalID = 'test';
     protocolModel.containerID = 'test';
     protocolModel.name = 'test';
@@ -166,6 +164,11 @@ class LabOperator implements NotebookInterface {
   @override
   Future<List<String>> getCustomSections(ExperimentModel model) async {
     return [];
+  }
+
+  Future<bool> sendTableToServer(
+      ExperimentModel experimentModel, TableModel tableModel) async {
+    return false;
   }
 
   Future<bool> sendNotesToServer(ExperimentModel experimentModel) async {
@@ -215,7 +218,7 @@ class LabOperator implements NotebookInterface {
           }
         }
       };
-      print(params);
+      print(params.toString());
       var response;
       response = await apiService
           .post(sprintf(rootURL + LabOperatorAPI.comments, []), //elements/text
@@ -225,7 +228,7 @@ class LabOperator implements NotebookInterface {
         return false;
       }
     } catch (e) {
-      debugPrint("Error during sending note" + e.toString());
+      print("Error during sending note" + e.toString());
       return false;
     }
     return true;

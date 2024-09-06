@@ -153,6 +153,10 @@ class NoteModel {
     return {"contents": noteDescription};
   }
 
+  bool isUnsentTextNote(){
+    return(!isImage && serverState != NoteModelServerState.sent && serverState != NoteModelServerState.editedSent);
+  }
+
   htmlFormatting([String? scinoteText]) {
     String noteDescription = "";
     if (isStepNote) {

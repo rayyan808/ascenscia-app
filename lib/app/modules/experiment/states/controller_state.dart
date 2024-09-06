@@ -43,6 +43,7 @@ class ExperimentControllerState {
   LoadingState transcriptionState = LoadingState.waiting;
   LoadingState summarizingState = LoadingState.done;
   SelectingState selectingState = SelectingState.single;
+  LoadingState protocolizingState = LoadingState.waiting;
 
   Map<String, dynamic> toJson() {
     return {

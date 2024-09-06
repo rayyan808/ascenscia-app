@@ -43,7 +43,7 @@ class AudioEngine(applicationContext: Context) {
         audioManager?.abandonAudioFocusRequest(audioFocusRequest)
     }
     init {
-        exoPlayerChannel.setMethodCallHandler { call, result ->
+        audioChannel.setMethodCallHandler { call, result ->
             if(call.method == "loadAudio"){
                 logger.i(logTag, "LOADING AUDIO..")
                 val uri = Uri.parse(call.arguments as String)
@@ -58,7 +58,7 @@ class AudioEngine(applicationContext: Context) {
         }
         mediaPlayer?.setOnCompletionListener {
             logger.i(logTag, "[Audio Engine] Audio completion.")
-            exoPlayerChannel.invokeMethod("audioFinished", null)
+            audioChannel.invokeMethod("audioFinished", null)
 
         }
         mediaPlayer?.setOnPreparedListener {
@@ -101,7 +101,7 @@ class AudioEngine(applicationContext: Context) {
         val pos = mediaPlayer?.currentPosition //duration in milliseconds
         if(pos != null) {
             runOnUiThread {
-                exoPlayerChannel.invokeMethod("noteTimestamp", pos)
+                audioChannel.invokeMethod("noteTimestamp", pos)
             }
         }
     }

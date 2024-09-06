@@ -19,6 +19,12 @@ class UIFlutterChannel {
              self.UIChannel.invokeMethod("toggleSpinner", arguments: value);
          }
     }
+
+    func updateSpinnerTable(value: Bool){
+         DispatchQueue.main.async {
+             self.UIChannel.invokeMethod("toggleSpinnerTable", arguments: value);
+         }
+    }
     
     func notifyClient(toast: String) -> Void {
         DispatchQueue.main.async {
@@ -31,10 +37,22 @@ class UIFlutterChannel {
             self.UIChannel.invokeMethod("toggleStopButton", arguments: value);
         }
     }
-    func updateTimerUI(timeLeft: Int){
-       // self.timerCount = timeLeft
-     DispatchQueue.main.async {
+    func updateTimerUI(timeLeft: Int, timerNumber: Int){
+        if(timerNumber == 1){
+            DispatchQueue.main.async {
                 self.UIChannel.invokeMethod("updateTimer", arguments: timeLeft);
             }
+        }
+        if (timerNumber == 2){
+            DispatchQueue.main.async {
+                self.UIChannel.invokeMethod("updateTimerTwo", arguments: timeLeft);
+            }
+        }
+        if (timerNumber == 3){
+            DispatchQueue.main.async {
+                self.UIChannel.invokeMethod("updateTimerThree", arguments: timeLeft);
+            }
+        }
+       
     }
 }

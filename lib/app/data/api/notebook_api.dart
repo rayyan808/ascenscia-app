@@ -4,6 +4,7 @@ import 'package:ascenscia/app/app_errors.dart';
 import 'package:ascenscia/app/data/api/notebooks/biovia/biovia.dart';
 import 'package:ascenscia/app/data/api/notebooks/elabftw/elabftw.dart';
 import 'package:ascenscia/app/data/api/notebooks/labfolder/labfolder.dart';
+import 'package:ascenscia/app/data/api/notebooks/labguru/labguru.dart';
 import 'package:ascenscia/app/data/api/notebooks/laboperator/laboperator.dart';
 import 'package:ascenscia/app/data/api/notebooks/notebook_interface.dart';
 import 'package:ascenscia/app/data/api/notebooks/rspace/rspace.dart';
@@ -36,7 +37,7 @@ class NotebookAPI extends GetxService {
   Future<bool> loadAPI(String api, String rootUrl, String token,
       [Map<String, dynamic>? params]) async {
     //THROWABLE FUNCTION
-    debugPrint("[Notebook API] Got params $api $rootUrl $token");
+    print("[Notebook API] Got params $api $rootUrl $token");
     switch (api) {
       case "SciNote":
         notebookInterface = SciNote();
@@ -57,6 +58,9 @@ class NotebookAPI extends GetxService {
         break;
       case "ElabFTW":
         notebookInterface = ElabFTW();
+        break;
+      case "LabGuru":
+        notebookInterface = LabGuru();
         break;
       default:
         throw ("[EXPERIMENT API] [ERROR] No matching API was found.");
@@ -80,29 +84,29 @@ class NotebookAPI extends GetxService {
     try {
       await Get.delete<NotebookAPI>();
     } catch (e) {
-      debugPrint("[Notebook API] Error during disposable:");
-      print(e);
+      print("[Notebook API] Error during disposable:");
+      print(e.toString());
     }
   }
 
   /* CRITICAL FAILURE POSSIBLE. ONLY CALL IN A LOGICALLY ASSURED RE-INITIALIZATION CYCLE */
   void nullifyToken() {
     try {
-      debugPrint("Nullifying Token..");
+      print("Nullifying Token..");
       notebookInterface.token = null;
     } catch (e) {
-      debugPrint("[Notebook API] Error during NullifyToken:");
-      print(e);
+      print("[Notebook API] Error during NullifyToken:");
+      print(e.toString());
     }
   }
 
   void updateAccessToken() {
     try {
-      debugPrint("Syncing Notebook API with Settings Service...");
+      print("Syncing Notebook API with Settings Service...");
       notebookInterface.token = settingsService.getAccessToken();
     } catch (e) {
-      debugPrint("[Notebook API] Error during updateAccessToken");
-      print(e);
+      print("[Notebook API] Error during updateAccessToken");
+      print(e.toString());
     }
   }
 
@@ -113,8 +117,8 @@ class NotebookAPI extends GetxService {
     } on ELNSessionExpired {
       throw ELNSessionExpired();
     } on SocketException catch (e) {
-      debugPrint("[Notebook API] Error during getAll:");
-      print(e);
+      print("[Notebook API] Error during getAll:");
+      print(e.toString());
       throw e;
     }
   }
@@ -151,8 +155,8 @@ class NotebookAPI extends GetxService {
     } on SocketException catch (e) {
       throw e;
     } catch (e) {
-      debugPrint("[Notebook API] Error during searchAllExperiments:");
-      print(e);
+      print("[Notebook API] Error during searchAllExperiments:");
+      print(e.toString());
       throw e;
     }
   }
@@ -167,12 +171,23 @@ class NotebookAPI extends GetxService {
     }
   }
 
+  Future<bool> sendTableToServer(
+      ExperimentModel experimentModel, TableModel tableModel) async {
+    try {
+      await notebookInterface.sendTableToServer(experimentModel, tableModel);
+      return true;
+    } on ELNTableSendingFailed catch (e) {
+      print(e.message);
+      return false;
+    }
+  }
+
   ExperimentCollection getCollection() {
     try {
       return notebookInterface.experimentCollection!;
     } catch (e) {
-      debugPrint("[Notebook API] Error during getCollection:");
-      print(e);
+      print("[Notebook API] Error during getCollection:");
+      print(e.toString());
       return ExperimentCollection(data: []);
     }
   }

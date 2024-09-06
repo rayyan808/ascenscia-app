@@ -67,8 +67,7 @@ class _DropdownButtonFilterProjectsState
             ),
             items: widget.dropDownitems,
             selectedItem: dropdownValue,
-            dropdownDecoratorProps: DropDownDecoratorProps(
-                ),
+            dropdownDecoratorProps: DropDownDecoratorProps(),
             onChanged: (String? newValue) async {
               studiesLoadingState = LoadingState.waiting;
               if (newValue != null) {
@@ -76,7 +75,7 @@ class _DropdownButtonFilterProjectsState
                     .setQueryParameters({widget.identifier: newValue});
                 dropdownValue = newValue;
                 var newDrops = [''];
-                print("CALL FROM DROPDOWN BUTTON");
+                debugPrint("CALL FROM DROPDOWN BUTTON");
                 newDrops.addAll(homeController
                     .finalExperimentCollection.studies.values
                     .toList());

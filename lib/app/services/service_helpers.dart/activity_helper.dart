@@ -1,5 +1,6 @@
 import 'dart:io' as io;
 import 'package:ascenscia/app/app_enum.dart';
+import 'package:ascenscia/app/data/models/note_model.dart';
 import 'package:ascenscia/app/services/activity_service.dart';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/foundation.dart';
@@ -12,8 +13,6 @@ extension ActivityHelper on ActivityService {
     MethodCall methodCall,
   ) async {
     switch (methodCall.method) {
-      case "finishNote":
-        return experimentController.addNote();
       case "toggleSpeechActive":
         var toggleVal = methodCall.arguments as bool;
         experimentControllerState.speechActive = toggleVal;
@@ -28,97 +27,38 @@ extension ActivityHelper on ActivityService {
       //REFACTOR THIS TO GENERAL PURPOSE USAGE, NOT NOTE SPECIFIC
       case "makeNoteWithAudioPath":
         var filePath = methodCall.arguments["audioFile"] as String;
-        experimentController.currentNote.audioFile = filePath;
-        print("Flutter got ${methodCall.arguments["audioFile"]}");
+        filePath = io.Platform.isIOS ? filePath.substring(7) : filePath;
+        NoteModel note = NoteModel(audioFile: filePath, description: "");
+        var isStepNote = experimentController.wasStepNote;
         debugPrint("READING AUDIO FILE FOR LENGTH..");
         final player = AudioPlayer(); // Create a player
         await player.setSourceDeviceFile(// Load a URL
             filePath);
         final duration = player.getDuration();
-        if (io.Platform.isIOS) {
-          experimentController.currentNote.audioFile = filePath.substring(7);
-        }
-        experimentController.currentNote.audioLength = duration.toString();
 
-        if (io.Platform.isAndroid) {
-          //If user has an android device, the values are passed from the backend state object
-          bool? isStepVal = methodCall.arguments["isStepNote"];
-          experimentController.currentNote.timeStamp =
-              methodCall.arguments["timeStamp"];
-          // Add add current protocol ID for SciNote
-          if (settingsService.getAPI() == "SciNote") {
-            experimentController.currentNote.protocolID =
-                experimentControllerState.protocolModel.id;
-          }
-          if (isStepVal != null && isStepVal == true) {
-            experimentController.currentNote.isStepNote = isStepVal;
-            experimentController.currentNote.stepNumber =
-                methodCall.arguments["stepNumber"];
-            experimentController.currentNote.protocolNumber =
-                experimentControllerState.protocolIndex;
-            experimentController.currentNote.protocolName =
-                experimentControllerState
-                    .protocolNamesList[experimentControllerState.protocolIndex];
+        note.audioLength = duration.toString();
+        note.timeStamp = DateTime.now().toString();
+        note.stepNumber = isStepNote ? experimentController.selectedStep : -2;
+        note.protocolNumber = experimentController.protocolIndex;
+        note.protocolName = experimentController
+            .protocolNamesList[experimentController.protocolIndex];
+        note.isStepNote = isStepNote;
 
-            // Add currentStepID to note for laboperator
-            if (settingsService.getAPI() == "LabOperator") {
-              experimentController.currentNote.labOperatorStepID =
-                  int.parse(experimentControllerState.currentStepID);
-              experimentController.saveableQueryExecuted(
-                  true); //Incase of failure during transcript
-              notesService.getNoteTranscript(experimentController.currentNote);
-              experimentController.update();
-            }
-            // Add add current protocol ID for SciNote
-            if (settingsService.getAPI() == "SciNote") {
-              experimentController.currentNote.protocolID =
-                  experimentControllerState.protocolModel.id;
-            }
-          } else {
-            experimentController.currentNote.stepNumber = -2;
-          }
-        } else {
-          //If user has an iOS device, the values are stored within the flutter variables
-          experimentController.currentNote.timeStamp =
-              DateTime.now().toString();
-          experimentController.currentNote.stepNumber =
-              experimentControllerState.wasStepNote
-                  ? experimentControllerState.selectedStep
-                  : -2;
-          experimentController.currentNote.protocolNumber =
-              experimentControllerState.protocolIndex;
-          experimentController.currentNote.protocolName =
-              experimentControllerState
-                  .protocolNamesList[experimentControllerState.protocolIndex];
-          experimentController.currentNote.isStepNote =
-              experimentControllerState.wasStepNote;
-          // Add add current protocol ID for SciNote
-          if (settingsService.getAPI() == "SciNote") {
-            experimentController.currentNote.protocolID =
-                experimentControllerState.protocolModel.id;
-          }
-        }
-        debugPrint("GOT STEP NR: \n");
-        debugPrint(" ${experimentController.currentNote.stepNumber}");
-        if (settingsService.getAPI() == "LabOperator") {
-          experimentController.currentNote.labOperatorStepID =
-              int.parse(experimentControllerState.currentStepID);
-          notesService.getNoteTranscript(experimentController.currentNote);
-          experimentController.update();
-        }
-
-        experimentController.currentNote.description = "";
-        experimentController.currentNote.transcriptState =
-            NoteModelTranscriptState.waiting;
-        notesService.addNote(experimentController.currentNote);
-        experimentControllerState.untranscribedNotesBadge++;
-        io.Platform.isIOS
-            ? timelineService
-                .noteComplete(experimentController.currentNote.stepNumber + 1)
-            : timelineService
-                .noteComplete(experimentController.currentNote.stepNumber + 1);
+        note.transcriptState = NoteModelTranscriptState.waiting;
+        notesService.addNote(note);
         experimentController.update();
-        experimentController.resetNote();
+
+        if (settingsService.getAPI() == "SciNote") {
+          note.protocolID = experimentControllerState.protocolModel.id;
+        } else if (settingsService.getAPI() == "LabOperator") {
+          note.labOperatorStepID =
+              int.parse(experimentController.currentStepID);
+          notesService.getNoteTranscript(note);
+        }
+        experimentController.untranscribedNotesBadge++;
+        timelineService.noteComplete(note.stepNumber + 1);
+        experimentController.wasStepNote = false;
+        experimentController.update();
         break;
       case "fallback":
         return "Nothing";

@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:ascenscia/app/app_constants.dart';
 import 'package:ascenscia/app/modules/home/controllers/home_controller.dart';
 import 'package:ascenscia/app/modules/home/views/components/settings_dropdown_tile.dart';
 import 'package:ascenscia/app/modules/home/views/components/settings_group.dart';
@@ -91,11 +92,11 @@ class _SettingsTabWithState extends State<SettingsTab> {
   Widget buildWakeword() => SettingsDropDownTile<int>(
         title: SettingsTitle.wakeword,
         subtitle: SettingsSubtitle.activateCommands,
-        values: <int, String>{2: 'Ascenscia', 3: 'Hey Elly', 4: 'Elementa'},
+        values: <int, String>{2: 'Ascenscia', 3: 'Hey Elly', 4: 'Jarvis', 5 : 'Sophia'},
         selected: controller.wakewordIndex,
         onChanged: (value) {
           controller.setWakeword(UiConstants.wakewordEncodings[value]!);
-          debugPrint('Wakeword : $value');
+          print('Wakeword : $value');
         },
       );
 
@@ -142,8 +143,9 @@ class _SettingsTabWithState extends State<SettingsTab> {
         enabled: settingsService.getOnPremiseMode() ? false : true,
         selected: controller.languageIndex,
         onChanged: (value) {
-          controller.setLanguage(UiConstants.languageEncodings[value]!);
-          debugPrint('Language : $value');
+          controller
+              .setVoiceInputLanguage(UiConstants.languageEncodings[value]!);
+          print('Language : $value');
         },
       );
 
@@ -161,7 +163,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
         onChanged: (value) {
           controller.setTranslationLanguage(
               UiConstants.languageEncodingsTranslation[value]!);
-          debugPrint('Translation language : $value');
+          print('Translation language : $value');
         },
       );
 
@@ -177,8 +179,11 @@ class _SettingsTabWithState extends State<SettingsTab> {
         selected: controller.ttsLanguageIndex,
         enabled: settingsService.getOnPremiseMode() ? false : true,
         onChanged: (value) {
-          controller.setTTSLanguage(UiConstants.languageEncodings[value]!);
-          debugPrint('General TTS language : $value');
+          var languageEncoding = UiConstants.languageEncodings[value]!;
+          controller.setTTSLanguage(languageEncoding);
+          controller.setTTSSpeaker(languageEncoding);
+          print(
+              'General TTS language : $value, TTS Speaker set to: ${settingsService.getTTSSpeaker()}');
         },
       );
 
@@ -189,14 +194,17 @@ class _SettingsTabWithState extends State<SettingsTab> {
           2: 'English',
           3: 'French',
           4: 'Spanish',
-          5: 'German'
+          5: 'German',
+          6: 'Finnish',
+          7: 'Dutch'
         },
         selected: controller.ttsProtocolLanguageIndex,
         enabled: settingsService.getOnPremiseMode() ? false : true,
         onChanged: (value) {
-          controller
-              .setProtocolTTSLanguage(UiConstants.languageEncodings[value]!);
-          debugPrint('Protocol TTS language : $value');
+          controller.setSSMLLanguage(UiConstants.languageEncodings[value]!);
+          controller.setSSMLSpeaker(UiConstants.languageEncodings[value]!);
+          print(
+              'SSML language : $value, SSML Speaker: ${settingsService.getSSMLSpeaker()}');
         },
       );
 
@@ -252,7 +260,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
           buildVoiceSpeed(),
         ],
       ));
-  
+
   Widget buildVADSensitivity() => SettingsDropDownTile<int>(
         title: SettingsTitle.sensitivity,
         subtitle: 'How strict the engine is in detecting speech',
@@ -265,7 +273,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
         selected: controller.voiceSensitivityIndex,
         onChanged: (value) {
           controller.setVADSensitivity(value);
-          debugPrint('VAD Sensitivity : $value');
+          print('VAD Sensitivity : $value');
         },
       );
 
@@ -283,7 +291,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
         selected: controller.voiceCutOffTime,
         onChanged: (value) {
           controller.setVADCutOff(value);
-          debugPrint('Cut off set to : $value');
+          print('Cut off set to : $value');
         },
       );
 
@@ -300,7 +308,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
         selected: controller.voiceReactivation,
         onChanged: (value) {
           controller.setVADReactivation(value);
-          debugPrint('VAD reactivation set to : $value');
+          print('VAD reactivation set to : $value');
         },
       );
 
@@ -317,7 +325,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
         selected: controller.voiceSpeedIndex,
         onChanged: (value) {
           controller.setVoiceSpeed(value);
-          debugPrint('Voice speed set to : $value');
+          print('Voice speed set to : $value');
         },
       );
 
@@ -341,7 +349,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
         selected: controller.bluetoothProfileIndex,
         onChanged: (value) {
           controller.setBluetoothProfile(value);
-          debugPrint('BT Mode set to : $value');
+          print('BT Mode set to : $value');
         },
       );
 
@@ -359,7 +367,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
         },
         selected: 2,
         onChanged: (value) {
-          debugPrint('The BT profile set to : $value');
+          print('The BT profile set to : $value');
         },
       );
 
@@ -419,7 +427,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
         onChanged: (bool value) async {
           setState(() {
             if (value) {
-              debugPrint("Current token invalidated!");
+              print("Current token invalidated!");
               settingsService.setToken("invalidtoken");
               settingsService.saveSettings();
             }

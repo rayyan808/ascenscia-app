@@ -22,14 +22,17 @@ class SettingsModel {
   String voiceSensitivity = "aggressive";
   int voiceCutOffTime = 4;
   int voiceReactivation = 4;
-  String language = "en-US";
+  String voiceInputLanguage = "en-US";
   String bluetoothProfile = "empty";
   String researchField = "empty";
   String ttsLanguage = "en-US";
-  String protocolTTSLanguage = "en-US";
+  String ssmlSpeaker = "en-US-JennyNeural";
+  String ttsSpeaker = "en-US-JennyNeural";
+  String ssmlLanguage = "en-US";
   String secret = "empty";
   String applicationID = "empty";
   String elnOrganization = "empty";
+  String organizationName = '';
 
   SettingsModel(
       {required this.isDataPrivate,
@@ -41,7 +44,7 @@ class SettingsModel {
       required this.rootURL,
       required this.currentAPI,
       required this.wakeword,
-      required this.language,
+      required this.voiceInputLanguage,
       required this.voiceSpeed,
       required this.voiceSensitivity,
       required this.voiceCutOffTime,
@@ -51,7 +54,7 @@ class SettingsModel {
       required this.onPremiseMode,
       required this.onPremiseURL,
       required this.luisAppID,
-      required this.protocolTTSLanguage,
+      required this.ssmlLanguage,
       required this.translationLanguage,
       required this.agreementSigned,
       required this.showLockscreenOverlay,
@@ -60,14 +63,18 @@ class SettingsModel {
       required this.secret,
       required this.elnOrganization,
       required this.elementaRefreshToken,
-      required this.refreshToken});
+      required this.refreshToken,
+      required this.organizationName,
+      required this.ssmlSpeaker,
+      required this.ttsSpeaker});
 
   SettingsModel.fromJson(Map<String, dynamic> json) {
     this.elnOrganization = json['elnOrganization'];
     this.applicationID = json['applicationID'];
     this.secret = json['secret'];
     this.elementaUsername = json['elementaUsername'];
-
+    this.ttsSpeaker = json['ttsSpeaker'];
+    this.ssmlSpeaker = json['ssmlSpeaker'];
     this.refreshToken = json['refreshToken'];
     this.accessToken = json['accessToken'];
     this.elementaOrganization = json['elementaOrganization'];
@@ -82,10 +89,10 @@ class SettingsModel {
     this.wakeword = json['wakeword'];
     this.onPremiseURL = json['onPremiseURL'];
     this.elementaToken = json['elementaToken'];
-    this.language = json['language'];
+    this.voiceInputLanguage = json['voiceInputLanguage'];
     this.translationLanguage = json['translationLanguage'];
     this.ttsLanguage = json['ttsLanguage'];
-    this.protocolTTSLanguage = json['protocolTTSLanguage'];
+    this.ssmlLanguage = json['ssmlLanguage'];
     this.agreementSigned = json['agreementSigned'];
     this.showLockscreenOverlay = json['showLockscreenOverlay'];
     this.elementaRefreshToken = json['elementaRefreshToken'];
@@ -114,10 +121,12 @@ class SettingsModel {
     data['API'] = this.currentAPI;
     data['onPremiseURL'] = this.onPremiseURL;
     data['elementaToken'] = this.elementaToken;
-    data['language'] = this.language;
+    data['ttsSpeaker'] = this.ttsSpeaker;
+    data['ssmlSpeaker'] = this.ssmlSpeaker;
+    data['voiceInputLanguage'] = this.voiceInputLanguage;
     data['translationLanguage'] = this.translationLanguage;
     data['ttsLanguage'] = this.ttsLanguage;
-    data['protocolTTSLanguage'] = this.protocolTTSLanguage;
+    data['ssmlLanguage'] = this.ssmlLanguage;
     data['agreementSigned'] = this.agreementSigned;
     data['showLockscreenOverlay'] = this.showLockscreenOverlay;
     data['onPremiseMode'] = this.onPremiseMode;

@@ -38,6 +38,14 @@ class ExperimentModel {
     this.projectID = projectID;
     this.experimentID = experimentID;
   }
+  ExperimentModel.fromLabGuruJson(
+      String? projectName, int projectID, int experimentID,
+      {String? studyID}) {
+    this.name = projectName == null ? "Untitled experiment" : projectName;
+    this.projectID = projectID;
+    this.experimentID = experimentID;
+    this.studyID = studyID;
+  }
   ExperimentModel.fromElabftwJson(String projectName, dynamic experimentID) {
     this.name = projectName;
     this.projectID = -1;
@@ -47,7 +55,8 @@ class ExperimentModel {
     this.name = projectName;
     this.projectID = projectID;
   }
-    ExperimentModel.fromSciNoteJson(String name, dynamic experimentID, String projectName, String expName) {
+  ExperimentModel.fromSciNoteJson(
+      String name, dynamic experimentID, String projectName, String expName) {
     this.name = name;
     this.experimentID = experimentID;
     this.projectID = projectName;

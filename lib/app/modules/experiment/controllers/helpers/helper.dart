@@ -1,5 +1,6 @@
 import 'package:ascenscia/app/app_config.dart';
 import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
+import 'package:flutter/foundation.dart';
 
 extension Helper on ExperimentController {
   Map<String, dynamic> packAzureConfig() {
@@ -13,7 +14,7 @@ extension Helper on ExperimentController {
       azureConfig["subscriptionKey"] = AzureConfig.subscriptionKey;
       azureConfig["region"] = AzureConfig.region;
     }
-    print(azureConfig);
+    print(azureConfig.toString());
     return azureConfig;
   }
 }

@@ -4,10 +4,9 @@ import 'package:flutter/foundation.dart';
 
 class ProtcolHtmlToListConverter {
   Future<List<String>> convert(contents) async {
-    debugPrint('contents: ' + contents);
+    print('contents: ' + contents);
     var document = parse(contents);
     var steps = document.getElementsByClassName("step");
-    print(steps);
     List<String> protocols = [];
     steps.forEach((element) {
       // IF THE STEP IS AN ATTACHMENT, IT DOES NOT HAVE A STEP TITLE

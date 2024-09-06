@@ -80,7 +80,7 @@ class NetworkService extends GetxService {
           options: Options(headers: headers));
     } catch (e) {
       if (e is DioException) {
-        print(e.response);
+        print(e.response.toString());
         // The request was made and the server responded with a status code
         // that falls out of the range of 2xx and is also not 304.
         throw Exception("${e.message}");
@@ -101,7 +101,7 @@ class NetworkService extends GetxService {
           options: Options(headers: headers));
     } catch (e) {
       if (e is DioException) {
-        print(e.response);
+        print(e.response.toString());
         // The request was made and the server responded with a status code
         // that falls out of the range of 2xx and is also not 304.
         throw Exception("${e.message}");
@@ -124,6 +124,24 @@ class NetworkService extends GetxService {
       'file': await MultipartFile.fromFile(img,
           filename: img.split('/').last,
           contentType: new MediaType("image", "jpeg"))
+    });
+    return await _dio!.post(url,
+        data: formData,
+        queryParameters: query,
+        options: Options(headers: headers));
+  }
+
+  Future<Response> postMultiPartLabGuru(
+      url, String img, String caption, String token, String elementUUID,
+      {body, headers, query}) async {
+    _dio!.options.headers.addAll({'Content-Type': 'multipart/form-data'});
+    var formData = FormData.fromMap({
+      'token': token,
+      'item[attachment]': await MultipartFile.fromFile(img,
+          filename: img.split('/').last,
+          contentType: new MediaType("image", "jpeg")),
+      'item[attach_to_uuid]': elementUUID,
+      'item[title]': caption
     });
     return await _dio!.post(url,
         data: formData,
@@ -182,7 +200,8 @@ class NetworkService extends GetxService {
       return response;
     } catch (e) {
       if (e is DioException) {
-        print(e);
+        print(e.toString());
+        ;
         // The request was made and the server responded with a status code
         // that falls out of the range of 2xx and is also not 304.
         throw Exception("${e.message}");
@@ -202,11 +221,11 @@ class NetworkService extends GetxService {
         "Content-Type": "application/json",
         "Authorization": dotenv.env['OPEN_AI_TOKEN'].toString(),
       };
-      return await http.post(Uri.parse(OpenAIUrl.openAIUrl),
+      return await http.post(Uri.parse(OpenAIUrl.url),
           headers: headers, body: json.encode(body));
     } catch (e) {
       if (e is DioException) {
-        print(e.response);
+        print(e.response.toString());
         // The request was made and the server responded with a status code
         // that falls out of the range of 2xx and is also not 304.
         throw Exception("${e.message}");

@@ -38,7 +38,7 @@ class ActivityService extends GetxService {
     try {
       ActivityService.activityChannel.invokeMethod("TTS", s);
     } on PlatformException catch (e) {
-      debugPrint("[TTS] ERROR INVOKING TTS CHANNEL: " + e.message.toString());
+      print("[TTS] ERROR INVOKING TTS CHANNEL: " + e.message.toString());
     }
   }
 

@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+
 class UserSchema {
   late String id;
   late String username;

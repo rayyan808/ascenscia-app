@@ -99,11 +99,11 @@ class HomeController extends GetxController implements ManagedState {
         update();
         break;
       case "bluetoothEnabled":
-        debugPrint("BT Hardware set to ${methodCall.arguments}!");
+        print("BT Hardware set to ${methodCall.arguments}!");
         bluetoothAvailable = methodCall.arguments;
         break;
       default:
-        debugPrint("Recieved undefined Method Call at Bluetooth Service.");
+        print("Recieved undefined Method Call at Bluetooth Service.");
         break;
     }
     update();
@@ -219,13 +219,13 @@ class HomeController extends GetxController implements ManagedState {
   }
 
   void getSettings() async {
-    language = settingsService.getLanguage();
+    language = settingsService.getVoiceInputLanguage();
     languageIndex = UiConstants.languageEncodings.keys.firstWhere(
         (element) => UiConstants.languageEncodings[element] == language);
     ttsLanguage = settingsService.getTTSLanguage();
     ttsLanguageIndex = UiConstants.languageEncodings.keys.firstWhere(
         (element) => UiConstants.languageEncodings[element] == ttsLanguage);
-    ttsProtocolLanguage = settingsService.getProtocolTTSLanguage();
+    ttsProtocolLanguage = settingsService.getSSMLLanguage();
     ttsProtocolLanguageIndex = UiConstants.languageEncodings.keys.firstWhere(
         (element) =>
             UiConstants.languageEncodings[element] == ttsProtocolLanguage);
@@ -368,8 +368,8 @@ class HomeController extends GetxController implements ManagedState {
     }
   }
 
-  void setLanguage(String encoding) {
-    settingsService.setLanguage(encoding);
+  void setVoiceInputLanguage(String encoding) {
+    settingsService.setVoiceInputLanguage(encoding);
     var luisAppID = LuisAppIDs().languageAppIDs[encoding]!;
     settingsService.setLuisAppID(luisAppID);
     settingsService.saveSettings();
@@ -380,8 +380,18 @@ class HomeController extends GetxController implements ManagedState {
     settingsService.saveSettings();
   }
 
-  void setProtocolTTSLanguage(String encoding) {
-    settingsService.setProtocolTTSLanguage(encoding);
+  void setSSMLSpeaker(String encoding) {
+    settingsService.setSSMLSpeaker(AppConstants.speakers[encoding]!);
+    settingsService.saveSettings();
+  }
+
+  void setSSMLLanguage(String encoding) {
+    settingsService.setSSMLLanguage(encoding);
+    settingsService.saveSettings();
+  }
+
+  void setTTSSpeaker(String encoding) {
+    settingsService.setTTSSpeaker(AppConstants.speakers[encoding]!);
     settingsService.saveSettings();
   }
 
@@ -397,7 +407,7 @@ class HomeController extends GetxController implements ManagedState {
   }
 
   void setSelectedIndex(int index) {
-    debugPrint("[HOME CONTROLLER] Selected index: $index");
+    print("[HOME CONTROLLER] Selected index: $index");
     setAppBarTitle(index);
     this.selectedIndex = index;
     update();
@@ -433,12 +443,12 @@ class HomeController extends GetxController implements ManagedState {
   }
 
   void setSilenceWindow(double val) {
-    debugPrint("[Flutter] Silence Slider $val");
+    print("[Flutter] Silence Slider $val");
     platformService.setSilenceWindow(val);
   }
 
   void setLowPass(double val) {
-    debugPrint("[Flutter] Low Pass $val");
+    print("[Flutter] Low Pass $val");
     platformService.setLowPass(val * 0.01);
   }
 
@@ -484,12 +494,12 @@ class HomeController extends GetxController implements ManagedState {
       ErrorConfig.errorMessage = " ${e.message} : ${e.urlRequest}";
       disposeAndRouteTo(Routes.ELNSELECTION);
     } on Exception catch (e) {
-      debugPrint("Error during Experiment Collection retrieval. $e");
+      print("Error during Experiment Collection retrieval. $e");
       loadingState = LoadingState.error;
       ErrorConfig.errorMessage = e.toString();
     } finally {
       loadingExperimentsForNewPage = false;
-      debugPrint("[Home Controller] UPDATING..");
+      print("[Home Controller] UPDATING..");
       update();
     }
   }
@@ -512,7 +522,6 @@ class HomeController extends GetxController implements ManagedState {
     //if(filter.length > 2){
     // Go over each experiment and compare the name with the filter. If its a match add it to the list
     finalExperimentCollection.data.forEach((experimentModel) {
-      //print(value['name']);
       if (!experimentModel.name.toLowerCase().contains(filter)) {
         experimentModel.visible = false;
       } else {
@@ -527,6 +536,7 @@ class HomeController extends GetxController implements ManagedState {
     loadingState = LoadingState.waiting;
     state.experimentModel = experimentModel;
     update();
+    resetPageData();
     experimentModel.removeProtocols();
     try {
       List<ProtocolModel> protocols =
@@ -611,7 +621,7 @@ class HomeController extends GetxController implements ManagedState {
       await Get.delete<ExperimentController>();
       notebookAPI.dispose();
     } catch (e) {
-      debugPrint('ERROR IN DISPOSAL: $e');
+      print('ERROR IN DISPOSAL: $e');
     }
   }
 

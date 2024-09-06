@@ -117,7 +117,7 @@ class _ProfileTabWithState extends State<ProfileTab> {
                                     ),
                                   ),
                                   subtitle: Text(
-                                    'Hours saved',
+                                    "Mins. saved",
                                     style: TextStyle(
                                       fontSize: 12,
                                       color: Theme.of(context).colorScheme.secondary,
@@ -181,9 +181,9 @@ class _ProfileTabWithState extends State<ProfileTab> {
                                   color: Theme.of(context).colorScheme.surface,
                                   borderRadius: BorderRadius.circular(20)),
                               child: ListTile(
-                                leading: Icon(Icons.military_tech, color: Theme.of(context).colorScheme.secondary, size: 35,),
+                                leading: Icon(Icons.eco, color: Theme.of(context).colorScheme.secondary, size: 35,),
                                 title: Text(
-                                    currentStats.badgesEarned.toString(),
+                                    currentStats.paperSaved.toStringAsFixed(2),
                                   style: TextStyle(
                                     fontWeight: FontWeight.bold,
                                     fontSize: 20,
@@ -191,9 +191,9 @@ class _ProfileTabWithState extends State<ProfileTab> {
                                   ),
                                 ),
                                 subtitle: Text(
-                                  'Badges earned',
+                                  'Paper saved',
                                   style: TextStyle(
-                                    fontSize: 10,
+                                    fontSize: 12,
                                     color: Theme.of(context).colorScheme.secondary,
                                   ),
                                 ),
@@ -208,20 +208,6 @@ class _ProfileTabWithState extends State<ProfileTab> {
                   ],
                 ),
               )),
-          // SizedBox(
-          //     height: 45,
-          //     width: MediaQuery.of(context).size.width * 0.7,
-          //     child: ElevatedButton(
-          //       style: ElevatedButton.styleFrom(shape: RoundedRectangleBorder(
-          //           borderRadius: BorderRadius.circular(12)),
-          //         primary: UiConstants.redAccent,
-          //       ),
-          //       onPressed: () => {controller.logOut()},
-          //       child: Text(
-          //         "Log out".toUpperCase(),
-          //         style: Theme.of(context).textTheme.button,
-          //       ),
-          //     )),
           SizedBox(
             height: 20,
           )

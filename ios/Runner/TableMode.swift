@@ -14,25 +14,25 @@ class TableMode : VoiceSystemImplementer {
     var voiceSystem : VoiceSystem
     var audioSystem : AudioSystem
     var tableChannel : FlutterMethodChannel
-    var currentLanguage : String = "en-US"
+    var flutterUIChannel : UIFlutterChannel
     var tableModeConfig : TableModeConfig = TableModeConfig()
-    var speaker : String = ""
     var autoMode : Bool = false
     var emptyVoiceInputCounter : Int = 0;
+    
     init(voiceSystem : VoiceSystem, audioSystem: AudioSystem, methodChannel: FlutterMethodChannel, flutterUIChannel: UIFlutterChannel){
         self.voiceSystem = voiceSystem
         self.audioSystem = audioSystem
         self.tableChannel = methodChannel
+        self.flutterUIChannel = flutterUIChannel
         methodChannel.setMethodCallHandler(methodChannelHandler)
         
-        speaker = try! parseSpeaker()
         print("CALLING TEST CHANNEL FROM TABLE MODE INIT")
         tableChannel.invokeMethod("test", arguments: true)
     }
     
     func handleIntentSpeechRecognized(result: SPXSpeechRecognitionResult) {
         print("Calling LUIS for utterance: \(String(describing: result.text))")
-        if(result.text == ""){
+        if(result.text == "" || result.text == nil){
             noIntentFound()
         } else {
             callLuisAPI(query: result.text!);
@@ -46,15 +46,11 @@ class TableMode : VoiceSystemImplementer {
         }
     }
     
-    /*func speakText(inputText: String) {
-        voiceSystem.speakText(inputText: inputText, speaker: speaker, currentLanguage: currentLanguage)
-    }*/
-    
     func speakText(inputText: String) {
         var cleanText = cleanUpTextForSSML(inputText:inputText)
-        var ssml = formatIntoSSML(text: inputText, speaker: speaker , currentTTSLanguage: currentLanguage, currentVoiceSpeed: tableModeConfig.CURRENT_VOICE_SPEED)
+        var ssml = voiceSystem.formatIntoSSML(text: inputText)
         print("[Table Mode] Calling Voice System to Speak: " + inputText)
-        voiceSystem.speakTextSSML(ssmlText: ssml, rawText: inputText, language: currentLanguage)
+        voiceSystem.speakTextSSML(ssmlText: ssml, rawText: inputText)
     }
     
     func callLuisAPI(query: String) {
@@ -67,16 +63,9 @@ class TableMode : VoiceSystemImplementer {
     
     func methodChannelHandler(call: FlutterMethodCall, result: @escaping FlutterResult) {
         switch call.method {
-        case "setTableLanguageTTS":
-            let str = call.arguments as! String
-            print("[iOS] Setting the tts language to \(str)")
-            tableModeConfig.CURRENT_TTS_LANGUAGE = str
-            try! tableModeConfig.loadTTSResponses()
-            break;
         case "recordCellValue":
             print("[Table Mode] Playing Positive Beep")
-            voiceSystem.playBleep = PipelineState.recordSpeech
-            audioSystem.playBleep(positive: true, callback: audioPlayerDidFinishPlaying)
+            speakText(inputText: "What is the value?")
             break;
         case "startTable":
             print("START TABLE CALLED FROM FLUTTER TO NATIVE")
@@ -88,8 +77,7 @@ class TableMode : VoiceSystemImplementer {
             break;
         case "startWakeword":
             voiceSystem.playBleep = PipelineState.listenForWakeword;
-            try! voiceSystem.startWakeword();
-            result(true)
+            try! voiceSystem.startWakeword(flutterResult: result);
             break;
         default:
             break;
@@ -99,11 +87,12 @@ class TableMode : VoiceSystemImplementer {
     
     func synthesisCompletedEventHandler(recognizer: SPXSpeechSynthesizer, results: SPXSpeechSynthesisEventArgs){
         print("TTS Finished speaking.");
+        voiceSystem.toggleTTSActive(v: false)
         try! voiceSystem.synthesizer?.stopSpeaking();
         print("Stopping Stop TTS Recognizer..")
         try! voiceSystem.stopTTSRecognizer?.stopRecognitionAsync({(bool: Bool,err: Error?) -> Void in print(err?.localizedDescription ?? "Stop TTS Recognition had no localized description")});
 
-        voiceSystem.toggleTTSActive(v: false)
+        
         if((voiceSystem.lastSpoken.range(of: tableModeConfig.input_cell_phrase)) != nil){
             voiceSystem.playBleep = PipelineState.recordSpeech
             voiceSystem.lastSpoken = ""
@@ -116,11 +105,33 @@ class TableMode : VoiceSystemImplementer {
             print("Playing Negative Beep..")
             audioSystem.playBleep(positive: false, callback: audioPlayerDidFinishPlaying)
             voiceSystem.lastSpoken = ""
+            flutterUIChannel.updateSpinnerTable(value: false)
             return
+        }
+        else if(tableModeConfig.positivePhrases.contains(voiceSystem.lastSpoken)){
+            voiceSystem.playBleep = PipelineState.recordSpeech
+            voiceSystem.lastSpoken = ""
+            print("Playing Positive Beep..");
+            audioSystem.playBleep(positive: true, callback: audioPlayerDidFinishPlaying)
+            return;
+        } else if tableModeConfig.questionPhrases.contains(where: { voiceSystem.lastSpoken.range(of: $0, options: .caseInsensitive) != nil }) {
+            if let foundQuestionPhrase = tableModeConfig.questionPhrases.first(where: { voiceSystem.lastSpoken.range(of: $0, options: .caseInsensitive) != nil }) {
+                if foundQuestionPhrase == "do you want to sync this table with the ELN and go back to the protocol?" {
+                    DispatchQueue.main.async {
+                        self.tableChannel.invokeMethod("intentFilter", arguments: ["lastIntent": "syncTable", "intentFilter": "confirmYesNo"])
+                    }
+                    voiceSystem.playBleep = PipelineState.listenForIntent;
+                    voiceSystem.lastSpoken = "";
+                    print("Playing Positive Beep..");
+                    audioSystem.playBleep(positive: true, callback: audioPlayerDidFinishPlaying)
+                    return;
+        }
+            }
         }
         else {
             voiceSystem.playBleep = PipelineState.listenForWakeword
-            try! voiceSystem.startWakeword()
+            flutterUIChannel.updateSpinnerTable(value: false)
+            try! voiceSystem.startWakeword(flutterResult: { _ in return})
         }
         
     }
@@ -137,7 +148,7 @@ class TableMode : VoiceSystemImplementer {
             voiceSystem.recordShortSpeech(handler: speechRecognitionHandler)
         } else if(voiceSystem.playBleep == PipelineState.listenForWakeword){
             print("[Table Mode] Listening for Wakeword")
-            try! voiceSystem.startWakeword()
+            try! voiceSystem.startWakeword(flutterResult: { _ in return })
         }
     }
     
@@ -169,12 +180,5 @@ class TableMode : VoiceSystemImplementer {
         
     }
     
-    func parseSpeaker() throws -> String {
-        if let extractedValue = tableModeConfig.LANGUAGE_SPEAKER[tableModeConfig.CURRENT_TTS_LANGUAGE] {
-            return extractedValue;
-        } else {
-            throw RuntimeError("[Protocol Mode] Failed to initialize without LANGUAGE_SPEAKER");
-        }
-    }
 }
     

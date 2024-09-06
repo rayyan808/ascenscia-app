@@ -6,6 +6,8 @@ import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/data/api/notebook_api.dart';
 import 'package:ascenscia/app/data/api/notebooks/biovia/constants.dart';
 import 'package:ascenscia/app/data/api/notebooks/labfolder/constants.dart';
+import 'package:ascenscia/app/data/api/notebooks/labguru/constants.dart';
+import 'package:ascenscia/app/data/api/notebooks/labguru/labguru.dart';
 import 'package:ascenscia/app/data/api/notebooks/laboperator/constants.dart';
 import 'package:ascenscia/app/data/api/notebooks/scinote/constants.dart';
 import 'package:ascenscia/app/modules/elnlogin/widgets/eln_login.dart';
@@ -58,7 +60,7 @@ class ElnLoginController extends GetxController {
         (accessToken, rootURL) = authenticateElabJournal();
         break;
       case Eln.RSpace:
-        //The only ELN which inputs tokens directly
+        // Inputs token directly
         break;
       case Eln.Biovia:
         (accessToken, rootURL) = authenticateBiovia();
@@ -75,7 +77,10 @@ class ElnLoginController extends GetxController {
             await authenticateLabForward(Eln.LabOperator.name);
         break;
       case Eln.SciNote:
-        (accessToken, rootURL) = await authenticateScinote();
+        // Inputs token directly
+        break;
+      case Eln.LabGuru:
+        (accessToken, rootURL) = await authenticateLabGuru();
         break;
     }
     loginEln(elnType.name, accessToken, rootURL);
@@ -88,7 +93,7 @@ class ElnLoginController extends GetxController {
       return;
     }
     settingsService.setElnCredentials(eln, notebookAPI.getToken(), rootURL);
-    debugPrint('TOKEN! ${notebookAPI.getToken()}');
+    print('TOKEN! ${notebookAPI.getToken()}');
     settingsService.saveCredentials();
 
     loginSucceeded();
@@ -114,7 +119,6 @@ class ElnLoginController extends GetxController {
         uriLinkStream.drain();
         final authCode = link.queryParameters["code"]!;
         params['code'] = authCode;
-        print("Sending OAUTH Exchange..");
         try {
           var response = await networkService.post(LabOperatorAPI.oAuthExchange,
               body: params,
@@ -140,7 +144,7 @@ class ElnLoginController extends GetxController {
   }
 
   (String accessToken, String rootURL) authenticateElabJournal() {
-    debugPrint("Recieved raw QR value: " + qrCode);
+    print("Recieved raw QR value: " + qrCode);
     int midPoint = qrCode.lastIndexOf(';');
     String rootURL = qrCode.substring(0, midPoint);
     String accessToken = qrCode.substring(midPoint + 1, qrCode.length);
@@ -153,37 +157,20 @@ class ElnLoginController extends GetxController {
     return (base64.encode(bytes), BioviaAPI.defaultURL);
   }
 
-  Future<(String accessToken, String rootURL)> authenticateScinote() async {
-    Map<String, String> params = {};
-    params['client_secret'] = SciNoteApi.clientSecret;
-    params['client_id'] = SciNoteApi.clientID;
-    params['code'] = "$authCode"; //@TODO: Input from ELN_login_view
-    params['grant_type'] = "authorization_code";
-    params['redirect_uri'] = SciNoteApi.redirectUri;
+  Future<(String accessToken, String rootURL)> authenticateLabGuru() async {
+    try {
+      var body = json.encode({
+        "login": username,
+        "password": password,
+      });
+      var response = await networkService
+          .post(LabGuruAPI.defaultURL + LabGuruAPI.login, body: body);
 
-    var requestUrl = sprintf(SciNoteApi.defaultUrl, [
-      domainPrefix
-    ]); //@TODO: Link this re-usable variable for Scinote url input (This is jsut the pre-fix domain)
-    print(params);
-    var response = await networkService.post(
-        requestUrl + SciNoteApi.oAuthExchange,
-        body: params,
-        headers: {"Content-Type": "application/x-www-form-urlencoded"});
-    debugPrint("RESPONSE $response");
-    if (response.statusCode != 200) throw "Token Invalid";
-    settingsService.setRefreshToken(response.data['refresh_token']);
-    settingsService.setAccessToken(response.data['access_token']);
-    debugPrint("GOT TOKENS!");
-    debugPrint("REFRESH TOKEN ${settingsService.getRefreshToken()}");
-    return (settingsService.getAccessToken(), requestUrl + 'api/');
-  }
-
-  void getSciNoteAuthorizationCode() async {
-    var requestUrl = sprintf(SciNoteApi.defaultUrl + SciNoteApi.oAuthAuthorize,
-        [domainPrefix, SciNoteApi.clientID, SciNoteApi.redirectUri]);
-    print(requestUrl);
-    await launchUrl(Uri.parse(requestUrl),
-        mode: LaunchMode.externalApplication);
+      String token = response.data['token'];
+      return (token, LabGuruAPI.defaultURL);
+    } catch (e) {
+      return ("failure", "failure");
+    }
   }
 
   void loginSucceeded() {
@@ -195,7 +182,7 @@ class ElnLoginController extends GetxController {
   }
 
   void loginFailed(String eln, String accessToken, String rootURL) {
-    debugPrint(
+    print(
         "ELN: $eln failed with \n Token $accessToken \n and Root URL: \n $rootURL");
     notificationService.notifyClientError(SnackBarMessage.loginFailed);
     settingsService.setElnCredentials("empty", "empty", "empty");

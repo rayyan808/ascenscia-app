@@ -23,13 +23,13 @@ class SelectionDatatable extends StatefulWidget {
 class _SelectionDatatableState extends State<SelectionDatatable> {
   TableController tableController = Get.find<TableController>();
   List<String> _headers = [];
-  List<List<String>> _table = [];
+  List<List<dynamic>> _table = [];
 
   @override
   void initState() {
     super.initState();
     _headers = tableController.getHeaders();
-    _table = tableController.getTable();
+    _table = tableController.tableMatrix;
   }
 
   @override
@@ -53,18 +53,12 @@ class _SelectionDatatableState extends State<SelectionDatatable> {
                   int index = row.key * row.value.length + c.key;
                   return DataCell(
                     onTap: () {
-                      // if (!tableController.fillingCells.contains(index) ||
-                      //     tableController.selectedIndex == 1) {
-                        widget.onTap != null ? widget.onTap!(index) : null;
-                      // }
+                      widget.onTap != null ? widget.onTap!(index) : null;
                     },
                     onLongPress: () {
-                      // if (!tableController.fillingCells.contains(index) ||
-                      //     tableController.selectedIndex == 1) {
                       widget.onLongPress != null
                           ? widget.onLongPress!(index, c.key)
                           : null;
-                      // }
                     },
                     SizedBox.expand(
                       child: Container(
@@ -81,9 +75,9 @@ class _SelectionDatatableState extends State<SelectionDatatable> {
 
   Color checkColors(CellType? cellType, int index) {
     return tableController.fillingCells.contains(index)
-        ? Color.fromARGB(100, 97, 212, 178) 
+        ? Color.fromARGB(100, 97, 212, 178)
         : tableController.guidanceCells.contains(index)
             ? UiConstants.primaryColor.withOpacity(0.4)
-            : Colors.transparent;
+            : Colors.white70;
   }
 }

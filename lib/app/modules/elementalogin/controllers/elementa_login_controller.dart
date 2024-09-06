@@ -36,12 +36,12 @@ class ElementaLoginController extends GetxController {
 
   @override
   void onInit() async {
+    super.onInit();
     loadingState = true;
     stateWatcher();
     if (io.Platform.isAndroid)
       platformService
           .checkAllPermissions(); //@TODO: Add confirmation callback for iOS
-    super.onInit();
   }
 
   flip() {
@@ -61,7 +61,7 @@ class ElementaLoginController extends GetxController {
         debugPrint("Attempting to Auto-Login with saved Access Token..");
         elementaService.initializeElementaConfig(savedOrganization,
             savedUrl); //Must provide the service with its own copy
-        print(savedUrl);
+
         var response = await elementaService.verifySession(
             savedUsername, savedOrganization, accessToken, savedUrl);
         print("Response from verify Session: ${response.statusCode}");
@@ -79,12 +79,12 @@ class ElementaLoginController extends GetxController {
       } catch (e) {
         loadingState = false;
         update();
-        print(e);
+        print(e.toString());
         notificationService.notifyClientError("Security Token expired!");
       }
     } else {
       loadingState = false;
-      debugPrint("User didnt have saved accesstoken username org combo");
+      print("User didnt have saved accesstoken username org combo");
       update();
     }
   }
@@ -112,8 +112,9 @@ class ElementaLoginController extends GetxController {
       } else {
         spinnerStop = true;
         update();
+
         if (response.data != null) {
-          print("reading accessToken");
+          debugPrint("reading accessToken");
           var accessToken = response.data['accessToken']!;
           var refreshToken = response.data['refreshToken']!;
           await loadConfig(
@@ -124,20 +125,21 @@ class ElementaLoginController extends GetxController {
               inputUrl,
               inputonPremiseMode,
               inputonPremiseURL);
+          settingsService.setOrganizationName(inputOrganization);
           redirect();
         } else {
           throw Exception("Server responded with null data");
         }
       }
     } catch (e) {
-      print(e);
+      print(e.toString());
       switch (e.runtimeType) {
         case DioException:
           notificationService
               .notifyClientError("${(e as DioException).response!.data!}");
           break;
         default:
-          print(e);
+          print(e.toString());
           notificationService.notifyClientError(e.toString());
           break;
       }
@@ -165,7 +167,7 @@ class ElementaLoginController extends GetxController {
     try {
       elementaService.fillUserSchema(username, organization);
     } catch (e) {
-      debugPrint("Failed to load User Schema. Redirecting to Login!");
+      print("Failed to load User Schema. Redirecting to Login!");
       throw "Failed to load User Schema!";
     }
   }
@@ -192,7 +194,7 @@ class ElementaLoginController extends GetxController {
         update();
       }
     } catch (e) {
-      print(e);
+      print(e.toString());
       notificationService.notifyClientError(e.toString());
     }
   }

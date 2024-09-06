@@ -34,15 +34,19 @@ class NotesService extends GetxService {
   int transcribeCount = 1;
   int transcribedNotesCount = 0;
   int untranscribedNotesAmount = 0;
+  int totalWords = 0;
+  double paperSaved = 0.0;
+  double timeSaved = 0;
+
   Future<void> deleteNote(note) async {
-    print("DELETING FROM NATIVE..");
+    debugPrint("DELETING FROM NATIVE..");
     print(note.audioFile);
     if (note.audioFile != "") {
       var deleted = await activityService.deleteFile(note.audioFile) as bool;
       if (deleted) {
-        print("File deleted.");
+        debugPrint("File deleted.");
       } else {
-        print("Failed to delete file from native.");
+        debugPrint("Failed to delete file from native.");
       }
     }
     var index = notes.indexOf(note);
@@ -51,11 +55,21 @@ class NotesService extends GetxService {
     experimentController.update();
   }
 
+  bool checkIfAllNotesSent() {
+    for (var note in notes) {
+      if (note.serverState != NoteModelServerState.sent &&
+          note.serverState != NoteModelServerState.editedSent) {
+        return false;
+      }
+    }
+    return true;
+  }
+
   void addNote(NoteModel noteModel) async {
     if (noteModel.description == "initial") {
-      print("[NOTE SERVICE] Saving untranscribed note.");
+      debugPrint("[NOTE SERVICE] Saving untranscribed note.");
     }
-    userStatsService.addNotesTakenCount();
+    userStatsService.incrementNotesTaken();
     notes.add(noteModel);
     experimentController.saveableQueryExecuted(true);
   }
@@ -77,8 +91,6 @@ class NotesService extends GetxService {
     for (var i = 0; i < notes.length; i++) {
       if (notes[i].isImage == false) {
         if (notes[i].transcriptState != NoteModelTranscriptState.done) {
-          print(notes[i]);
-          debugPrint('note ${i}');
           transcribedNotesCount++;
           await getNoteTranscript(notes[i]);
         }
@@ -151,26 +163,32 @@ class NotesService extends GetxService {
   }
 
   Future<void> summarizeNotes() async {
-    // experimentController.summarizingState = LoadingState.waiting;
-    // experimentController.update();
+    experimentControllerState.summarizingState = LoadingState.waiting;
+    experimentController.update();
     var notedescriptions = "";
     for (var note in notes) {
       notedescriptions = notedescriptions + note.description;
     }
     var data = {
-      "prompt":
-          'You are a summarizer of text for lab researchers notes. The text is : $notedescriptions. Do not hallucinate and come up with extra text. Keep the text to a minimum.',
+      "model": "gpt-4-turbo",
+      "messages": [
+        {
+          "role": "system",
+          "content":
+              "'You are a summarizer of text for lab researchers notes. The text is : $notedescriptions. Do not hallucinate and come up with extra text. Keep the text to a minimum.",
+        },
+      ],
       "temperature": 0.5,
       "max_tokens": 1000,
       "top_p": 1,
       "n": 1,
-      "stop": ["Summary:"],
-      "model": "gpt-3.5-turbo-instruct"
+      "stop": ["Summary:"]
     };
     try {
       var response = await networkService.postOpenAIRequest(data);
       var jsonResponse = json.decode(response.body);
-      var summary = jsonResponse["choices"][0]["text"].toString().trim();
+      var summary =
+          jsonResponse["choices"][0]["message"]["content"].toString().trim();
       notes.add(NoteModel.fromText("SUMMARY OF NOTES: $summary"));
     } catch (e) {
       throw Exception("Failed to summarize");
@@ -179,6 +197,25 @@ class NotesService extends GetxService {
       experimentController.saveableQueryExecuted(true);
       experimentController.update();
     }
+  }
+
+  void countNoteWords() {
+    int totalWords = 0;
+    paperSaved = 0;
+    timeSaved = 0;
+    for (var note in notes) {
+      if (note.isUnsentTextNote()) {
+        // Split the string by spaces and filter out any empty elements
+        List<String> words = note.description
+            .split(' ')
+            .where((word) => word.isNotEmpty)
+            .toList();
+        int wordCount = words.length;
+        totalWords = totalWords + wordCount;
+      }
+    }
+    paperSaved = totalWords / 100;
+    timeSaved = (((totalWords * 60) / 40) * 2) / 60;
   }
 
   /*=================== VIEW LINKAGES ==============*/

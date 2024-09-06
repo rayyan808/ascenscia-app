@@ -22,14 +22,12 @@ class _DropDownButtonFilterState extends State<DropDownButtonFilter> {
   void initState() {
     super.initState();
     dropdownValue = widget.dropDownitems[0];
-    if(widget.identifier == "team" || widget.identifier == "group"){
-       print('SETTING TO FIRST TEAM ${widget.dropDownitems[0]}');
-        homeController.dropDownLayerOne = widget.dropDownitems[0];
-    } else if(widget.identifier == "project"){
-        homeController.dropDownLayerTwo = widget.dropDownitems[0];
-         print('SETTING TO FIRST PROJECT ${widget.dropDownitems[0]}');
-    } else if(widget.identifier == "experiment" || widget.identifier == "studies"){
-      print('SETTING TO FIRST EXPERIMENT ${widget.dropDownitems[0]}');
+    if (widget.identifier == "team" || widget.identifier == "group") {
+      homeController.dropDownLayerOne = widget.dropDownitems[0];
+    } else if (widget.identifier == "project") {
+      homeController.dropDownLayerTwo = widget.dropDownitems[0];
+    } else if (widget.identifier == "experiment" ||
+        widget.identifier == "studies") {
       homeController.dropDownLayerThree = widget.dropDownitems[0];
     }
   }
@@ -45,17 +43,18 @@ class _DropDownButtonFilterState extends State<DropDownButtonFilter> {
             ),
             items: widget.dropDownitems,
             selectedItem: dropdownValue,
-            dropdownDecoratorProps: DropDownDecoratorProps(
-                ),
+            dropdownDecoratorProps: DropDownDecoratorProps(),
             onChanged: (String? newValue) {
               setState(() {
                 if (newValue != null) {
                   dropdownValue = newValue;
-                  if(widget.identifier == "team" || widget.identifier == "group"){
+                  if (widget.identifier == "team" ||
+                      widget.identifier == "group") {
                     homeController.dropDownLayerOne = newValue;
-                  } else if(widget.identifier == "project"){
+                  } else if (widget.identifier == "project") {
                     homeController.dropDownLayerTwo = newValue;
-                  } else if(widget.identifier == "experiment" || widget.identifier == "studies"){
+                  } else if (widget.identifier == "experiment" ||
+                      widget.identifier == "studies") {
                     homeController.dropDownLayerThree = newValue;
                   }
                 } else {

@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:animated_bottom_navigation_bar/animated_bottom_navigation_bar.dart';
 import 'package:ascenscia/app/app_enum.dart';
+import 'package:ascenscia/app/data/models/table_model.dart';
 import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
 import 'package:ascenscia/app/modules/experiment/states/controller_state.dart';
 import 'package:ascenscia/app/modules/experiment/views/components/excel_preview_overlay.dart';
@@ -69,7 +70,7 @@ class _ExperimentViewWithState extends State<ExperimentView> {
     'Custom'
   ];
   var sciNoteTextList = [
-    'Steps',
+    'Protocols',
     'Samples',
     'Notes',
     'Timeline',
@@ -115,9 +116,6 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                                     width: double.infinity,
                                   )),
                             ])),
-                            // decoration: BoxDecoration(
-                            //   color: Colors.transparent()
-                            // ),
                           ),
                           Expanded(
                             flex: 1,
@@ -416,18 +414,21 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                                                   Navigator.pop(
                                                       context); // CLOSE THE DRAWER
                                                   final bool confirmTableMode =
-                                                      await Get.dialog(
-                                                          ConfirmDialog(
-                                                              title: DialogTitle
-                                                                  .areYouSure,
-                                                              content:
-                                                                  DialogMessage
-                                                                      .tableMode));
+                                                      await Get.dialog(ConfirmDialog(
+                                                          title: DialogTitle
+                                                              .areYouSureBeta,
+                                                          content: DialogMessage
+                                                              .tableMode));
                                                   if (confirmTableMode) {
                                                     // Passing the value
-                                                    Get.toNamed(Routes.TABLE,
-                                                        arguments: index);
 
+                                                    TableModel tableModel =
+                                                        experimentController
+                                                            .getTableModel(
+                                                                index);
+                                                    await experimentController
+                                                        .openTable(
+                                                            tableModel, false);
                                                     await platformService
                                                         .stopProtocolMode();
                                                   }
@@ -570,49 +571,32 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                         color: Theme.of(context).colorScheme.background),
                     child: SafeArea(
                       child: Column(children: [
-                        experimentState.timerTime != 0
-                            ? SizedBox(
-                                height: 5,
-                              )
-                            : Container(),
-                        experimentState.timerTime != 0
-                            ? Container(
-                                alignment: Alignment.center,
-                                padding: EdgeInsets.fromLTRB(10, 5, 10, 5),
-                                decoration: BoxDecoration(
-                                    color: experimentState.timerTime == 0
-                                        ? Theme.of(context).disabledColor
-                                        : Theme.of(context).colorScheme.primary,
-                                    borderRadius: BorderRadius.circular(10)),
-                                width: 110,
-                                height: 40,
-                                child: Row(
-                                  children: [
-                                    Container(
-                                      child: Icon(
-                                        Icons.timer,
-                                        color: Theme.of(context)
-                                            .colorScheme
-                                            .background,
-                                      ),
-                                    ),
-                                    SizedBox(
-                                      width: 5,
-                                    ),
-                                    experimentState.timerTime == 0
-                                        ? Text("Inactive",
-                                            style: GoogleFonts.openSans(
-                                                color: Colors.white,
-                                                fontWeight: FontWeight.w600))
-                                        : Text("${experimentState.timerString}",
-                                            style: GoogleFonts.openSans(
-                                                color: Colors.white,
-                                                fontSize: 20,
-                                                fontWeight: FontWeight.w600)),
-                                  ],
-                                ),
-                              )
-                            : Container(),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            experimentController.timerTime != 0
+                                ? _timer(
+                                    "Timer 1",
+                                    experimentController.timerString,
+                                    1,
+                                    experimentController.timerOneExpanded)
+                                : Container(),
+                            experimentController.timerTimeTwo != 0
+                                ? _timer(
+                                    "Timer 2",
+                                    experimentController.timerStringTwo,
+                                    2,
+                                    experimentController.timerTwoExpanded)
+                                : Container(),
+                            experimentController.timerTimeThree != 0
+                                ? _timer(
+                                    "Timer 3",
+                                    experimentController.timerStringThree,
+                                    3,
+                                    experimentController.timerThreeExpanded)
+                                : Container(),
+                          ],
+                        ),
                         Expanded(
                             child: AnimatedSwitcher(
                           duration: Duration(milliseconds: 300),
@@ -686,9 +670,7 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                 animatedIcon: AnimatedIcons.menu_close,
                 foregroundColor: Theme.of(context).colorScheme.secondary,
                 backgroundColor: Theme.of(context).colorScheme.surface,
-                visible: experimentState.selectingState == SelectingState.single
-                    ? true
-                    : false,
+                visible: experimentController.showNotesFab(),
                 children: [
                   ...[
                     if (notesService.notes.isNotEmpty)
@@ -704,12 +686,18 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                                   {experimentController.sendToEln()}
                               }),
                   ],
-                  SpeedDialChild(
-                      child: Icon(Icons.camera_alt),
-                      label: 'Add photo note',
-                      labelStyle: Theme.of(context).textTheme.bodyMedium,
-                      foregroundColor: Theme.of(context).colorScheme.secondary,
-                      onTap: () => {notesService.willMakePhoto()}),
+                  if (experimentController.currentAPI != "SciNote" ||
+                      experimentController.currentAPI == "SciNote" &&
+                          experimentState
+                                  .protocolModel.descriptions[0].textContent !=
+                              "NO PROTOCOL FOUND")
+                    SpeedDialChild(
+                        child: Icon(Icons.camera_alt),
+                        label: 'Add photo note',
+                        labelStyle: Theme.of(context).textTheme.bodyMedium,
+                        foregroundColor:
+                            Theme.of(context).colorScheme.secondary,
+                        onTap: () => {notesService.willMakePhoto()}),
                   ...[
                     if (notesService.notes.length > 1 &&
                         settingsService.getDataPrivacy())
@@ -957,6 +945,7 @@ class _ExperimentViewWithState extends State<ExperimentView> {
         transcriptionState: experimentState.transcriptionState,
         selectingState: experimentState.selectingState,
         summarizingState: experimentState.summarizingState,
+        protocolizingState: experimentState.protocolizingState,
         cancelMultiSelect: experimentController.cancelMultiSelect,
       );
     }
@@ -964,5 +953,90 @@ class _ExperimentViewWithState extends State<ExperimentView> {
       events: timelineService.events,
       transcriptionState: experimentState.transcriptionState,
     );
+  }
+
+  // _timer(String timerTitle, String timerTimeString, BuildContext context){
+  //   return Container(
+  //      padding: EdgeInsets.fromLTRB(10, 5, 10, 5),
+  //      margin: EdgeInsets.fromLTRB(5, 0, 5, 0),
+  //      alignment: Alignment.center,
+  //                           decoration: BoxDecoration(
+  //                              color: Theme.of(context).colorScheme.primary,
+  //                               borderRadius: BorderRadius.circular(10)),
+  //                           // width: 110,
+  //                           // height: 40,
+  //     child: Column(
+  //       children:
+  //         [
+  //           Container(child: Text(timerTitle, style: Theme.of(context).textTheme.bodyMedium!.copyWith(color: Colors.white),)),
+  //           Container( child:
+  //                                   Text(timerTimeString,
+  //                                       style: GoogleFonts.openSans(
+  //                                           color: Colors.white,
+  //                                           fontSize: 20,
+  //                                           fontWeight: FontWeight.w600)),
+  //                         )]),
+  //   );
+  // }
+
+  _timer(
+      String timerTitle, String timerTimeString, int index, bool _isExpanded) {
+    return GetBuilder<ExperimentController>(
+        builder: (controller) => Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                GestureDetector(
+                  onLongPress: () {
+                    if (!controller.speechActive && !controller.spinnerState) {
+                      controller.setTimerExpansion(index);
+                    }
+                  },
+                  child: AnimatedContainer(
+                    duration: Duration(milliseconds: 200),
+                    padding: EdgeInsets.fromLTRB(10, 5, 10, 5),
+                    margin: EdgeInsets.fromLTRB(0, 0, 5, 0),
+                    decoration: BoxDecoration(
+                        color: _isExpanded
+                            ? UiConstants.redAccent
+                            : Theme.of(context).colorScheme.primary,
+                        borderRadius: BorderRadius.circular(10)),
+                    child: Row(children: [
+                      _isExpanded
+                          ? GestureDetector(
+                              onTap: () => {
+                                    controller.cancelTimer(index),
+                                  },
+                              child: Icon(
+                                Icons.cancel,
+                                color: Colors.white,
+                              ))
+                          : Container(),
+                      _isExpanded
+                          ? SizedBox(
+                              width: 5,
+                            )
+                          : Container(),
+                      Column(children: [
+                        Container(
+                            child: Text(
+                          timerTitle,
+                          style: Theme.of(context)
+                              .textTheme
+                              .bodyMedium!
+                              .copyWith(color: Colors.white),
+                        )),
+                        Container(
+                          child: Text(timerTimeString,
+                              style: GoogleFonts.openSans(
+                                  color: Colors.white,
+                                  fontSize: 20,
+                                  fontWeight: FontWeight.w600)),
+                        )
+                      ]),
+                    ]),
+                  ),
+                )
+              ],
+            ));
   }
 }

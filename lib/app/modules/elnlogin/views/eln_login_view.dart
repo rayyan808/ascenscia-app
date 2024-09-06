@@ -1,5 +1,7 @@
 import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/data/api/notebooks/biovia/constants.dart';
+import 'package:ascenscia/app/data/api/notebooks/labguru/constants.dart';
+import 'package:ascenscia/app/modules/eln/controllers/eln_controller.dart';
 import 'package:ascenscia/app/modules/elnlogin/controllers/eln_login_controller.dart';
 import 'package:ascenscia/app/modules/elnlogin/widgets/eln_login.dart';
 import 'package:ascenscia/app/modules/elnlogin/widgets/qr_scanner.dart';
@@ -10,14 +12,17 @@ import 'package:get/get.dart';
 
 class ElnLoginView extends GetView<ElnLoginController> {
   final SettingsService settingsService = Get.find<SettingsService>();
+  final ElnLoginController elnController = Get.find<ElnLoginController>();
+  final ElnSelectionController elnSelectionController =
+      Get.find<ElnSelectionController>();
   @override
   Widget build(BuildContext context) {
     return PopScope(
       canPop: false,
       child: GetBuilder<ElnLoginController>(
         builder: (loginController) {
-          Eln elnType = Eln.getTypeByTitle(settingsService.getAPI());
-          
+          Eln elnType = Eln.getTypeByTitle(elnSelectionController.selectedAPI);
+
           switch (elnType) {
             case Eln.ElabJournal:
               return ElnLogin(
@@ -34,10 +39,30 @@ class ElnLoginView extends GetView<ElnLoginController> {
                   ),
                 ),
               );
+            case Eln.LabGuru:
+              controller.inputURL = LabGuruAPI.defaultURL;
+              return ElnLogin(
+                title: 'LabGuru',
+                eln: elnType,
+                imageUrl: ElnImages.labGuru,
+                formItems: [
+                  FormItem(
+                      hintText: ElnHintText.username,
+                      onChanged: (value) {
+                        controller.username = value!.removeAllWhitespace;
+                      }),
+                  FormItem(
+                      hintText: ElnHintText.password,
+                      obscureText: true,
+                      onChanged: (value) {
+                        controller.password = value!.removeAllWhitespace;
+                      }),
+                ],
+              );
             case Eln.RSpace:
               bool isCustomUrl = false;
-              String rSpaceSendUrl = controller.inputURL =
-                  UiConstants.rspaceURLs['RSpace Community']!.removeAllWhitespace;
+              String rSpaceSendUrl = controller.inputURL = UiConstants
+                  .rspaceURLs['RSpace Community']!.removeAllWhitespace;
               return ElnLogin(
                 title: ElnTitles.rSpace,
                 eln: elnType,
@@ -48,13 +73,13 @@ class ElnLoginView extends GetView<ElnLoginController> {
                       hintText: "Custom RSpace URL",
                       onChanged: (value) {
                         isCustomUrl
-                            ? controller.inputURL = value
+                            ? controller.inputURL = value!
                             : controller.inputURL = rSpaceSendUrl;
                       }),
                   FormItem(
                       hintText: 'RSpace API code',
                       onChanged: (value) {
-                        controller.token = value.removeAllWhitespace;
+                        controller.token = value!.removeAllWhitespace;
                       }),
                 ],
                 dropdownItems: ['RSpace Community', 'RSpace Demos', 'Custom'],
@@ -78,7 +103,7 @@ class ElnLoginView extends GetView<ElnLoginController> {
                 title: ElnTitles.labFolder,
                 eln: elnType,
                 imageUrl: ElnImages.labFolder,
-                formItems: [],
+                formItems: null,
               );
             case Eln.LabOperator:
               return ElnLogin(
@@ -90,13 +115,12 @@ class ElnLoginView extends GetView<ElnLoginController> {
                       hintText: ElnHintText.organizationName,
                       onChanged: (value) {
                         controller.orgName =
-                            value.toLowerCase().removeAllWhitespace;
+                            value!.toLowerCase().removeAllWhitespace;
                       }),
                 ],
               );
             case Eln.Biovia:
               controller.inputURL = BioviaAPI.defaultURL;
-      
               return ElnLogin(
                 title: ElnTitles.biovia,
                 eln: elnType,
@@ -105,19 +129,20 @@ class ElnLoginView extends GetView<ElnLoginController> {
                   FormItem(
                       hintText: ElnHintText.username,
                       onChanged: (value) {
-                        controller.username = value.removeAllWhitespace;
+                        controller.username = value!.removeAllWhitespace;
                       }),
                   FormItem(
                       hintText: ElnHintText.password,
                       obscureText: true,
                       onChanged: (value) {
-                        controller.password = value.removeAllWhitespace;
+                        controller.password = value!.removeAllWhitespace;
                       }),
                   FormItem(
                       initialValue: BioviaAPI.defaultURL,
+                      value: controller.inputURL,
                       hintText: ElnHintText.url,
                       onChanged: (value) {
-                        controller.inputURL = value.removeAllWhitespace;
+                        controller.inputURL = value!.removeAllWhitespace;
                       }),
                 ],
               );
@@ -130,46 +155,34 @@ class ElnLoginView extends GetView<ElnLoginController> {
                   FormItem(
                       hintText: ElnHintText.connectionUrl,
                       onChanged: (value) {
-                        controller.inputURL = value.removeAllWhitespace;
+                        controller.inputURL = value!.removeAllWhitespace;
                       }),
                   FormItem(
                       hintText: ElnHintText.apiKey,
                       obscureText: true,
                       onChanged: (value) {
-                        controller.apiKey = value.removeAllWhitespace;
+                        controller.apiKey = value!.removeAllWhitespace;
                       }),
                 ],
               );
             case Eln.SciNote:
-            return ElnLogin(
+              return ElnLogin(
                 title: ElnTitles.sciNote,
                 eln: elnType,
                 imageUrl: ElnImages.sciNote,
                 formItems: [
                   FormItem(
-                      button: Padding(
-                        padding: EdgeInsets.only(left: 10), 
-                        child: SizedBox(
-                          height: 50,
-                          child: ElevatedButton(
-                            child: Text("GET CODE"), 
-                            onPressed: () { controller.getSciNoteAuthorizationCode(); },
-                            style: ElevatedButton.styleFrom(
-                                backgroundColor: UiConstants.primaryColor,
-                                shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(12)
-                                    ))
-                                ),
-                              )
-                            ),
                       hintText: "Server name",
                       onChanged: (value) {
-                        controller.domainPrefix = value.removeAllWhitespace;
+                        controller.domainPrefix = value!.removeAllWhitespace;
+                        controller.inputURL = controller.inputURL = "https://" +
+                            controller.domainPrefix +
+                            ".scinote.net/api/";
                       }),
                   FormItem(
-                      hintText: "Authorization code (copy from browser)",
+                      hintText: 'SciNote API key',
                       onChanged: (value) {
-                        controller.authCode = value.removeAllWhitespace;
+                        controller.token = value!.removeAllWhitespace;
                       }),
                 ],
               );

@@ -26,7 +26,7 @@ class _ElementaLoginViewWithState extends State<ElementaLoginView> {
   bool _isVisible = true;
   bool _onPremiseMode = false;
 
-  final List<FocusNode> _focusNodes = [
+  List<FocusNode> _focusNodes = [
     FocusNode(),
     FocusNode(),
     FocusNode(),
@@ -37,13 +37,12 @@ class _ElementaLoginViewWithState extends State<ElementaLoginView> {
   @override
   void initState() {
     super.initState();
-
     _focusNodes.forEach((element) {
       element.addListener(() {
         if (element.hasFocus) {
           setState(() {
             _isVisible = false;
-            print(_isVisible);
+            print(_isVisible.toString());
           });
         } else {
           setState(() {
@@ -52,6 +51,8 @@ class _ElementaLoginViewWithState extends State<ElementaLoginView> {
         }
       });
     });
+
+    controller.inputOrganization = settingsService.getOrganizationName() ?? '';
   }
 
   @override
@@ -65,326 +66,330 @@ class _ElementaLoginViewWithState extends State<ElementaLoginView> {
   @override
   Widget build(BuildContext context) {
     return GetBuilder<ElementaLoginController>(
-        builder: (controller) =>  PopScope(
+      builder: (controller) => PopScope(
         canPop: false,
         child: GestureDetector(
-            onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
-            child: Scaffold(
-                extendBodyBehindAppBar: true,
-                resizeToAvoidBottomInset: false,
-                body: Container(
-                    padding: EdgeInsets.all(20),
-                    width: double.infinity,
-                    height: double.infinity,
-                    decoration: BoxDecoration(
-                        color: Theme.of(context).colorScheme.background),
-                    child: SafeArea(
-                      child: controller.loadingState == false
-                          ? Column(children: [
+          onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
+          child: Scaffold(
+            extendBodyBehindAppBar: true,
+            resizeToAvoidBottomInset: false,
+            body: Container(
+              padding: EdgeInsets.all(20),
+              width: double.infinity,
+              height: double.infinity,
+              decoration: BoxDecoration(
+                  color: Theme.of(context).colorScheme.background),
+              child: SafeArea(
+                child: controller.loadingState == false
+                    ? Column(children: [
+                        Visibility(
+                            visible: _isVisible,
+                            child: SizedBox(
+                              height: 20,
+                            )),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.center,
+                            children: [
                               Visibility(
                                   visible: _isVisible,
                                   child: SizedBox(
                                     height: 20,
                                   )),
-                              Expanded(
-                                  child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.center,
-                                children: [
-                                  Visibility(
-                                      visible: _isVisible,
-                                      child: SizedBox(
-                                        height: 20,
-                                      )),
-                                  Visibility(
-                                    visible: _isVisible,
-                                    child: Container(
-                                        //padding: EdgeInsets.all(20),
-                                        decoration: BoxDecoration(
-                                            border: Border.all(
-                                                width: 1.0,
-                                                color: Theme.of(context)
-                                                    .colorScheme
-                                                    .background),
-                                            borderRadius:
-                                                BorderRadius.circular(10)),
-                                        height: 100,
-                                        width: 100,
-                                        child: Image.asset(
-                                          "assets/images/ascenscia_icon.png",
-                                          fit: BoxFit.cover,
-                                          height: double.infinity,
-                                          width: double.infinity,
-                                        )),
-                                  ),
-                                  Visibility(
-                                      visible: _isVisible,
-                                      child: SizedBox(
-                                        height: 20,
-                                      )),
-                                  Visibility(
-                                      visible: _isVisible,
-                                      child: ToggleSwitch(
-                                        minWidth: 100.0,
-                                        initialLabelIndex: initialLabelIndex,
-                                        cornerRadius: 20.0,
-                                        activeFgColor: Theme.of(context)
-                                            .colorScheme
-                                            .background,
-                                        inactiveBgColor: Theme.of(context)
-                                            .colorScheme
-                                            .surface,
-                                        inactiveFgColor: Theme.of(context)
-                                            .colorScheme
-                                            .secondary,
-                                        totalSwitches: 2,
-                                        labels: ['Cloud', 'Local'],
-                                        icons: [Icons.cloud, Icons.home],
-                                        activeBgColors: [
-                                          [
-                                            Theme.of(context)
+                              Visibility(
+                                visible: _isVisible,
+                                child: Container(
+                                    decoration: BoxDecoration(
+                                        border: Border.all(
+                                            width: 1.0,
+                                            color: Theme.of(context)
                                                 .colorScheme
-                                                .secondary
-                                          ],
-                                          [
-                                            Theme.of(context)
-                                                .colorScheme
-                                                .secondary
-                                          ]
-                                        ],
-                                        onToggle: (index) {
-                                          debugPrint('switched to: $index');
-                                          setState(() {
-                                            initialLabelIndex = index!;
-                                            controller.switcherValue =
-                                                controller.options[index];
-                                          });
-                                          print(controller.switcherValue);
-                                        },
-                                      )),
-                                  SizedBox(
+                                                .background),
+                                        borderRadius:
+                                            BorderRadius.circular(10)),
+                                    height: 100,
+                                    width: 100,
+                                    child: Image.asset(
+                                      "assets/images/ascenscia_icon.png",
+                                      fit: BoxFit.cover,
+                                      height: double.infinity,
+                                      width: double.infinity,
+                                    )),
+                              ),
+                              Visibility(
+                                  visible: _isVisible,
+                                  child: SizedBox(
                                     height: 20,
-                                  ),
-                                  controller.switcherValue == "Local"
-                                      ? Row(
-                                          mainAxisAlignment:
-                                              MainAxisAlignment.spaceBetween,
-                                          children: [
-                                              Text("On-premise deployment",
-                                                  style: TextStyle(
-                                                      color: Theme.of(context)
-                                                          .colorScheme
-                                                          .secondary)),
-                                              Switch(
-                                                  value: _onPremiseMode,
-                                                  activeColor: Theme.of(context)
-                                                      .colorScheme
-                                                      .primary,
-                                                  onChanged: (value) => {
-                                                        setState(() {
-                                                          _onPremiseMode =
-                                                              value;
-                                                        }),
-                                                        controller
-                                                                .inputonPremiseMode =
-                                                            value
-                                                      })
-                                            ])
-                                      : Container(),
-                                  SizedBox(
-                                    height: 10,
-                                  ),
-                                  TextFormField(
-                                    focusNode: _focusNodes[0],
-                                    initialValue: "",
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .labelLarge!
-                                        .copyWith(
-                                            color: Theme.of(context)
-                                                .colorScheme
-                                                .secondary),
-                                    textInputAction: TextInputAction.next,
-                                    decoration: InputDecoration(
-                                        hintText: "Username",
-                                        fillColor: Theme.of(context)
-                                            .colorScheme
-                                            .surface),
-                                    onChanged: (value) {
-                                      controller.inputUsername = value;
+                                  )),
+                              Visibility(
+                                  visible: _isVisible,
+                                  child: ToggleSwitch(
+                                    minWidth: 100.0,
+                                    initialLabelIndex: initialLabelIndex,
+                                    cornerRadius: 20.0,
+                                    activeFgColor: Theme.of(context)
+                                        .colorScheme
+                                        .background,
+                                    inactiveBgColor:
+                                        Theme.of(context).colorScheme.surface,
+                                    inactiveFgColor:
+                                        Theme.of(context).colorScheme.secondary,
+                                    totalSwitches: 2,
+                                    labels: ['Cloud', 'Local'],
+                                    icons: [Icons.cloud, Icons.home],
+                                    activeBgColors: [
+                                      [Theme.of(context).colorScheme.secondary],
+                                      [Theme.of(context).colorScheme.secondary]
+                                    ],
+                                    onToggle: (index) {
+                                      print('switched to: $index');
+                                      setState(() {
+                                        initialLabelIndex = index!;
+                                        controller.switcherValue =
+                                            controller.options[index];
+                                      });
+                                      print(controller.switcherValue);
                                     },
-                                  ),
-                                  SizedBox(
-                                    height: 10,
-                                  ),
-                                  TextFormField(
-                                    focusNode: _focusNodes[1],
-                                    initialValue: "",
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .labelLarge!
-                                        .copyWith(
-                                            color: Theme.of(context)
-                                                .colorScheme
-                                                .secondary),
-                                    textInputAction: TextInputAction.next,
-                                    obscureText: true,
-                                    decoration: InputDecoration(
-                                        hintText: "Password",
-                                        fillColor: Theme.of(context)
-                                            .colorScheme
-                                            .surface),
-                                    onChanged: (value) {
-                                      controller.inputPassword = value;
-                                    },
-                                  ),
-                                  SizedBox(
-                                    height: 10,
-                                  ),
-                                  TextFormField(
-                                    focusNode: _focusNodes[2],
-                                    initialValue: "",
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .labelLarge!
-                                        .copyWith(
-                                            color: Theme.of(context)
-                                                .colorScheme
-                                                .secondary),
-                                    textInputAction:
-                                        controller.switcherValue == "Local"
-                                            ? TextInputAction.next
-                                            : TextInputAction.done,
-                                    decoration: InputDecoration(
-                                        hintText: "Organization code",
-                                        fillColor: Theme.of(context)
-                                            .colorScheme
-                                            .surface),
-                                    onChanged: (value) {
-                                      controller.inputOrganization = value;
-                                    },
-                                  ),
-                                  SizedBox(
-                                    height: 10,
-                                  ),
-                                  controller.switcherValue == "Local"
-                                      ? TextFormField(
-                                          focusNode: _focusNodes[3],
-                                          initialValue: "",
-                                          textInputAction: TextInputAction.done,
-                                          style: Theme.of(context)
-                                              .textTheme
-                                              .labelLarge!
-                                              .copyWith(
-                                                  color: Theme.of(context)
-                                                      .colorScheme
-                                                      .secondary),
-                                          decoration: InputDecoration(
-                                              hintText: "Local URL",
-                                              fillColor: Theme.of(context)
-                                                  .colorScheme
-                                                  .surface),
-                                          onChanged: (value) {
-                                            controller.inputUrl = value;
-                                          },
-                                        )
-                                      : Container(),
-                                  SizedBox(
-                                    height: 10,
-                                  ),
-                                  controller.switcherValue == "Local" &&
-                                          _onPremiseMode == true
-                                      ? TextFormField(
-                                          focusNode: _focusNodes[4],
-                                          initialValue: "",
-                                          textInputAction: TextInputAction.done,
-                                          style: Theme.of(context)
-                                              .textTheme
-                                              .labelLarge!
-                                              .copyWith(
-                                                  color: Theme.of(context)
-                                                      .colorScheme
-                                                      .secondary),
-                                          decoration: InputDecoration(
-                                              hintText: "Ascenscia speech URL",
-                                              fillColor: Theme.of(context)
-                                                  .colorScheme
-                                                  .surface),
-                                          onChanged: (value) {
-                                            controller.inputonPremiseURL =
-                                                value;
-                                          },
-                                        )
-                                      : Container(),
-                                  SizedBox(
-                                    height: 20,
-                                  ),
-                                  RichText(
-                                    text: TextSpan(
-                                      children: [
-                                        TextSpan(
-                                          text: 'Forgot password',
-                                          style: Theme.of(context)
-                                              .textTheme
-                                              .labelLarge!
-                                              .copyWith(
-                                                  color:
-                                                      UiConstants.primaryColor),
-                                          recognizer: TapGestureRecognizer()
-                                            ..onTap = () {
-                                              Get.dialog(
-                                                  ForgotPasswordOverlay());
-                                            },
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ],
-                              )),
+                                  )),
                               SizedBox(
-                                height: 45,
-                                width: MediaQuery.of(context).size.width * 0.7,
-                                child: ElevatedButton(
-                                  style: ElevatedButton.styleFrom(
-                                      backgroundColor: UiConstants.primaryColor,
-                                      shape: RoundedRectangleBorder(
-                                          borderRadius:
-                                              BorderRadius.circular(12))),
-                                  onPressed: () async {
-                                    await controller.newLogin();
-                                  },
-                                  child: controller.loadingState
-                                      ? CircularProgressIndicator(
-                                          color: Colors.white)
-                                      : Text(
-                                          "Login".toUpperCase(),
-                                          style: Theme.of(context)
-                                              .textTheme
-                                              .labelLarge,
-                                        ),
-                                ),
-                              )
-                            ])
-                          : Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                  Text('Waking up assistant..',
-                                      textAlign: TextAlign.center,
-                                      style: Theme.of(Get.context!)
+                                height: 20,
+                              ),
+                              controller.switcherValue == "Local"
+                                  ? Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.spaceBetween,
+                                      children: [
+                                          Text("On-premise deployment",
+                                              style: TextStyle(
+                                                  color: Theme.of(context)
+                                                      .colorScheme
+                                                      .secondary)),
+                                          Switch(
+                                              value: _onPremiseMode,
+                                              activeColor: Theme.of(context)
+                                                  .colorScheme
+                                                  .primary,
+                                              onChanged: (value) => {
+                                                    setState(() {
+                                                      _onPremiseMode = value;
+                                                    }),
+                                                    controller
+                                                            .inputonPremiseMode =
+                                                        value
+                                                  })
+                                        ])
+                                  : Container(),
+                              SizedBox(
+                                height: 10,
+                              ),
+                              AutofillGroup(
+                                child: Column(
+                                  children: [
+                                    TextFormField(
+                                      focusNode: _focusNodes[0],
+                                      initialValue:
+                                          settingsService.getOrganizationName(),
+                                      style: Theme.of(context)
                                           .textTheme
-                                          .displayLarge),
-                                  SizedBox(
-                                    height: 10,
+                                          .labelLarge!
+                                          .copyWith(
+                                              color: Theme.of(context)
+                                                  .colorScheme
+                                                  .secondary),
+                                      textInputAction: TextInputAction.next,
+                                      decoration: InputDecoration(
+                                          hintText: "Organization code",
+                                          fillColor: Theme.of(context)
+                                              .colorScheme
+                                              .surface),
+                                      onChanged: (value) {
+                                        controller.inputOrganization = value;
+                                      },
+                                    ),
+                                    SizedBox(
+                                      height: 10,
+                                    ),
+                                    TextFormField(
+                                      autofillHints: const [
+                                        AutofillHints.username
+                                      ],
+                                      focusNode: _focusNodes[1],
+                                      initialValue: "",
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .labelLarge!
+                                          .copyWith(
+                                              color: Theme.of(context)
+                                                  .colorScheme
+                                                  .secondary),
+                                      textInputAction: TextInputAction.next,
+                                      decoration: InputDecoration(
+                                          hintText: "Username",
+                                          fillColor: Theme.of(context)
+                                              .colorScheme
+                                              .surface),
+                                      onChanged: (value) {
+                                        controller.inputUsername = value;
+                                      },
+                                    ),
+                                    SizedBox(
+                                      height: 10,
+                                    ),
+                                    TextFormField(
+                                      autofillHints: const [
+                                        AutofillHints.password
+                                      ],
+                                      focusNode: _focusNodes[2],
+                                      initialValue: "",
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .labelLarge!
+                                          .copyWith(
+                                              color: Theme.of(context)
+                                                  .colorScheme
+                                                  .secondary),
+                                      textInputAction:
+                                          controller.switcherValue == "Local"
+                                              ? TextInputAction.next
+                                              : TextInputAction.done,
+                                      obscureText: true,
+                                      decoration: InputDecoration(
+                                          hintText: "Password",
+                                          fillColor: Theme.of(context)
+                                              .colorScheme
+                                              .surface),
+                                      onChanged: (value) {
+                                        controller.inputPassword = value;
+                                      },
+                                    ),
+                                    SizedBox(
+                                      height: 10,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              SizedBox(
+                                height: 10,
+                              ),
+                              controller.switcherValue == "Local"
+                                  ? TextFormField(
+                                      focusNode: _focusNodes[3],
+                                      initialValue: "",
+                                      textInputAction: TextInputAction.done,
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .labelLarge!
+                                          .copyWith(
+                                              color: Theme.of(context)
+                                                  .colorScheme
+                                                  .secondary),
+                                      decoration: InputDecoration(
+                                          hintText: "Local URL",
+                                          fillColor: Theme.of(context)
+                                              .colorScheme
+                                              .surface),
+                                      onChanged: (value) {
+                                        controller.inputUrl = value;
+                                      },
+                                    )
+                                  : Container(),
+                              SizedBox(
+                                height: 10,
+                              ),
+                              controller.switcherValue == "Local" &&
+                                      _onPremiseMode == true
+                                  ? TextFormField(
+                                      focusNode: _focusNodes[4],
+                                      initialValue: "",
+                                      textInputAction: TextInputAction.done,
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .labelLarge!
+                                          .copyWith(
+                                              color: Theme.of(context)
+                                                  .colorScheme
+                                                  .secondary),
+                                      decoration: InputDecoration(
+                                          hintText: "Ascenscia speech URL",
+                                          fillColor: Theme.of(context)
+                                              .colorScheme
+                                              .surface),
+                                      onChanged: (value) {
+                                        controller.inputonPremiseURL = value;
+                                      },
+                                    )
+                                  : Container(),
+                              SizedBox(
+                                height: 20,
+                              ),
+                              RichText(
+                                text: TextSpan(
+                                  children: [
+                                    TextSpan(
+                                      text: 'Forgot password',
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .labelLarge!
+                                          .copyWith(
+                                              color: UiConstants.primaryColor),
+                                      recognizer: TapGestureRecognizer()
+                                        ..onTap = () {
+                                          Get.dialog(ForgotPasswordOverlay());
+                                        },
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        SizedBox(
+                          height: 45,
+                          width: MediaQuery.of(context).size.width * 0.7,
+                          child: ElevatedButton(
+                            style: ElevatedButton.styleFrom(
+                                backgroundColor: UiConstants.primaryColor,
+                                shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(12))),
+                            onPressed: () async {
+                              await controller.newLogin();
+                            },
+                            child: controller.loadingState
+                                ? CircularProgressIndicator(color: Colors.white)
+                                : Text(
+                                    "Login".toUpperCase(),
+                                    style:
+                                        Theme.of(context).textTheme.labelLarge,
                                   ),
-                                  //Text('${controller.untranscribedNotesCount}', textAlign: TextAlign.center,
-                                  //style: Theme.of(Get.context!).textTheme.displayLarge),
-                                  Container(
-                                    height: 250,
-                                    width: 250,
-                                    child: Lottie.asset(
-                                        'assets/lottie/loading.json'),
-                                  ),
-                                ]),
-                    ))))));
+                          ),
+                        )
+                      ])
+                    : Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text('Waking up assistant..',
+                              textAlign: TextAlign.center,
+                              style: Theme.of(Get.context!)
+                                  .textTheme
+                                  .displayLarge),
+                          SizedBox(
+                            height: 10,
+                          ),
+                          //Text('${controller.untranscribedNotesCount}', textAlign: TextAlign.center,
+                          //style: Theme.of(Get.context!).textTheme.displayLarge),
+                          Container(
+                            height: 250,
+                            width: 250,
+                            child: Lottie.asset('assets/lottie/loading.json'),
+                          ),
+                        ],
+                      ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   final MaterialStateProperty<Icon?> thumbIcon =

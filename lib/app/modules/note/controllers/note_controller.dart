@@ -6,6 +6,7 @@ import 'package:ascenscia/app/app_constants.dart';
 import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/data/models/note_model.dart';
 import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
+import 'package:ascenscia/app/modules/experiment/states/controller_state.dart';
 import 'package:ascenscia/app/services/elementa_service.dart';
 import 'package:ascenscia/app/services/network_service.dart';
 import 'package:ascenscia/app/services/notes_service.dart';
@@ -27,6 +28,7 @@ class NoteController extends GetxController {
   ElementaService elementaService = Get.find<ElementaService>();
   TimelineService timelineService = Get.find<TimelineService>();
   ExperimentController experimentController = Get.find<ExperimentController>();
+  late ExperimentControllerState experimentState;
   NoteState noteState = NoteState.normal;
   NetworkService networkService = Get.find<NetworkService>();
   NotificationService notificationService = Get.find<NotificationService>();
@@ -43,7 +45,8 @@ class NoteController extends GetxController {
   LoadingState loadingState = LoadingState.waiting;
   @override
   void onReady() {
-    AppConstants.exoPlayerChannel.setMethodCallHandler(exoPlayerCallback);
+    AppConstants.audioChannel.setMethodCallHandler(audioPlayerCallback);
+    experimentState = experimentController.state;
     //@TODO: Add callback for error management
     update();
   }
@@ -65,11 +68,10 @@ class NoteController extends GetxController {
         .substring(note.audioFile.lastIndexOf(Platform.pathSeparator));
     var absolutePath = _documentsPath! + Platform.pathSeparator + filename;
     if (Platform.isAndroid) {
-      noteDuration = await AppConstants.exoPlayerChannel.invokeMethod(
-          "loadAudio",
+      noteDuration = await AppConstants.audioChannel.invokeMethod("loadAudio",
           absolutePath); //@TODO: LIRRY loadAudio needs to be called when the note dialog loads, loadAudio returns noteduration
     } else {
-      noteDuration = await AppConstants.exoPlayerChannel
+      noteDuration = await AppConstants.audioChannel
           .invokeMethod("loadAudio", absolutePath.substring(1));
     }
     super.onInit();
@@ -91,9 +93,9 @@ class NoteController extends GetxController {
 
   Future<bool> playNote() async {
     if (!note.isImage) {
-      debugPrint("PLAYING NOTE @ ${note.audioFile}");
+      print("PLAYING NOTE @ ${note.audioFile}");
       notePlayState = NoteState.playing;
-      AppConstants.exoPlayerChannel.invokeMethod("playAudio");
+      AppConstants.audioChannel.invokeMethod("playAudio");
       update();
       return true;
     }
@@ -105,7 +107,7 @@ class NoteController extends GetxController {
       notePlayState = NoteState.paused;
       percentageProgress = 0.0;
       update();
-      AppConstants.exoPlayerChannel.invokeMethod("stopAudio");
+      AppConstants.audioChannel.invokeMethod("stopAudio");
     }
   }
 
@@ -113,7 +115,7 @@ class NoteController extends GetxController {
     if (!note.isImage) {
       notePlayState = NoteState.paused;
       update();
-      AppConstants.exoPlayerChannel.invokeMethod("pauseAudio");
+      AppConstants.audioChannel.invokeMethod("pauseAudio");
     }
   }
 
@@ -170,37 +172,49 @@ class NoteController extends GetxController {
         elementaService.createEvent('translate_note', {});
       }
     } catch (e) {
-      print(e);
+      print(e.toString());
       notificationService.notifyClientError("Error translating: $e");
     }
   }
 
   Future<void> protocolizeNote() async {
+    experimentState.protocolizingState = LoadingState.waiting;
+    experimentController.update();
     noteState = NoteState.loading;
     update();
     var data = {
-      "prompt":
-          'You will now act as a protocol generator for lab research. I will give you some raw text, and you will split it up in bulletpoints to make a step by step protocol. The text is : ${note.description}. Do not hallucinate extra steps. Keep the steps to a minimum.',
+      "model": "gpt-4-turbo",
+      "messages": [
+        {
+          "role": "system",
+          "content":
+              "You will now act as a protocol generator for lab research. I will give you some raw text, and you will split it up in steps to make a step-by-step protocol. When you split up the protocol steps, do NOT make incubation of something a seperate step. The text is: ${note.description}. Do not hallucinate extra steps. Keep the steps to a minimum. Give the steps numbers and the word step. Start the response with 'Protocol from Ascenscia Note:'"
+        },
+        {"role": "user", "content": "${note.description}"}
+      ],
       "temperature": 0.5,
       "max_tokens": 1000,
       "top_p": 1,
       "n": 1,
-      "stop": ["Protocol:"],
-      "model": "gpt-3.5-turbo-instruct"
+      "stop": ["Protocol:"]
     };
     try {
       var response = await networkService.postOpenAIRequest(data);
       var jsonResponse = json.decode(response.body);
-      print(jsonResponse.toString());
-      var protocol = jsonResponse["choices"][0]["text"].toString().trim();
-      note.description = protocol;
-      noteState = NoteState.normal;
+      var protocol =
+          jsonResponse["choices"][0]["message"]["content"].toString().trim();
+      notesService.notes
+          .add(NoteModel.fromText("PROTOCOLIZED NOTE: $protocol"));
       experimentController.saveableQueryExecuted(true);
     } catch (e) {
       throw Exception("Failed to generate protocol");
     } finally {
-      noteState = NoteState.normal;
+      experimentState.protocolizingState = LoadingState.done;
+      experimentController.saveableQueryExecuted(true);
+      experimentController.update();
       update();
+      Get.back();
+      notificationService.notifyClientSuccess(SnackBarMessage.noteProtocolized);
     }
   }
 
@@ -212,7 +226,6 @@ class NoteController extends GetxController {
       experimentController.saveableQueryExecuted(true);
     }
     note.description = newNoteDescrption;
-    update();
     Get.back();
   }
 
@@ -220,8 +233,8 @@ class NoteController extends GetxController {
     oldNoteDescription = note.description;
     newNoteDescrption = note.description;
     noteState = NoteState.edit;
-    elementaService.createEvent('edit_note', {});
     update();
+    elementaService.createEvent('edit_note', {});
   }
 
   int durationReadable(int durationRaw) {
@@ -229,12 +242,11 @@ class NoteController extends GetxController {
     return rawSeconds.toInt();
   }
 
-  Future<dynamic> exoPlayerCallback(MethodCall methodCall) async {
+  Future<dynamic> audioPlayerCallback(MethodCall methodCall) async {
     switch (methodCall.method) {
       case "noteTimestamp":
         noteCurrentPlayBackTime = methodCall.arguments;
         percentageProgress = noteCurrentPlayBackTime / noteDuration;
-        debugPrint("noteTimestamp called. Percentage: $percentageProgress");
         update();
         break;
       case "audioFinished":
@@ -245,7 +257,7 @@ class NoteController extends GetxController {
         update();
         break;
       default:
-        throw "Uncaught exoplayer method in flutter";
+        throw "Uncaught AudioPlayer MethodChannel method in flutter";
     }
     return;
   }

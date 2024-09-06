@@ -36,13 +36,13 @@ class UiConstants {
 
   static final Map<String, int> elnTiles = {
     "ElabJournal": 0,
-    //"empty": 0,
     "RSpace": 1,
     "LabFolder": 2,
     "LabOperator": 3,
     "Biovia": 4,
     "ElabFTW": 5,
     "SciNote": 6,
+    "LabGuru": 7,
   };
   static final Map<int, String> languageEncodingsTranslation = {
     2: "EN",
@@ -55,12 +55,14 @@ class UiConstants {
     3: "fr-FR",
     4: "es-ES",
     5: "de-DE",
-    6: "fi-FI"
+    6: "fi-FI",
+    7: "nl-NL"
   };
   static final Map<int, String> wakewordEncodings = {
     2: "ascenscia.table",
     3: "heyelly.table",
-    4: "keyword.table"
+    4: "jarvis.table",
+    5: "sophianew.table"
   };
   static final Map<int, String> voiceSpeedEncodings = {
     2: "-30",
@@ -820,6 +822,7 @@ class UiConstants {
 
 class DialogTitle {
   static final String areYouSure = "Are you sure?";
+  static final String areYouSureBeta = "New Functionality!";
 }
 
 class DialogMessage {
@@ -832,9 +835,9 @@ class DialogMessage {
   static final String deleteNote =
       "You are about to delete this note. After deleting you can't access it anymore?";
   static final String tableMode =
-      "You are about to go to move to Table mode, which means that you will leave Experiment mode, do you still want to proceed?";
+      "This is a beta functionality, so we are testing it out. If you have feedback or suggestions please contact us at  support@ascenscia.ai. \n\n You are about to go to move to Table mode, which means that you will leave Protocol mode, do you still want to proceed?";
   static final String exitTableMode =
-      "You are about to go to exit Table mode, which means that you will go to Experiment mode, do you still want to proceed?";
+      "You are about to go to exit Table mode, which means that you will go to Protocol mode, do you still want to proceed?";
 
 }
 
@@ -848,6 +851,7 @@ class DialogActions {
 final class SnackBarMessage {
   static final String loginFailed = "Login failed.";
   static final String loginSucceeded = "Login succeeded.";
+  static final String noteProtocolized = "Note protocolized";
 }
 
 final class SettingsTitle {
@@ -883,7 +887,7 @@ final class SettingsSubtitle {
       "Language to translate your notes";
   static final String languageTTS = "Text-to-speech language";
   static final String privateTurnOff =
-      "Turn off protocolize, summarize, and translation";
+      "Don't use AI for intents, protocolization, summerization, translation and cleaning text";
   static final String voiceSettings = "Sensitivity, Cut off, Gap, Voice Speed";
   static final String voiceSensitivity =
       "How strict the engine is in detecting speech";
@@ -907,7 +911,6 @@ final class TableSettingsTitle {
   static final String direction = "Direction";
   static final String autoMode = "Auto mode";
   static final String onlyNumbers = "Only numbers";
-  static final String autoSkip = "Auto skip";
 }
 
 final class TableSettingsSubtitle {
@@ -916,7 +919,6 @@ final class TableSettingsSubtitle {
   static final String autoMode = "Move to the next cell automatically";
   static final String onlyNumbers =
       "The cells to be filled should only contain numbers";
-  static final String autoSkip = "Skip already filled in cells automatically";
 }
 
 final class TableHelpTitle {
@@ -937,12 +939,14 @@ final class ElnNames {
   static final String labOperator = "LabOperator";
   static final String biovia = "Biovia";
   static final String elabFTW = "ElabFTW";
+  static final String labGuru = "LabGuru";
 }
 
 final class ElnTitles {
   static final String elabJournal = "Scan QR";
   static final String rSpace = "RSpace login";
   static final String labFolder = "LabFolder";
+  static final String labGuru = "LabGuru";
   static final String labOperator = "LabOperator";
   static final String biovia = "BIOVIA Notebook";
   static final String elabFTW = "ElabFTW";
@@ -961,10 +965,13 @@ final class ElnImages {
       "assets/images/connection_logos/elabftw-logo.png";
   static final String sciNote =
       "assets/images/connection_logos/scinote-logo.png";
+  static final String labGuru=
+      "assets/images/connection_logos/labguru.png";
 }
 
 final class ElnHintText {
   static final String username = "Username";
+  static final String email = "Email address";
   static final String password = "Password";
   static final String organizationName = "Organization Name";
   static final String appId = "App Id";

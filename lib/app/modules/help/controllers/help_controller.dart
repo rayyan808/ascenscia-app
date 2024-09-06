@@ -13,7 +13,7 @@ class HelpController extends GetxController {
   @override
   void onInit() {
     helpType = Get.arguments as HelpType;
-    language = settingsService.getLanguage();
+    language = settingsService.getVoiceInputLanguage();
     update();
     super.onInit();
   }

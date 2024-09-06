@@ -25,21 +25,17 @@ class ElnSelectionController extends GetxController {
 
   Future<bool> isAPISaved(String previousAPI) async {
     if (previousAPI != "empty") {
-      debugPrint('User was signed into $previousAPI, Attempting re-login..');
+      print('User was signed into $previousAPI, Attempting re-login..');
       selectedAPI = previousAPI;
       await callAPILogin();
       return true;
     } else {
-      debugPrint('User was logged out, allowing ELN selection');
+      print('User was logged out, allowing ELN selection');
       return false;
     }
   }
 
   Future<void> callAPILogin() async {
-    var isAPIValid = settingsService.getAPI() != "empty";
-    if (!isAPIValid) {
-      settingsService.setAPI(selectedAPI);
-    }
     var isTokenValid = settingsService.getAccessToken() != "empty";
     if (!isTokenValid) {
       Get.offAndToNamed(Routes.ELNLOGIN);
@@ -67,8 +63,11 @@ class ElnSelectionController extends GetxController {
       case "SciNote":
         await loginSciNote(isTokenValid, rootUrl);
         break;
+      case "LabGuru":
+        await loginLabGuru(isTokenValid, rootUrl);
+        break;
       default:
-        debugPrint("Logical error, callAPILogin with $selectedAPI");
+        print("Logical error, callAPILogin with $selectedAPI");
     }
   }
 
@@ -113,15 +112,12 @@ class ElnSelectionController extends GetxController {
 
   Future<void> loginLabOperator(bool isTokenValid, String rootUrl) async {
     if (isTokenValid) {
-      debugPrint("Attempting to verify previous client ID and secret..");
-
       var organization = settingsService.getELNOrganization();
       print("READING STORAGE VALUE: $organization");
       var auth = await notebookAPI.loadAPI(
           "LabOperator",
           sprintf(LabOperatorAPI.defaultURL, [organization]),
           settingsService.getAccessToken());
-      debugPrint('TOKEN! ${notebookAPI.getToken()}');
       if (auth) {
         disposeAndTransfer();
         return;
@@ -131,10 +127,9 @@ class ElnSelectionController extends GetxController {
 
   Future<void> loginSciNote(bool isTokenValid, String rootUrl) async {
     if (isTokenValid) {
-      debugPrint("Attempting to verify previous client ID and secret..");
+      print("Attempting to verify previous client ID and secret..");
       var auth = await notebookAPI.loadAPI(
           "SciNote", rootUrl, settingsService.getAccessToken());
-      debugPrint('TOKEN! ${notebookAPI.getToken()}');
 
       if (auth) {
         disposeAndTransfer();
@@ -148,6 +143,19 @@ class ElnSelectionController extends GetxController {
       debugPrint("Attempting to verify previous credentials..");
       var auth = await notebookAPI.loadAPI(
           "ElabJournal", rootUrl, settingsService.getAccessToken());
+      if (auth) {
+        disposeAndTransfer();
+        return;
+      }
+    }
+  }
+
+   Future<void> loginLabGuru(bool isTokenValid, String rootUrl) async {
+    if (isTokenValid) {
+      print("Attempting to verify previous client ID and secret..");
+      var auth = await notebookAPI.loadAPI(
+          "LabGuru", rootUrl, settingsService.getAccessToken());
+
       if (auth) {
         disposeAndTransfer();
         return;

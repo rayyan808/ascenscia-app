@@ -41,11 +41,21 @@ class ProtocolAPIService extends GetxService {
   ) async {
     switch (methodCall.method) {
       case "predictLUIS":
-        print("predict luis on flutter");
+        debugPrint("predict luis on flutter");
         var query = methodCall.arguments as String;
-        predictLUIS(query);
+        if (settingsService.getDataPrivacy()) {
+          sendPromptToOpenAI(query);
+        } else {
+          predictLUIS(query);
+        }
         break;
       //Android only for some reason
+      case "intentFilter":
+        debugPrint("INTENT TRIGGER");
+        experimentController.lastIntent = methodCall.arguments['lastIntent'];
+        experimentController.intentFilter =
+            methodCall.arguments['intentFilter'];
+        break;
       case "labOperatorSendNotes":
         debugPrint('sendingnotes');
         experimentController.sendToEln();
@@ -55,7 +65,7 @@ class ProtocolAPIService extends GetxService {
       case "selectedStep":
         experimentState.selectedStep = methodCall.arguments;
         experimentController.saveableQueryExecuted(true);
-        userStatsService.addProtocolStepCount();
+        userStatsService.incrementProtocolStepsTaken();
         experimentController.update();
         break;
     }
@@ -65,6 +75,7 @@ class ProtocolAPIService extends GetxService {
     String appID = settingsService.getLuisAppID();
     var number = -1;
     var secondNumber = -1;
+    var customEntity = "empty";
     var onPremiseMode = settingsService.getOnPremiseMode();
     var url = sprintf(
         onPremiseMode
@@ -82,120 +93,241 @@ class ProtocolAPIService extends GetxService {
     var entities = obj2!['prediction']['entities'];
 
     if (entities != null && entities.toString() != "{}") {
-      if (entities["number"].length == 1) {
-        number =
-            entities == null || entities.isEmpty ? {} : entities["number"][0];
-      }
-      if (entities["number"].length == 2) {
-        number =
-            entities == null || entities.isEmpty ? {} : entities["number"][0];
-        secondNumber =
-            entities == null || entities.isEmpty ? {} : entities["number"][1];
+      if (entities["YesNo"] != null) {
+        customEntity = entities["YesNo"][0];
+      } else {
+        if (entities["number"].length == 1) {
+          number =
+              entities == null || entities.isEmpty ? {} : entities["number"][0];
+        }
+        if (entities["number"].length == 2) {
+          number =
+              entities == null || entities.isEmpty ? {} : entities["number"][0];
+          secondNumber =
+              entities == null || entities.isEmpty ? {} : entities["number"][1];
+        }
       }
     }
-    handleLUISResponse(intent, number, secondNumber);
+    handleIntentResponse(intent, number, secondNumber, customEntity);
   }
 
-  void handleLUISResponse(String intent, int? number, int? secondNumber) async {
-    String currentLanguage = settingsService.getLanguage();
+  Future<void> sendPromptToOpenAI(String text) async {
+    var number = -1;
+    var secondNumber = -1;
+    var customEntity = "empty";
+    // Request headers
+    final headers = {
+      'Content-Type': 'application/json',
+      "api-key": "${AIConfig.apiKey}",
+    };
 
-    print("No intent filter on, parsing intents for $intent");
-    switch (intent) {
-      case "startProtocol":
-        speakTTS(await _performProtocolCommand());
-        break;
-      case "switchProtocol":
-        if (number != null) {
-          io.Platform.isIOS
-              ? _performSwitchProtocol(number)
-              : experimentController.switchProtocols(number);
-        } else {
-          speakTTS(protocolModeConfig.INVALID_SAMPLE_NUMBER[currentLanguage]!);
+    // Improved prompt
+    var prompt = {
+      "messages": [
+        {
+          "role": "system",
+          "content": [
+            {
+              "type": "text",
+              "text": '''
+          You are a command classifier. I will give you a phrase, and you should return the corresponding command and any recognized entities.
+          
+          Commands and Example Phrases:
+
+          "makeANote": "make a note"
+          "makeAStepNote": "make a step note"
+          "next": "next step"
+          "previous": "previous step"
+          "repeat": "repeat step"
+          "startProtocol": "start protocol", "begin protocol"
+          "timerUpdate": "how much time left"
+          "sampleSearch": "find sample 1", "where is sample 5"
+          "setTimer": "set a timer for 2 minutes", "start a timer for 5 minutes"
+          "setTimerSeconds": "set a timer for 20 seconds"
+          "stopTimer": "stop timer 1", "cancel timer 3"
+          "jump": "jump to step 4", "jump to 10"
+          "confirmYesNo": "yes", "no"
+          "switchProtocol": "switch to protocol 3"
+
+          Response Format:
+          {
+            "command": "[COMMAND OR NONE]",
+            "number": "[FIRST NUMBER OR NONE]",
+            "secondNumber": "[SECOND NUMBER OR NONE]",
+            "confirm": "[YES/NO OR NONE]"
+          }
+          If unsure, return "None" as command. Support all languages.
+          Respond with the JSON data only, and ensure no extra text, code blocks, or formatting characters are included.
+          '''
+            }
+          ]
+        },
+        {
+          "role": "user",
+          "content": [
+            {"type": "text", "text": "$text"}
+          ]
+        }
+      ],
+      "temperature": 0.7,
+      "top_p": 0.95,
+      "max_tokens": 50
+    };
+
+    try {
+      final response = await networkService.post(
+        AIConfig.endpoint,
+        headers: headers,
+        body: prompt,
+      );
+
+      if (response.statusCode == 200) {
+        final command = response.data['choices'][0]['message']['content'];
+        var jsonCommand = json.decode(command);
+
+        // get extra params if not none
+        if (jsonCommand['number'].toString().toLowerCase() != "none") {
+          number = int.parse(jsonCommand['number']);
+        }
+        if (jsonCommand['secondNumber'].toString().toLowerCase() != "none") {
+          secondNumber = int.parse(jsonCommand['secondNumber']);
+        }
+        if (jsonCommand['confirm'].toString().toLowerCase() != "none") {
+          customEntity = jsonCommand['confirm'];
         }
 
-        break;
-      case "help":
-        speakTTS("I can help you in a lot of ways.. First you have to start your experiment by saying Start Protocol" +
-            "Navigate your protocol with the commands Next Previous and Repeat..." +
-            "You can also jump to a step by saying Jump to.. followed by the step you want to navigate to" +
-            " Make notes by saying Make a note... or Make a note on a certain step by saying" +
-            "Make a step note.. You can always check the help section, which is on the top right of this screen." +
-            "I hope you have a wonderful experiment!");
-        break;
-      case "weiter":
-        speakTTS("Wir gehen jetzt weiter in das protokoll");
-        experimentController.performLabOperatorCommand("print");
-        break;
-      case "uberspringen":
-        speakTTS("OK, ich überspringe diese sub-step");
-        experimentController.performLabOperatorCommand("next");
-        break;
-      case "bestatigen":
-        speakTTS("Bestätigen");
-        experimentController.performLabOperatorCommand("print");
-        break;
-      case "pause":
-        speakTTS("Ich pausiere diese workflow");
-        experimentController.setWorkflowStatus(false);
-        break;
-      case "start":
-        speakTTS("Ich starte diese workflow");
-        experimentController.setWorkflowStatus(true);
-        break;
-      case "done":
-        speakTTS("performing done command for this substep");
-        experimentController.performLabOperatorCommand("done");
-        break;
-      case "eln":
-        speakTTS("sending to notebook");
-        experimentController.performLabOperatorCommand("eln");
-        break;
-      case "print":
-        speakTTS("performing print command for this substep");
-        experimentController.performLabOperatorCommand("print");
-        break;
-      case "update":
-        speakTTS("syncing with laboperator");
-        experimentController.performLabOperatorCommand("print");
-        break;
-      case "next":
-        speakTTS(await _performNextStep());
-        break;
-      case "previous":
-        speakTTS(await _performPreviousStep());
-        break;
-      case "repeat":
-        speakTTS(await _performRepeatStep());
-        break;
-      case "jump":
-        speakTTS(await _performJump(number));
-        break;
-      case "sampleSearch":
-        speakTTS(await _performSampleSearch(number!));
-      case "makeANote":
-        methodChannel.invokeMethod("makeANote");
-        break;
-      case "makeAStepNote":
-        methodChannel.invokeMethod("makeAStepNote");
-        break;
-      case "setTimer":
-        methodChannel.invokeMethod(
-            "setTimer", {"number": number, "secondNumber": secondNumber});
-        break;
-      case "setTimerSeconds":
-        methodChannel.invokeMethod("setTimer", number);
-        break;
-      case "timerUpdate":
-        methodChannel.invokeMethod("timerUpdate");
-        break;
-      case "stopTimer":
-        methodChannel.invokeMethod("stopTimer");
-      case "None":
+        handleIntentResponse(
+            jsonCommand['command'], number, secondNumber, customEntity);
+      } else {
+        print(
+            'Failed to classify command. Status code: ${response.statusCode}');
+        handleIntentResponse("None", number, secondNumber, "No");
+      }
+    } catch (e) {
+      print('Error sending request: $e');
+      handleIntentResponse("None", number, secondNumber, "No");
+    }
+  }
+
+  void handleIntentResponse(String intent, int? number, int? secondNumber,
+      dynamic? customEntity) async {
+    String currentLanguage = settingsService.getVoiceInputLanguage();
+    if (experimentController.intentFilter != "") {
+      if (experimentController.intentFilter != intent) {
         methodChannel.invokeMethod("None");
-        break;
-      default:
-        methodChannel.invokeMethod("None");
-        break;
+        experimentController.intentFilter = "";
+        return;
+      } else {
+        if (intent == "confirmYesNo") {
+          debugPrint("confirm yes no intent filter");
+          _perfomConfirmYesNo(customEntity.toString().toLowerCase());
+          experimentController.intentFilter = "";
+          return;
+        }
+      }
+    } else {
+      print("No intent filter on, parsing intents for $intent");
+      switch (intent) {
+        case "startProtocol":
+          await _performProtocolCommand();
+          break;
+        case "switchProtocol":
+          if (number != null) {
+            if (number != -1) {
+              _performSwitchProtocol(number);
+            } else {
+              speakTTS(
+                  protocolModeConfig.INVALID_SAMPLE_NUMBER[currentLanguage]!);
+            }
+          } else {
+            speakTTS(
+                protocolModeConfig.INVALID_SAMPLE_NUMBER[currentLanguage]!);
+          }
+          break;
+        case "help":
+          speakTTS("I can help you in a lot of ways.. First you have to start your experiment by saying Start Protocol" +
+              "Navigate your protocol with the commands Next Previous and Repeat..." +
+              "You can also jump to a step by saying Jump to.. followed by the step you want to navigate to" +
+              " Make notes by saying Make a note... or Make a note on a certain step by saying" +
+              "Make a step note.. You can always check the help section, which is on the top right of this screen." +
+              "I hope you have a wonderful experiment!");
+          break;
+        case "weiter":
+          speakTTS("Wir gehen jetzt weiter in das protokoll");
+          experimentController.performLabOperatorCommand("print");
+          break;
+        case "uberspringen":
+          speakTTS("OK, ich überspringe diese sub-step");
+          experimentController.performLabOperatorCommand("next");
+          break;
+        case "bestatigen":
+          speakTTS("Bestätigen");
+          experimentController.performLabOperatorCommand("print");
+          break;
+        case "pause":
+          speakTTS("Ich pausiere diese workflow");
+          experimentController.setWorkflowStatus(false);
+          break;
+        case "start":
+          speakTTS("Ich starte diese workflow");
+          experimentController.setWorkflowStatus(true);
+          break;
+        case "done":
+          speakTTS("performing done command for this substep");
+          experimentController.performLabOperatorCommand("done");
+          break;
+        case "eln":
+          speakTTS("sending to notebook");
+          experimentController.performLabOperatorCommand("eln");
+          break;
+        case "print":
+          speakTTS("performing print command for this substep");
+          experimentController.performLabOperatorCommand("print");
+          break;
+        case "update":
+          speakTTS("syncing with laboperator");
+          experimentController.performLabOperatorCommand("print");
+          break;
+        case "next":
+          await _performNextStep();
+          break;
+        case "previous":
+          await _performPreviousStep();
+          break;
+        case "repeat":
+          await _performRepeatStep();
+          break;
+        case "jump":
+          await _performJump(number);
+          break;
+        case "sampleSearch":
+          speakTTS(await _performSampleSearch(number!));
+        case "makeANote":
+          speakTTS(await _performMakeANote());
+          break;
+        case "makeAStepNote":
+          speakTTS(await _performMakeAStepNote());
+          break;
+        case "setTimer":
+          methodChannel.invokeMethod(
+              "setTimer", {"number": number, "secondNumber": secondNumber});
+          break;
+        case "setTimerSeconds":
+          methodChannel.invokeMethod("setTimerSeconds", {"number": number});
+          break;
+        case "timerUpdate":
+          methodChannel.invokeMethod("timerUpdate");
+          break;
+        case "stopTimer":
+          methodChannel.invokeMethod("stopTimer", {"number": number});
+          break;
+        case "None":
+          methodChannel.invokeMethod("None");
+          break;
+        default:
+          methodChannel.invokeMethod("None");
+          break;
+      }
     }
   }
 
@@ -205,11 +337,12 @@ class ProtocolAPIService extends GetxService {
   }
 
   void _performSwitchProtocol(int index) async {
-    print(experimentState.protocolNamesList.length);
+    index = index - 1; // FOR ZERO INDEXING
     if (experimentState.protocolNamesList.length <= 1) {
       speakTTS(AppConstants
           .there_are_no_other_protocols[settingsService.getTTSLanguage()]!
           .toString());
+      return;
     }
     if (index > -1 && index <= experimentState.protocolNamesList.length) {
       speakTTS("Switching to ${experimentState.protocolNamesList[index]}");
@@ -231,6 +364,19 @@ class ProtocolAPIService extends GetxService {
     }
   }
 
+  void _perfomConfirmYesNo(String customEntity) {
+    if (customEntity == "yes") {
+      if (experimentController.lastIntent == "openTable") {
+        experimentController.openTable(
+            experimentState.protocolModel
+                .descriptions[experimentController.selectedStep].tableData,
+            true);
+      }
+    } else {
+      speakTTS("Allright, staying here");
+    }
+  }
+
   Future<String> countDown(int timerSeconds) {
     // Imagine that this function is more complex and slow.
     return Future.delayed(
@@ -245,7 +391,8 @@ class ProtocolAPIService extends GetxService {
     if (experimentState.samples.length == 0) {
       return AppConstants.invalid_sample_number[currentTTSLanguage]!.toString();
     }
-    if (index > -1 && index <= experimentState.samples.length) {
+    if (index > 0 && index <= experimentState.samples.length) {
+      index = index - 1;
       timelineService.sampleSearched(index);
       String nameString =
           AppConstants.your_sample_with_name[currentTTSLanguage]!.toString() +
@@ -275,61 +422,75 @@ class ProtocolAPIService extends GetxService {
   }
 
   // This is for the startProtocol intent (so basically starting the experiment)
-  Future<String> _performProtocolCommand() async {
+  _performProtocolCommand() async {
     experimentController.saveableQueryExecuted(true);
     experimentState.selectedStep = 0;
     if (experimentState.protocolModel.descriptions.isNotEmpty) {
       timelineService.protocolStarted();
-      return experimentState
-          .protocolModel.descriptions[experimentState.selectedStep];
+      var speakText = experimentState.protocolModel
+          .descriptions[experimentController.selectedStep].textContent;
+      if (experimentState.protocolModel
+          .descriptions[experimentController.selectedStep].tableData.name
+          .contains("Protocol step table")) {
+        speakText +=
+            ("... This step contains a table, do you want to open it in table mode?");
+      }
+      speakSSML(speakText);
     } else {
       notificationService
           .notifyClient("This experiment doesn't have a protocol.");
-      return "No experiment";
     }
   }
 
-  Future<String> _performJump(int? slotValue) async {
+  _performJump(int? slotValue) async {
     String currentTTSLanguage = settingsService.getTTSLanguage();
     experimentController.saveableQueryExecuted(true);
     var old = experimentState.selectedStep;
     int len = experimentState.protocolModel.descriptions.length;
     if (slotValue == null) {
       debugPrint("SLOT VALUE WAS NULL");
-      return AppConstants.invalid_step_number[currentTTSLanguage]!.toString();
+      speakTTS(
+          AppConstants.invalid_step_number[currentTTSLanguage]!.toString());
     } else {
       if (slotValue > len || slotValue - 1 < 0) {
-        return AppConstants.invalid_step_number[currentTTSLanguage]!.toString();
-      } else if (experimentState.selectedStep < 0) {
-        return AppConstants.you_did_not_start_the_protocol[currentTTSLanguage]!
-            .toString();
+        speakTTS(
+            AppConstants.invalid_step_number[currentTTSLanguage]!.toString());
+      } else if (experimentController.selectedStep < 0) {
+        speakTTS(AppConstants
+            .you_did_not_start_the_protocol[currentTTSLanguage]!
+            .toString());
       }
-      experimentState.selectedStep = slotValue - 1;
-      userStatsService.addProtocolStepCount();
-      io.Platform.isIOS
-          ? timelineService.stepComplete(
-              old + 1, experimentState.selectedStep + 1)
-          : timelineService.stepComplete(old, experimentState.selectedStep);
-      if (experimentState.isMultiView == true) {
+      experimentController.selectedStep = slotValue - 1;
+      userStatsService.incrementProtocolStepsTaken();
+      timelineService.stepComplete(
+          old + 1, experimentController.selectedStep + 1);
+      if (experimentController.isMultiView == true) {
         experimentController.scrollToStep();
       }
       experimentController.update();
-      return experimentState
-          .protocolModel.descriptions[experimentState.selectedStep];
+      var speakText = experimentState.protocolModel
+          .descriptions[experimentController.selectedStep].textContent;
+      if (experimentState.protocolModel
+          .descriptions[experimentController.selectedStep].tableData.name
+          .contains("Protocol step table")) {
+        speakText +=
+            ("... This step contains a table, do you want to open it in table mode?");
+      }
+      speakSSML(speakText);
     }
   }
 
   /*======= NAVIGATE TO NEXT STEP IN PROTOCOL iOS ONLY =============*/
-  Future<String> _performNextStep() async {
+  _performNextStep() async {
     String currentTTSLanguage = settingsService.getTTSLanguage();
-    if (experimentState.selectedStep < 0) {
-      print("Returning you did not start protocol");
-      return AppConstants.you_did_not_start_the_protocol[currentTTSLanguage]!
-          .toString();
+    if (experimentController.selectedStep < 0) {
+      debugPrint("Returning you did not start protocol");
+      speakTTS(AppConstants.you_did_not_start_the_protocol[currentTTSLanguage]!
+          .toString());
     }
     experimentController.saveableQueryExecuted(true);
-    experimentState.selectedStep++;
-    experimentController.userStatsService.addProtocolStepCount();
+    experimentController.selectedStep++;
+    experimentController.userStatsService.incrementProtocolStepsTaken();
     experimentController.update();
     if (experimentState.selectedStep >=
         experimentState.protocolModel.descriptions.length) {
@@ -337,8 +498,6 @@ class ProtocolAPIService extends GetxService {
           experimentState.protocolModel.descriptions.length - 1;
       print(AppConstants.there_are_no_steps_after[currentTTSLanguage]!
           .toString());
-      return AppConstants.there_are_no_steps_after[currentTTSLanguage]!
-          .toString();
     } else {
       timelineService.stepComplete((experimentState.selectedStep + 1) - 1,
           experimentState.selectedStep + 1);
@@ -346,15 +505,21 @@ class ProtocolAPIService extends GetxService {
         experimentController.scrollToStep();
       }
       experimentController.update();
-      print(experimentState
-          .protocolModel.descriptions[experimentState.selectedStep]);
-      return experimentState
-          .protocolModel.descriptions[experimentState.selectedStep];
+
+      var speakText = experimentState.protocolModel
+          .descriptions[experimentController.selectedStep].textContent;
+      if (experimentState.protocolModel
+          .descriptions[experimentController.selectedStep].tableData.name
+          .contains("Protocol step table")) {
+        speakText +=
+            ("... This step contains a table, do you want to open it in table mode?");
+      }
+      speakSSML(speakText);
     }
   }
 
   /*======= NAVIGATE TO PREVIOUS STEP IN PROTOCOL iOS ONLY =============*/
-  Future<String> _performPreviousStep() async {
+  _performPreviousStep() async {
     String currentTTSLanguage = settingsService.getTTSLanguage();
     if (experimentState.selectedStep < 0) {
       return AppConstants.you_did_not_start_the_protocol[currentTTSLanguage]!
@@ -367,7 +532,7 @@ class ProtocolAPIService extends GetxService {
           .toString();
     } else {
       experimentState.selectedStep--;
-      userStatsService.addProtocolStepCount();
+      userStatsService.incrementProtocolStepsTaken();
       io.Platform.isIOS
           ? timelineService.stepComplete((experimentState.selectedStep + 1) + 1,
               experimentState.selectedStep + 1)
@@ -377,21 +542,27 @@ class ProtocolAPIService extends GetxService {
         experimentController.scrollToStep();
       }
       experimentController.update();
-      returnVal = experimentState
-          .protocolModel.descriptions[experimentState.selectedStep];
+      returnVal = experimentState.protocolModel
+          .descriptions[experimentController.selectedStep].textContent;
+      if (experimentState.protocolModel
+          .descriptions[experimentState.selectedStep].tableData.name
+          .contains("Protocol step table")) {
+        returnVal +=
+            ("... This step contains a table, do you want to open it in table mode?");
+      }
     }
-    return returnVal;
+    speakSSML(returnVal);
   }
 
   /*======= REPEAT STEP IN PROTOCOL =============*/
-  Future<String> _performRepeatStep() async {
+  _performRepeatStep() async {
     String currentTTSLanguage = settingsService.getTTSLanguage();
-    if (experimentState.selectedStep < 0) {
-      return AppConstants.you_did_not_start_the_protocol[currentTTSLanguage]!
-          .toString();
+    if (experimentController.selectedStep < 0) {
+      speakTTS(AppConstants.you_did_not_start_the_protocol[currentTTSLanguage]!
+          .toString());
     }
     return experimentState
-        .protocolModel.descriptions[experimentState.selectedStep];
+        .protocolModel.descriptions[experimentController.selectedStep];
   }
 
   /*======= HELP COMMAND =============*/
@@ -409,18 +580,27 @@ class ProtocolAPIService extends GetxService {
     return AppConstants.what_is_your_step_note[currentTTSLanguage]!.toString();
   }
 
+  void speakSSML(String s) async {
+    try {
+      methodChannel.invokeMethod("SSML", s);
+    } on PlatformException catch (e) {
+      print("[Protocol Service][Speak SSML] ERROR INVOKING SSML CHANNEL: " +
+          e.message.toString());
+    }
+  }
+
   void speakTTS(String s) async {
     try {
       methodChannel.invokeMethod("TTS", s);
     } on PlatformException catch (e) {
-      debugPrint("[Protocol Service][Speak TTS] ERROR INVOKING TTS CHANNEL: " +
+      print("[Protocol Service][Speak TTS] ERROR INVOKING TTS CHANNEL: " +
           e.message.toString());
     }
   }
 
   @override
   void onReady() {
-    debugPrint("Protocol Service Spooling..");
+    print("Protocol Service Spooling..");
     methodChannel.setMethodCallHandler(methodCallHandler);
     super.onReady();
   }
