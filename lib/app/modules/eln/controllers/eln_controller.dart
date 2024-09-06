@@ -63,6 +63,9 @@ class ElnController extends GetxController {
       case "SciNote":
         await loginSciNote(isTokenValid, rootUrl);
         break;
+      case "LabGuru":
+        await loginLabGuru(isTokenValid, rootUrl);
+        break;
       default:
         print("Logical error, callAPILogin with $selectedAPI");
     }
@@ -140,6 +143,19 @@ class ElnController extends GetxController {
       debugPrint("Attempting to verify previous credentials..");
       var auth = await notebookAPI.loadAPI(
           "ElabJournal", rootUrl, settingsService.getAccessToken());
+      if (auth) {
+        disposeAndTransfer();
+        return;
+      }
+    }
+  }
+
+   Future<void> loginLabGuru(bool isTokenValid, String rootUrl) async {
+    if (isTokenValid) {
+      print("Attempting to verify previous client ID and secret..");
+      var auth = await notebookAPI.loadAPI(
+          "LabGuru", rootUrl, settingsService.getAccessToken());
+
       if (auth) {
         disposeAndTransfer();
         return;

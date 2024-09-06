@@ -5,7 +5,6 @@ import 'package:ascenscia/app/modules/home/controllers/home_controller.dart';
 import 'package:ascenscia/app/modules/home/views/components/experiment_card.dart';
 import 'package:ascenscia/app/modules/home/views/components/filter_experiments_overlay.dart';
 import 'package:ascenscia/app/modules/home/views/components/filter_teams_overlay.dart';
-import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/app/widgets/advanced_transition.dart';
 import 'package:ascenscia/app/widgets/app_state_handler.dart';
 import 'package:flutter/material.dart';
@@ -52,7 +51,9 @@ class _ExperimentTabState extends State<ExperimentTab> {
                 homeController.currentAPI == "Biovia" ||
                 homeController.currentAPI == "ElabFTW" ||
                 homeController.currentAPI == "SciNote" ||
-                homeController.currentAPI == "LabFolder") {
+                homeController.currentAPI == "LabFolder" ||
+                homeController.currentAPI == "LabGuru"
+                ) {
               debugPrint('Reached end of the list. LOADING MORE EXPERIMENTS');
               widget.getExperiments(null);
             }
@@ -85,7 +86,8 @@ class _ExperimentTabState extends State<ExperimentTab> {
                           if (value.length > 3) {
                             if (homeController.currentAPI == 'RSpace' ||
                                 homeController.currentAPI == 'ElabJournal' ||
-                                homeController.currentAPI == 'LabFolder') {
+                                homeController.currentAPI == 'LabFolder' ||
+                                homeController.currentAPI == 'LabGuru') {
                               homeController.getExperiments(value);
                             } else {
                               homeController.filterExperiments();

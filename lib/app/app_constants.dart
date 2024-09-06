@@ -127,6 +127,7 @@ class AppConstants {
     "assets/images/connection_logos/biovia_logo.png",
     "assets/images/connection_logos/elabftw-logo.png",
     "assets/images/connection_logos/scinote-logo.png",
+    "assets/images/connection_logos/labguru.png",
   ];
 
   static List<String> elnTitles = [
@@ -136,7 +137,8 @@ class AppConstants {
     "LabOperator",
     "Notebook",
     "ElabFTW",
-    "SciNote"
+    "SciNote",
+    "LabGuru"
   ];
   static Map<String, String> speakers = {
     "en-US": "en-US-JennyNeural",
@@ -151,7 +153,8 @@ class AppConstants {
     "by LabForward",
     "by BIOVIA",
     "by ElabFTW",
-    "by SciNote"
+    "by SciNote",
+    "by LabGuru",
   ];
 
   static String expirementStorage = "expirementStorage";

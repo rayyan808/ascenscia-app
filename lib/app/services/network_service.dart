@@ -132,6 +132,24 @@ class NetworkService extends GetxService {
         options: Options(headers: headers));
   }
 
+  Future<Response> postMultiPartLabGuru(
+      url, String img, String caption, String token, String elementUUID,
+      {body, headers, query}) async {
+    _dio!.options.headers.addAll({'Content-Type': 'multipart/form-data'});
+    var formData = FormData.fromMap({
+      'token': token,
+      'item[attachment]': await MultipartFile.fromFile(img,
+          filename: img.split('/').last,
+          contentType: new MediaType("image", "jpeg")),
+      'item[attach_to_uuid]': elementUUID,
+      'item[title]': caption
+    });
+    return await _dio!.post(url,
+        data: formData,
+        queryParameters: query,
+        options: Options(headers: headers));
+  }
+
   Future<Response> put(url, {body, headers, query}) async {
     return await _dio!.put(url,
         data: body, queryParameters: query, options: Options(headers: headers));

@@ -36,13 +36,13 @@ class UiConstants {
 
   static final Map<String, int> elnTiles = {
     "ElabJournal": 0,
-    //"empty": 0,
     "RSpace": 1,
     "LabFolder": 2,
     "LabOperator": 3,
     "Biovia": 4,
     "ElabFTW": 5,
     "SciNote": 6,
+    "LabGuru": 7,
   };
   static final Map<int, String> languageEncodingsTranslation = {
     2: "EN",
@@ -938,12 +938,14 @@ final class ElnNames {
   static final String labOperator = "LabOperator";
   static final String biovia = "Biovia";
   static final String elabFTW = "ElabFTW";
+  static final String labGuru = "LabGuru";
 }
 
 final class ElnTitles {
   static final String elabJournal = "Scan QR";
   static final String rSpace = "RSpace login";
   static final String labFolder = "LabFolder";
+  static final String labGuru = "LabGuru";
   static final String labOperator = "LabOperator";
   static final String biovia = "BIOVIA Notebook";
   static final String elabFTW = "ElabFTW";
@@ -962,10 +964,13 @@ final class ElnImages {
       "assets/images/connection_logos/elabftw-logo.png";
   static final String sciNote =
       "assets/images/connection_logos/scinote-logo.png";
+  static final String labGuru=
+      "assets/images/connection_logos/labguru.png";
 }
 
 final class ElnHintText {
   static final String username = "Username";
+  static final String email = "Email address";
   static final String password = "Password";
   static final String organizationName = "Organization Name";
   static final String appId = "App Id";

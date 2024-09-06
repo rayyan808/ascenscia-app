@@ -6,6 +6,8 @@ import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/data/api/notebook_api.dart';
 import 'package:ascenscia/app/data/api/notebooks/biovia/constants.dart';
 import 'package:ascenscia/app/data/api/notebooks/labfolder/constants.dart';
+import 'package:ascenscia/app/data/api/notebooks/labguru/constants.dart';
+import 'package:ascenscia/app/data/api/notebooks/labguru/labguru.dart';
 import 'package:ascenscia/app/data/api/notebooks/laboperator/constants.dart';
 import 'package:ascenscia/app/data/api/notebooks/scinote/constants.dart';
 import 'package:ascenscia/app/modules/elnlogin/widgets/eln_login.dart';
@@ -76,6 +78,9 @@ class ElnLoginController extends GetxController {
         break;
       case Eln.SciNote:
         // Inputs token directly
+        break;
+      case Eln.LabGuru:
+        (accessToken, rootURL) = await authenticateLabGuru();
         break;
     }
     loginEln(elnType.name, accessToken, rootURL);
@@ -150,6 +155,22 @@ class ElnLoginController extends GetxController {
   (String accessToken, String rootURL) authenticateBiovia() {
     var bytes = utf8.encode("$username:$password");
     return (base64.encode(bytes), BioviaAPI.defaultURL);
+  }
+
+  Future<(String accessToken, String rootURL)> authenticateLabGuru() async {
+    try {
+      var body = json.encode({
+        "login": username,
+        "password": password,
+      });
+      var response = await networkService
+          .post(LabGuruAPI.defaultURL + LabGuruAPI.login, body: body);
+
+      String token = response.data['token'];
+      return (token, LabGuruAPI.defaultURL);
+    } catch (e) {
+      return ("failure", "failure");
+    }
   }
 
   void loginSucceeded() {

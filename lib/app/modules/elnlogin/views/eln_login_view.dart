@@ -1,5 +1,6 @@
 import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/data/api/notebooks/biovia/constants.dart';
+import 'package:ascenscia/app/data/api/notebooks/labguru/constants.dart';
 import 'package:ascenscia/app/modules/eln/controllers/eln_controller.dart';
 import 'package:ascenscia/app/modules/elnlogin/controllers/eln_login_controller.dart';
 import 'package:ascenscia/app/modules/elnlogin/widgets/eln_login.dart';
@@ -36,6 +37,26 @@ class ElnLoginView extends GetView<ElnLoginController> {
                   ),
                 ),
               );
+            case Eln.LabGuru:
+            controller.inputURL = LabGuruAPI.defaultURL;
+            return ElnLogin(
+                title: 'LabGuru',
+                eln: elnType,
+                imageUrl: ElnImages.labGuru,
+                formItems: [
+                  FormItem(
+                      hintText: ElnHintText.username,
+                      onChanged: (value) {
+                        controller.username = value!.removeAllWhitespace;
+                      }),
+                  FormItem(
+                      hintText: ElnHintText.password,
+                      obscureText: true,
+                      onChanged: (value) {
+                        controller.password = value!.removeAllWhitespace;
+                      }),
+                ],
+              );  
             case Eln.RSpace:
               bool isCustomUrl = false;
               String rSpaceSendUrl = controller.inputURL = UiConstants

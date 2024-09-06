@@ -125,6 +125,24 @@ class ExperimentCollection {
     });
   }
 
+  ExperimentCollection.fromLabGuruJson(List<dynamic> listOfProjects,
+      {bool? search}) {
+    recordCount = listOfProjects.length;
+
+    listOfProjects.forEach((projectData) {
+      if (search == true) {
+        data.add(new ExperimentModel.fromLabGuruJson(
+            projectData['name'], projectData['id'], projectData['id'],
+            studyID: projectData['uuid']));
+      } else {
+        print(projectData);
+        data.add(new ExperimentModel.fromLabGuruJson(
+            projectData['title'], projectData['id'], projectData['id'],
+            studyID: projectData['uuid']));
+      }
+    });
+  }
+
   ExperimentCollection.fromElabftwJson(List<dynamic> listOfProjects) {
     recordCount = listOfProjects.length;
     listOfProjects.forEach((projectData) {

@@ -119,6 +119,7 @@ flutter:
     - assets/images/connection_logos/biovia_logo.png
     - assets/images/connection_logos/elabftw-logo.png
     - assets/images/connection_logos/scinote-logo.png
+    - assets/images/connection_logos/labguru.png
     - assets/images/ascenscia_splash_hq_5s.gif
     - assets/images/ascenscia_icon.png
     - assets/audio/nointernet.wav

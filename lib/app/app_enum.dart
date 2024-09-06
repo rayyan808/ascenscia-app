@@ -42,6 +42,7 @@ enum Eln {
   ElabJournal("ElabJournal"),
   RSpace("RSpace"),
   LabFolder("LabFolder"),
+  LabGuru("LabGuru"),
   LabOperator("LabOperator"),
   Biovia("Biovia"),
   ElabFTW("ElabFTW"),
