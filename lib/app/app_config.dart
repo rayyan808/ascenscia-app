@@ -53,9 +53,16 @@ class AzureConfig {
 }
 
 class AIConfig {
-  static String apiKey =
-      "5e045030e418478dac73fa26712f0f5a"; //@TODO: Security Fix: Move this to ENV
-  static String endpoint = "https://azureopenaiascenscia.openai.azure.com/openai/deployments/ascenscia-gpt4o/chat/completions?api-version=2024-02-15-preview";
+  static String endpoint =
+      "https://azureopenaiascenscia.openai.azure.com/openai/deployments/ascenscia-gpt4o/chat/completions?api-version=2024-02-15-preview";
+}
+
+class EnvironmentVariables {
+  static String azureOpenAIKey = "UNINITIALIZED_API_KEY";
+  static String openAIToken = "UNINITIALIZED_TOKEN";
+  static String deepLToken = "UNINITIALIZED_TOKEN";
+  static String labOperatorClientID = "UNINITIALIZED_CLIENT_ID";
+  static String labOperatorClientSecret = "UNINITIALIZED_CLIENT_SECRET";
 }
 
 class LoadingConfig {

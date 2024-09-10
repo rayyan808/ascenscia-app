@@ -9,118 +9,123 @@ import 'package:get/get.dart';
 import 'package:sprintf/sprintf.dart';
 
 extension TableHelper on TableService {
-  void handleIntentResponse(String intent, int? number, int? secondNumber, dynamic? customEntity) async {
-      if(tableController.intentFilter != ""){
-        if(tableController.intentFilter != intent){
-          debugPrint("INTENT WAS NOT RECOGNIZED");
-          speakTTS("Sorry, I didn't get that");
-          tableController.intentFilter = "";
-          return;
-        } else{
-        if(intent == "confirmYesNo"){
+  void handleIntentResponse(String intent, int? number, int? secondNumber,
+      dynamic? customEntity) async {
+    if (tableController.intentFilter != "") {
+      if (tableController.intentFilter != intent) {
+        debugPrint("INTENT WAS NOT RECOGNIZED");
+        speakTTS("Sorry, I didn't get that");
+        tableController.intentFilter = "";
+        return;
+      } else {
+        if (intent == "confirmYesNo") {
           _perfomConfirmYesNo(customEntity.toString().toLowerCase());
           tableController.intentFilter = "";
           return;
         }
       }
     } else {
-    print("No intent filter on, parsing intents for $intent");
-    switch (intent) {
-      case "startTable":
-        if (tableController.isPaused) {
-          resumeTable();
-        } else {
-          if(tableController.isAutoMode){
-            speakTTS("♕ " + tableController.currentCellStatus().toString());
+      print("No intent filter on, parsing intents for $intent");
+      switch (intent) {
+        case "startTable":
+          if (tableController.isPaused) {
+            resumeTable();
           } else {
-            speakTTS(tableController.currentCellStatus().toString());
+            if (tableController.isAutoMode) {
+              speakTTS("♕ " + tableController.currentCellStatus().toString());
+            } else {
+              speakTTS(tableController.currentCellStatus().toString());
+            }
           }
-        }
-        break;
-      case "exitTable":
-        tableController.exitTableMode();
-        break;
-      case "noteValue":
-        if(tableController.tableMode == TableMode.readMode){
-          speakTTS("You can not change a table in read mode");
-        } else{
-          TableService.activityChannel.invokeMethod("recordCellValue");
-        }
-        break;
-      case "check":
-        debugPrint("Adding checklist value");
-        tableController.changeCellValue("X");
-        if (tableController.isAutoMode) {
-          if (tableController.hasFillingTableEnded()) {
-            speakTTS("Table Complete");
-            tableController.spinnerState = false; // stop spinner on complete
+          break;
+        case "exitTable":
+          tableController.exitTableMode();
+          break;
+        case "noteValue":
+          if (tableController.tableMode == TableMode.readMode) {
+            speakTTS("You can not change a table in read mode");
           } else {
-            int nextCell = await tableController.nextCell();
-            tableController.selectCell(nextCell);
-            speakTTS(tableController.currentCellStatus().toString());
+            TableService.activityChannel.invokeMethod("recordCellValue");
           }
-        } else {
-          await TableService.activityChannel.invokeMethod("startWakeword");
-        }
-        break;
-      case "nextCell":
-        int nextCell = await tableController.nextCell();
-        speakTTS(await _handleNavigate(nextCell, "No cells after this one"));
-        break;
-      case "previousCell":
-        int previousCell = tableController.previousCell();
-        speakTTS(await _handleNavigate(previousCell, "No cells before this one"));
-        break;
-      case "nextColumn":
-        int nextColumn = tableController.nextColumn();
-        speakTTS(await _handleNavigate(nextColumn, "No columns after this one"));
-        break;
-      case "previousColumn":
-        int previousColumn = tableController.previousColumn();
-        speakTTS(await _handleNavigate(previousColumn, "No columns before this one"));
-        break;
-      case "nextRow":
-        int nextRow = tableController.nextRow();
-        speakTTS(await _handleNavigate(nextRow, "No rows after this one"));
-        break;
-      case "previousRow":
-        int previousRow = tableController.previousRow();
-       speakTTS(await _handleNavigate(previousRow, "No rows before this one"));
-        break;
-      case "repeat":
-        speakTTS(tableController.currentCellStatus().toString());
-        break;
-      case "skipCells":
-        speakTTS(await _performJump(number));
-        break;
-      case "resume":
-        if (tableController.isPaused) {
-          resumeTable();
-        }
-        break;
-      case "syncTable":
-        speakTTS("Allright, updating the ELN with your new table");
-        await tableController.syncTableWithELN();
-        break;
-      default:
-        speakTTS("Sorry, I didn't get that");
-        break;
-    }
+          break;
+        case "check":
+          debugPrint("Adding checklist value");
+          tableController.changeCellValue("X");
+          if (tableController.isAutoMode) {
+            if (tableController.hasFillingTableEnded()) {
+              speakTTS("Table Complete");
+              tableController.spinnerState = false; // stop spinner on complete
+            } else {
+              int nextCell = await tableController.nextCell();
+              tableController.selectCell(nextCell);
+              speakTTS(tableController.currentCellStatus().toString());
+            }
+          } else {
+            await TableService.activityChannel.invokeMethod("startWakeword");
+          }
+          break;
+        case "nextCell":
+          int nextCell = await tableController.nextCell();
+          speakTTS(await _handleNavigate(nextCell, "No cells after this one"));
+          break;
+        case "previousCell":
+          int previousCell = tableController.previousCell();
+          speakTTS(
+              await _handleNavigate(previousCell, "No cells before this one"));
+          break;
+        case "nextColumn":
+          int nextColumn = tableController.nextColumn();
+          speakTTS(
+              await _handleNavigate(nextColumn, "No columns after this one"));
+          break;
+        case "previousColumn":
+          int previousColumn = tableController.previousColumn();
+          speakTTS(await _handleNavigate(
+              previousColumn, "No columns before this one"));
+          break;
+        case "nextRow":
+          int nextRow = tableController.nextRow();
+          speakTTS(await _handleNavigate(nextRow, "No rows after this one"));
+          break;
+        case "previousRow":
+          int previousRow = tableController.previousRow();
+          speakTTS(
+              await _handleNavigate(previousRow, "No rows before this one"));
+          break;
+        case "repeat":
+          speakTTS(tableController.currentCellStatus().toString());
+          break;
+        case "skipCells":
+          speakTTS(await _performJump(number));
+          break;
+        case "resume":
+          if (tableController.isPaused) {
+            resumeTable();
+          }
+          break;
+        case "syncTable":
+          speakTTS("Allright, updating the ELN with your new table");
+          await tableController.syncTableWithELN();
+          break;
+        default:
+          speakTTS("Sorry, I didn't get that");
+          break;
+      }
     }
   }
 
-   void _perfomConfirmYesNo(String customEntity) async {
-      if(customEntity == "yes"){
-          if(tableController.lastIntent == "syncTable"){
-            bool complete = await tableController.syncTableWithELN();
-            if(complete){
-              debugPrint("exiting..");
-              tableController.exitTableMode();
-            }    
-          }
-      } else{
-        speakTTS("Allright, staying here");
+  void _perfomConfirmYesNo(String customEntity) async {
+    if (customEntity == "yes") {
+      if (tableController.lastIntent == "syncTable") {
+        bool complete = await tableController.syncTableWithELN();
+        if (complete) {
+          debugPrint("exiting..");
+          tableController.exitTableMode();
+        }
       }
+    } else {
+      speakTTS("Allright, staying here");
+    }
   }
 
   Future<String> _handleNavigate(int requestedCell, String message) async {
@@ -128,7 +133,7 @@ extension TableHelper on TableService {
       return message;
     } else {
       tableController.selectCell(requestedCell);
-      return(tableController.currentCellStatus().toString());
+      return (tableController.currentCellStatus().toString());
     }
   }
 
@@ -183,20 +188,20 @@ extension TableHelper on TableService {
     var customEntity = "empty";
 
     if (entities != null && entities.toString() != "{}") {
-      if(entities["YesNo"] != null){
+      if (entities["YesNo"] != null) {
         debugPrint("CONTAINED YESNO");
         customEntity = entities["YesNo"][0];
       } else {
-      if (entities["number"].length == 1) {
-        number =
-            entities == null || entities.isEmpty ? {} : entities["number"][0];
-      }
-      if (entities["number"].length == 2) {
-        number =
-            entities == null || entities.isEmpty ? {} : entities["number"][0];
-        secondNumber =
-            entities == null || entities.isEmpty ? {} : entities["number"][1];
-      }
+        if (entities["number"].length == 1) {
+          number =
+              entities == null || entities.isEmpty ? {} : entities["number"][0];
+        }
+        if (entities["number"].length == 2) {
+          number =
+              entities == null || entities.isEmpty ? {} : entities["number"][0];
+          secondNumber =
+              entities == null || entities.isEmpty ? {} : entities["number"][1];
+        }
       }
     }
 
@@ -204,24 +209,24 @@ extension TableHelper on TableService {
   }
 
   Future<void> sendPromptToOpenAI(String text) async {
-  
-  var number = -1;
-  var secondNumber = -1;
-  var customEntity = "empty";
-  // Request headers
-  final headers = {
-    'Content-Type': 'application/json',
-    "api-key": "${AIConfig.apiKey}",
-  };
+    var number = -1;
+    var secondNumber = -1;
+    var customEntity = "empty";
+    // Request headers
+    final headers = {
+      'Content-Type': 'application/json',
+      "api-key": "${EnvironmentVariables.azureOpenAIKey}",
+    };
 
-  // Improved prompt
-  var prompt = {
-    "messages": [
-      {
-        "role": "system",
-        "content": [
-          {"type": "text", 
-          "text": '''
+    // Improved prompt
+    var prompt = {
+      "messages": [
+        {
+          "role": "system",
+          "content": [
+            {
+              "type": "text",
+              "text": '''
           You are a command classifier. I will give you a phrase, and you should return the corresponding command and any recognized entities.
           
           Commands and Example Phrases:
@@ -250,56 +255,58 @@ extension TableHelper on TableService {
           If unsure, return "None" as command. Support all languages.
           Respond with the JSON data only, and ensure no extra text, code blocks, or formatting characters are included.
           '''
+            }
+          ]
+        },
+        {
+          "role": "user",
+          "content": [
+            {"type": "text", "text": "$text"}
+          ]
         }
-        ]
-      },
-      {
-        "role": "user",
-        "content": [
-          {"type": "text", "text": "$text"}
-        ]
-      }
-    ],
-    "temperature": 0.7,
-    "top_p": 0.95,
-    "max_tokens": 50
-  };
+      ],
+      "temperature": 0.7,
+      "top_p": 0.95,
+      "max_tokens": 50
+    };
 
-  try {
-    // Make the POST request
-    final response = await networkService.post(
-      AIConfig.endpoint,
-      headers: headers,
-      body: prompt,
-    );
+    try {
+      // Make the POST request
+      final response = await networkService.post(
+        AIConfig.endpoint,
+        headers: headers,
+        body: prompt,
+      );
 
-    print(response.data);
+      print(response.data);
 
-    // Check if the request was successful
-    if (response.statusCode == 200) {
-      final command = response.data['choices'][0]['message']['content'];
-      print('Classified Command: $command');
-      var jsonCommand = json.decode(command);
-      if(jsonCommand['number'].toString().toLowerCase() != "none"){
-        print(jsonCommand['number'].toString().toLowerCase());
-        number = int.parse(jsonCommand['number']);
+      // Check if the request was successful
+      if (response.statusCode == 200) {
+        final command = response.data['choices'][0]['message']['content'];
+        print('Classified Command: $command');
+        var jsonCommand = json.decode(command);
+        if (jsonCommand['number'].toString().toLowerCase() != "none") {
+          print(jsonCommand['number'].toString().toLowerCase());
+          number = int.parse(jsonCommand['number']);
+        }
+        if (jsonCommand['secondNumber'].toString().toLowerCase() != "none") {
+          print(jsonCommand['secondNumber'].toString().toLowerCase());
+          secondNumber = int.parse(jsonCommand['secondNumber']);
+        }
+        if (jsonCommand['confirm'].toString().toLowerCase() != "none") {
+          print(jsonCommand['confirm'].toString().toLowerCase());
+          customEntity = jsonCommand['confirm'];
+        }
+        handleIntentResponse(
+            jsonCommand['command'], number, secondNumber, customEntity);
+      } else {
+        print(
+            'Failed to classify command. Status code: ${response.statusCode}');
+        handleIntentResponse("None", number, secondNumber, "No");
       }
-      if(jsonCommand['secondNumber'].toString().toLowerCase() != "none"){
-        print(jsonCommand['secondNumber'].toString().toLowerCase());
-        secondNumber = int.parse(jsonCommand['secondNumber']);
-      }
-      if(jsonCommand['confirm'].toString().toLowerCase() != "none"){
-        print(jsonCommand['confirm'].toString().toLowerCase());
-        customEntity =jsonCommand['confirm'];
-      }
-      handleIntentResponse(jsonCommand['command'], number, secondNumber, customEntity);
-    } else {
-      print('Failed to classify command. Status code: ${response.statusCode}');
+    } catch (e) {
+      print('Error sending request: $e');
       handleIntentResponse("None", number, secondNumber, "No");
     }
-  } catch (e) {
-    print('Error sending request: $e');
-    handleIntentResponse("None", number, secondNumber, "No");
-  }
   }
 }

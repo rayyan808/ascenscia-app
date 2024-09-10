@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:ascenscia/app/app_config.dart';
 import 'package:ascenscia/app/app_errors.dart';
 import 'package:ascenscia/app/data/api/notebooks/laboperator/constants.dart';
 import 'package:ascenscia/app/data/models/protocol_step_model.dart';
@@ -50,8 +51,8 @@ class LabOperator implements NotebookInterface {
   /*============= ELN Specific Parameters ==========*/
   @override
   late String rootURL;
-  late String clientId = LabOperatorAPI.clientID;
-  late String clientSecret = LabOperatorAPI.clientSecret;
+  late String clientId = EnvironmentVariables.labOperatorClientID;
+  late String clientSecret = EnvironmentVariables.labOperatorClientSecret;
   late dynamic token;
   @override
   Future<bool> authenticate() async {

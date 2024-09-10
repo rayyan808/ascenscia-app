@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:ascenscia/app/app_config.dart';
 import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/app_theme.dart';
 import 'package:ascenscia/app/data/api/notebook_api.dart';
@@ -41,7 +42,9 @@ void main() async {
     WidgetsFlutterBinding.ensureInitialized();
 
     // Use await for dotenv loading
-    await dotenv.load(fileName: ".public.env");
+    await dotenv.load(fileName: ".env");
+    initializeEnvironmentVariables();
+
     await initializeFlutterFire();
     // Enable web contents debugging on Android
     if (Platform.isAndroid) {
@@ -107,6 +110,23 @@ void main() async {
   },
       (error, stackTrace) => FirebaseCrashlytics.instance
           .recordError(error, stackTrace, fatal: true));
+}
+
+void initializeEnvironmentVariables() {
+  try {
+    EnvironmentVariables.azureOpenAIKey =
+        dotenv.env['AZURE_OPEN_AI_TOKEN']!.toString();
+    EnvironmentVariables.openAIToken = dotenv.env['OPEN_AI_TOKEN']!.toString();
+    EnvironmentVariables.deepLToken = dotenv.env['DEEPL_TOKEN']!.toString();
+    EnvironmentVariables.labOperatorClientID =
+        dotenv.env['LABOPERATOR_CLIENT_ID']!.toString();
+    EnvironmentVariables.labOperatorClientSecret =
+        dotenv.env['LABOPERATOR_CLIENT_SECRET']!.toString();
+  } catch (e) {
+    print(
+        "Failed to load environment varibles. Check the .env file. Aborting..");
+    exit(0);
+  }
 }
 
 Future<void> initializeFlutterFire() async {
