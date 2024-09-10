@@ -42,11 +42,11 @@ class ProtocolAPIService extends GetxService {
       case "predictLUIS":
         debugPrint("predict luis on flutter");
         var query = methodCall.arguments as String;
-        if(settingsService.getDataPrivacy()){
+        if (settingsService.getDataPrivacy()) {
           sendPromptToOpenAI(query);
-        } else{
+        } else {
           predictLUIS(query);
-        } 
+        }
         break;
       //Android only for some reason
       case "intentFilter":
@@ -113,26 +113,25 @@ class ProtocolAPIService extends GetxService {
     handleIntentResponse(intent, number, secondNumber, customEntity);
   }
 
-
   Future<void> sendPromptToOpenAI(String text) async {
-  
-  var number = -1;
-  var secondNumber = -1;
-  var customEntity = "empty";
-  // Request headers
-  final headers = {
-    'Content-Type': 'application/json',
-    "api-key": "${AIConfig.apiKey}",
-  };
+    var number = -1;
+    var secondNumber = -1;
+    var customEntity = "empty";
+    // Request headers
+    final headers = {
+      'Content-Type': 'application/json',
+      "api-key": "${EnvironmentVariables.azureOpenAIKey}",
+    };
 
-  // Improved prompt
-  var prompt = {
-    "messages": [
-      {
-        "role": "system",
-        "content": [
-          {"type": "text", 
-          "text": '''
+    // Improved prompt
+    var prompt = {
+      "messages": [
+        {
+          "role": "system",
+          "content": [
+            {
+              "type": "text",
+              "text": '''
           You are a command classifier. I will give you a phrase, and you should return the corresponding command and any recognized entities.
           
           Commands and Example Phrases:
@@ -162,52 +161,54 @@ class ProtocolAPIService extends GetxService {
           If unsure, return "None" as command. Support all languages.
           Respond with the JSON data only, and ensure no extra text, code blocks, or formatting characters are included.
           '''
+            }
+          ]
+        },
+        {
+          "role": "user",
+          "content": [
+            {"type": "text", "text": "$text"}
+          ]
         }
-        ]
-      },
-      {
-        "role": "user",
-        "content": [
-          {"type": "text", "text": "$text"}
-        ]
-      }
-    ],
-    "temperature": 0.7,
-    "top_p": 0.95,
-    "max_tokens": 50
-  };
+      ],
+      "temperature": 0.7,
+      "top_p": 0.95,
+      "max_tokens": 50
+    };
 
-  try {
-    final response = await networkService.post(
-      AIConfig.endpoint,
-      headers: headers,
-      body: prompt,
-    );
+    try {
+      final response = await networkService.post(
+        AIConfig.endpoint,
+        headers: headers,
+        body: prompt,
+      );
 
-    if (response.statusCode == 200) {
-      final command = response.data['choices'][0]['message']['content'];
-      var jsonCommand = json.decode(command);
-      
-      // get extra params if not none
-      if(jsonCommand['number'].toString().toLowerCase() != "none"){
-        number = int.parse(jsonCommand['number']);
+      if (response.statusCode == 200) {
+        final command = response.data['choices'][0]['message']['content'];
+        var jsonCommand = json.decode(command);
+
+        // get extra params if not none
+        if (jsonCommand['number'].toString().toLowerCase() != "none") {
+          number = int.parse(jsonCommand['number']);
+        }
+        if (jsonCommand['secondNumber'].toString().toLowerCase() != "none") {
+          secondNumber = int.parse(jsonCommand['secondNumber']);
+        }
+        if (jsonCommand['confirm'].toString().toLowerCase() != "none") {
+          customEntity = jsonCommand['confirm'];
+        }
+
+        handleIntentResponse(
+            jsonCommand['command'], number, secondNumber, customEntity);
+      } else {
+        print(
+            'Failed to classify command. Status code: ${response.statusCode}');
+        handleIntentResponse("None", number, secondNumber, "No");
       }
-      if(jsonCommand['secondNumber'].toString().toLowerCase() != "none"){
-        secondNumber = int.parse(jsonCommand['secondNumber']);
-      }
-      if(jsonCommand['confirm'].toString().toLowerCase() != "none"){
-        customEntity =jsonCommand['confirm'];
-      }
-      
-      handleIntentResponse(jsonCommand['command'], number, secondNumber, customEntity);
-    } else {
-      print('Failed to classify command. Status code: ${response.statusCode}');
+    } catch (e) {
+      print('Error sending request: $e');
       handleIntentResponse("None", number, secondNumber, "No");
     }
-  } catch (e) {
-    print('Error sending request: $e');
-    handleIntentResponse("None", number, secondNumber, "No");
-  }
   }
 
   void handleIntentResponse(String intent, int? number, int? secondNumber,
@@ -235,7 +236,7 @@ class ProtocolAPIService extends GetxService {
         case "switchProtocol":
           if (number != null) {
             if (number != -1) {
-                 _performSwitchProtocol(number);
+              _performSwitchProtocol(number);
             } else {
               speakTTS(
                   protocolModeConfig.INVALID_SAMPLE_NUMBER[currentLanguage]!);
@@ -452,17 +453,21 @@ class ProtocolAPIService extends GetxService {
     int len = experimentController.protocolModel.descriptions.length;
     if (slotValue == null) {
       debugPrint("SLOT VALUE WAS NULL");
-      speakTTS(AppConstants.invalid_step_number[currentTTSLanguage]!.toString());
+      speakTTS(
+          AppConstants.invalid_step_number[currentTTSLanguage]!.toString());
     } else {
       if (slotValue > len || slotValue - 1 < 0) {
-        speakTTS(AppConstants.invalid_step_number[currentTTSLanguage]!.toString());
+        speakTTS(
+            AppConstants.invalid_step_number[currentTTSLanguage]!.toString());
       } else if (experimentController.selectedStep < 0) {
-        speakTTS(AppConstants.you_did_not_start_the_protocol[currentTTSLanguage]!
+        speakTTS(AppConstants
+            .you_did_not_start_the_protocol[currentTTSLanguage]!
             .toString());
       }
       experimentController.selectedStep = slotValue - 1;
       userStatsService.incrementProtocolStepsTaken();
-      timelineService.stepComplete(old + 1, experimentController.selectedStep + 1);
+      timelineService.stepComplete(
+          old + 1, experimentController.selectedStep + 1);
       if (experimentController.isMultiView == true) {
         experimentController.scrollToStep();
       }
@@ -498,7 +503,8 @@ class ProtocolAPIService extends GetxService {
       speakTTS(AppConstants.there_are_no_steps_after[currentTTSLanguage]!
           .toString());
     } else {
-      timelineService.stepComplete(experimentController.selectedStep, experimentController.selectedStep + 1);
+      timelineService.stepComplete(experimentController.selectedStep,
+          experimentController.selectedStep + 1);
       if (experimentController.isMultiView == true) {
         experimentController.scrollToStep();
       }
@@ -531,7 +537,8 @@ class ProtocolAPIService extends GetxService {
     } else {
       experimentController.selectedStep--;
       userStatsService.incrementProtocolStepsTaken();
-      timelineService.stepComplete((experimentController.selectedStep + 1) +1, experimentController.selectedStep + 1);
+      timelineService.stepComplete((experimentController.selectedStep + 1) + 1,
+          experimentController.selectedStep + 1);
       if (experimentController.isMultiView == true) {
         experimentController.scrollToStep();
       }
@@ -585,9 +592,8 @@ class ProtocolAPIService extends GetxService {
     try {
       methodChannel.invokeMethod("SSML", s);
     } on PlatformException catch (e) {
-      print(
-          "[Protocol Service][Speak SSML] ERROR INVOKING SSML CHANNEL: " +
-              e.message.toString());
+      print("[Protocol Service][Speak SSML] ERROR INVOKING SSML CHANNEL: " +
+          e.message.toString());
     }
   }
 

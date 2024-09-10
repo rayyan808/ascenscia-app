@@ -1,8 +1,8 @@
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
+import 'package:ascenscia/app/app_config.dart';
 import 'package:dio/io.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:http/http.dart' as http;
 import 'package:dio/dio.dart';
 import 'package:ascenscia/app/app_api_url.dart';
@@ -195,7 +195,7 @@ class NetworkService extends GetxService {
       _dio?.options.headers.addAll({"content-Type": "application/json"});
       var headers = {
         "Content-Type": "application/json",
-        "Authorization": dotenv.env['DEEPL_TOKEN'].toString(),
+        "Authorization": EnvironmentVariables.deepLToken,
       };
       var response = await http.post(Uri.parse(DeeplTranslateUrl.translateUrl),
           body: json.encode(body), headers: headers);
@@ -221,7 +221,7 @@ class NetworkService extends GetxService {
       _dio?.options.headers.clear();
       var headers = {
         "Content-Type": "application/json",
-        "Authorization": dotenv.env['OPEN_AI_TOKEN'].toString(),
+        "Authorization": EnvironmentVariables.openAIToken
       };
       return await http.post(Uri.parse(OpenAIUrl.url),
           headers: headers, body: json.encode(body));

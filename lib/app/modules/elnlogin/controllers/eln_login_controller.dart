@@ -102,13 +102,15 @@ class ElnLoginController extends GetxController {
   Future<(String accessToken, String rootURL)> authenticateLabForward(
       String product) async {
     Map<String, String> params = LabOperatorAPI.authObject;
-    params['client_secret'] = LabOperatorAPI.clientSecret;
-    params['client_id'] = LabOperatorAPI.clientID;
+    params['client_secret'] = EnvironmentVariables.labOperatorClientSecret;
+    params['client_id'] = EnvironmentVariables.labOperatorClientID;
     params['grant_type'] = "authorization_code";
     params['redirect_uri'] = NativeConfigs.callBackSchema;
     params['scope'] = "openid+profile+offline_access";
-    var requestUrl = sprintf(LabOperatorAPI.oAuthLogin,
-        [LabOperatorAPI.clientID, NativeConfigs.callBackSchema]);
+    var requestUrl = sprintf(LabOperatorAPI.oAuthLogin, [
+      EnvironmentVariables.labOperatorClientID,
+      NativeConfigs.callBackSchema
+    ]);
 
     await launchUrl(Uri.parse(requestUrl),
         mode: LaunchMode.externalApplication);

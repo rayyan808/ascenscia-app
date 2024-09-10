@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:ascenscia/app/app_api_url.dart';
+import 'package:ascenscia/app/app_config.dart';
 import 'package:ascenscia/app/app_errors.dart';
 import 'package:ascenscia/app/data/api/notebooks/laboperator/constants.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
@@ -79,20 +80,17 @@ class LabOperatorInterceptor extends InterceptorsWrapper {
     }));
   }
   Future<Response<dynamic>> attemptRefreshToken() async {
-    final organization = settingsService.getELNOrganization();
     final refreshToken = settingsService.getRefreshToken();
     _dio.options.headers.addAll({
       "Content-Type": 'application/x-www-form-urlencoded',
     });
     var data = {
-      'client_secret': '${LabOperatorAPI.clientSecret}',
-      'client_id': '${LabOperatorAPI.clientID}',
+      'client_secret': '${EnvironmentVariables.labOperatorClientSecret}',
+      'client_id': '${EnvironmentVariables.labOperatorClientID}',
       'refresh_token': '$refreshToken',
       'redirect_uri': '${NativeConfigs.callBackSchema}',
       'grant_type': 'refresh_token'
     };
-    print(
-        "sending to ${LabOperatorAPI.oAuthRefresh} with $refreshToken ${LabOperatorAPI.clientSecret} ${LabOperatorAPI.clientID}...");
     try {
       return await _dio.post(LabOperatorAPI.oAuthRefresh,
           data: data, queryParameters: null);
