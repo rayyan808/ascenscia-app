@@ -65,8 +65,10 @@ class ExperimentController extends GetxController implements ManagedState {
   late ExperimentModel experimentModel;
   final ItemScrollController itemScrollController = ItemScrollController();
 
-  /*==============================================*/
-
+  /*====================== UI VARIABLES ======================*/
+  bool spinnerState = false;
+  bool stopButton = false;
+  bool speechActive = false;
   /*===============================================*/
   var noteAudio;
   static const bufferChannel =
@@ -559,14 +561,14 @@ class ExperimentController extends GetxController implements ManagedState {
   }
 
   void onMicTap() {
-    state.spinnerState = true;
+    spinnerState = true;
     update();
     voiceService.invokeMethod("overrideWakeword", null);
     elementaService.createEvent('override_wakeword', {});
   }
 
   void onStopButtonTap() {
-    state.stopButton = false;
+    stopButton = false;
     update();
     voiceService.invokeMethod("stopNote", null);
     elementaService.createEvent('stop_note_manually', {});
@@ -574,7 +576,7 @@ class ExperimentController extends GetxController implements ManagedState {
 
   void onStopTTSTap() {
     voiceService.invokeMethod("stopTTS", null);
-    state.speechActive = false;
+    speechActive = false;
     update();
   }
 

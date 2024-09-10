@@ -6,11 +6,8 @@ import 'package:ascenscia/app/data/models/table_model.dart';
 class ExperimentControllerState {
   /*=============== STATE VARIABLES ===========*/
   bool wasStepNote = false;
-  bool speechActive = false;
   bool didModifyExperiment = false;
-  bool spinnerState = false;
   bool notesAreTranscribed = true;
-  bool stopButton = false;
   int untranscribedNotesCount = 0;
   String lastIntent = "";
   String intentFilter = "";
@@ -63,11 +60,9 @@ class ExperimentControllerState {
       'selectedStep': selectedStep,
       'isMultiView': isMultiView,
       'wasStepNote': wasStepNote,
-      'speechActive': speechActive,
       'didModifyExperiment': didModifyExperiment,
-      'spinnerState': spinnerState,
+      //  'spinnerState': spinnerState,
       'notesAreTranscribed': notesAreTranscribed,
-      'stopButton': stopButton,
       'untranscribedNotesCount': untranscribedNotesCount,
       'untranscribedNotesBadge': untranscribedNotesBadge,
       'singleView': singleView,
@@ -107,11 +102,8 @@ class ExperimentControllerState {
       ..selectedStep = json['selectedStep']
       ..isMultiView = json['isMultiView']
       ..wasStepNote = json['wasStepNote']
-      ..speechActive = json['speechActive']
       ..didModifyExperiment = json['didModifyExperiment']
-      ..spinnerState = json['spinnerState']
       ..notesAreTranscribed = json['notesAreTranscribed']
-      ..stopButton = json['stopButton']
       ..untranscribedNotesCount = json['untranscribedNotesCount']
       ..untranscribedNotesBadge = json['untranscribedNotesBadge']
       ..singleView = json['singleView']

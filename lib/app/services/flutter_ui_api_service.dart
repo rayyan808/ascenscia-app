@@ -47,7 +47,7 @@ class FlutterUIService extends GetxService {
         break;
       case "toggleSpinner":
         var toggleVal = methodCall.arguments as bool;
-        experimentControllerState.spinnerState = toggleVal;
+        experimentController.spinnerState = toggleVal;
         experimentController.update();
         // tableController.spinnerState = toggleVal;
         // tableController.update();
@@ -59,7 +59,7 @@ class FlutterUIService extends GetxService {
         break;
       case "toggleStopButton":
         var toggleVal = methodCall.arguments as bool;
-        experimentControllerState.stopButton = toggleVal;
+        experimentController.stopButton = toggleVal;
         experimentController.update();
         break;
       case "updateTimer":

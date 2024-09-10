@@ -15,7 +15,7 @@ extension ActivityHelper on ActivityService {
     switch (methodCall.method) {
       case "toggleSpeechActive":
         var toggleVal = methodCall.arguments as bool;
-        experimentControllerState.speechActive = toggleVal;
+        experimentController.speechActive = toggleVal;
         experimentController.update();
         tableController.speechActive = toggleVal;
         tableController.update();

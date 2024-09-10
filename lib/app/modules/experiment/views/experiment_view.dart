@@ -210,8 +210,7 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                                                     ),
                                               ),
                                               onTap: () {
-                                                if (!experimentState
-                                                    .spinnerState) {
+                                                if (!controller.spinnerState) {
                                                   if (_bottomNavIndex != 0) {
                                                     _bottomNavIndex = 0;
                                                     experimentController
@@ -257,7 +256,7 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                                                               .secondary,
                                                 )),
                                         onTap: () {
-                                          if (!experimentState.spinnerState) {
+                                          if (!controller.spinnerState) {
                                             _bottomNavIndex = index;
                                             experimentController
                                                 .changeTab(index);
@@ -316,7 +315,7 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                                             )),
                                     onTap: () {
                                       // Handle tap on item
-                                      if (!experimentState.spinnerState) {
+                                      if (!controller.spinnerState) {
                                         _bottomNavIndex = index;
                                         experimentController.changeTab(index);
                                         refresh();
@@ -482,7 +481,7 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                                                       .secondary,
                                             )),
                                     onTap: () {
-                                      if (!experimentState.spinnerState) {
+                                      if (!controller.spinnerState) {
                                         _bottomNavIndex = index;
                                         experimentController.changeTab(index);
                                         refresh();
@@ -599,13 +598,13 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                           duration: Duration(milliseconds: 300),
                           child: _getChild(),
                         )),
-                        experimentState.spinnerState
+                        controller.spinnerState
                             ? Column(children: [
                                 Center(
                                     child: Text(
-                                        experimentState.speechActive
+                                        controller.speechActive
                                             ? "Speaking.."
-                                            : experimentState.stopButton
+                                            : controller.stopButton
                                                 ? "Recording your note.."
                                                 : "Listening for commands..",
                                         style: Theme.of(context)
@@ -618,12 +617,12 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                                       GestureDetector(
                                           onLongPress: () => {
                                                 // LOGIC FOR CANCELING HERE
-                                                if (experimentState.stopButton)
+                                                if (controller.stopButton)
                                                   {
                                                     experimentController
                                                         .onStopButtonTap()
                                                   }
-                                                else if (experimentState
+                                                else if (controller
                                                     .speechActive)
                                                   {
                                                     experimentController
@@ -749,7 +748,7 @@ class _ExperimentViewWithState extends State<ExperimentView> {
         builder: (controller) => Padding(
             padding: const EdgeInsets.only(bottom: 20.0),
             child: Visibility(
-              visible: experimentState.spinnerState == true ? false : true,
+              visible: controller.spinnerState == true ? false : true,
               child: _bottomNavIndex == 2
                   ? FloatingActionButton(
                       backgroundColor: Theme.of(context).colorScheme.surface,
@@ -774,7 +773,7 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                       },
                       //params
                     )
-                  : experimentState.stopButton
+                  : controller.stopButton
                       ? FloatingActionButton(
                           elevation: 5,
                           onPressed: () {
@@ -789,7 +788,7 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                             size: 30,
                           ),
                         )
-                      : experimentState.spinnerState
+                      : controller.spinnerState
                           ? Stack(
                               alignment: Alignment.center,
                               children: <Widget>[
@@ -811,7 +810,7 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                                               : Lottie.asset(
                                                   'assets/lottie/speaking_wave.json'),
                                           onPressed: () {
-                                            if (experimentState.speechActive ==
+                                            if (controller.speechActive ==
                                                 true) {
                                               experimentController
                                                   .onStopTTSTap();
@@ -904,15 +903,14 @@ class _ExperimentViewWithState extends State<ExperimentView> {
               activeIndex: _bottomNavIndex,
               gapLocation: GapLocation.center,
               notchSmoothness: NotchSmoothness.defaultEdge,
-              onTap:
-                  !experimentState.stopButton && !experimentState.spinnerState
-                      ? (index) => {
-                            (setState(() => {
-                                  _bottomNavIndex = index,
-                                  experimentController.changeTab(index)
-                                }))
-                          }
-                      : (int) {},
+              onTap: !controller.stopButton && !controller.spinnerState
+                  ? (index) => {
+                        (setState(() => {
+                              _bottomNavIndex = index,
+                              experimentController.changeTab(index)
+                            }))
+                      }
+                  : (int) {},
               itemCount: 4,
               //other params
             ),
@@ -984,8 +982,7 @@ class _ExperimentViewWithState extends State<ExperimentView> {
               children: [
                 GestureDetector(
                   onLongPress: () {
-                    if (!experimentState.speechActive &&
-                        !experimentState.spinnerState) {
+                    if (!controller.speechActive && !controller.spinnerState) {
                       controller.setTimerExpansion(index);
                     }
                   },
