@@ -60,16 +60,19 @@ class NoteView extends GetView<NoteController> {
                           children: [
                             // Only show delete when edit is not active
                             Container(
-                              child: noteController.noteState != NoteState.loading
+                              child: noteController.noteState !=
+                                      NoteState.loading
                                   ? noteController.showNotePlayControls
                                       ? Row(
                                           children: [
                                             !noteController.note.isImage
-                                                ? noteController.notePlayState ==
+                                                ? noteController
+                                                            .notePlayState ==
                                                         NoteState.playing
                                                     ? FloatingActionButton(
-                                                        onPressed: noteController
-                                                            .pauseNote,
+                                                        onPressed:
+                                                            noteController
+                                                                .pauseNote,
                                                         heroTag: 'pause',
                                                         tooltip: 'pause',
                                                         mini: true,
@@ -79,12 +82,14 @@ class NoteView extends GetView<NoteController> {
                                                                 .primary,
                                                         foregroundColor:
                                                             Colors.white,
-                                                        child: Icon(Icons.pause),
+                                                        child:
+                                                            Icon(Icons.pause),
                                                       )
                                                     : FloatingActionButton(
                                                         heroTag: 'play',
-                                                        onPressed: (noteController
-                                                            .playNote),
+                                                        onPressed:
+                                                            (noteController
+                                                                .playNote),
                                                         tooltip: 'play',
                                                         mini: true,
                                                         backgroundColor:
@@ -113,10 +118,10 @@ class NoteView extends GetView<NoteController> {
                                             ),
                                             Expanded(
                                               child: LinearProgressIndicator(
-                                                backgroundColor:
-                                                    UiConstants.primaryColorFaded,
-                                                value:
-                                                    controller.percentageProgress,
+                                                backgroundColor: UiConstants
+                                                    .primaryColorFaded,
+                                                value: controller
+                                                    .percentageProgress,
                                                 color: Theme.of(context)
                                                     .unselectedWidgetColor,
                                               ),
@@ -141,7 +146,8 @@ class NoteView extends GetView<NoteController> {
                                                         .copyWith(
                                                             fontSize: 12,
                                                             fontWeight:
-                                                                FontWeight.bold),
+                                                                FontWeight
+                                                                    .bold),
                                                   ),
                                                 )),
                                           ],

@@ -764,12 +764,6 @@ class ExperimentController extends GetxController implements ManagedState {
     }
   }
 
-  void multiSelectedNote(NoteModel note) {
-    note.isMultiSelected = !note.isMultiSelected;
-    state.selectingState = SelectingState.multi;
-    update();
-  }
-
   void switchProtocols(int index) async {
     if (index == -1) {
       debugPrint("NO PROTOCOL NUMBER");
@@ -838,7 +832,7 @@ class ExperimentController extends GetxController implements ManagedState {
           userStatsService.incrementPaperSaved(notesService.paperSaved);
           settingsService.getAPI() == "LabOperator"
               ? print('job done')
-              : Get.dialog(ConfirmEln());
+              : Get.dialog(ConfirmEln(this));
         } else {
           print("Failed to upload..");
         }

@@ -4,10 +4,11 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 class ExcelPreviewOverlay extends StatefulWidget {
-  final ExperimentController experimentController =
-      Get.find<ExperimentController>();
+  late final ExperimentController experimentController;
   final SettingsService settingsService = Get.find<SettingsService>();
-
+  ExcelPreviewOverlay(ExperimentController controller) {
+    this.experimentController = controller;
+  }
   @override
   State<ExcelPreviewOverlay> createState() => _ExcelPreviewOverlayState();
 }

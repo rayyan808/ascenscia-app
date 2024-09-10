@@ -16,8 +16,6 @@ class TimelineCard extends StatefulWidget {
 }
 
 class _TimelineCardWithState extends State<TimelineCard> {
-  ExperimentController controller = Get.find<ExperimentController>();
-
   @override
   Widget build(BuildContext context) {
     return TimelineTile(
@@ -81,7 +79,6 @@ class _TimelineCardWithState extends State<TimelineCard> {
   }
 
   // Widget _getBody(BuildContext context) {
-  //   ExperimentController controller = Get.find<ExperimentController>();
   //   if (widget.note.transcriptState == NoteModelTranscriptState.waiting) {
   //     return SizedBox(
   //         width: double.infinity,
@@ -136,5 +133,4 @@ class _TimelineCardWithState extends State<TimelineCard> {
   //   }
   //   return Container();
   // }
-
 }

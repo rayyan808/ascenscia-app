@@ -5,9 +5,12 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 class WebViewer extends StatefulWidget {
-  final ExperimentController experimentController =
-      Get.find<ExperimentController>();
-  final SettingsService settingsService = Get.find<SettingsService>();
+  WebViewer(ExperimentController controller) {
+    this.experimentController = controller;
+    this.settingsService = Get.find<SettingsService>();
+  }
+  late final SettingsService settingsService;
+  late final ExperimentController experimentController;
   @override
   _WebViewerState createState() => new _WebViewerState();
 }

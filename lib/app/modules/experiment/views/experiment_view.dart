@@ -341,8 +341,8 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                                         ),
                                         onTap: () {
                                           Navigator.pop(context);
-                                          Get.dialog(
-                                              WebViewer()); // Close the drawer
+                                          Get.dialog(WebViewer(
+                                              experimentController)); // Close the drawer
                                           // DO SOMETHING
                                         },
                                       ));
@@ -456,7 +456,8 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                                         onTap: () {
                                           // DO SOMETHING
                                           Navigator.pop(context);
-                                          Get.dialog(ExcelPreviewOverlay());
+                                          Get.dialog(ExcelPreviewOverlay(
+                                              experimentController));
                                         },
                                       ));
                                 } else {

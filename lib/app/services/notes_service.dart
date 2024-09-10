@@ -38,6 +38,12 @@ class NotesService extends GetxService {
   double paperSaved = 0.0;
   double timeSaved = 0;
 
+  void multiSelectedNote(NoteModel note) {
+    note.isMultiSelected = !note.isMultiSelected;
+    experimentControllerState.selectingState = SelectingState.multi;
+    experimentController.update();
+  }
+
   Future<void> deleteNote(note) async {
     debugPrint("DELETING FROM NATIVE..");
     print(note.audioFile);

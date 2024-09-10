@@ -1,7 +1,6 @@
 import 'dart:io';
 import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/data/models/note_model.dart';
-import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
 import 'package:ascenscia/app/modules/experiment/states/controller_state.dart';
 import 'package:ascenscia/app/services/notes_service.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
@@ -22,20 +21,20 @@ class NoteCard extends StatefulWidget {
 
 class _NoteCardWithState extends State<NoteCard> {
   bool _trancribingLoadingState = false;
-  ExperimentController controller = Get.find<ExperimentController>();
-  late ExperimentControllerState experimentState;
   SettingsService settingsService = Get.find<SettingsService>();
   NotesService notesService = Get.find<NotesService>();
+
   @override
   Widget build(BuildContext context) {
-    ExperimentControllerState experimentState = controller.state;
+    ExperimentControllerState experimentState =
+        notesService.experimentControllerState;
     return InkWell(
         onLongPress: () {
-          controller.multiSelectedNote(widget.note);
+          notesService.multiSelectedNote(widget.note);
         },
         onTap: () {
           if (experimentState.selectingState == SelectingState.multi) {
-            controller.multiSelectedNote(widget.note);
+            notesService.multiSelectedNote(widget.note);
           } else {
             if (!widget.note.isImage) {
               widget.onTap.call(widget.note);

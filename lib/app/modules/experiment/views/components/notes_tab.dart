@@ -50,7 +50,7 @@ class NotesTab extends StatelessWidget {
       );
     } else if (summarizingState == LoadingState.waiting) {
       return Container(
-        child: SummarizingNotesOverlay(),
+        child: SummarizingNotesOverlay(experimentController),
       );
     } else {
       return Column(

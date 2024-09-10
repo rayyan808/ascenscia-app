@@ -3,8 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 class DataTableOverlay extends StatefulWidget {
-  final ExperimentController experimentController =
-      Get.find<ExperimentController>();
+  late final ExperimentController experimentController;
 
   // Mock data - expected to be received from the backend / previous steps in the process
   final columnLength = 4;
@@ -31,7 +30,9 @@ class DataTableOverlay extends StatefulWidget {
     "5",
   ];
   final fillingInCells = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
-
+  DataTableOverlay(ExperimentController controller) {
+    this.experimentController = controller;
+  }
   @override
   State<DataTableOverlay> createState() => _DataTableOverlayState();
 }
@@ -61,10 +62,9 @@ class _DataTableOverlayState extends State<DataTableOverlay>
     }
 
     return InteractiveViewer(
-      transformationController: _transformationController,
-      constrained: true,
-      child: Text('')
-    );
+        transformationController: _transformationController,
+        constrained: true,
+        child: Text(''));
   }
 
   void _handleIndexChange(int newValue) {

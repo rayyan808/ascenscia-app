@@ -4,7 +4,10 @@ import 'package:get/get.dart';
 import 'package:lottie/lottie.dart';
 
 class SummarizingNotesOverlay extends StatelessWidget {
-  final ExperimentController controller = Get.find<ExperimentController>();
+  late final ExperimentController experimentController;
+  SummarizingNotesOverlay(ExperimentController controller) {
+    this.experimentController = controller;
+  }
   @override
   Widget build(BuildContext context) {
     return Scaffold(

@@ -235,8 +235,6 @@ class _ExperimentTabWithState extends State<ExperimentTab>
                                                           itemBuilder:
                                                               (context, index) {
                                                             return ProtocolCard(
-                                                              controller:
-                                                                  experimentController,
                                                               isActive: index ==
                                                                   widget
                                                                       .selectedProtocolStep,
@@ -248,6 +246,8 @@ class _ExperimentTabWithState extends State<ExperimentTab>
                                                               settingsService:
                                                                   Get.find<
                                                                       SettingsService>(),
+                                                              experimentController:
+                                                                  experimentController,
                                                             );
                                                           }),
                                                 ],
