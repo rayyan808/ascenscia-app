@@ -932,6 +932,7 @@ class _ExperimentViewWithState extends State<ExperimentView> {
       return SamplesTab(samples: experimentState.samples);
     } else if (experimentState.selectedIndex == 2) {
       return NotesTab(
+        experimentController: experimentController,
         notes: notesService.notes,
         onTap: notesService.onNoteTap,
         onSendToEln: experimentController.sendToEln,

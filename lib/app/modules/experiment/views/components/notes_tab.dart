@@ -12,7 +12,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 class NotesTab extends StatelessWidget {
-  final ExperimentController experimentController = Get.find<ExperimentController>();
+  final ExperimentController experimentController;
   final NotesService notesService = Get.find<NotesService>();
   final BuildContext? context = Get.context;
   final List<NoteModel> notes;
@@ -25,17 +25,19 @@ class NotesTab extends StatelessWidget {
   final LoadingState sendToElnState;
   final LoadingState summarizingState;
   final LoadingState protocolizingState;
-  NotesTab(
-      {required this.notes,
-      required this.onTap,
-      required this.onSendToEln,
-      required this.sendToElnState,
-      required this.onTranscribeAllNotes,
-      required this.transcriptionState,
-      required this.selectingState,
-      required this.summarizingState,
-      required this.protocolizingState,
-      required this.cancelMultiSelect,});
+  NotesTab({
+    required this.experimentController,
+    required this.notes,
+    required this.onTap,
+    required this.onSendToEln,
+    required this.sendToElnState,
+    required this.onTranscribeAllNotes,
+    required this.transcriptionState,
+    required this.selectingState,
+    required this.summarizingState,
+    required this.protocolizingState,
+    required this.cancelMultiSelect,
+  });
   @override
   Widget build(BuildContext context) {
     if (sendToElnState == LoadingState.waiting) {
@@ -76,16 +78,14 @@ class NotesTab extends StatelessWidget {
 
   Widget buildChild() {
     if (notes.length > 0)
-      return 
-      
-            ListView.builder(
-                itemCount: notes.length,
-                itemBuilder: (context, index) {
-                  return NoteCard(
-                    note: notes[index],
-                    onTap: onTap,
-                  );
-                });
+      return ListView.builder(
+          itemCount: notes.length,
+          itemBuilder: (context, index) {
+            return NoteCard(
+              note: notes[index],
+              onTap: onTap,
+            );
+          });
     return Column(
       crossAxisAlignment: CrossAxisAlignment.center,
       // mainAxisAlignment: MainAxisAlignment.center,
@@ -139,7 +139,11 @@ class NotesTab extends StatelessWidget {
               shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12))),
           onPressed: () async {
-            var confirmDelete = await Get.dialog(ConfirmDialog(title: DialogTitle.areYouSure, content: DialogMessage.deleteNote, cancelAction: DialogActions.cancel, proceedAction: DialogActions.delete));
+            var confirmDelete = await Get.dialog(ConfirmDialog(
+                title: DialogTitle.areYouSure,
+                content: DialogMessage.deleteNote,
+                cancelAction: DialogActions.cancel,
+                proceedAction: DialogActions.delete));
             if (confirmDelete) {
               notesService.deleteMultipleNotes();
             }
