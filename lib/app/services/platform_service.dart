@@ -58,6 +58,8 @@ class PlatformService extends GetxService {
     if (previousState) {
       HomeControllerState? homeState = await homeController!.loadState();
       if (homeState == null) return;
+
+      await Get.delete<ExperimentController>();
       ExperimentController experimentController =
           Get.put<ExperimentController>(ExperimentController());
       latchExperimentController(experimentController);
