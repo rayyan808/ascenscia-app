@@ -140,8 +140,9 @@ class LabGuru implements NotebookInterface {
       List<dynamic> stepsData = json.decode(jsonData);
 
       List<ProtocolStepModel> protocolSteps = stepsData.map((item) {
+        print(item);
         var document = parse(item['title']);
-        var text = document.querySelector('p')?.text ?? '';
+        var text = document.body!.text ?? '';
 
         return ProtocolStepModel(textContent: text);
       }).toList();
@@ -203,7 +204,7 @@ class LabGuru implements NotebookInterface {
     var photoNotes = notes
         .where((n) => n.isImage && n.serverState != NoteModelServerState.sent);
     var textNotes = notes
-        .where((n) => !n.isImage && n.serverState != NoteModelServerState.sent);
+        .where((n) => !n.isImage && n.serverState != NoteModelServerState.sent && n.serverState != NoteModelServerState.editedSent);
 
     for (var note in photoNotes) {
       await createImageNote(note, studyID, experimentID).then((value) {
