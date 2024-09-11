@@ -8,6 +8,7 @@ import 'package:ascenscia/app/routes/app_pages.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
+import 'package:googleapis/analytics/v3.dart';
 import 'dart:io' as io;
 
 import 'package:shared_preferences/shared_preferences.dart';
@@ -60,10 +61,11 @@ class PlatformService extends GetxService {
       if (homeState == null) return;
 
       await Get.delete<ExperimentController>();
-      ExperimentController experimentController =
-          Get.put<ExperimentController>(ExperimentController());
-      latchExperimentController(experimentController);
-      await experimentController.initialize(homeState.experimentModel!, true);
+      Get.lazyPut<ExperimentController>(() => ExperimentController(),
+          fenix: true);
+      experimentController = Get.find<ExperimentController>();
+      latchExperimentController(experimentController!);
+      await experimentController!.initialize(homeState.experimentModel!, true);
 
       print('[Platform Service] Manually Entering Experiment...');
       Get.offAndToNamed(Routes.EXPERIMENT);

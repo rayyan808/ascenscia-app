@@ -546,8 +546,9 @@ class HomeController extends GetxController implements ManagedState {
       update();
 
       await Get.delete<ExperimentController>();
-      var experimentController =
-          Get.put<ExperimentController>(ExperimentController());
+      Get.lazyPut<ExperimentController>(() => ExperimentController(),
+          fenix: true);
+      var experimentController = Get.find<ExperimentController>();
       experimentController.initialize(this.state.experimentModel!, false);
       Get.offAndToNamed(Routes.EXPERIMENT);
       return;
