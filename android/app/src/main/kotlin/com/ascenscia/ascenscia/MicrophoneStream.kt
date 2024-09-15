@@ -3,6 +3,7 @@ package com.ascenscia.ascenscia
 import android.media.*
 import android.media.AudioRecord.*
 import com.microsoft.cognitiveservices.speech.audio.PullAudioInputStreamCallback
+import java.lang.Error
 
 
 //
@@ -43,19 +44,24 @@ class MicrophoneStream : PullAudioInputStreamCallback() {
     private var recorder: AudioRecord? = null
     override fun read(bytes: ByteArray): Int {
         if(recorder == null) return ERROR_INVALID_OPERATION
-        val ret = recorder!!.read(bytes, 0, bytes.size).toLong()
-       // logger.i(logTag, "READ return val ${ret.toInt()} ")
-        val r = ret.toInt()
-        if(r == ERROR_BAD_VALUE || r == ERROR_DEAD_OBJECT || r == ERROR_INVALID_OPERATION){
-            logger.i(logTag, "READ RETURNED BAD VALUE ERROR $r")
-            //microphoneReady.postValue(false)
+        try {
+            val ret = recorder!!.read(bytes, 0, bytes.size).toLong()
+            // logger.i(logTag, "READ return val ${ret.toInt()} ")
+            val r = ret.toInt()
+            if (r == ERROR_BAD_VALUE || r == ERROR_DEAD_OBJECT || r == ERROR_INVALID_OPERATION) {
+                logger.i(logTag, "READ RETURNED BAD VALUE ERROR $r")
+                //microphoneReady.postValue(false)
+            }
+            return r
+        } catch (e: Error){
+            logger.e(logTag, "[MICROPHONE STREAM][ERROR] $e");
+            return ERROR_BAD_VALUE;
         }
-        return r
     }
     override fun close() {
         logger.i(logTag, "MICROPHONE STREAM CLOSE() CALLED")
         microphoneReady.postValue(false)
-        if(recorder == null) return
+        if(recorder == null || recorder?.state != STATE_INITIALIZED) return
         try {
            // recorder?.unregisterAudioRecordingCallback(RecordingCallback());
             recorder?.stop()
