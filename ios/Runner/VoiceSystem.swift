@@ -336,14 +336,17 @@ class VoiceSystem {
         synthesizer = try! SPXSpeechSynthesizer(speechSynthesisConfig!);
         synthesizer?.addSynthesisCompletedEventHandler(synthesisCompletedEventHandler!);
         
+        synthesizer?.addSynthesisCanceledEventHandler({(_,eventArgs: SPXSpeechSynthesisEventArgs) -> () in
+            print("SSML Failed!")
+            let cancellationDetails = try! SPXSpeechSynthesisCancellationDetails(fromCanceledSynthesisResult: eventArgs.result)
+            print("cancelled, detail: \(cancellationDetails.errorDetails!) ")
+            print("Error Code: \(cancellationDetails.errorCode)")
+            self.speakText(inputText: rawText)
+        })
         try! self.stopTTSRecognizer?.recognizeOnceAsync(self.stopTTSInvoked, keywordModel: self.stopTTSModel!);
         print("Stop TTS Recognizer started");
-        let result = try! self.synthesizer?.startSpeakingSsml(ssmlText)
-        if result!.reason == SPXResultReason.canceled
-        {
-            let cancellationDetails = try! SPXSpeechSynthesisCancellationDetails(fromCanceledSynthesisResult: result!)
-            print("cancelled, detail: \(cancellationDetails.errorDetails!) ")
-        }
+        try! self.synthesizer?.startSpeakingSsml(ssmlText)
+     
     }
     func stopTTSInvoked(result: SPXKeywordRecognitionResult) -> Void {
        

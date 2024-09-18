@@ -843,6 +843,15 @@ class VoiceService : Service(), Player.Listener {
             synthesizer!!.SynthesisCompleted.addEventListener { _, _ ->
                 this.synthesisCompletedEventHandler!!.invoke();
             }
+            synthesizer!!.SynthesisCanceled.addEventListener { a, e ->
+                logger.e(logTag, "Speak SSML FAILED!")
+                logger.e(logTag, e.result.reason.toString())
+                logger.e(logTag, e.result.resultId)
+                logger.e(logTag, e.result.audioLength.toString())
+                logger.e(logTag, e.result.audioDuration.toString())
+                speakText(s)
+
+            }
             //android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_AUDIO) 
             synthesizer?.SpeakSsmlAsync(ssml)
 
