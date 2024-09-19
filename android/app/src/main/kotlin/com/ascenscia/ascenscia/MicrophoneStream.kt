@@ -9,24 +9,12 @@ class MicrophoneStream : PullAudioInputStreamCallback() {
     private val sampleRate = 16000
     private val logTag = javaClass.simpleName
     private var recorder: AudioRecord? = null
-    private val isRecording = AtomicBoolean(false) // To manage recording state atomically
+    private val isRecording = AtomicBoolean(false)
 
     /*============ COMPANION OBJECT FOR SINGULARITY =============*/
     companion object {
         val instance: MicrophoneStream by lazy(mode = LazyThreadSafetyMode.SYNCHRONIZED) {
             MicrophoneStream()
-        }
-    }
-
-    /*================ DEVICE MONITORING ==========================*/
-    inner class RecordingCallback : AudioManager.AudioRecordingCallback() {
-        override fun onRecordingConfigChanged(configs: List<AudioRecordingConfiguration>) {
-            synchronized(this@MicrophoneStream) {
-                configs.forEach { config ->
-                    logger.i(logTag, "[AudioRecord(callback)] Audio device: ${config.audioDevice.productName}")
-                    logger.i(logTag, "[AudioRecord(callback)] Service silenced: ${config.isClientSilenced}")
-                }
-            }
         }
     }
 
@@ -46,7 +34,7 @@ class MicrophoneStream : PullAudioInputStreamCallback() {
         return result
     }
 
-    // Synchronized method to safely stop and release the recorder
+
 
     override fun close() {
         logger.i(logTag, "MICROPHONE STREAM CLOSE() CALLED")
@@ -65,7 +53,7 @@ class MicrophoneStream : PullAudioInputStreamCallback() {
         }
     }
 
-    // Synchronized method to start the microphone recording
+
 
     fun start() {
         if (recorder != null && recorder?.state != AudioRecord.STATE_UNINITIALIZED && !isRecording.get()) {
@@ -104,31 +92,9 @@ class MicrophoneStream : PullAudioInputStreamCallback() {
         } catch (unsupportedError: UnsupportedOperationException) {
             logger.e(logTag, "Unsupported Operation: ERROR: ${unsupportedError.message}")
         }
-
-        recorder?.registerAudioRecordingCallback({
-            var recordingState = "RECORDING AUDIO"
-            if (recorder?.recordingState == 1) {
-                recordingState = "STOPPED"
-            }
-            logger.i(logTag, "RECORD STATE $recordingState")
-            when (recorder?.recordingState) {
-                AudioRecord.RECORDSTATE_RECORDING -> logger.i(logTag, "RECORDER ${recorder?.activeRecordingConfiguration?.audioDevice} STATE ==> STARTED")
-                AudioRecord.RECORDSTATE_STOPPED -> logger.i(logTag, "RECORDER  ${recorder?.activeRecordingConfiguration?.audioDevice} STATE ==> STOPPED")
-            }
-            val routedDevice: AudioDeviceInfo? = recorder?.routedDevice
-            logger.i(logTag, "[MICROPHONE STREAM(callback)] ${routedDevice?.productName}")
-            if (routedDevice == null) {
-                logger.i(logTag, "[MICROPHONE STREAM] Routed Device is null, AudioRecord is off. TODO: Re-Trigger lifecycle..")
-            } else {
-                logger.i(logTag, "CURRENT ROUTED DEVICE: ${routedDevice.productName}")
-            }
-            if (recorder?.activeRecordingConfiguration?.isClientSilenced == true) {
-                logger.i(logTag, "[${recorder.toString()}] AUDIO DEVICE SILENCED")
-            }
-        }, RecordingCallback())
     }
 
-    // Method to get the buffer size
+
     @Synchronized
     fun getBufferSize(): Int {
         return AudioRecord.getMinBufferSize(sampleRate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
