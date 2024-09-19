@@ -240,10 +240,10 @@ class VoiceService : Service(), Player.Listener {
             logger.i(logTag, intent)
             if(intent == "recordCellValue") {
                 logger.i(logTag, "[Table Mode] Recording Cell Value")
-                speakSSML("What is the value?")
+                speakText("What is the value?")
             } else if(intent == "TTS"){
                 val speechText = call.arguments as String
-                speakSSML(speechText)
+                speakText(speechText)
             } else if(intent == "startWakeword"){
                 playBleep = PipelineState.listenForWakeword
                 keywordRecognizer!!.recognizeOnceAsync(wakewordModel)
@@ -271,7 +271,7 @@ class VoiceService : Service(), Player.Listener {
             }
             else if (call.method == "SSML") {
                 val transcript = call.arguments as String
-                logger.i(logTag, "Got TTS called from Flutter with $transcript")
+                logger.i(logTag, "Got SSML called from Flutter with $transcript")
                 speakSSML(transcript)
             }
             else if (call.method == "cancelTimer") {
