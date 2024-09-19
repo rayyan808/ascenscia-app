@@ -13,6 +13,7 @@ import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 import pub.devrel.easypermissions.EasyPermissions
 
+
 class MainActivity: FlutterActivity() {
 
     /*============== SERVICE MANAGEMENT ======*/
@@ -43,9 +44,15 @@ class MainActivity: FlutterActivity() {
     private fun bindService() {
         if(!voiceServiceBound) {
             logger.i(logTag, "BINDING SERVICE..")
-            Intent(this, VoiceService::class.java).also { intent ->
-                this.bindService(intent, serviceConnection, BIND_AUTO_CREATE) //0 = BIND_AUTO_CREATE
-            }
+          //  Intent(this, VoiceService::class.java).also { intent ->
+                //this.bindService(intent, serviceConnection, BIND_AUTO_CREATE)//0 = BIND_AUTO_CREATE
+                applicationContext.bindService(
+                    Intent(
+                        applicationContext,
+                        VoiceService::class.java
+                    ), serviceConnection, BIND_AUTO_CREATE
+                )
+         //   }
         } else {
             logger.e(logTag, "INFO: Service is already binded, skipping..")
             serviceSetupResult.success(true)
@@ -233,7 +240,6 @@ class MainActivity: FlutterActivity() {
                     voiceService!!::handleIntentSpeechRecognized_TableMode
                 )
                 voiceService!!.voiceAssistantMode = "tableMode"
-                result.success(true)
             } else if(call.method == "stopTableMode"){
                 result.success(voiceService!!.stopPipeline())
             } else if(call.method == "startProtocolMode") {
