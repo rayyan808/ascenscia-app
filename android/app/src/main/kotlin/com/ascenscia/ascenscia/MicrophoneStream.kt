@@ -62,7 +62,7 @@ class MicrophoneStream : PullAudioInputStreamCallback() {
             microphoneReady.postValue(true)
             isRecording.set(true) // Set recording to true atomically
         } else {
-            logger.i(logTag, "[MICROPHONE STREAM] Attempted to start uninitialized recorder")
+            logger.i(logTag, "[MICROPHONE STREAM] Attempted to start initialized recorder")
         }
     }
 

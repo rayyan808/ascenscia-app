@@ -767,6 +767,22 @@ class VoiceService : Service(), Player.Listener {
             "Wakeword was cancelled. ${event.reason} ${event.errorDetails} ${event.errorCode}"
         )
             isWakewordActive = false
+        when(event.errorCode) {
+            CancellationErrorCode.ServiceTimeout -> { logger.i(logTag, "[${Thread.currentThread().name}] Playback finished.") }
+            CancellationErrorCode.NoError -> TODO()
+            CancellationErrorCode.AuthenticationFailure -> TODO()
+            CancellationErrorCode.BadRequest -> TODO()
+            CancellationErrorCode.TooManyRequests -> TODO()
+            CancellationErrorCode.Forbidden -> TODO()
+            CancellationErrorCode.ConnectionFailure -> TODO()
+            CancellationErrorCode.ServiceError -> TODO()
+            CancellationErrorCode.ServiceUnavailable -> TODO()
+            CancellationErrorCode.RuntimeError -> TODO()
+            CancellationErrorCode.ServiceRedirectTemporary -> TODO()
+            CancellationErrorCode.ServiceRedirectPermanent -> TODO()
+            CancellationErrorCode.EmbeddedModelError -> TODO()
+            null -> TODO()
+        }
             //Unless we attempted a shutdown or overrided the wakeword, attempt to restart
             when {
                 incorrectClosure -> {
@@ -921,6 +937,7 @@ class VoiceService : Service(), Player.Listener {
                 logger.i(logTag, "[VOICE SERVICE] Voice Command lifecycle ended. Restarting..")
                 playBleep = PipelineState.listenForWakeword
                 verifyMicrophoneStream()
+                refreshAudioSetup()
             }
         }
 
@@ -990,9 +1007,26 @@ class VoiceService : Service(), Player.Listener {
     }
     /*==================== INTENT RECOGNITION ===============================*/
     private fun handleIntentCancelled(e: SpeechRecognitionCanceledEventArgs){
-        logger.i(logTag, "Intent Recognizer was cancelled. ${e.reason} ${e.errorDetails}")
+        logger.i(logTag, "Intent Recognizer was cancelled. ${e.errorCode} ${e.errorDetails}")
         if(incorrectClosure) {
             intentRecognizer?.close()
+        } else {
+            when(e.errorCode) {
+                CancellationErrorCode.ServiceTimeout -> { logger.i(logTag, "[${Thread.currentThread().name}] Playback finished.") }
+                CancellationErrorCode.NoError -> TODO()
+                CancellationErrorCode.AuthenticationFailure -> TODO()
+                CancellationErrorCode.BadRequest -> TODO()
+                CancellationErrorCode.TooManyRequests -> TODO()
+                CancellationErrorCode.Forbidden -> TODO()
+                CancellationErrorCode.ConnectionFailure -> TODO()
+                CancellationErrorCode.ServiceError -> TODO()
+                CancellationErrorCode.ServiceUnavailable -> TODO()
+                CancellationErrorCode.RuntimeError -> TODO()
+                CancellationErrorCode.ServiceRedirectTemporary -> TODO()
+                CancellationErrorCode.ServiceRedirectPermanent -> TODO()
+                CancellationErrorCode.EmbeddedModelError -> TODO()
+                null -> TODO()
+            }
         }
     }
     fun handleIntentSpeechRecognized_ProtocolMode(event: SpeechRecognitionEventArgs){
