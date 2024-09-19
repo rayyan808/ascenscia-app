@@ -38,7 +38,6 @@ class MicrophoneStream : PullAudioInputStreamCallback() {
 
     override fun close() {
         logger.i(logTag, "MICROPHONE STREAM CLOSE() CALLED")
-        microphoneReady.postValue(false)
         if (recorder == null) return
 
         try {
@@ -59,7 +58,6 @@ class MicrophoneStream : PullAudioInputStreamCallback() {
         if (recorder != null && recorder?.state != AudioRecord.STATE_UNINITIALIZED && !isRecording.get()) {
             logger.i(logTag, "[MICROPHONE STREAM] Recording audio..")
             recorder?.startRecording()
-            microphoneReady.postValue(true)
             isRecording.set(true) // Set recording to true atomically
         } else {
             logger.i(logTag, "[MICROPHONE STREAM] Attempted to start initialized recorder")

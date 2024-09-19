@@ -153,13 +153,11 @@ class VoiceService : Service(), Player.Listener {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         super.onStartCommand(intent, flags, startId)
         logger.i(logTag, "ONSTARTCOMMAND CALLED")
-        startVoiceAssisant()
         return START_NOT_STICKY
     }
 
     override fun onDestroy() {
         logger.i(logTag, "ACCESSABILITY SERVICE ONDESTROY() CALLED")
-        microphoneReady.removeObserver(microphoneObserver)
         speechActive.removeObserver(speechActive_Observer)
         audioPath.removeObserver(audioPath_Observer)
         NoteState.makingNote.removeObserver(makingNote_Observer)
@@ -173,17 +171,10 @@ class VoiceService : Service(), Player.Listener {
         return mBinder 
     }
 
-    /*fun onServiceConnected() {
-
-        logger.i(logTag, "ONSERVICECONNECTED CALLED")
-        voiceService = this
-        startVoiceAssisant()
-    }*/
-    private fun startVoiceAssisant(){
+    private fun startForegroundService(){
             logger.i(logTag, "[Voice Service] Starting Foreground Service..")
-            startForeground(1, notificationToDisplayServiceInfor())
-            microphoneStream?.start()
     }
+
     fun stopVoiceAssisant(){
        // if(isServiceActive) {
            // isServiceActive = false
@@ -209,10 +200,6 @@ class VoiceService : Service(), Player.Listener {
         stopVoiceAssisant()
         return super.onUnbind(intent)
     }
-    /*override fun onBind(intent: Intent?): IBinder{
-        startVoiceAssisant()
-        return MyBinder()
-    }*/
 
     private fun refreshMicrophoneStream(){
             //User switched between background and foreground, requiring us to reboot our microphone stream
@@ -223,6 +210,7 @@ class VoiceService : Service(), Player.Listener {
             microphoneStream?.initMic()
             microphoneStream?.start()
     }
+
     private fun verifyMicrophoneStream() {
         if(awaitingMicrophoneStreamReboot){
             logger.i(logTag, "Previous recorder was on UI Thread, Re-creating for background mode")
@@ -233,6 +221,8 @@ class VoiceService : Service(), Player.Listener {
             microphoneStream?.initMic()
             microphoneStream?.start()
         }
+        refreshAudioSetup()
+        triggerPipeline()
     }
     private var dir: File? = null
     fun tableChannelHandler(call: MethodCall, result: MethodChannel.Result) {
@@ -522,16 +512,8 @@ class VoiceService : Service(), Player.Listener {
         positiveBeep = MediaItem.fromUri(first)
         negativeBeep = MediaItem.fromUri(second)
         noteManager = NoteManager()
-      //  if(microphoneStream != null) {
         noteManager!!.onCreate(this.applicationContext, microphoneStream!!)
-      /* } else {
-           logger.e(
-                logTag,
-                "[ERROR] Note Manager could not be created as Microphone Stream was null. Attempting fresh reini"
-            )
-            verifymicrophoneStream?()
-            noteManager!!.onCreate(this.applicationContext, microphoneStream!!)
-        }*/
+
         logger.i(logTag, "SERVICE CREATED")
     }
     fun toggleUIAttachement(bool : Boolean){
@@ -643,6 +625,25 @@ class VoiceService : Service(), Player.Listener {
         logger.i(logTag, "[Voice Service] Stopping Pipeline...")
         return releaseAzure()
     }
+
+    fun triggerPipeline(){
+        if(!IS_INTERNET_AVAILABLE){
+            //@TODO: Play audio file with "No internet"
+            logger.i(logTag, "Tried to Refresh Recognizers with no internet!")
+        } else {
+            logger.i(logTag, "Pipeline State: $playBleep")
+            if(playBleep == PipelineState.listenForIntent){
+                listeningForIntents = false
+                logger.i(logTag,"Listening for Intents..")
+                intentRecognizer!!.recognizeOnceAsync()
+            } else if(playBleep == PipelineState.listenForWakeword) {
+                intentRecognizer!!.stopContinuousRecognitionAsync()
+                updateSpinnerUI(false)
+                logger.i(logTag, "Listening for Wakeword..")
+                keywordRecognizer!!.recognizeOnceAsync(wakewordModel)
+            }
+        }
+    }
     /*===================== OBSERVER PATTERNS ===========================*/
 
     private fun startObservers() {
@@ -652,27 +653,11 @@ class VoiceService : Service(), Player.Listener {
                 if (newMicState) {
                     //MicrophoneStream object is ready, attach new Recognizers
                     refreshAudioSetup()
-                    if(!IS_INTERNET_AVAILABLE){
-                        //@TODO: Play audio file with "No internet"
-                        logger.i(logTag, "Tried to Refresh Recognizers with no internet!")
-                    } else {
-                        logger.i(logTag, "Pipeline State: $playBleep")
-                        if(playBleep == PipelineState.listenForIntent){
-                            listeningForIntents = false
-                            logger.i(logTag,"Listening for Intents..")
-                            intentRecognizer!!.recognizeOnceAsync()
-                        } else if(playBleep == PipelineState.listenForWakeword) {
-                            intentRecognizer!!.stopContinuousRecognitionAsync()
-                            updateSpinnerUI(false)
-                            logger.i(logTag, "Listening for Wakeword..")
-                            keywordRecognizer!!.recognizeOnceAsync(wakewordModel)
-                        }
-                    }
+
                     
                 }
             }
         }
-        microphoneReady.observeForever(microphoneObserver)
         /*============== NOTE RECORDED TO BUFFER ===========*/
          noteRecorded_Observer = Observer<Boolean> { noteRecorded ->
             if (noteRecorded == true) {
@@ -937,7 +922,6 @@ class VoiceService : Service(), Player.Listener {
                 logger.i(logTag, "[VOICE SERVICE] Voice Command lifecycle ended. Restarting..")
                 playBleep = PipelineState.listenForWakeword
                 verifyMicrophoneStream()
-                refreshAudioSetup()
             }
         }
 
@@ -1252,11 +1236,9 @@ class VoiceService : Service(), Player.Listener {
                 listeningForIntents = false
                 logger.i(logTag, "${this.playBleep}")
                 verifyMicrophoneStream()
-                refreshAudioSetup()
             } else if(this.playBleep == PipelineState.listenForIntent) {
                 listeningForIntents = true
                 verifyMicrophoneStream()
-                refreshAudioSetup()
             }
             else if(this.playBleep == PipelineState.recordAudio){
 
