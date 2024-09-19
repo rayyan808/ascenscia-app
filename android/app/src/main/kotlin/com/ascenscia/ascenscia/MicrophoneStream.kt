@@ -86,7 +86,6 @@ class MicrophoneStream : PullAudioInputStreamCallback() {
             recorder = AudioRecord.Builder()
                 .setAudioSource(BLUETOOTH_MIC_PROFILE)
                 .setAudioFormat(af)
-                .setBufferSizeInBytes(getBufferSize())
                 .build()
 
         } catch (unsupportedError: UnsupportedOperationException) {
