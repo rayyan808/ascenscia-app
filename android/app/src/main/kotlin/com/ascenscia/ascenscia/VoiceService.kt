@@ -227,21 +227,12 @@ class VoiceService : Service(), Player.Listener {
         if(awaitingMicrophoneStreamReboot){
             logger.i(logTag, "Previous recorder was on UI Thread, Re-creating for background mode")
             refreshMicrophoneStream()
-        }/*else if(microphoneStream?.isRecorderValid() == true){
-            logger.i(logTag, "Previous recorder is valid, skipping microphone recreate.")
-            microphoneReady.postValue(true)
-        }*/ else {
+        } else {
             logger.i(logTag, "Previous recorder is now invalid, recreating microphone")
             microphoneStream?.close()
             microphoneStream?.initMic()
             microphoneStream?.start()
         }
-      /*  if(microphoneStream != null){ //Close our pre-existing object and dispose
-            logger.i(logTag, "[VOICE SERVICE] Re-booting MicrophoneStream..")
-            microphoneStream!!.close()
-            microphoneStream = null
-        }
-        microphoneStream!!.initMic()*/
     }
     private var dir: File? = null
     fun tableChannelHandler(call: MethodCall, result: MethodChannel.Result) {
@@ -1227,9 +1218,11 @@ class VoiceService : Service(), Player.Listener {
                 listeningForIntents = false
                 logger.i(logTag, "${this.playBleep}")
                 verifyMicrophoneStream()
+                refreshAudioSetup()
             } else if(this.playBleep == PipelineState.listenForIntent) {
                 listeningForIntents = true
                 verifyMicrophoneStream()
+                refreshAudioSetup()
             }
             else if(this.playBleep == PipelineState.recordAudio){
 
