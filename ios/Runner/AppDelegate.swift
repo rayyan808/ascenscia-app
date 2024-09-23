@@ -59,17 +59,18 @@ import Network
         
         GeneratedPluginRegistrant.register(with: self)
         do {
-            //try audioSession.automaticallyConfiguresApplicationAudioSession = false
-            try AVAudioSession.sharedInstance().setCategory(AVAudioSession.Category.playAndRecord, mode: AVAudioSession.Mode.default,
-                                         options: [AVAudioSession.CategoryOptions.defaultToSpeaker,
-                                                   AVAudioSession.CategoryOptions.duckOthers,
-                                            AVAudioSession.CategoryOptions.allowBluetooth, AVAudioSession.CategoryOptions.allowAirPlay])
+            let audioSession = AVAudioSession.sharedInstance()
+            try audioSession.setCategory(.playAndRecord, mode: .default, options: [.duckOthers,.allowBluetooth])
             
-            try AVAudioSession.sharedInstance().setActive(true, options: AVAudioSession.SetActiveOptions.notifyOthersOnDeactivation)
+          
+            try audioSession.overrideOutputAudioPort(.speaker)
+            
+            try audioSession.setActive(true, options: .notifyOthersOnDeactivation)
             
         } catch let error as NSError {
-            print("Error during AudioSession setup:" + error.localizedDescription)
+            print("Error during AudioSession setup: \(error.localizedDescription)")
         }
+
         return super.application(application, didFinishLaunchingWithOptions: launchOptions)
     }
  
