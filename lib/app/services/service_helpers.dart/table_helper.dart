@@ -175,37 +175,47 @@ extension TableHelper on TableService {
             ? AzureConfig.onPremiseLUISEndpoint
             : AzureConfig.cloudLUISEndpoint,
         [appID, query]);
-    var res = await networkService.get(url, headers: {
-      "Accept": "application/json",
-      "Content-Type": 'application/json'
-    });
-    var objEncoded = json.encode(res.data);
-    var obj2 = json.decode(objEncoded);
-    var intent = obj2!['prediction']['topIntent'];
-    var entities = obj2!['prediction']['entities'];
-    var number = -1;
-    var secondNumber = -1;
-    var customEntity = "empty";
+    try {
+      var res = await networkService.get(url, headers: {
+        "Accept": "application/json",
+        "Content-Type": 'application/json'
+      });
 
-    if (entities != null && entities.toString() != "{}") {
-      if (entities["YesNo"] != null) {
-        debugPrint("CONTAINED YESNO");
-        customEntity = entities["YesNo"][0];
-      } else {
-        if (entities["number"].length == 1) {
-          number =
-              entities == null || entities.isEmpty ? {} : entities["number"][0];
-        }
-        if (entities["number"].length == 2) {
-          number =
-              entities == null || entities.isEmpty ? {} : entities["number"][0];
-          secondNumber =
-              entities == null || entities.isEmpty ? {} : entities["number"][1];
+      var objEncoded = json.encode(res.data);
+      var obj2 = json.decode(objEncoded);
+      var intent = obj2!['prediction']['topIntent'];
+      var entities = obj2!['prediction']['entities'];
+      var number = -1;
+      var secondNumber = -1;
+      var customEntity = "empty";
+
+      if (entities != null && entities.toString() != "{}") {
+        if (entities["YesNo"] != null) {
+          debugPrint("CONTAINED YESNO");
+          customEntity = entities["YesNo"][0];
+        } else {
+          if (entities["number"].length == 1) {
+            number = entities == null || entities.isEmpty
+                ? {}
+                : entities["number"][0];
+          }
+          if (entities["number"].length == 2) {
+            number = entities == null || entities.isEmpty
+                ? {}
+                : entities["number"][0];
+            secondNumber = entities == null || entities.isEmpty
+                ? {}
+                : entities["number"][1];
+          }
         }
       }
-    }
 
-    handleIntentResponse(intent, number, secondNumber, customEntity);
+      handleIntentResponse(intent, number, secondNumber, customEntity);
+    } catch (e) {
+      print(
+          "There was an error while obtaining a prediction from LUIS ${e.toString()}. Forcing intent: None");
+      handleIntentResponse("None", null, null, null);
+    }
   }
 
   Future<void> sendPromptToOpenAI(String text) async {

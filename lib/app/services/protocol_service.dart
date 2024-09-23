@@ -79,38 +79,47 @@ class ProtocolAPIService extends GetxService {
     var secondNumber = -1;
     var customEntity = "empty";
     var onPremiseMode = settingsService.getOnPremiseMode();
-    var url = sprintf(
-        onPremiseMode
-            ? AzureConfig.onPremiseLUISEndpoint
-            : AzureConfig.cloudLUISEndpoint,
-        [appID, query]);
-    print("URL: " + url);
-    var res = await networkService.get(url, headers: {
-      "Accept": "application/json",
-      "Content-Type": 'application/json'
-    });
-    var objEncoded = json.encode(res.data);
-    var obj2 = json.decode(objEncoded);
-    var intent = obj2!['prediction']['topIntent'];
-    var entities = obj2!['prediction']['entities'];
+    try {
+      var url = sprintf(
+          onPremiseMode
+              ? AzureConfig.onPremiseLUISEndpoint
+              : AzureConfig.cloudLUISEndpoint,
+          [appID, query]);
+      print("URL: " + url);
+      var res = await networkService.get(url, headers: {
+        "Accept": "application/json",
+        "Content-Type": 'application/json'
+      });
+      var objEncoded = json.encode(res.data);
+      var obj2 = json.decode(objEncoded);
+      var intent = obj2!['prediction']['topIntent'];
+      var entities = obj2!['prediction']['entities'];
 
-    if (entities != null && entities.toString() != "{}") {
-      if (entities["YesNo"] != null) {
-        customEntity = entities["YesNo"][0];
-      } else {
-        if (entities["number"].length == 1) {
-          number =
-              entities == null || entities.isEmpty ? {} : entities["number"][0];
-        }
-        if (entities["number"].length == 2) {
-          number =
-              entities == null || entities.isEmpty ? {} : entities["number"][0];
-          secondNumber =
-              entities == null || entities.isEmpty ? {} : entities["number"][1];
+      if (entities != null && entities.toString() != "{}") {
+        if (entities["YesNo"] != null) {
+          customEntity = entities["YesNo"][0];
+        } else {
+          if (entities["number"].length == 1) {
+            number = entities == null || entities.isEmpty
+                ? {}
+                : entities["number"][0];
+          }
+          if (entities["number"].length == 2) {
+            number = entities == null || entities.isEmpty
+                ? {}
+                : entities["number"][0];
+            secondNumber = entities == null || entities.isEmpty
+                ? {}
+                : entities["number"][1];
+          }
         }
       }
+      handleIntentResponse(intent, number, secondNumber, customEntity);
+    } catch (e) {
+      print(
+          "There was an error while obtaining a prediction from LUIS ${e.toString()}. Forcing intent: None");
+      handleIntentResponse("None", null, null, null);
     }
-    handleIntentResponse(intent, number, secondNumber, customEntity);
   }
 
   Future<void> sendPromptToOpenAI(String text) async {

@@ -153,13 +153,11 @@ class VoiceService : Service(), Player.Listener {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         super.onStartCommand(intent, flags, startId)
         logger.i(logTag, "ONSTARTCOMMAND CALLED")
-        startVoiceAssisant()
         return START_NOT_STICKY
     }
 
     override fun onDestroy() {
         logger.i(logTag, "ACCESSABILITY SERVICE ONDESTROY() CALLED")
-        microphoneReady.removeObserver(microphoneObserver)
         speechActive.removeObserver(speechActive_Observer)
         audioPath.removeObserver(audioPath_Observer)
         NoteState.makingNote.removeObserver(makingNote_Observer)
@@ -173,17 +171,10 @@ class VoiceService : Service(), Player.Listener {
         return mBinder 
     }
 
-    /*fun onServiceConnected() {
-
-        logger.i(logTag, "ONSERVICECONNECTED CALLED")
-        voiceService = this
-        startVoiceAssisant()
-    }*/
-    private fun startVoiceAssisant(){
+    private fun startForegroundService(){
             logger.i(logTag, "[Voice Service] Starting Foreground Service..")
-            startForeground(1, notificationToDisplayServiceInfor())
-            microphoneStream?.start()
     }
+
     fun stopVoiceAssisant(){
        // if(isServiceActive) {
            // isServiceActive = false
@@ -209,10 +200,6 @@ class VoiceService : Service(), Player.Listener {
         stopVoiceAssisant()
         return super.onUnbind(intent)
     }
-    /*override fun onBind(intent: Intent?): IBinder{
-        startVoiceAssisant()
-        return MyBinder()
-    }*/
 
     private fun refreshMicrophoneStream(){
             //User switched between background and foreground, requiring us to reboot our microphone stream
@@ -223,25 +210,19 @@ class VoiceService : Service(), Player.Listener {
             microphoneStream?.initMic()
             microphoneStream?.start()
     }
+
     private fun verifyMicrophoneStream() {
         if(awaitingMicrophoneStreamReboot){
             logger.i(logTag, "Previous recorder was on UI Thread, Re-creating for background mode")
             refreshMicrophoneStream()
-        }/*else if(microphoneStream?.isRecorderValid() == true){
-            logger.i(logTag, "Previous recorder is valid, skipping microphone recreate.")
-            microphoneReady.postValue(true)
-        }*/ else {
+        } else {
             logger.i(logTag, "Previous recorder is now invalid, recreating microphone")
             microphoneStream?.close()
             microphoneStream?.initMic()
             microphoneStream?.start()
         }
-      /*  if(microphoneStream != null){ //Close our pre-existing object and dispose
-            logger.i(logTag, "[VOICE SERVICE] Re-booting MicrophoneStream..")
-            microphoneStream!!.close()
-            microphoneStream = null
-        }
-        microphoneStream!!.initMic()*/
+        refreshAudioSetup()
+        triggerPipeline()
     }
     private var dir: File? = null
     fun tableChannelHandler(call: MethodCall, result: MethodChannel.Result) {
@@ -249,10 +230,10 @@ class VoiceService : Service(), Player.Listener {
             logger.i(logTag, intent)
             if(intent == "recordCellValue") {
                 logger.i(logTag, "[Table Mode] Recording Cell Value")
-                speakSSML("What is the value?")
+                speakText("What is the value?")
             } else if(intent == "TTS"){
                 val speechText = call.arguments as String
-                speakSSML(speechText)
+                speakText(speechText)
             } else if(intent == "startWakeword"){
                 playBleep = PipelineState.listenForWakeword
                 keywordRecognizer!!.recognizeOnceAsync(wakewordModel)
@@ -280,7 +261,7 @@ class VoiceService : Service(), Player.Listener {
             }
             else if (call.method == "SSML") {
                 val transcript = call.arguments as String
-                logger.i(logTag, "Got TTS called from Flutter with $transcript")
+                logger.i(logTag, "Got SSML called from Flutter with $transcript")
                 speakSSML(transcript)
             }
             else if (call.method == "cancelTimer") {
@@ -531,16 +512,8 @@ class VoiceService : Service(), Player.Listener {
         positiveBeep = MediaItem.fromUri(first)
         negativeBeep = MediaItem.fromUri(second)
         noteManager = NoteManager()
-      //  if(microphoneStream != null) {
         noteManager!!.onCreate(this.applicationContext, microphoneStream!!)
-      /* } else {
-           logger.e(
-                logTag,
-                "[ERROR] Note Manager could not be created as Microphone Stream was null. Attempting fresh reini"
-            )
-            verifymicrophoneStream?()
-            noteManager!!.onCreate(this.applicationContext, microphoneStream!!)
-        }*/
+
         logger.i(logTag, "SERVICE CREATED")
     }
     fun toggleUIAttachement(bool : Boolean){
@@ -652,6 +625,25 @@ class VoiceService : Service(), Player.Listener {
         logger.i(logTag, "[Voice Service] Stopping Pipeline...")
         return releaseAzure()
     }
+
+    fun triggerPipeline(){
+        if(!IS_INTERNET_AVAILABLE){
+            //@TODO: Play audio file with "No internet"
+            logger.i(logTag, "Tried to Refresh Recognizers with no internet!")
+        } else {
+            logger.i(logTag, "Pipeline State: $playBleep")
+            if(playBleep == PipelineState.listenForIntent){
+                listeningForIntents = false
+                logger.i(logTag,"Listening for Intents..")
+                intentRecognizer!!.recognizeOnceAsync()
+            } else if(playBleep == PipelineState.listenForWakeword) {
+                intentRecognizer!!.stopContinuousRecognitionAsync()
+                updateSpinnerUI(false)
+                logger.i(logTag, "Listening for Wakeword..")
+                keywordRecognizer!!.recognizeOnceAsync(wakewordModel)
+            }
+        }
+    }
     /*===================== OBSERVER PATTERNS ===========================*/
 
     private fun startObservers() {
@@ -661,27 +653,11 @@ class VoiceService : Service(), Player.Listener {
                 if (newMicState) {
                     //MicrophoneStream object is ready, attach new Recognizers
                     refreshAudioSetup()
-                    if(!IS_INTERNET_AVAILABLE){
-                        //@TODO: Play audio file with "No internet"
-                        logger.i(logTag, "Tried to Refresh Recognizers with no internet!")
-                    } else {
-                        logger.i(logTag, "Pipeline State: $playBleep")
-                        if(playBleep == PipelineState.listenForIntent){
-                            listeningForIntents = false
-                            logger.i(logTag,"Listening for Intents..")
-                            intentRecognizer!!.recognizeOnceAsync()
-                        } else if(playBleep == PipelineState.listenForWakeword) {
-                            intentRecognizer!!.stopContinuousRecognitionAsync()
-                            updateSpinnerUI(false)
-                            logger.i(logTag, "Listening for Wakeword..")
-                            keywordRecognizer!!.recognizeOnceAsync(wakewordModel)
-                        }
-                    }
+
                     
                 }
             }
         }
-        microphoneReady.observeForever(microphoneObserver)
         /*============== NOTE RECORDED TO BUFFER ===========*/
          noteRecorded_Observer = Observer<Boolean> { noteRecorded ->
             if (noteRecorded == true) {
@@ -776,6 +752,22 @@ class VoiceService : Service(), Player.Listener {
             "Wakeword was cancelled. ${event.reason} ${event.errorDetails} ${event.errorCode}"
         )
             isWakewordActive = false
+        when(event.errorCode) {
+            CancellationErrorCode.ServiceTimeout -> { logger.i(logTag, "[${Thread.currentThread().name}] Playback finished.") }
+            CancellationErrorCode.NoError -> TODO()
+            CancellationErrorCode.AuthenticationFailure -> TODO()
+            CancellationErrorCode.BadRequest -> TODO()
+            CancellationErrorCode.TooManyRequests -> TODO()
+            CancellationErrorCode.Forbidden -> TODO()
+            CancellationErrorCode.ConnectionFailure -> TODO()
+            CancellationErrorCode.ServiceError -> TODO()
+            CancellationErrorCode.ServiceUnavailable -> TODO()
+            CancellationErrorCode.RuntimeError -> TODO()
+            CancellationErrorCode.ServiceRedirectTemporary -> TODO()
+            CancellationErrorCode.ServiceRedirectPermanent -> TODO()
+            CancellationErrorCode.EmbeddedModelError -> TODO()
+            null -> TODO()
+        }
             //Unless we attempted a shutdown or overrided the wakeword, attempt to restart
             when {
                 incorrectClosure -> {
@@ -999,9 +991,26 @@ class VoiceService : Service(), Player.Listener {
     }
     /*==================== INTENT RECOGNITION ===============================*/
     private fun handleIntentCancelled(e: SpeechRecognitionCanceledEventArgs){
-        logger.i(logTag, "Intent Recognizer was cancelled. ${e.reason} ${e.errorDetails}")
+        logger.i(logTag, "Intent Recognizer was cancelled. ${e.errorCode} ${e.errorDetails}")
         if(incorrectClosure) {
             intentRecognizer?.close()
+        } else {
+            when(e.errorCode) {
+                CancellationErrorCode.ServiceTimeout -> { logger.i(logTag, "[${Thread.currentThread().name}] Playback finished.") }
+                CancellationErrorCode.NoError -> TODO()
+                CancellationErrorCode.AuthenticationFailure -> TODO()
+                CancellationErrorCode.BadRequest -> TODO()
+                CancellationErrorCode.TooManyRequests -> TODO()
+                CancellationErrorCode.Forbidden -> TODO()
+                CancellationErrorCode.ConnectionFailure -> TODO()
+                CancellationErrorCode.ServiceError -> TODO()
+                CancellationErrorCode.ServiceUnavailable -> TODO()
+                CancellationErrorCode.RuntimeError -> TODO()
+                CancellationErrorCode.ServiceRedirectTemporary -> TODO()
+                CancellationErrorCode.ServiceRedirectPermanent -> TODO()
+                CancellationErrorCode.EmbeddedModelError -> TODO()
+                null -> TODO()
+            }
         }
     }
     fun handleIntentSpeechRecognized_ProtocolMode(event: SpeechRecognitionEventArgs){
