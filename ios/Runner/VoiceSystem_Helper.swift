@@ -10,6 +10,14 @@ import Foundation
 import AVFoundation
 import MicrosoftCognitiveServicesSpeech
 extension VoiceSystem {
+    func deactivateAudioSession() {
+        do {
+            let audioSession = AVAudioSession.sharedInstance()
+            try audioSession.setActive(false, options: .notifyOthersOnDeactivation)
+        } catch let error as NSError {
+            print("Error deactivating AudioSession: \(error.localizedDescription)")
+        }
+    }
     func formatIntoSSML(text: String) -> String {
         return """
             <speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="\(voiceSystemConfig.CURRENT_SSML_LANGUAGE)">

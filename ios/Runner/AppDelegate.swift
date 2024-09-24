@@ -43,6 +43,8 @@ import Network
         audioSystem = AudioSystem(audioChannel: audioChannel)
         audioChannel.setMethodCallHandler(audioSystem!.methodChannelHandler)
         
+        
+  
         voiceSystem = VoiceSystem(methodChannel: voiceChannel, flutterUIChannel: flutterUIChannel!, audioSystem: audioSystem!)
         
         let protocolChannel = FlutterMethodChannel(name: "ascenscia.api/protocol",
@@ -58,18 +60,7 @@ import Network
        
         
         GeneratedPluginRegistrant.register(with: self)
-        do {
-            let audioSession = AVAudioSession.sharedInstance()
-            try audioSession.setCategory(.playAndRecord, mode: .default, options: [.duckOthers,.allowBluetooth])
-            
-          
-            try audioSession.overrideOutputAudioPort(.speaker)
-            
-            try audioSession.setActive(true, options: .notifyOthersOnDeactivation)
-            
-        } catch let error as NSError {
-            print("Error during AudioSession setup: \(error.localizedDescription)")
-        }
+        
 
         return super.application(application, didFinishLaunchingWithOptions: launchOptions)
     }
