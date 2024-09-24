@@ -127,6 +127,26 @@ class ProtocolMode : VoiceSystemImplementer {
                     print("Playing Positive Beep..");
                     audioSystem.playBleep(positive: true, callback: audioPlayerDidFinishPlaying)
                     return;
+                }
+                if foundQuestionPhrase == "... This step contains a calculation, shall i calculate it for you?" {
+                    DispatchQueue.main.async {
+                        self.protocolChannel.invokeMethod("intentFilter", arguments: ["lastIntent": "conferenceTableStep", "intentFilter": "confirmYesNo"])
+                    }
+                    voiceSystem.playBleep = PipelineState.listenForIntent;
+                    voiceSystem.lastSpoken = "";
+                    print("Playing Positive Beep..");
+                    audioSystem.playBleep(positive: true, callback: audioPlayerDidFinishPlaying)
+                    return;
+                }
+                if foundQuestionPhrase ==  "... Do you want me to set a timer?" {
+                    DispatchQueue.main.async {
+                        self.protocolChannel.invokeMethod("intentFilter", arguments: ["lastIntent": "conferenceTimerStep", "intentFilter": "confirmYesNo"])
+                    }
+                    voiceSystem.playBleep = PipelineState.listenForIntent;
+                    voiceSystem.lastSpoken = "";
+                    print("Playing Positive Beep..");
+                    audioSystem.playBleep(positive: true, callback: audioPlayerDidFinishPlaying)
+                    return;
         }
     }
      else {

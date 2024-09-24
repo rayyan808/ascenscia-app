@@ -383,6 +383,13 @@ class ProtocolAPIService extends GetxService {
                 .descriptions[experimentController.selectedStep].tableData,
             true);
       }
+      if (experimentController.lastIntent == "conferenceTableStep") {
+        speakTTS("Allright, I have made a table with the calculation results.");
+      }
+      if(experimentController.lastIntent == "conferenceTimerStep"){
+        methodChannel.invokeMethod(
+                "setTimer", {"number": 30, "secondNumber": -1});
+      }
     } else {
       speakTTS("Allright, staying here");
     }
@@ -521,6 +528,16 @@ class ProtocolAPIService extends GetxService {
 
       var speakText = experimentController.protocolModel
           .descriptions[experimentController.selectedStep].textContent;
+      if(experimentController.protocolModel
+          .descriptions[experimentController.selectedStep].textContent.contains("Perform a 1:2 serial dilution")){
+            print("CONTAINED CACLUATE VALUE");
+            speakText+= ("... This step contains a calculation, shall i calculate it for you?");
+          }
+      if(experimentController.protocolModel
+          .descriptions[experimentController.selectedStep].textContent.contains("Step 4  Incubate the 96-well plate at")){
+            print("Set timer");
+            speakText+= ("... Do you want me to set a timer?");
+          }
       if (experimentController.protocolModel
           .descriptions[experimentController.selectedStep].tableData.name
           .contains("Protocol step table")) {
