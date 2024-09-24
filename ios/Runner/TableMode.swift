@@ -31,7 +31,7 @@ class TableMode : VoiceSystemImplementer {
     }
     
     func handleIntentSpeechRecognized(result: SPXSpeechRecognitionResult) {
-        deactivateAudioSession()
+        voiceSystem.deactivateAudioSession()
         print("Calling LUIS for utterance: \(String(describing: result.text))")
         if(result.text == "" || result.text == nil){
             noIntentFound()
@@ -92,7 +92,7 @@ class TableMode : VoiceSystemImplementer {
         try! voiceSystem.synthesizer?.stopSpeaking();
         print("Stopping Stop TTS Recognizer..")
         try! voiceSystem.stopTTSRecognizer?.stopRecognitionAsync({(bool: Bool,err: Error?) -> Void in print(err?.localizedDescription ?? "Stop TTS Recognition had no localized description")});
-        deactivateAudioSession()
+        voiceSystem.deactivateAudioSession()
         
         if((voiceSystem.lastSpoken.range(of: tableModeConfig.input_cell_phrase)) != nil){
             voiceSystem.playBleep = PipelineState.recordSpeech
@@ -154,7 +154,7 @@ class TableMode : VoiceSystemImplementer {
     }
     
     func speechRecognitionHandler(recognizer: SPXSpeechRecognizer, result: SPXSpeechRecognitionEventArgs){
-        deactivateAudioSession()
+        voiceSystem.deactivateAudioSession()
         var cellInput = result.result.text
         //Call Flutter with Cell input
         print("Detected cell value \(cellInput ?? "NO SPEECH INPUT RECOGNIZED")")
@@ -180,14 +180,6 @@ class TableMode : VoiceSystemImplementer {
             }
         }
         
-    }
-    func deactivateAudioSession() {
-        do {
-            let audioSession = AVAudioSession.sharedInstance()
-            try audioSession.setActive(false, options: .notifyOthersOnDeactivation)
-        } catch let error as NSError {
-            print("Error deactivating AudioSession: \(error.localizedDescription)")
-        }
     }
 }
     

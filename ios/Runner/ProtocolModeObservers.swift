@@ -14,7 +14,7 @@ extension ProtocolMode {
             flutterUIChannel.updateStopNoteButton(value: !recorded)
             if(recorded){
                 print("[Protocol Mode] Processing your Note..");
-                deactivateAudioSession()
+                voiceSystem.deactivateAudioSession()
                 voiceSystem.speakText(inputText: protocolModeConfig.your_note_has_been_saved)
                 
             }

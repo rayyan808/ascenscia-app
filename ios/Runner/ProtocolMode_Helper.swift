@@ -8,14 +8,7 @@
 import Foundation
 import AVFAudio
 extension ProtocolMode {
-    func deactivateAudioSession() {
-        do {
-            let audioSession = AVAudioSession.sharedInstance()
-            try audioSession.setActive(false, options: .notifyOthersOnDeactivation)
-        } catch let error as NSError {
-            print("Error deactivating AudioSession: \(error.localizedDescription)")
-        }
-    }
+
     func setTimer(number: Int, secondNumber: Int, timerNumber: Int, inSeconds: Bool) {
         if number != -1{
             if secondNumber != -1 {

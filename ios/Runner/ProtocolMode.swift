@@ -98,7 +98,7 @@ class ProtocolMode : VoiceSystemImplementer {
             }
         });
         
-        deactivateAudioSession()
+        voiceSystem.deactivateAudioSession()
         if(voiceSystem.lastSpoken == protocolModeConfig.make_a_note || voiceSystem.lastSpoken == protocolModeConfig.make_a_step_note){
             voiceSystem.playBleep = PipelineState.recordAudio
             audioSystem.playBleep(positive: true, callback: audioPlayerDidFinishPlaying)
@@ -151,7 +151,7 @@ class ProtocolMode : VoiceSystemImplementer {
             voiceSystem.playingNote = false;
             playbackChannel?.invokeMethod("audioFinished", arguments: nil)
             print("Note finished playing.");
-            deactivateAudioSession()
+            voiceSystem.deactivateAudioSession()
             return;
         } else {
             print("[Protocol Mode] Beep finished.");
@@ -170,7 +170,7 @@ class ProtocolMode : VoiceSystemImplementer {
     }
     
     func speechRecognitionHandler(recognizer: SPXSpeechRecognizer, result: SPXSpeechRecognitionEventArgs){
-        deactivateAudioSession()
+        voiceSystem.deactivateAudioSession()
         print("Speech Recognized but not handled:")
         print(result.result.text!)
     }
