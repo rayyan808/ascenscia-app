@@ -5,6 +5,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Context.AUDIO_SERVICE
 import android.content.Intent
+import android.media.AudioFocusRequest
 import android.media.AudioManager
 import android.util.Log
 import java.lang.reflect.Method
@@ -26,12 +27,13 @@ class BluetoothManager(ctx: Context) :
     override fun onReceive(context: Context, intent: Intent) {
         when(intent.action) {
             AudioManager.ACTION_SCO_AUDIO_STATE_UPDATED -> {
-                when(intent.getIntExtra(AudioManager.EXTRA_SCO_AUDIO_STATE, -1)){
+                when (intent.getIntExtra(AudioManager.EXTRA_SCO_AUDIO_STATE, -1)) {
                     AudioManager.SCO_AUDIO_STATE_CONNECTED -> {
-                        logger.i(logTag, "[BROADCAST RECIEVER] SCO Connected!")
+                        logger.i(logTag, "[Broadcast Receiver] SCO Connected!")
                         setupBluetoothDevice()
                     }
                     AudioManager.SCO_AUDIO_STATE_DISCONNECTED -> {
+                        logger.i(logTag, "[Broadcast Receiver] SCO Disconnected!")
                         desetupBluetoothDevice()
                     }
                 }
@@ -169,12 +171,16 @@ class BluetoothManager(ctx: Context) :
         audioManager!!.isMicrophoneMute = false
         logger.i(logTag, "Assigning audio mode to: ${audioManager?.mode}")
     }
-    private fun desetupBluetoothDevice(){
+    private fun desetupBluetoothDevice() {
+        // Reset to normal audio mode
         audioManager!!.mode = AudioManager.MODE_NORMAL
         audioManager!!.stopBluetoothSco()
         audioManager!!.isBluetoothScoOn = false
         audioManager!!.isMicrophoneMute = false
+        audioManager!!.isSpeakerphoneOn = true // Switch to speaker when no BT
+        logger.i(logTag, "[BluetoothManager] Audio routing reset to loudspeaker.")
     }
+
     private val profileListener = object : BluetoothProfile.ServiceListener {
         private var bluetoothState = BluetoothState.DISCONNECTED
         override fun onServiceConnected(profile: Int, proxy: BluetoothProfile) {
@@ -201,6 +207,7 @@ class BluetoothManager(ctx: Context) :
 
         override fun onServiceDisconnected(profile: Int) {
             if (profile == BluetoothProfile.HEADSET) {
+                desetupBluetoothDevice()
                 bluetoothChannel.invokeMethod("bluetoothEnabled", false)
                 bluetoothHeadset = null
                 logger.i(logTag, "Bluetooth HFP Headset is disconnected")

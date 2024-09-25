@@ -1047,6 +1047,7 @@ class VoiceService : Service(), Player.Listener {
         playBleep(false)
     }
     private fun playBleep(positive: Boolean){
+        audioEngine?.requestLoudspeaker()
         if(positive){
             positiveTone.startTone(ToneGenerator.TONE_CDMA_ALERT_CALL_GUARD, 200)
         } else {
