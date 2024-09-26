@@ -70,6 +70,7 @@ class VoiceSystem {
         self.audioSystem = audioSystem
         self.voiceChannel.setMethodCallHandler(methodChannelHandler)
         
+        audioSystem.setAudioRecordingAndPlayback()
         
         print("Loading AudioQueueRecorder")
         try! loadAudioQueueRecorder()
@@ -134,9 +135,7 @@ class VoiceSystem {
                     listeningForWakeword = true;
                     do {
                         print("Listening for Wakeword..")
-                        configureAudioSessionForRecording()
                         try self.wakewordRecognizer?.recognizeOnceAsync(self.wakewordActivated, keywordModel: self.wakewordModel!)
-                        deactivateAudioSession()
                         flutterResult(true)
                         
                     } catch let error {
@@ -156,7 +155,7 @@ class VoiceSystem {
     func recordAudio() {
         playBleep = PipelineState.recordAudio;
         print("Recording your note using the old Audio Queue Recorder system..");
-        configureAudioSessionForRecording()
+        audioSystem.setAudioRecording()
         try! loadAudioQueueRecorder()
         try! audioQueueRecorder?.prepare()
         audioQueueRecorder?.startRecord()
@@ -164,7 +163,6 @@ class VoiceSystem {
     
     func recordShortSpeech(handler: @escaping (SPXSpeechRecognizer, SPXSpeechRecognitionEventArgs) -> ()){
         playBleep = PipelineState.listenForWakeword;
-        configureAudioSessionForRecording()
         speechRecognizer = try! SPXSpeechRecognizer(speechConfiguration: speechRecognitionConfig!, audioConfiguration: audioConfiguration!)
         speechRecognizer?.addRecognizedEventHandler(handler)
         try! speechRecognizer?.recognizeOnce()
@@ -172,7 +170,6 @@ class VoiceSystem {
     
     func listenForIntents(handler: @escaping (SPXSpeechRecognitionResult) -> ()){
         print("Listening for Intents..");
-        configureAudioSessionForRecording()
         ///Assure that wakeword is not activated during our intent recog
         listeningForWakeword = false
         listeningForIntent = true
@@ -195,6 +192,7 @@ class VoiceSystem {
         print("Setting up Audio Queue Buffers..")
         try audioQueueRecorder!.setupBuffer()
     }
+    
     func loadStopNoteRecognizer() throws -> Void {
         do {
             let str = STOP_NOTE_MODEL.components(separatedBy: ".")[0]
@@ -301,7 +299,6 @@ class VoiceSystem {
     }
     
     func speakText(inputText: String) {
-        configureAudioSessionForPlayback()
         toggleTTSActive(v: true)
         lastSpoken = inputText;
         speechSynthesisConfig!.speechSynthesisLanguage = voiceSystemConfig.CURRENT_TTS_LANGUAGE;
@@ -324,7 +321,6 @@ class VoiceSystem {
     
     func speakTextSSML(ssmlText: String, rawText: String){
         print("[VoiceSystem] Speaking: " + rawText);
-        configureAudioSessionForPlayback()
         toggleTTSActive(v: true)
         lastSpoken = rawText;
         speechSynthesisConfig!.speechSynthesisLanguage = voiceSystemConfig.CURRENT_SSML_LANGUAGE
@@ -343,31 +339,6 @@ class VoiceSystem {
         print("Stop TTS Recognizer started");
         try! self.synthesizer?.startSpeakingSsml(ssmlText)
      
-    }
-
-    func configureAudioSessionForPlayback() {
-        do {
-            let audioSession = AVAudioSession.sharedInstance()
-            try audioSession.setCategory(.playAndRecord, mode: .default, options: [.duckOthers,.allowBluetooth, .defaultToSpeaker])
-            
-            try audioSession.overrideOutputAudioPort(.speaker)
-            
-            try audioSession.setActive(true, options: .notifyOthersOnDeactivation)
-        } catch let error as NSError {
-            print("Error during AudioSession setup for playback: \(error.localizedDescription)")
-        }
-    }
-
-    func configureAudioSessionForRecording() {
-        do {
-            let audioSession = AVAudioSession.sharedInstance()
-            try audioSession.setCategory(.playAndRecord, mode: .default, options: [ .mixWithOthers, .defaultToSpeaker, .allowBluetooth])
-            
-            
-            try audioSession.setActive(true, options: .notifyOthersOnDeactivation)
-        } catch let error as NSError {
-            print("Error during AudioSession setup for recording: \(error.localizedDescription)")
-        }
     }
 
     func stopTTSInvoked(result: SPXKeywordRecognitionResult) -> Void {

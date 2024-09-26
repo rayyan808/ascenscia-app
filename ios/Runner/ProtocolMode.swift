@@ -85,12 +85,12 @@ class ProtocolMode : VoiceSystemImplementer {
     func synthesisCompletedEventHandler(recognizer: SPXSpeechSynthesizer, results: SPXSpeechSynthesisEventArgs){
         print("TTS Finished speaking.");
         voiceSystem.toggleTTSActive(v: false)
+        print("Stopping Synthesizer..")
         try! voiceSystem.synthesizer?.stopSpeaking();
         print("Stopping Stop TTS Recognizer..")
         try? voiceSystem.stopTTSRecognizer?.stopRecognitionAsync({(bool: Bool,err: Error?) -> Void in
             if(bool){
                 print("Stop TTS Recognizer was stopped successfully")
-                
             } else {
                 print("Stop TTS Recognizer FAILED to stop")
                 print(err ?? "Error object was null")
@@ -98,7 +98,6 @@ class ProtocolMode : VoiceSystemImplementer {
             }
         });
         
-        voiceSystem.deactivateAudioSession()
         if(voiceSystem.lastSpoken == protocolModeConfig.make_a_note || voiceSystem.lastSpoken == protocolModeConfig.make_a_step_note){
             voiceSystem.playBleep = PipelineState.recordAudio
             audioSystem.playBleep(positive: true, callback: audioPlayerDidFinishPlaying)
@@ -151,7 +150,6 @@ class ProtocolMode : VoiceSystemImplementer {
             voiceSystem.playingNote = false;
             playbackChannel?.invokeMethod("audioFinished", arguments: nil)
             print("Note finished playing.");
-            voiceSystem.deactivateAudioSession()
             return;
         } else {
             print("[Protocol Mode] Beep finished.");
@@ -170,7 +168,6 @@ class ProtocolMode : VoiceSystemImplementer {
     }
     
     func speechRecognitionHandler(recognizer: SPXSpeechRecognizer, result: SPXSpeechRecognitionEventArgs){
-        voiceSystem.deactivateAudioSession()
         print("Speech Recognized but not handled:")
         print(result.result.text!)
     }

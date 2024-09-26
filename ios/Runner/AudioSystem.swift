@@ -28,7 +28,69 @@ class AudioSystem : NSObject, AVAudioPlayerDelegate {
         audioChannel.setMethodCallHandler(methodChannelHandler)
         try! _loadAssets()
     }
-   
+    
+    func isBluetoothDeviceConnected() -> Bool {
+        let audioSession = AVAudioSession.sharedInstance()
+        let currentRoute = audioSession.currentRoute
+
+        for output in currentRoute.outputs {
+            if output.portType == .bluetoothA2DP || output.portType == .bluetoothHFP || output.portType == .bluetoothLE {
+                return true
+            }
+        }
+        
+        return false
+    }
+    /** This turns of globally, avoid use */
+    func deactivateAudioSession() {
+        do {
+            let audioSession = AVAudioSession.sharedInstance()
+            try audioSession.setActive(false, options: .notifyOthersOnDeactivation)
+        } catch let error as NSError {
+            print("Error deactivating AudioSession: \(error.localizedDescription)")
+        }
+    }
+    
+    func setAudioPlayback() {
+        do {
+            let audioSession = AVAudioSession.sharedInstance()
+            try audioSession.setCategory(.playback, mode: .default, options: [ .duckOthers,.allowBluetooth])
+            if(!isBluetoothDeviceConnected()){
+                try audioSession.overrideOutputAudioPort(.speaker)
+            }
+            
+            try audioSession.setActive(true, options: .notifyOthersOnDeactivation)
+        } catch let error as NSError {
+            print("Error during AudioSession setup for playback: \(error.localizedDescription)")
+        }
+    }
+    func setAudioRecordingAndPlayback() {
+        do {
+            let audioSession = AVAudioSession.sharedInstance()
+            try audioSession.setCategory(.playAndRecord, mode: .default, options: [ .duckOthers,.allowBluetooth])
+            if(!isBluetoothDeviceConnected()){
+                try audioSession.overrideOutputAudioPort(.speaker)
+            }
+            
+            try audioSession.setActive(true, options: .notifyOthersOnDeactivation)
+        } catch let error as NSError {
+            print("Error during AudioSession setup for playback: \(error.localizedDescription)")
+        }
+    }
+    func setAudioRecording() {
+        do {
+            let audioSession = AVAudioSession.sharedInstance()
+            try audioSession.setCategory(.playAndRecord, mode: .default, options: [.allowBluetooth, .mixWithOthers])
+            
+            let currentRoute = audioSession.currentRoute
+                    for input in currentRoute.inputs {
+                        print("Current input: \(input.portName) - \(input.portType)")
+                    }
+            try audioSession.setActive(true, options: .notifyOthersOnDeactivation)
+        } catch let error as NSError {
+            print("Error during AudioSession setup for recording: \(error.localizedDescription)")
+        }
+    }
     func _loadAssets() throws -> Void {
         
         do {
