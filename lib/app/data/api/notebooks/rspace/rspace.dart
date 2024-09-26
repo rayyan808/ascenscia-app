@@ -1,6 +1,4 @@
 import 'dart:async';
-import 'dart:convert';
-import 'package:googleapis/keep/v1.dart';
 import 'package:html/dom.dart';
 import 'package:html/parser.dart' show parse;
 import 'package:html/parser.dart';
@@ -171,6 +169,8 @@ class RSpace implements NotebookInterface {
     }
     print(localSections);
     List<ProtocolStepModel> protocolSteps = analyzeSections(localSections);
+    print('PROTOCOL STEPS');
+    print(protocolSteps[0].textContent);
 
     if (protocolSteps.isNotEmpty) {
       var z = new ProtocolModel(descriptions: protocolSteps);
@@ -229,38 +229,54 @@ class RSpace implements NotebookInterface {
   }
 
 
-  List<ProtocolStepModel> analyzeSections(List<String> sections) {
-    List<ProtocolStepModel> protocolSteps = [];
-    for (String section in sections) {
-      Document sectionDocument = parse(section);
-      StringBuffer step = StringBuffer();
-      ProtocolStepModel protocolStep = new ProtocolStepModel(textContent: "");
-      // Extract text content
-      for (Element element in sectionDocument.body!.children) {
-        if (element.localName == 'table') {
-          tableCount++;
-          step.writeln("step includes a table");
-          var rawTableMatrix = getTableData(element);
-          protocolStep.tableData = new TableModel(
-              matrix: rawTableMatrix,
-              name: 'Protocol step table $tableCount',
-              isReadOnly: false,
-              numberOfColumns: rawTableMatrix[0].length,
-              numberOfRows: rawTableMatrix.length,
-              serverState: TableModelServerState.unsent);
-          print("CURRENT TABLE ${protocolStep.tableData.name}");
-        } else {
-          String textContent = element.text.replaceAll('⇒', '').trim();
-          if (textContent.isNotEmpty) {
-            protocolStep.textContent = textContent.toString().trim();
-          }
+List<ProtocolStepModel> analyzeSections(List<String> sections) {
+  List<ProtocolStepModel> protocolSteps = [];
+  int tableCount = 0; // Ensure this is initialized properly
+
+  for (String section in sections) {
+    Document sectionDocument = parse(section);
+    StringBuffer stepText = StringBuffer(); // Accumulate text content
+    ProtocolStepModel protocolStep = ProtocolStepModel(textContent: "");
+
+    // Extract text content and handle tables
+    for (Element element in sectionDocument.body!.children) {
+      if (element.localName == 'table') {
+        // Handle tables
+        tableCount++;
+        stepText.writeln("step includes a table"); // Log table presence
+        var rawTableMatrix = getTableData(element);
+        protocolStep.tableData = TableModel(
+          matrix: rawTableMatrix,
+          name: 'Protocol step table $tableCount',
+          isReadOnly: false,
+          numberOfColumns: rawTableMatrix[0].length,
+          numberOfRows: rawTableMatrix.length,
+          serverState: TableModelServerState.unsent,
+        );
+        print("CURRENT TABLE ${protocolStep.tableData?.name}");
+      } else {
+        // Accumulate text content
+        String textContent = element.text.replaceAll('⇒', '').trim();
+        if (textContent.isNotEmpty) {
+          stepText.writeln(textContent); // Append text to StringBuffer
         }
       }
-      print(protocolStep.tableData.name);
-      protocolSteps.add(protocolStep);
     }
-    return protocolSteps;
+
+    // Set the accumulated text to protocolStep.textContent
+    protocolStep.textContent = stepText.toString().trim();
+
+    // Safely print the table name if it exists
+    if (protocolStep.tableData != null) {
+      print("TABLE NAME: ${protocolStep.tableData?.name}");
+    }
+
+    // Add protocolStep to the list
+    protocolSteps.add(protocolStep);
   }
+  return protocolSteps;
+}
+
 
 
   List<List<String>> getTableData(Element element) {
