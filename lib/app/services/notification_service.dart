@@ -1,7 +1,7 @@
 import 'package:ascenscia/app/ui_constants.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:audioplayers/audioplayers.dart';
+//import 'package:audioplayers/audioplayers.dart';
 
 class NotificationService extends GetxService {
   BuildContext? context = Get.context;
@@ -49,11 +49,11 @@ class NotificationService extends GetxService {
         snackPosition: SnackPosition.TOP);
   }
 
-  void playLocalAudio(String path) async {
+  /*void playLocalAudio(String path) async {
     var player = AudioPlayer();
     await player.play(AssetSource(path));
     player.onPlayerComplete.listen((_) {
       player.dispose();
     });
-  }
+  }*/
 }

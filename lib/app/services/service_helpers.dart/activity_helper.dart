@@ -2,7 +2,7 @@ import 'dart:io' as io;
 import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/data/models/note_model.dart';
 import 'package:ascenscia/app/services/activity_service.dart';
-import 'package:audioplayers/audioplayers.dart';
+//import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
@@ -31,12 +31,12 @@ extension ActivityHelper on ActivityService {
         NoteModel note = NoteModel(audioFile: filePath, description: "");
         var isStepNote = experimentController.wasStepNote;
         debugPrint("READING AUDIO FILE FOR LENGTH..");
-        final player = AudioPlayer(); // Create a player
-        await player.setSourceDeviceFile(// Load a URL
-            filePath);
-        final duration = player.getDuration();
+        // final player = AudioPlayer(); // Create a player
+        // await player.setSourceDeviceFile(// Load a URL
+        //     filePath);
+        //   final duration = player.getDuration();
 
-        note.audioLength = duration.toString();
+        // note.audioLength = duration.toString();
         note.timeStamp = DateTime.now().toString();
         note.stepNumber = isStepNote ? experimentController.selectedStep : -2;
         note.protocolNumber = experimentController.protocolIndex;

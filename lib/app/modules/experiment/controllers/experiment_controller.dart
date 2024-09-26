@@ -153,7 +153,7 @@ class ExperimentController extends GetxController {
             notificationService.notifyClientSuccess("Internet connected!");
             platformService.setIsInternetAvailable(true);
             if (selectedIndex == 0 || selectedIndex == 1) {
-              notificationService.playLocalAudio('audio/internetrestored.wav');
+              //       notificationService.playLocalAudio('audio/internetrestored.wav');
             }
             loadingState = LoadingState.done;
             update();
@@ -168,7 +168,7 @@ class ExperimentController extends GetxController {
           platformService.stopProtocolMode();
           update();
           if (selectedIndex == 0 || selectedIndex == 1) {
-            notificationService.playLocalAudio('audio/nointernet.wav');
+            //   notificationService.playLocalAudio('audio/nointernet.wav');
           }
           break;
       }
@@ -896,7 +896,7 @@ class ExperimentController extends GetxController {
 
   void sendToEln() async {
     var allNotesSent = notesService.checkIfAllNotesSent();
-    if(!allNotesSent){
+    if (!allNotesSent) {
       try {
         sendToElnState = LoadingState.waiting;
         notesService.countNoteWords();
@@ -917,20 +917,17 @@ class ExperimentController extends GetxController {
         sendToElnState = LoadingState.done;
         update();
       }
-    }
-    else{
+    } else {
       notificationService.notifyClientSuccess("All notes already sent!");
     }
   }
 
   bool showNotesFab() {
-    if(selectingState == SelectingState.multi){
+    if (selectingState == SelectingState.multi) {
       return false;
-    }
-    else if(sendToElnState == LoadingState.waiting){
+    } else if (sendToElnState == LoadingState.waiting) {
       return false;
-    }
-    else{
+    } else {
       return true;
     }
   }
