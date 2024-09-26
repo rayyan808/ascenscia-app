@@ -728,6 +728,8 @@ class VoiceService : Service(), Player.Listener {
             intentRecognizer?.stopContinuousRecognitionAsync()
             intentRecognizer?.close()
             synthesizer?.close()
+            microphoneStream?.close();
+            microphoneStream = null
         } catch (error: Error) {
             logger.i(logTag, "Error during release of Azure resources..: " + error.localizedMessage!!)
             return false

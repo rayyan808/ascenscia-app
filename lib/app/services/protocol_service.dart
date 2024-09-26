@@ -231,7 +231,7 @@ class ProtocolAPIService extends GetxService {
       } else {
         if (intent == "confirmYesNo") {
           debugPrint("confirm yes no intent filter");
-          _perfomConfirmYesNo(customEntity.toString().toLowerCase());
+          await _perfomConfirmYesNo(customEntity.toString().toLowerCase());
           experimentController.intentFilter = "";
           return;
         }
@@ -320,6 +320,7 @@ class ProtocolAPIService extends GetxService {
           speakTTS(await _performMakeAStepNote());
           break;
         case "setTimer":
+          secondNumber != -1 ? timelineService.timerSet("Timer set for $number minutes and $secondNumber seconds") : timelineService.timerSet("Timer set for $number minutes");
           methodChannel.invokeMethod(
               "setTimer", {"number": number, "secondNumber": secondNumber});
           break;
@@ -365,36 +366,18 @@ class ProtocolAPIService extends GetxService {
     }
   }
 
-  Future<String> _performSetTimer(int? slotValue) async {
-    if (slotValue == null) {
-      return "I can't recognize this number.";
-    } else {
-      timelineService.timerSet("Timer set for $slotValue");
-      var alarm = await countDown(slotValue);
-      return alarm;
-    }
-  }
-
-  void _perfomConfirmYesNo(String customEntity) {
+ _perfomConfirmYesNo(String customEntity) async {
     if (customEntity == "yes") {
       if (experimentController.lastIntent == "openTable") {
-        experimentController.openTable(
+       await experimentController.openTable(
             experimentController.protocolModel
                 .descriptions[experimentController.selectedStep].tableData,
             true);
+        await platformService.stopProtocolMode();
       }
     } else {
       speakTTS("Allright, staying here");
     }
-  }
-
-  Future<String> countDown(int timerSeconds) {
-    // Imagine that this function is more complex and slow.
-    return Future.delayed(
-        Duration(minutes: timerSeconds),
-        () => AppConstants.your_timer_has_ended[experimentController
-                .settingsService.currentSettings.ttsLanguage]!
-            .toString());
   }
 
   Future<String> _performSampleSearch(int index) async {

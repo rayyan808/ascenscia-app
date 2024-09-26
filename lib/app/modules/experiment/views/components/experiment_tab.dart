@@ -5,9 +5,8 @@ import 'package:ascenscia/app/data/models/protocol_model.dart';
 import 'package:ascenscia/app/data/models/table_model.dart';
 import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
 import 'package:ascenscia/app/modules/experiment/views/components/protocol_card.dart';
-import 'package:ascenscia/app/routes/app_pages.dart';
+import 'package:ascenscia/app/services/platform_service.dart';
 import 'package:ascenscia/app/ui_constants.dart';
-import 'package:ascenscia/app/utilities/hex_color.dart';
 import 'package:ascenscia/app/widgets/app_state_handler.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -44,6 +43,7 @@ class _ExperimentTabWithState extends State<ExperimentTab>
   late AnimationController controller;
   late Animation<double> animation;
   ExperimentController experimentController = Get.find<ExperimentController>();
+  PlatformService platformService = Get.find<PlatformService>();
   double dragposition = 0;
   int millis = 500;
 
@@ -405,6 +405,7 @@ class _ExperimentTabWithState extends State<ExperimentTab>
           child: GestureDetector(
             onLongPress: () async {
               await experimentController.openTable(tableModel, true);
+              await platformService.stopProtocolMode();
             },
             child: Container(
               constraints: BoxConstraints(maxHeight: 200),
