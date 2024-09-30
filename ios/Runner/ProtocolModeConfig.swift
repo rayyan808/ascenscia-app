@@ -41,7 +41,9 @@ class ProtocolModeConfig {
     "Tu nota ha sido guardada", "Ihre Notiz wurde gespeichert", "Votre note a été enregistrée",     "Invalid timer number", "Número de temporizador no válido"," Ungültige timer nummer", "Numéro de minuterie non valide",
      "Timer 1 cancelled", "temporizador 1 cancelado", "Timer 1 abgebrochen", "Minuterie 1 annulée",
      "Timer 2 cancelled", "temporizador 2 cancelado", "Timer 2 abgebrochen", "Minuterie 2 annulée",
-     "Timer 3 cancelled", "temporizador 3 cancelado", "Timer 3 abgebrochen", "Minuterie 3 annulée",]
+     "Timer 3 cancelled", "temporizador 3 cancelado", "Timer 3 abgebrochen", "Minuterie 3 annulée",
+     "There is no timer running", "No hay temporizador en marcha", "Es ist kein Timer aktiv", "Il n'y a pas de minuterie en marche"
+     ]
     var nuetralPhrases = ["Timer 1 has ended", "Timer 2 has ended", "Timer 3 has ended", 
      "Temporizador 1 ha termina o", "Temporizador 2 ha terminado", "Temporizador 3 ha terminado",
       "Timer 1 ist abgelaufen",  "Timer 2 ist abgelaufen",  "Timer 3 ist abgelaufen",
