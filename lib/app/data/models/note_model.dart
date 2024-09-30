@@ -181,6 +181,19 @@ class NoteModel {
     return noteDescription;
   }
 
+  elabFTWFormatting() {
+    String noteDescription = "";
+    noteDescription +=
+        "Taken at: ${timeStamp.substring(0, 16).replaceAll("T", " ")}";
+    noteDescription += " Note: ";
+    noteDescription += "$description";
+    translation != ""
+        ? noteDescription += " $translation"
+        : noteDescription += "";
+
+    return noteDescription;
+  }
+
   toServerLabOperator() {
     String noteDescription = "";
     noteDescription +=
