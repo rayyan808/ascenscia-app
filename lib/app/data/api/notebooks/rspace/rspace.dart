@@ -228,7 +228,6 @@ class RSpace implements NotebookInterface {
     return protocolList;
   }
 
-
 List<ProtocolStepModel> analyzeSections(List<String> sections) {
   List<ProtocolStepModel> protocolSteps = [];
   int tableCount = 0; // Ensure this is initialized properly
@@ -255,42 +254,54 @@ List<ProtocolStepModel> analyzeSections(List<String> sections) {
         );
         print("CURRENT TABLE ${protocolStep.tableData?.name}");
       } else {
-        // Accumulate text content
-        String textContent = element.text.replaceAll('⇒', '').trim();
-        if (textContent.isNotEmpty) {
-          stepText.writeln(textContent); // Append text to StringBuffer
+        print("ELEMENT NAME");
+        print(element.localName);
+        
+        // Skip spans with color #e03e2d (Ascenscia step notes)
+        if (element.attributes.containsKey('style')) {
+          String style = element.attributes['style']!;
+          if (style.contains('color: #e03e2d')) {
+            // Skip this span (continue with the next element)
+            print("FOUND ONE!");
+            print(element.text);
+            continue;
+          }
+        }
+
+        // Continue with the rest of the text
+        // If it's a paragraph or any other content, process it
+        if (element.text.isNotEmpty) {
+          // Clean up any unwanted symbols and trim whitespace
+          String cleanedText = element.text.replaceAll('⇒', '').replaceAll('⊗', '').trim();
+          if (cleanedText.isNotEmpty) {
+            stepText.writeln(cleanedText); // Append the cleaned text to the StringBuffer
+          }
         }
       }
     }
 
-    // Set the accumulated text to protocolStep.textContent
-    protocolStep.textContent = stepText.toString().trim();
-
-    // Safely print the table name if it exists
-    if (protocolStep.tableData != null) {
-      print("TABLE NAME: ${protocolStep.tableData?.name}");
-    }
-
-    // Add protocolStep to the list
+    // Assign the accumulated step text to the ProtocolStepModel
+    protocolStep.textContent = stepText.toString();
     protocolSteps.add(protocolStep);
   }
+  
   return protocolSteps;
 }
 
 
-
-  List<List<String>> getTableData(Element element) {
-    if (element.localName == 'table') {
-      final rows = element.querySelectorAll('tr');
-      var tableData = rows.map((row) {
-        final cells = row.querySelectorAll('th, td');
-        return cells.map((cell) => cell.text).toList();
-      }).toList();
-      return tableData;
-    } else {
-      return [];
-    }
+List<List<String>> getTableData(Element element) {
+  if (element.localName == 'table') {
+    final rows = element.querySelectorAll('tr');
+    var tableData = rows.map((row) {
+      final cells = row.querySelectorAll('th, td');
+      return cells.map((cell) => cell.text.trim()).toList();
+    }).toList();
+    return tableData;
+  } else {
+    return [];
   }
+}
+
 
   // Categorize subprotocol stepnumbers
   List<List<String>> categorizeSteps(List<String> steps) {
@@ -429,9 +440,122 @@ List<ProtocolStepModel> analyzeSections(List<String> sections) {
     return count;
   }
 
-  Future<bool> sendTableToServer(
+    Future<bool> sendTableToServer(
       ExperimentModel experimentModel, TableModel tableModel) async {
-    return false;
+    try {
+      // Get the complete HTML
+      var response = await networkService.get(
+            sprintf(rootURL + RSpaceAPI.protocols, [experimentModel.experimentID]),
+            headers: {'apiKey': token});
+      if (response.statusCode != 200) {
+        return false;
+      }
+      print("LET GO SYNC");
+
+      // Extract and print table number
+      int tableNumber = _getTableNumber(tableModel);
+      print(tableNumber);
+      var sections = response.data['fields'];
+      var id = response.data['fields'][0]['id'];
+        // Parse the HTML content
+      Document document = parse(sections[0]['content']);
+      document = _updateTableInDocument(document, tableModel, tableNumber);
+      print("GOT HERE");
+
+      // Convert the updated document back to HTML
+      String updatedHtml = document.outerHtml;
+      
+      // MAKE A NEW MAPPING
+      var newSectionMapping = new Map();
+      newSectionMapping['id'] = id.toString();
+      newSectionMapping['content'] = updatedHtml;
+
+      // Send the updated HTML back to the server
+      var success = await createNote(experimentModel.experimentID, newSectionMapping);
+      return true;
+    } catch (e) {
+      print('Error: $e');
+      return false;
+    }
+  }
+
+  int _getTableNumber(TableModel tableModel) {
+    print(tableModel.name);
+    return int.parse(tableModel.name[tableModel.name.length - 1]);
+  }
+
+  Document _updateTableInDocument(
+      Document document, TableModel tableModel, int tableNumber) {
+    int tableIndex = 0;
+    for (Element element in document.body!.children) {
+      if (element.localName == 'table') {
+        if (tableIndex == tableNumber - 1) {
+          print("Updating table number $tableIndex");
+          // Update the table as needed
+          Element newTable = generateHtmlTable(
+              tableModel.matrix.expand((element) => element).toList(),
+              tableModel.numberOfColumns,
+              tableModel.changedCells);
+          element.replaceWith(newTable);
+        }
+        tableIndex++;
+      }
+    }
+    return document;
+  }
+
+  Element generateHtmlTable(
+      List<dynamic> data, int columns, List<int> highlightIndexes) {
+    Element table = Element.tag('table');
+    Element row = Element.tag('tr');
+    for (int i = 0; i < data.length; i++) {
+      Element cell;
+      // Determine if the element is in the header row or data row
+      if (i < columns) {
+        cell = Element.tag('th')..text = data[i].toString();
+      } else {
+        cell = Element.tag('td')..text = data[i].toString();
+      }
+
+      // Add border styling to each cell
+      cell.attributes['style'] = 'border: 1px solid black;';
+
+      if (highlightIndexes.contains(i)) {
+        cell.attributes['style'] = 'background-color: yellow; border: 1px solid black;'; 
+      }
+
+      row.append(cell);
+      // If the current row is complete, append it to the table and start a new row
+      if ((i + 1) % columns == 0) {
+        table.append(row);
+        row = Element.tag('tr');
+      }
+    }
+    // Append the last row if it's not already appended
+    if (row.children.isNotEmpty) {
+      table.append(row);
+    }
+    return table;
+  }
+
+  List<List<String>> createListOfLists(List<dynamic> singleList, int columns) {
+    if (columns <= 0) {
+      throw ArgumentError("Number of columns must be greater than zero");
+    }
+    List<List<String>> listOfLists = [];
+    int rows = (singleList.length ~/ columns);
+
+    for (int i = 0; i < rows; i++) {
+      List<String> row = [];
+      for (int j = 0; j < columns; j++) {
+        int index = i * columns + j;
+        if (index < singleList.length) {
+          row.add(singleList[index].toString());
+        }
+      }
+      listOfLists.add(row);
+    }
+    return listOfLists;
   }
 
   Future<bool> sendNotesToServer(ExperimentModel experimentModel) async {
@@ -491,6 +615,8 @@ List<ProtocolStepModel> analyzeSections(List<String> sections) {
         debugPrint('only data section found!');
         // Parse the HTML content
       Document document = parse(sections[0]['content']);
+      String contentBeforeArrow = getContentBeforeFirstArrow(document);
+      String contentAfterExitIcon = getContentAfterExitIcon(document);
       List<String> localSections = [];
       StringBuffer currentSection = StringBuffer();
       bool collecting = false;
@@ -522,24 +648,32 @@ List<ProtocolStepModel> analyzeSections(List<String> sections) {
       print(localSections.length);
       print(checkLengthNotesRSpace());
       for (var note in notes){
-        if(!note.isImage){
+        if(note.isUnsentTextNote()){
           if(note.isStepNote){
             // CHANGE THE SECTION WITH THE CORRESPODING NUMBER
             print(localSections[note.stepNumber]);
-            localSections[note.stepNumber] = localSections[note.stepNumber] + ''' \n <p><strong><span style="color: #e03e2d;"> Ascenscia step note taken at ${note.timeStamp.substring(0, 17).replaceAll("T", " ")} ${note.description} ${note.translation} </span></strong></p>''';
+            localSections[note.stepNumber] = localSections[note.stepNumber] + ''' \n <p style="color: #e03e2d;"><strong> Ascenscia step note taken at ${note.timeStamp.substring(0, 17).replaceAll("T", " ")} ${note.description} ${note.translation}</strong> </p>''';
           }
           else {
+            print("THIS WAS FIRED (SHOULD NOT)");
             // ADD TOGETHER, SEND LATER
-            generalNotesContent = generalNotesContent + ''' \n <p><strong><span style="color: #e03e2d;"> Ascenscia General Note taken at ${note.timeStamp.substring(0, 17).replaceAll("T", " ")} ${note.description} ${note.translation} </span></strong></p>''';
+            generalNotesContent = generalNotesContent + ''' \n <p style="color: #e03e2d;"><strong> Ascenscia General Note taken at ${note.timeStamp.substring(0, 17).replaceAll("T", " ")} ${note.description} ${note.translation} </strong></p>''';
           } 
         }
       }
+      print("LAST SECTION");
+      print(localSections[localSections.length -1]);
       localSections[localSections.length -1] = localSections[localSections.length -1] + generalNotesContent;
       print(localSections);
+      print("DATA BEFORE");
+      print(contentBeforeArrow);
+      print("DATA AFTER");
+      print(contentAfterExitIcon);
+      var finalContent = contentBeforeArrow + localSections.join() + "<p>⊗</p>" + contentAfterExitIcon;
       // MAKE A NEW MAPPING
       var newSectionMapping = new Map();
       newSectionMapping['id'] = id.toString();
-      newSectionMapping['content'] = localSections.join() + "⊗";
+      newSectionMapping['content'] = finalContent;
       print(newSectionMapping);
       
     try {
@@ -572,6 +706,42 @@ List<ProtocolStepModel> analyzeSections(List<String> sections) {
       }
     }
     return false;
+  }
+
+
+    String getContentBeforeFirstArrow(Document htmlContent) {
+    StringBuffer contentBeforeArrow = StringBuffer(); // Buffer to store the content before the arrow
+    bool arrowEncountered = false; // Flag to mark when the first arrow is encountered
+    // Traverse through all elements in the body of the document
+    for (Element element in htmlContent.body!.children) {
+      if (element.text.contains('⇒')) {
+        arrowEncountered = true; // Mark that we've hit the first arrow
+        break; // Stop collecting content once the first arrow is encountered
+      }  
+      if (!arrowEncountered) {
+        // Accumulate the content before the arrow
+        contentBeforeArrow.write(element.outerHtml);
+      }
+    }
+    return contentBeforeArrow.toString();
+  }
+
+
+  String getContentAfterExitIcon(Document htmlContent) {
+    StringBuffer contentAfterExitIcon = StringBuffer(); // Buffer to store the content after the exit icon
+    bool exitIconEncountered = false; // Flag to mark when the exit icon is encountered
+    // Traverse through all elements in the body of the document
+    for (Element element in htmlContent.body!.children) {
+      if (element.text.contains('⊗')) {
+        exitIconEncountered = true; // Mark that we've hit the exit icon
+        continue; // Skip this element and start collecting content from the next element
+      }  
+      if (exitIconEncountered) {
+        // Accumulate the content after the exit icon
+        contentAfterExitIcon.write(element.outerHtml);
+      }
+    }
+    return contentAfterExitIcon.toString();
   }
   
 
