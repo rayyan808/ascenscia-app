@@ -166,11 +166,7 @@ class RSpace implements NotebookInterface {
               .write(element.outerHtml); // Add element to the current section
         }
       }
-      print(localSections);
       List<ProtocolStepModel> protocolSteps = analyzeSections(localSections);
-      print('PROTOCOL STEPS');
-      print(protocolSteps[0].textContent);
-
       if (protocolSteps.isNotEmpty) {
         var z = new ProtocolModel(descriptions: protocolSteps);
         protocolList.add(z);
@@ -253,9 +249,6 @@ class RSpace implements NotebookInterface {
           );
           print("CURRENT TABLE ${protocolStep.tableData?.name}");
         } else {
-          print("ELEMENT NAME");
-          print(element.localName);
-
           // Skip spans with color #e03e2d (Ascenscia step notes)
           if (element.attributes.containsKey('style')) {
             String style = element.attributes['style']!;
