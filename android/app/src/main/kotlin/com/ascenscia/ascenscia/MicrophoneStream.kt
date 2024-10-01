@@ -1,6 +1,10 @@
 package com.ascenscia.ascenscia
 
 import android.media.*
+import android.media.AudioRecord.*
+import android.media.MediaRecorder.AudioSource
+
+import androidx.lifecycle.Observer
 import com.microsoft.cognitiveservices.speech.audio.PullAudioInputStreamCallback
 import java.lang.Error
 import java.util.concurrent.atomic.AtomicBoolean
@@ -12,6 +16,7 @@ class MicrophoneStream : PullAudioInputStreamCallback() {
     private val logTag = javaClass.simpleName
     private var recorder: AudioRecord? = null
     private val isRecording = AtomicBoolean(false)
+    private var isBluetoothConnected = false
 
     /*============ COMPANION OBJECT FOR SINGULARITY =============*/
     companion object {
@@ -41,7 +46,11 @@ class MicrophoneStream : PullAudioInputStreamCallback() {
         }
     }
 
-
+    init {
+       bluetoothConnected.observeForever { bluetoothState ->
+           isBluetoothConnected = bluetoothState
+       }
+    }
 
     override fun close() {
         logger.i(logTag, "MICROPHONE STREAM CLOSE() CALLED")
@@ -75,23 +84,48 @@ class MicrophoneStream : PullAudioInputStreamCallback() {
     @Synchronized
     fun initMic() {
         logger.i(logTag, "MICROPHONE STREAM CLASS CREATED $instance")
-        try {
-            if (recorder != null) {
-                recorder = null
-            }
+        val af: AudioFormat
+        val bufferSize: Int
+        val audioSource: Int
+        if (isBluetoothConnected) {
+            // Bluetooth SCO settings (lower sample rate and buffer size)
+            val bluetoothSampleRate = 8000  // Can be 16000 depending on your device
+            bufferSize = AudioRecord.getMinBufferSize(bluetoothSampleRate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
 
-            val af = AudioFormat.Builder()
-                .setSampleRate(sampleRate)
+            af = AudioFormat.Builder()
+                .setSampleRate(bluetoothSampleRate)
                 .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
                 .setChannelMask(AudioFormat.CHANNEL_IN_MONO)
                 .build()
 
+            logger.i(logTag, "Using Bluetooth settings: Sample Rate = $bluetoothSampleRate, Buffer Size = $bufferSize")
+            audioSource = AudioSource.VOICE_COMMUNICATION
+
+        } else {
+            bufferSize = getBufferSize()
+
+            af = AudioFormat.Builder()
+                .setSampleRate(sampleRate)
+                .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
+                .setChannelMask(AudioFormat.CHANNEL_IN_MONO)
+                .build()
+            audioSource = AudioSource.MIC
+            logger.i(logTag, "Using regular microphone settings: Sample Rate = $sampleRate, Buffer Size = $bufferSize")
+
+        }
+        try {
+            if (recorder != null) {
+                recorder = null
+            }
             logger.i(logTag, "Creating the AudioRecord")
 
             recorder = AudioRecord.Builder()
-                .setAudioSource(BLUETOOTH_MIC_PROFILE)
+                .setAudioSource(audioSource)
                 .setAudioFormat(af)
+                .setBufferSizeInBytes(bufferSize)
                 .build()
+
+
 
         } catch (unsupportedError: UnsupportedOperationException) {
             logger.e(logTag, "Unsupported Operation: ERROR: ${unsupportedError.message}")

@@ -32,7 +32,7 @@ lateinit var audioChannel: MethodChannel
 var experimentJSON : JSONObject? = null
 var attachedToUI : Boolean = true
 var requestStopNote : MutableLiveData<Boolean> = MutableLiveData<Boolean>()
-
+var bluetoothConnected: MutableLiveData<Boolean> = MutableLiveData<Boolean>()
 enum class PipelineState {
     listenForWakeword, listenForIntent, recordSpeech, recordAudio
 }

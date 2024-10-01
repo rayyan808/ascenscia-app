@@ -136,8 +136,10 @@ class BluetoothManager(ctx: Context) :
                 audioManager!!.mode = AudioManager.MODE_IN_COMMUNICATION
                 audioManager!!.startBluetoothSco()
                 audioManager!!.isBluetoothScoOn = true
+                bluetoothConnected.postValue(true)
                 "CONNECTING"
             } else {
+                bluetoothConnected.postValue(false)
                 "DISCONNECTED"
             }
     }
