@@ -3,6 +3,8 @@ package com.ascenscia.ascenscia
 import android.annotation.SuppressLint
 import android.media.*
 import android.media.AudioRecord.*
+import android.media.MediaRecorder.AudioSource
+import android.provider.MediaStore.Audio
 import com.microsoft.cognitiveservices.speech.audio.PullAudioInputStreamCallback
 import java.lang.Error
 import java.util.concurrent.atomic.AtomicBoolean
@@ -90,9 +92,13 @@ class MicrophoneStream : PullAudioInputStreamCallback() {
                 .build()
 
             logger.i(logTag, "Creating the AudioRecord")
-            val recorderBuilder = Builder().setAudioSource(BLUETOOTH_MIC_PROFILE).setAudioFormat(af)
-            if(!bluetoothConnected){
-                recorderBuilder.setBufferSizeInBytes(getBufferSize())
+            val recorderBuilder = Builder().setAudioFormat(af)
+            if(bluetoothConnected){
+                recorderBuilder.setAudioSource(AudioSource.VOICE_COMMUNICATION)
+            } else {
+                recorderBuilder
+                    .setAudioSource(AudioSource.MIC)
+                    .setBufferSizeInBytes(getBufferSize())
             }
             recorder = recorderBuilder.build()
 
