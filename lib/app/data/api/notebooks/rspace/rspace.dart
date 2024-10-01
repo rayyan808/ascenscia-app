@@ -113,6 +113,8 @@ class RSpace implements NotebookInterface {
     List<ProtocolModel> protocolList = [];
     var processingList = [];
     var x;
+    bool containsArrows = false;
+    bool containsExit = false;
     try {
       x = await networkService.get(
           sprintf(rootURL + RSpaceAPI.protocols, [experimentID]),
@@ -154,10 +156,12 @@ class RSpace implements NotebookInterface {
         if (element.text.contains('⇒')) {
           if (collecting) {
             addCurrentSection(); // Start a new section
+            containsArrows = true;
           }
           collecting = true; // Start collecting elements
         }
         if (element.text.contains('⊗')) {
+          containsExit = true;
           addCurrentSection(); // End the current section
           collecting = false; // Stop collecting elements
         }
@@ -166,7 +170,19 @@ class RSpace implements NotebookInterface {
               .write(element.outerHtml); // Add element to the current section
         }
       }
-      List<ProtocolStepModel> protocolSteps = analyzeSections(localSections);
+
+      List<ProtocolStepModel> protocolSteps;
+
+    if(containsExit && containsArrows){
+      print("properly formatted");
+      protocolSteps = analyzeSections(localSections);
+    } else{
+      print("not properly formatted");
+      protocolSteps = [
+        ProtocolStepModel(textContent: document.body!.text.toString())
+        ];
+      }
+
       if (protocolSteps.isNotEmpty) {
         var z = new ProtocolModel(descriptions: protocolSteps);
         protocolList.add(z);

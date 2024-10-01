@@ -103,6 +103,8 @@ class ElabFTW implements NotebookInterface {
     dynamic experimentID = experimentModel.experimentID;
     List<ProtocolModel> protocolList = [];
     tableCount = 0;
+    bool containsArrows = false;
+    bool containsExit = false;
 
     var x = await networkService.get(
         sprintf(rootURL + ElabFTWAPI.experiment, [experimentID]),
@@ -128,10 +130,12 @@ class ElabFTW implements NotebookInterface {
       if (element.text.contains('⇒')) {
         if (collecting) {
           addCurrentSection(); // Start a new section
+          containsArrows = true;
         }
         collecting = true; // Start collecting elements
       }
       if (element.text.contains('⊗')) {
+        containsExit = true;
         addCurrentSection(); // End the current section
         collecting = false; // Stop collecting elements
       }
@@ -140,8 +144,19 @@ class ElabFTW implements NotebookInterface {
             .write(element.outerHtml); // Add element to the current section
       }
     }
+     List<ProtocolStepModel> protocolSteps;
 
-    List<ProtocolStepModel> protocolSteps = analyzeSections(sections);
+    if(containsExit && containsArrows){
+      print("properly formatted");
+      protocolSteps = analyzeSections(sections);
+    } else{
+      print("not properly formatted");
+      protocolSteps = [
+        ProtocolStepModel(textContent: document.body!.text.toString())
+        ];
+    }
+
+
 
     if (protocolSteps.isNotEmpty) {
       var z = new ProtocolModel(descriptions: protocolSteps);
