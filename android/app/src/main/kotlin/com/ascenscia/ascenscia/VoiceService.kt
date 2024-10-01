@@ -238,6 +238,7 @@ class VoiceService : Service(), Player.Listener {
             } else if(intent == "startWakeword"){
                 playBleep = PipelineState.listenForWakeword
                 keywordRecognizer!!.recognizeOnceAsync(wakewordModel)
+                audioEngine!!.releaseAudioFocus()
             }
     }
     fun protocolChannelHandler(call: MethodCall, result: MethodChannel.Result) {
@@ -642,6 +643,7 @@ class VoiceService : Service(), Player.Listener {
                 updateSpinnerUI(false)
                 logger.i(logTag, "Listening for Wakeword..")
                 keywordRecognizer!!.recognizeOnceAsync(wakewordModel)
+                audioEngine!!.releaseAudioFocus()
             }
         }
     }
@@ -1050,7 +1052,7 @@ class VoiceService : Service(), Player.Listener {
         playBleep(false)
     }
     private fun playBleep(positive: Boolean){
-        audioEngine?.requestLoudspeaker()
+        audioEngine?.requestAudioFocus()
         if(positive){
             positiveTone.startTone(ToneGenerator.TONE_CDMA_ALERT_CALL_GUARD, 200)
         } else {

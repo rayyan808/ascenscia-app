@@ -22,26 +22,50 @@ class AudioEngine(applicationContext: Context) {
     private var audioFocusListener =
         OnAudioFocusChangeListener { focusChange: Int ->
             when (focusChange) {
-                AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK -> {}
-                AudioManager.AUDIOFOCUS_GAIN -> {}
-                AudioManager.AUDIOFOCUS_LOSS ->             // Implement logic to stop audio playback
-                    audioManager!!.abandonAudioFocusRequest(audioFocusRequest)
+                AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK -> {
+                    logger.i(logTag, "[Audio Engine] We are being ducked!")
+                }
+                AudioManager.AUDIOFOCUS_GAIN -> {
+                    logger.i(logTag, "[Audio Engine] Gained Audio Focus")
+                    configureAudioPlayback()
+                }
+                AudioManager.AUDIOFOCUS_LOSS -> {
+                    releaseAudioFocus()
+                    logger.i(logTag, "[Audio Engine] Lost Audio Focus!")
+                }
+
             }
         }
     private var audioFocusRequest : AudioFocusRequest =
         AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
             .setAudioAttributes(audioAttributes)
-            .setAcceptsDelayedFocusGain(true)
+            .setAcceptsDelayedFocusGain(false)
             .setOnAudioFocusChangeListener(audioFocusListener)
             .build()
 
-    fun requestLoudspeaker(){
-        audioManager?.mode = AudioManager.MODE_NORMAL
-        audioManager?.isSpeakerphoneOn = true
+    private fun requestLoudspeaker(){
+        if(!bluetoothConnected) {
+            audioManager?.mode = AudioManager.MODE_NORMAL
+            audioManager?.isSpeakerphoneOn = true
+        }
+    }
+    private fun configureAudioPlayback(){
+        routeAudio()
     }
     fun requestAudioFocus(){
         audioManager?.requestAudioFocus(audioFocusRequest)
     }
+
+    private fun routeAudio() {
+        if (bluetoothConnected) {
+            audioManager?.isSpeakerphoneOn = false
+            audioManager?.mode = AudioManager.MODE_NORMAL
+            audioManager?.isBluetoothScoOn = true
+        } else {
+           requestLoudspeaker()
+        }
+    }
+
     fun releaseAudioFocus(){
         audioManager?.abandonAudioFocusRequest(audioFocusRequest)
     }
@@ -68,13 +92,13 @@ class AudioEngine(applicationContext: Context) {
             logger.i(logTag, "[Audio Engine[ Audio prepared.")
         }
     }
+
     fun release(){
         mediaPlayer?.release()
         mediaPlayer = null
     }
     private fun playAudio(){
-        requestLoudspeaker()
-        mediaPlayer?.start()
+        requestAudioFocus()
         fixedRateTimer("Note Timestamp", daemon = false, initialDelay = 0.toLong(), period = 200) {
             if(mediaPlayer?.isPlaying == true) {
                 sendTimeStamp()
@@ -83,10 +107,10 @@ class AudioEngine(applicationContext: Context) {
             }
         }
         logger.i(logTag, "[Audio Engine] Playing Audio..")
+        mediaPlayer?.start()
     }
     /* IDLE ==> INITIALIZED ==> PREPARED */
     private fun loadAudio(uri: Uri): Int? {
-        requestLoudspeaker()
         mediaPlayer?.reset() //STATE ==> IDLE
         mediaPlayer?.setDataSource(uri.path) //IDLE ==> INITIALIZED
         mediaPlayer?.prepare() //INITIALIZED ==> PREPARED

@@ -1,5 +1,6 @@
 package com.ascenscia.ascenscia
 
+import android.annotation.SuppressLint
 import android.media.*
 import android.media.AudioRecord.*
 import com.microsoft.cognitiveservices.speech.audio.PullAudioInputStreamCallback
@@ -73,6 +74,7 @@ class MicrophoneStream : PullAudioInputStreamCallback() {
     }
 
     // Synchronized initialization of the microphone recorder
+    @SuppressLint("MissingPermission")
     @Synchronized
     fun initMic() {
         logger.i(logTag, "MICROPHONE STREAM CLASS CREATED $instance")
@@ -88,12 +90,11 @@ class MicrophoneStream : PullAudioInputStreamCallback() {
                 .build()
 
             logger.i(logTag, "Creating the AudioRecord")
-
-            recorder = AudioRecord.Builder()
-                .setAudioSource(BLUETOOTH_MIC_PROFILE)
-                .setAudioFormat(af)
-                .setBufferSizeInBytes(getBufferSize())
-                .build()
+            val recorderBuilder = Builder().setAudioSource(BLUETOOTH_MIC_PROFILE).setAudioFormat(af)
+            if(!bluetoothConnected){
+                recorderBuilder.setBufferSizeInBytes(getBufferSize())
+            }
+            recorder = recorderBuilder.build()
 
         } catch (unsupportedError: UnsupportedOperationException) {
             logger.e(logTag, "Unsupported Operation: ERROR: ${unsupportedError.message}")
@@ -103,6 +104,6 @@ class MicrophoneStream : PullAudioInputStreamCallback() {
 
     @Synchronized
     fun getBufferSize(): Int {
-        return AudioRecord.getMinBufferSize(sampleRate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
+        return getMinBufferSize(sampleRate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
     }
 }

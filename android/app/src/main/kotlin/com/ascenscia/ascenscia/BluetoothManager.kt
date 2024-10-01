@@ -14,11 +14,6 @@ class BluetoothManager(ctx: Context) :
     BroadcastReceiver() {
     /*==================== BLUETOOTH COMMUNICATION MANAGER ==============*/
     private var connectingAudioToBT : Boolean = false
-    val connect: Method =
-        BluetoothHeadset::class.java.getDeclaredMethod(
-            "connect",
-            BluetoothDevice::class.java
-        )
 
     init {
         configureAdapter(ctx)
@@ -38,17 +33,6 @@ class BluetoothManager(ctx: Context) :
                     }
                 }
             }
-            BluetoothDevice.ACTION_BOND_STATE_CHANGED -> {
-                when(intent.getIntExtra(BluetoothDevice.EXTRA_BOND_STATE, -1)){
-                    BluetoothDevice.BOND_BONDED -> {
-                        logger.i(logTag, "[BROADCAST RECEIVER] BONDED with device")
-                        //invoke startVoiceRecognition
-                    }
-                    BluetoothDevice.BOND_BONDING -> {
-                        logger.i(logTag, "[BROADCAST RECEIVER] BONDING with device..")
-                    }
-                }
-            }
             BluetoothHeadset.ACTION_AUDIO_STATE_CHANGED -> {
                 when(intent.getIntExtra(BluetoothHeadset.EXTRA_STATE, -1)){
                     BluetoothHeadset.STATE_AUDIO_CONNECTING -> {
@@ -57,38 +41,13 @@ class BluetoothManager(ctx: Context) :
                     }
                     BluetoothHeadset.STATE_AUDIO_CONNECTED -> {
                         logger.i(logTag, "[BROADCAST RECEIVER] Connected to BT Headset!")
+                        bluetoothConnected = true
                         connectingAudioToBT = false
                         activateBluetoothSco()
                     }
                     BluetoothHeadset.STATE_AUDIO_DISCONNECTED -> {
                         logger.i(logTag, "[BROADCAST RECEIVER] Disconnected from BT Headset")
                         if(connectingAudioToBT) attemptAudioConnection()
-                    }
-                }
-            }
-            BluetoothAdapter.ACTION_STATE_CHANGED -> {
-                when(intent.getIntExtra(BluetoothAdapter.EXTRA_STATE, -1)){
-                    BluetoothAdapter.STATE_ON -> {
-                        logger.i(logTag, "[BROADCAST RECEIVER] Bluetooth turned on.")
-                        bluetoothChannel.invokeMethod("bluetoothEnabled", true)
-                    }
-                    BluetoothAdapter.STATE_OFF -> {
-                        logger.i(logTag, "[BROADCAST RECEIVER] Bluetooth turned off.")
-                        bluetoothChannel.invokeMethod("bluetoothEnabled", false)
-                    }
-                }
-            }
-            BluetoothAdapter.ACTION_CONNECTION_STATE_CHANGED -> {
-                when(intent.getIntExtra(BluetoothAdapter.EXTRA_CONNECTION_STATE, -1)) {
-                    BluetoothAdapter.STATE_CONNECTED -> {
-                        logger.i(logTag, "[BROADCAST RECEIVER] Bluetooth connected to Device.")
-                        bluetoothAdapter?.getProfileProxy(context, profileListener, BluetoothProfile.HEADSET)
-                        bluetoothChannel.invokeMethod("setToggleValue", true)
-                    }
-                    BluetoothAdapter.STATE_DISCONNECTED -> {
-                        logger.i(logTag, "[BROADCAST RECEIVER] Bluetooth disconnected from Device.")
-                        bluetoothAdapter?.getProfileProxy(context, profileListener, BluetoothProfile.HEADSET)
-                        bluetoothChannel.invokeMethod("setToggleValue", false)
                     }
                 }
             }
