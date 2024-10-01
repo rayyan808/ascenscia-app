@@ -58,15 +58,18 @@ class AudioEngine(applicationContext: Context) {
 
     private fun routeAudio() {
         if (bluetoothConnected) {
+            logger.i(logTag, "[Audio Engine] Routing Playback Audio to BT..")
             audioManager?.isSpeakerphoneOn = false
             audioManager?.mode = AudioManager.MODE_NORMAL
             audioManager?.isBluetoothScoOn = true
         } else {
+            logger.i(logTag, "[Audio Engine] Routing Playback Audio to LoudSpeaker..")
            requestLoudspeaker()
         }
     }
 
     fun releaseAudioFocus(){
+        logger.i(logTag, "[Audio Engine] Releasing Audio Focus")
         audioManager?.abandonAudioFocusRequest(audioFocusRequest)
     }
     init {

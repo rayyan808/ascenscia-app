@@ -94,8 +94,10 @@ class MicrophoneStream : PullAudioInputStreamCallback() {
             logger.i(logTag, "Creating the AudioRecord")
             val recorderBuilder = Builder().setAudioFormat(af)
             if(bluetoothConnected){
-                recorderBuilder.setAudioSource(AudioSource.VOICE_COMMUNICATION)
+                logger.i(logTag, "[Microphone Stream] Setting up Bluetooth Settings..")
+                recorderBuilder.setAudioSource(BLUETOOTH_MIC_PROFILE)
             } else {
+                logger.i(logTag, "[Microphone Stream] Setting up Normal MIC Settings..")
                 recorderBuilder
                     .setAudioSource(AudioSource.MIC)
                     .setBufferSizeInBytes(getBufferSize())
