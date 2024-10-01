@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/app_errors.dart';
@@ -442,11 +443,11 @@ class ElabFTW implements NotebookInterface {
             if (note.isStepNote) {
               // CHANGE THE SECTION WITH THE CORRESPODING NUMBER
               localSections[note.stepNumber] = localSections[note.stepNumber] +
-                  ''' \n <p style="color: #e03e2d;"><strong> Ascenscia step note taken at ${note.timeStamp.substring(0, 17).replaceAll("T", " ")} ${note.description} ${note.translation}</strong> </p>''';
+                  ''' \n <p style='color: #e03e2d;'><strong> Ascenscia step note taken at ${note.timeStamp.substring(0, 17).replaceAll("T", " ")} ${note.description} ${note.translation}</strong> </p>''';
             } else {
               // ADD TOGETHER, SEND LATER
               generalNotesContent = generalNotesContent +
-                  ''' \n <p style="color: #e03e2d;"><strong> Ascenscia General Note taken at ${note.timeStamp.substring(0, 17).replaceAll("T", " ")} ${note.description} ${note.translation} </strong></p>''';
+                  ''' \n <p style='color: #e03e2d;'><strong> Ascenscia General Note taken at ${note.timeStamp.substring(0, 17).replaceAll("T", " ")} ${note.description} ${note.translation} </strong></p>''';
             }
           }
         }
@@ -546,10 +547,10 @@ class ElabFTW implements NotebookInterface {
       var response = await networkService.patch(
         sprintf(
             rootURL + ElabFTWAPI.experiment, [experimentID]),
-        body: {"body": updateNotes},
+        body: json.encode({"body": updateNotes}),
         headers: {'Authorization': token},
       );
-      if (response.statusCode != 201) {
+      if (response.statusCode != 200) {
       return false;
     }
     return true;
