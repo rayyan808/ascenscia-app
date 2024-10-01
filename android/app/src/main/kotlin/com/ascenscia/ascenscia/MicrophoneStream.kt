@@ -2,7 +2,9 @@ package com.ascenscia.ascenscia
 
 import android.media.*
 import com.microsoft.cognitiveservices.speech.audio.PullAudioInputStreamCallback
+import java.lang.Error
 import java.util.concurrent.atomic.AtomicBoolean
+
 
 class MicrophoneStream : PullAudioInputStreamCallback() {
 
@@ -23,15 +25,20 @@ class MicrophoneStream : PullAudioInputStreamCallback() {
     // Synchronized read operation to ensure only one thread accesses the recorder at a time
     @Synchronized
     override fun read(bytes: ByteArray): Int {
-        if (recorder == null) return AudioRecord.ERROR_INVALID_OPERATION
-        val ret = recorder!!.read(bytes, 0, bytes.size).toLong()
-        val result = ret.toInt()
-
-        if (result == AudioRecord.ERROR_BAD_VALUE || result == AudioRecord.ERROR_DEAD_OBJECT || result == AudioRecord.ERROR_INVALID_OPERATION) {
-            logger.i(logTag, "READ RETURNED BAD VALUE ERROR $result")
+        if(recorder == null) return ERROR_INVALID_OPERATION
+        try {
+            val ret = recorder!!.read(bytes, 0, bytes.size).toLong()
+            // logger.i(logTag, "READ return val ${ret.toInt()} ")
+            val r = ret.toInt()
+            if (r == ERROR_BAD_VALUE || r == ERROR_DEAD_OBJECT || r == ERROR_INVALID_OPERATION) {
+                logger.i(logTag, "READ RETURNED BAD VALUE ERROR $r")
+                //microphoneReady.postValue(false)
+            }
+            return r
+        } catch (e: Error){
+            logger.e(logTag, "[MICROPHONE STREAM][ERROR] $e")
+            return ERROR_INVALID_OPERATION
         }
-
-        return result
     }
 
 

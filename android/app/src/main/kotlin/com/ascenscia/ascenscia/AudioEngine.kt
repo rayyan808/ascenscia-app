@@ -12,12 +12,12 @@ import kotlin.concurrent.fixedRateTimer
 
 class AudioEngine(applicationContext: Context) {
     private var logTag = "Audio Engine"
-    /*==================== PL AYBACK FUNCTIONS ===================*/
+    /*==================== PLAYBACK FUNCTIONS ===================*/
     private var mediaPlayer: MediaPlayer? = MediaPlayer()
     private var audioManager = applicationContext.getSystemService(AUDIO_SERVICE) as AudioManager?
     private var audioAttributes : AudioAttributes = AudioAttributes.Builder()
-        .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
-        .setUsage(AudioAttributes.USAGE_ASSISTANT)
+        .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+        .setUsage(AudioAttributes.USAGE_MEDIA)
         .build()
     private var audioFocusListener =
         OnAudioFocusChangeListener { focusChange: Int ->
@@ -35,7 +35,10 @@ class AudioEngine(applicationContext: Context) {
             .setOnAudioFocusChangeListener(audioFocusListener)
             .build()
 
-
+    fun requestLoudspeaker(){
+        audioManager?.mode = AudioManager.MODE_NORMAL
+        audioManager?.isSpeakerphoneOn = true
+    }
     fun requestAudioFocus(){
         audioManager?.requestAudioFocus(audioFocusRequest)
     }
@@ -70,6 +73,7 @@ class AudioEngine(applicationContext: Context) {
         mediaPlayer = null
     }
     private fun playAudio(){
+        requestLoudspeaker()
         mediaPlayer?.start()
         fixedRateTimer("Note Timestamp", daemon = false, initialDelay = 0.toLong(), period = 200) {
             if(mediaPlayer?.isPlaying == true) {
@@ -82,6 +86,7 @@ class AudioEngine(applicationContext: Context) {
     }
     /* IDLE ==> INITIALIZED ==> PREPARED */
     private fun loadAudio(uri: Uri): Int? {
+        requestLoudspeaker()
         mediaPlayer?.reset() //STATE ==> IDLE
         mediaPlayer?.setDataSource(uri.path) //IDLE ==> INITIALIZED
         mediaPlayer?.prepare() //INITIALIZED ==> PREPARED

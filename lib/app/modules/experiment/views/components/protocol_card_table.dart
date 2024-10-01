@@ -2,6 +2,7 @@ import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/data/models/table_model.dart';
 import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
 import 'package:ascenscia/app/routes/app_pages.dart';
+import 'package:ascenscia/app/services/platform_service.dart';
 import 'package:ascenscia/app/ui_constants.dart';
 import 'package:ascenscia/app/utilities/hex_color.dart';
 import 'package:flutter/material.dart';
@@ -18,6 +19,7 @@ class ProtocolCardTable extends StatefulWidget {
 
 class _ProtocolCardTableState extends State<ProtocolCardTable> {
   ExperimentController experimentController = Get.find<ExperimentController>();
+  PlatformService platformService = Get.find<PlatformService>();
   TableModel? tableModel;
   List<String> headers = [];
   List<List<String>> rows = [];
@@ -45,6 +47,7 @@ class _ProtocolCardTableState extends State<ProtocolCardTable> {
           onLongPress: () async {
             if(widget.isActive == true){
               await controller.openTable(widget.tableModel!, true);
+              await platformService.stopProtocolMode();
             } else{
               debugPrint("only open tables that are in the active protocol step");
             }

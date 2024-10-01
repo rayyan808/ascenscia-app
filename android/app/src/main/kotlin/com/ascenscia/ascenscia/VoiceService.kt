@@ -126,6 +126,7 @@ class VoiceService : Service(), Player.Listener {
     "Timer 1 cancelled", "temporizador 1 cancelado", "Timer 1 abgebrochen", "Minuterie 1 annulée",
     "Timer 2 cancelled", "temporizador 2 cancelado", "Timer 2 abgebrochen", "Minuterie 2 annulée",
     "Timer 3 cancelled", "temporizador 3 cancelado", "Timer 3 abgebrochen", "Minuterie 3 annulée",
+        "There is no timer running", "No hay temporizador en marcha", "Es ist kein Timer aktiv", "Il n'y a pas de minuterie en marche",
     "Allright, staying here"
     )
     private var nuetralPhrases: Set<String> = setOf("Timer 1 has ended", "Timer 2 has ended", "Timer 3 has ended", 
@@ -728,6 +729,8 @@ class VoiceService : Service(), Player.Listener {
             intentRecognizer?.stopContinuousRecognitionAsync()
             intentRecognizer?.close()
             synthesizer?.close()
+            microphoneStream?.close();
+            microphoneStream = null
         } catch (error: Error) {
             logger.i(logTag, "Error during release of Azure resources..: " + error.localizedMessage!!)
             return false
@@ -1047,6 +1050,7 @@ class VoiceService : Service(), Player.Listener {
         playBleep(false)
     }
     private fun playBleep(positive: Boolean){
+        audioEngine?.requestLoudspeaker()
         if(positive){
             positiveTone.startTone(ToneGenerator.TONE_CDMA_ALERT_CALL_GUARD, 200)
         } else {

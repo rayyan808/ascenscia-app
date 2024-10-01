@@ -14,6 +14,7 @@ import 'package:ascenscia/app/services/network_service.dart';
 import 'package:ascenscia/app/services/notes_service.dart';
 import 'package:ascenscia/app/services/notification_service.dart';
 import 'package:ascenscia/app/services/timeline_service.dart';
+import 'package:flutter/foundation.dart';
 import 'package:get/get.dart' hide FormData, MultipartFile;
 import 'package:html/parser.dart';
 import 'package:sprintf/sprintf.dart';
@@ -140,8 +141,17 @@ class LabGuru implements NotebookInterface {
       List<dynamic> stepsData = json.decode(jsonData);
 
       List<ProtocolStepModel> protocolSteps = stepsData.map((item) {
+        print(item);
         var document = parse(item['title']);
-        var text = document.querySelector('p')?.text ?? '';
+        var text = document.body!.text ?? '';
+
+        text
+            .replaceAll("&amp;", "&")
+            .replaceAll(RegExp(r'<[^>]*>|&[^;]+;'), '');
+        if (text.contains("Ascenscia step")) {
+          String result = text.substring(0, text.indexOf('Ascenscia'));
+          text = result;
+        }
 
         return ProtocolStepModel(textContent: text);
       }).toList();
@@ -203,18 +213,8 @@ class LabGuru implements NotebookInterface {
     var photoNotes = notes
         .where((n) => n.isImage && n.serverState != NoteModelServerState.sent);
     var textNotes = notes
-        .where((n) => !n.isImage && n.serverState != NoteModelServerState.sent);
+        .where((n) => !n.isImage && n.serverState != NoteModelServerState.sent && n.serverState != NoteModelServerState.editedSent);
 
-    for (var note in photoNotes) {
-      await createImageNote(note, studyID, experimentID).then((value) {
-        note.serverState = NoteModelServerState.sent;
-        controller.add(note);
-      }).catchError((onError) {
-        note.serverState = NoteModelServerState.failed;
-        controller.add(note);
-        throw new Exception();
-      });
-    }
 
     for (var note in textNotes) {
       if (note.isStepNote) {
@@ -267,6 +267,17 @@ class LabGuru implements NotebookInterface {
         });
       }
     }
+
+    for (var note in photoNotes) {
+      await createImageNote(note, studyID, experimentID).then((value) {
+        note.serverState = NoteModelServerState.sent;
+        controller.add(note);
+      }).catchError((onError) {
+        note.serverState = NoteModelServerState.failed;
+        controller.add(note);
+        throw new Exception();
+      });
+    }
     elementaService.createEvent('send_to_eln', {});
     return;
   }
@@ -303,9 +314,13 @@ class LabGuru implements NotebookInterface {
     });
 
     try {
-      await networkService
+      var response = await networkService
           .put(sprintf(rootURL + LabGuruAPI.elements, [elementId]), body: data);
-      return true;
+     if (response.statusCode != 200) {
+        return false;
+      } else {
+        return true;
+      }
     } catch (e) {
       return false;
     }
