@@ -118,6 +118,7 @@ class BluetoothManager(ctx: Context) :
         connectingAudioToBT = true;
     }
     private fun setupBluetoothDevice(){
+        bluetoothConnected = true
         bluetoothChannel.invokeMethod("bluetoothEnabled", true)
         currentDevice = bluetoothHeadset!!.connectedDevices[0]
         logger.i(logTag, "Bluetooth HFP Headset = [${currentDevice!!.name}] is connected")
@@ -132,6 +133,7 @@ class BluetoothManager(ctx: Context) :
     }
     private fun desetupBluetoothDevice() {
         // Reset to normal audio mode
+        bluetoothConnected = false
         audioManager!!.mode = AudioManager.MODE_NORMAL
         audioManager!!.stopBluetoothSco()
         audioManager!!.isBluetoothScoOn = false

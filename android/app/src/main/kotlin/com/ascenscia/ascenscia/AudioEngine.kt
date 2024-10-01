@@ -54,6 +54,7 @@ class AudioEngine(applicationContext: Context) {
     }
     fun requestAudioFocus(){
         audioManager?.requestAudioFocus(audioFocusRequest)
+            //  routeAudio() force audio route dont wait for request
     }
 
     private fun routeAudio() {
