@@ -1,6 +1,7 @@
 package com.ascenscia.ascenscia
 
 import android.media.*
+import android.media.AudioRecord.*
 import com.microsoft.cognitiveservices.speech.audio.PullAudioInputStreamCallback
 import java.lang.Error
 import java.util.concurrent.atomic.AtomicBoolean
@@ -91,6 +92,7 @@ class MicrophoneStream : PullAudioInputStreamCallback() {
             recorder = AudioRecord.Builder()
                 .setAudioSource(BLUETOOTH_MIC_PROFILE)
                 .setAudioFormat(af)
+                .setBufferSizeInBytes(getBufferSize())
                 .build()
 
         } catch (unsupportedError: UnsupportedOperationException) {
