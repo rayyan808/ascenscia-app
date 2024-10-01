@@ -23,77 +23,79 @@ class _LockedScreenOverlayWithState extends State<LockedScreenOverlay> {
               backgroundColor: Colors.black,
               body: Padding(
                 padding: const EdgeInsets.all(20.0),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Container(
-                      padding: EdgeInsets.all(20),
-                      decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(10),
-                          color: Colors.black),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          SizedBox(
-                            height: 20,
-                          ),
-                          Row(
+                child: SingleChildScrollView(
+                  child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      controller.timerTime != 0 ? _timer("Timer 1", controller.timerString, 1, controller.timerOneExpanded) : Container(),
-                      controller.timerTimeTwo != 0 ? _timer("Timer 2", controller.timerStringTwo, 2, controller.timerTwoExpanded) : Container(),
-                      controller.timerTimeThree != 0 ? _timer("Timer 3", controller.timerStringThree, 3, controller.timerThreeExpanded) : Container(),
-                  ],),
-                                SizedBox(
-                                  height: 20,
-                                ),
-                                controller.selectedStep != -1
-                                    ? Text(
-                                        'Current step: ${controller.protocolModel.descriptions[controller.selectedStep].textContent}',
-                                        style: Theme.of(context)
-                                            .textTheme
-                                            .displayLarge!
-                                            .copyWith(
-                                                color: Colors.grey, fontSize: 22),
-                                      )
-                                    : Container(),
-                          SizedBox(
-                            height: 20,
-                          ),
-                          SlideAction(
-                            onSubmit: () async {
-                              Wakelock.disable();
-                              Get.back();},
-                            elevation: 0,
-                            textStyle: Theme.of(context)
-                                .textTheme
-                                .headline2!
-                                .copyWith(color: Colors.grey, fontSize: 16),
-                            text: "slide to unlock",
-                            innerColor: Theme.of(context).colorScheme.primary,
-                            outerColor: UiConstants.surfaceDarkColor,
-                            sliderButtonIconSize: 10,
-                            sliderRotate: false,
-                            height: 50,
-                          ),
-                          SizedBox(
-                            height: 20,
-                          ),
-                          Text(
-                            "Tip: lower your screen brightness to save more battery",
-                            style: Theme.of(context)
-                                .textTheme
-                                .displayLarge!
-                                .copyWith(
-                                    color: Colors.grey,
-                                    fontSize: 12,
-                                    fontStyle: FontStyle.italic),
-                          ),
-                        ],
+                      Container(
+                        padding: EdgeInsets.all(20),
+                        decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(10),
+                            color: Colors.black),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            SizedBox(
+                              height: 20,
+                            ),
+                            Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        controller.timerTime != 0 ? _timer("Timer 1", controller.timerString, 1, controller.timerOneExpanded) : Container(),
+                        controller.timerTimeTwo != 0 ? _timer("Timer 2", controller.timerStringTwo, 2, controller.timerTwoExpanded) : Container(),
+                        controller.timerTimeThree != 0 ? _timer("Timer 3", controller.timerStringThree, 3, controller.timerThreeExpanded) : Container(),
+                    ],),
+                                  SizedBox(
+                                    height: 20,
+                                  ),
+                                  controller.selectedStep != -1
+                                      ? Text(
+                                          'Current step: ${controller.protocolModel.descriptions[controller.selectedStep].textContent}',
+                                          style: Theme.of(context)
+                                              .textTheme
+                                              .displayLarge!
+                                              .copyWith(
+                                                  color: Colors.grey, fontSize: 22),
+                                        )
+                                      : Container(),
+                            SizedBox(
+                              height: 20,
+                            ),
+                            SlideAction(
+                              onSubmit: () async {
+                                Wakelock.disable();
+                                Get.back();},
+                              elevation: 0,
+                              textStyle: Theme.of(context)
+                                  .textTheme
+                                  .headline2!
+                                  .copyWith(color: Colors.grey, fontSize: 16),
+                              text: "slide to unlock",
+                              innerColor: Theme.of(context).colorScheme.primary,
+                              outerColor: UiConstants.surfaceDarkColor,
+                              sliderButtonIconSize: 10,
+                              sliderRotate: false,
+                              height: 50,
+                            ),
+                            SizedBox(
+                              height: 20,
+                            ),
+                            Text(
+                              "Tip: lower your screen brightness to save more battery",
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .displayLarge!
+                                  .copyWith(
+                                      color: Colors.grey,
+                                      fontSize: 12,
+                                      fontStyle: FontStyle.italic),
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ));
