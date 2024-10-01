@@ -33,8 +33,8 @@ class BluetoothManager(ctx: Context) :
                         setupBluetoothDevice()
                     }
                     AudioManager.SCO_AUDIO_STATE_DISCONNECTED -> {
-                        logger.i(logTag, "[Broadcast Receiver] SCO Disconnected!")
-                        desetupBluetoothDevice()
+                        logger.i(logTag, "SCO disconnected, attempting to reconnect.")
+                        activateBluetoothSco()
                     }
                 }
             }
@@ -125,7 +125,7 @@ class BluetoothManager(ctx: Context) :
                 && mBluetoothAdapter.getProfileConnectionState(BluetoothHeadset.HEADSET) == BluetoothHeadset.STATE_CONNECTED)
     }
     /* Check if Platform supports SCO connection and establish if that's the case */
-    fun activateBluetoothSco(): String {
+    private fun activateBluetoothSco(): String {
         logger.i(logTag, "Activating BT-SCO...")
         val isAvailable = audioManager?.isBluetoothScoAvailableOffCall
         return if(isAvailable == null || !isAvailable){

@@ -4,6 +4,7 @@ import android.bluetooth.BluetoothAdapter
 import android.bluetooth.BluetoothDevice
 import android.bluetooth.BluetoothHeadset
 import android.content.*
+import android.media.AudioManager
 import android.net.Uri
 import android.os.Bundle
 import android.os.IBinder
@@ -300,6 +301,8 @@ class MainActivity: FlutterActivity() {
         /*============ Broadcast Recievers ======*/
         var bluetoothFilters : IntentFilter = IntentFilter(BluetoothAdapter.ACTION_CONNECTION_STATE_CHANGED)
         bluetoothFilters.addAction(BluetoothAdapter.ACTION_STATE_CHANGED)
+        bluetoothFilters.addAction(AudioManager.ACTION_SCO_AUDIO_STATE_UPDATED)
+
         bluetoothFilters.addAction(BluetoothHeadset.ACTION_AUDIO_STATE_CHANGED)
         bluetoothFilters.addAction(BluetoothDevice.ACTION_ACL_CONNECTED)
         registerReceiver(bluetoothManager, bluetoothFilters)
