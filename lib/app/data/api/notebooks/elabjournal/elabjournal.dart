@@ -282,12 +282,12 @@ class ElabJournal implements NotebookInterface {
           headers: {'Authorization': token});
       // CHECK FOR CALULATED VALUES AND GET ORIGINAL PROTOCOL FOR VALUES
 
-      var checkIfContainsCalculatedValues =
-          response.data.toString().contains('protVar');
-      if (checkIfContainsCalculatedValues) {
-        var protVersionID = response.data["meta"][0]['val'];
-        await getCalculatedValuesProtocol(protVersionID);
-      }
+      // var checkIfContainsCalculatedValues =
+      //     response.data.toString().contains('protVar');
+      // if (checkIfContainsCalculatedValues) {
+      //   var protVersionID = response.data["meta"][0]['val'];
+      //   await getCalculatedValuesProtocol(protVersionID);
+      // }
 
       // PARSING TEXT PROTOCOL FOR VOICE ASSISTANT
 
