@@ -34,7 +34,6 @@ import org.json.JSONTokener
 import java.io.File
 import java.io.FileOutputStream
 import java.io.InputStream
-import java.lang.reflect.Method
 import java.net.URI
 import java.time.LocalDateTime
 import java.util.*
@@ -48,6 +47,8 @@ class VoiceService : Service(), Player.Listener {
             get() =// Return this instance of MyService so clients can call public methods
                 this@VoiceService
     }
+
+    private var bluetoothManager: BluetoothManager? = null
     private val mBinder: IBinder = MyBinder()
 
     private var synthesisCompletedEventHandler : (() -> Unit)? = null
@@ -207,8 +208,9 @@ class VoiceService : Service(), Player.Listener {
             awaitingMicrophoneStreamReboot = false
             microphoneStream?.close()
             microphoneStream = null
+            audioEngine?.setupMicrophoneInput()
             microphoneStream = MicrophoneStream.instance
-            microphoneStream?.initMic()
+            microphoneStream?.initMic(audioEngine?.setupMicrophoneInput())
             microphoneStream?.start()
     }
 
@@ -219,7 +221,8 @@ class VoiceService : Service(), Player.Listener {
         } else {
             logger.i(logTag, "Previous recorder is now invalid, recreating microphone")
             microphoneStream?.close()
-            microphoneStream?.initMic()
+            audioEngine?.setupMicrophoneInput()
+            microphoneStream?.initMic(audioEngine?.setupMicrophoneInput())
             microphoneStream?.start()
         }
         refreshAudioSetup()
@@ -238,6 +241,7 @@ class VoiceService : Service(), Player.Listener {
             } else if(intent == "startWakeword"){
                 playBleep = PipelineState.listenForWakeword
                 keywordRecognizer!!.recognizeOnceAsync(wakewordModel)
+              //  audioEngine!!.releaseAudioFocus()
             }
     }
     fun protocolChannelHandler(call: MethodCall, result: MethodChannel.Result) {
@@ -489,14 +493,19 @@ class VoiceService : Service(), Player.Listener {
             result.notImplemented()
         }
     }
+    fun setupAudioChain(bluetoothManager: BluetoothManager){
+        this.audioEngine = AudioEngine(applicationContext, bluetoothManager)
+        microphoneStream = MicrophoneStream.instance
+        microphoneStream?.initMic(audioEngine?.setupMicrophoneInput())
+
+        noteManager = NoteManager()
+        noteManager!!.onCreate(this.applicationContext, microphoneStream!!)
+    }
     override fun onCreate() {
         super.onCreate()
         firebaseAnalytics = Firebase.analytics
         incorrectClosure = false
         dir = applicationContext.getExternalFilesDir(null)
-        audioEngine = AudioEngine(applicationContext)
-        microphoneStream = MicrophoneStream.instance
-        microphoneStream?.initMic()
 
         //audioConfiguration?.impl.
         val pm : PowerManager = getSystemService(Context.POWER_SERVICE) as PowerManager
@@ -512,8 +521,6 @@ class VoiceService : Service(), Player.Listener {
         val second = Uri.parse("asset:///negative-beep.wav")
         positiveBeep = MediaItem.fromUri(first)
         negativeBeep = MediaItem.fromUri(second)
-        noteManager = NoteManager()
-        noteManager!!.onCreate(this.applicationContext, microphoneStream!!)
 
         logger.i(logTag, "SERVICE CREATED")
     }
@@ -642,6 +649,7 @@ class VoiceService : Service(), Player.Listener {
                 updateSpinnerUI(false)
                 logger.i(logTag, "Listening for Wakeword..")
                 keywordRecognizer!!.recognizeOnceAsync(wakewordModel)
+             //   audioEngine!!.releaseAudioFocus()
             }
         }
     }
@@ -876,7 +884,7 @@ class VoiceService : Service(), Player.Listener {
         logger.i(logTag, lastSpoken)
         logger.i(logTag, this.playBleep.toString())
         synthesizer?.close()
-        audioEngine?.releaseAudioFocus()
+      //  audioEngine?.releaseAudioFocus()
         speechActive.postValue(false)
         //synthesizer?.StopSpeakingAsync()
         when {
@@ -935,7 +943,7 @@ class VoiceService : Service(), Player.Listener {
         logger.i(logTag, lastSpoken)
         logger.i(logTag, this.playBleep.toString())
         synthesizer?.close()
-        audioEngine?.releaseAudioFocus()
+    //    audioEngine?.releaseAudioFocus()
         speechActive.postValue(false)
         //synthesizer?.StopSpeakingAsync()
         when {
@@ -1050,7 +1058,7 @@ class VoiceService : Service(), Player.Listener {
         playBleep(false)
     }
     private fun playBleep(positive: Boolean){
-        audioEngine?.requestLoudspeaker()
+       // audioEngine?.requestAudioFocus()
         if(positive){
             positiveTone.startTone(ToneGenerator.TONE_CDMA_ALERT_CALL_GUARD, 200)
         } else {

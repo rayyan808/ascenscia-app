@@ -427,7 +427,7 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                                                         experimentController
                                                             .getTableModel(
                                                                 index);
-                                                    await experimentController.openTable(tableModel, false);
+                                                    await experimentController.openTable(tableModel, false, false);
                                                     await platformService
                                                         .stopProtocolMode();
                                                   }
@@ -552,6 +552,7 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                   actions: [
                     IconButton(
                         onPressed: () {
+                          experimentController.screenLocked = true;
                           Wakelock.enable();
                           Get.dialog(LockedScreenOverlay());
                         },

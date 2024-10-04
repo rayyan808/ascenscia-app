@@ -1,4 +1,6 @@
 import 'package:ascenscia/app/app_enum.dart';
+import 'package:ascenscia/app/modules/experiment/views/components/overlay_locked_screen.dart';
+import 'package:ascenscia/app/modules/experiment/views/components/overlay_locked_screen_table.dart';
 import 'package:ascenscia/app/modules/table/controllers/table_controller.dart';
 import 'package:ascenscia/app/modules/table/views/datatable_tab.dart';
 import 'package:ascenscia/app/modules/table/views/live_datatable.dart';
@@ -12,6 +14,7 @@ import 'package:ascenscia/app/widgets/main_app_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:lottie/lottie.dart';
+import 'package:wakelock/wakelock.dart';
 
 class TableView extends StatefulWidget {
   const TableView({super.key});
@@ -48,7 +51,18 @@ class _TableViewState extends State<TableView> {
                           icon: new Icon(Icons.menu),
                           color: Theme.of(context).colorScheme.secondary,
                           onPressed: () => Scaffold.of(context).openDrawer()))),
-              actions: [],
+               actions: [
+                    IconButton(
+                        onPressed: () {
+                          tableController.screenLocked = true;
+                          Wakelock.enable();
+                          Get.dialog(LockedScreenOverlayTable());
+                        },
+                        icon: Icon(
+                          Icons.lock,
+                          color: Theme.of(context).colorScheme.primary,
+                        )),
+                  ],
             ),
             drawer: Drawer(
               backgroundColor: Theme.of(context).colorScheme.surface,

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/app_errors.dart';
@@ -102,6 +103,8 @@ class ElabFTW implements NotebookInterface {
     dynamic experimentID = experimentModel.experimentID;
     List<ProtocolModel> protocolList = [];
     tableCount = 0;
+    bool containsArrows = false;
+    bool containsExit = false;
 
     var x = await networkService.get(
         sprintf(rootURL + ElabFTWAPI.experiment, [experimentID]),
@@ -127,10 +130,12 @@ class ElabFTW implements NotebookInterface {
       if (element.text.contains('⇒')) {
         if (collecting) {
           addCurrentSection(); // Start a new section
+          containsArrows = true;
         }
         collecting = true; // Start collecting elements
       }
       if (element.text.contains('⊗')) {
+        containsExit = true;
         addCurrentSection(); // End the current section
         collecting = false; // Stop collecting elements
       }
@@ -139,8 +144,19 @@ class ElabFTW implements NotebookInterface {
             .write(element.outerHtml); // Add element to the current section
       }
     }
+     List<ProtocolStepModel> protocolSteps;
 
-    List<ProtocolStepModel> protocolSteps = analyzeSections(sections);
+    if(containsExit && containsArrows){
+      print("properly formatted");
+      protocolSteps = analyzeSections(sections);
+    } else{
+      print("not properly formatted");
+      protocolSteps = [
+        ProtocolStepModel(textContent: document.body!.text.toString())
+        ];
+    }
+
+
 
     if (protocolSteps.isNotEmpty) {
       var z = new ProtocolModel(descriptions: protocolSteps);
@@ -178,13 +194,25 @@ class ElabFTW implements NotebookInterface {
               serverState: TableModelServerState.unsent);
           print("CURRENT TABLE ${protocolStep.tableData.name}");
         } else {
-          String textContent = element.text.replaceAll('⇒', '').trim();
-          if (textContent.isNotEmpty) {
-            protocolStep.textContent = textContent.toString().trim();
+          // Skip <p> with color #e03e2d (Ascenscia step notes)
+          if (element.attributes.containsKey('style')) {
+            String style = element.attributes['style']!;
+            if (style.contains('#e03e2d')) {
+              // Skip this span (continue with the next element)
+              continue;
+            }
           }
-        }
+          // If it's a paragraph or any other content, process it
+          if (element.text.isNotEmpty) {
+            // Clean up any unwanted symbols and trim whitespace
+            String cleanedText =
+                element.text.replaceAll('⇒', '').replaceAll('⊗', '').trim();
+             if (cleanedText.isNotEmpty) {
+            protocolStep.textContent = cleanedText.toString().trim();
+          }
+          }
+        } 
       }
-      print(protocolStep.tableData.name);
       protocolSteps.add(protocolStep);
     }
     return protocolSteps;
@@ -350,14 +378,13 @@ class ElabFTW implements NotebookInterface {
     return listOfLists;
   }
 
+
   Future<bool> sendNotesToServer(ExperimentModel experimentModel) async {
     dynamic experimentID = experimentModel.experimentID;
-    // Sending notes count is used to check if it is the last note
-    int sendingNotesCount = 0;
-    int notesLen = checkLengthNotesElabftw();
-    String notesDescriptions = "";
+    String generalNotesContent = "";
+    var id;
 
-    /// FIRST SEND THE IMAGE NOTES
+     /// FIRST SEND THE IMAGE NOTES
     try {
       for (var note in notes) {
         if (note.serverState == NoteModelServerState.sent) {
@@ -380,43 +407,140 @@ class ElabFTW implements NotebookInterface {
       print(ex.message);
     }
 
-    // FOR THE REMAINING TEXT NOTES, COMBINE THEM TOGETHER
-    try {
-      for (var note in notes) {
-        if (note.serverState == NoteModelServerState.sent ||
-            note.serverState == NoteModelServerState.editedSent) {
-          debugPrint('note that was sent found!');
-        } else {
-          // ADD DESCRIPTION TO ONE STRING
-          notesDescriptions = notesDescriptions + note.htmlFormatting();
-          sendingNotesCount++;
-          if (sendingNotesCount == notesLen) {
-            await createNote(note, experimentID, notesDescriptions)
-                .then((value) {
-              for (note in notes) {
-                if (note.serverState == NoteModelServerState.editedNotSent) {
-                  note.serverState = NoteModelServerState.editedSent;
-                  controller.add(note);
-                } else {
-                  note.serverState = NoteModelServerState.sent;
-                  controller.add(note);
-                }
-              }
-            }).catchError((onError) {
-              note.serverState = NoteModelServerState.failed;
-              controller.add(note);
-              throw new Exception(onError);
-            });
+    // TEXT NOTES
+    if (checkLengthNotesElabftw() > 0) {
+      // GET ORIRIGNAL SECTIONS
+      var x;
+      try {
+        x = await networkService.get(
+        sprintf(rootURL + ElabFTWAPI.experiment, [experimentID]),
+        headers: {'Authorization': token});
+      } catch (e) {
+          throw ELNProtocolException(e.toString());
+        }
+      // Find the right fields that contain the 'protocol step' title, and convert them in to protocol steps
+
+        Document document = parse(x.data['body']);
+        List<String> sections = [];
+        String contentBeforeArrow = getContentBeforeFirstArrow(document);
+        String contentAfterExitIcon = getContentAfterExitIcon(document);
+        List<String> localSections = [];
+        StringBuffer currentSection = StringBuffer();
+        bool collecting = false;
+        // Function to add the current section to the list if it's not empty
+        void addCurrentSection() {
+          if (currentSection.isNotEmpty) {
+            localSections.add(currentSection.toString());
+            currentSection = StringBuffer();
           }
         }
-        timelineService.noteSent();
+
+        // Traverse the document and process elements
+        for (Element element in document.body!.children) {
+          if (element.text.contains('⇒')) {
+            if (collecting) {
+              addCurrentSection(); // Start a new section
+            }
+            collecting = true; // Start collecting elements
+          }
+          if (element.text.contains('⊗')) {
+            addCurrentSection(); // End the current section
+            collecting = false; // Stop collecting elements
+          }
+          if (collecting) {
+            currentSection
+                .write(element.outerHtml); // Add element to the current section
+          }
+        }
+        // GO OVER SECTIONS, COMPARE WITH STEPNOTES
+        for (var note in notes) {
+          if (note.isUnsentTextNote()) {
+            if (note.isStepNote) {
+              // CHANGE THE SECTION WITH THE CORRESPODING NUMBER
+              localSections[note.stepNumber] = localSections[note.stepNumber] +
+                  ''' \n <p style='color: #e03e2d;'><strong> Ascenscia step note taken at ${note.timeStamp.substring(0, 17).replaceAll("T", " ")} ${note.description} ${note.translation}</strong> </p>''';
+            } else {
+              // ADD TOGETHER, SEND LATER
+              generalNotesContent = generalNotesContent +
+                  ''' \n <p style='color: #e03e2d;'><strong> Ascenscia General Note taken at ${note.timeStamp.substring(0, 17).replaceAll("T", " ")} ${note.description} ${note.translation} </strong></p>''';
+            }
+          }
+        }
+        // ADD LAST SECTION WITH STEP AND GENERAL NOTES
+        localSections[localSections.length - 1] =
+            localSections[localSections.length - 1] + generalNotesContent;
+        // ADD EVERYTHING INCLUDING OTHER STUFF IN HTML
+        var finalContent = contentBeforeArrow +
+            localSections.join() +
+            "<p>⊗</p>" +
+            contentAfterExitIcon;
+        try {
+          // Await the note creation
+          var response = await createStepNote(experimentID, finalContent);
+          print(response);
+
+          // Loop through the notes
+          for (var note in notes) {
+            if (note.serverState == NoteModelServerState.editedNotSent) {
+              note.serverState = NoteModelServerState.editedSent;
+            } else {
+              note.serverState = NoteModelServerState.sent;
+            }
+            // Assuming controller.add(note) is synchronous, no need for await
+            controller.add(note);
+          }
+        } catch (onError) {
+          // Handle the error for each note
+          for (var note in notes) {
+            note.serverState = NoteModelServerState.failed;
+            controller
+                .add(note); // Add the note to the controller even if it failed
+          }
+          // Optionally, you can throw a new exception if needed
+          throw Exception('Failed to create note: $onError');
+        }
+      } else {
+        debugPrint("No text notes");
       }
-      elementaService.createEvent('send_to_eln', {});
-      return true;
-    } on PlatformException catch (ex) {
-      print(ex.message);
-      return false;
+    return false;
+  }
+
+  String getContentBeforeFirstArrow(Document htmlContent) {
+    StringBuffer contentBeforeArrow =
+        StringBuffer(); // Buffer to store the content before the arrow
+    bool arrowEncountered =
+        false; // Flag to mark when the first arrow is encountered
+    // Traverse through all elements in the body of the document
+    for (Element element in htmlContent.body!.children) {
+      if (element.text.contains('⇒')) {
+        arrowEncountered = true; // Mark that we've hit the first arrow
+        break; // Stop collecting content once the first arrow is encountered
+      }
+      if (!arrowEncountered) {
+        // Accumulate the content before the arrow
+        contentBeforeArrow.write(element.outerHtml);
+      }
     }
+    return contentBeforeArrow.toString();
+  }
+
+  String getContentAfterExitIcon(Document htmlContent) {
+    StringBuffer contentAfterExitIcon =
+        StringBuffer(); // Buffer to store the content after the exit icon
+    bool exitIconEncountered =
+        false; // Flag to mark when the exit icon is encountered
+    // Traverse through all elements in the body of the document
+    for (Element element in htmlContent.body!.children) {
+      if (element.text.contains('⊗')) {
+        exitIconEncountered = true; // Mark that we've hit the exit icon
+        continue; // Skip this element and start collecting content from the next element
+      }
+      if (exitIconEncountered) {
+        // Accumulate the content after the exit icon
+        contentAfterExitIcon.write(element.outerHtml);
+      }
+    }
+    return contentAfterExitIcon.toString();
   }
 
   Future<bool> createNote(NoteModel note, experimentID, descriptions) async {
@@ -425,7 +549,7 @@ class ElabFTW implements NotebookInterface {
     var response = await networkService.post(
         sprintf(rootURL + ElabFTWAPI.notes, [experimentID]),
         body: body,
-        headers: {'Authorization': token});
+        headers: {'Authorization': token, "Content-Type": "application/json"});
     if (response.statusCode != 201) {
       return false;
     }
@@ -433,7 +557,18 @@ class ElabFTW implements NotebookInterface {
   }
 
   Future<bool> createStepNote(experimentID, updateNotes) async {
-    throw "UNINPLEMENTED";
+    print(updateNotes);
+     // Send the updated HTML back to the server
+      var response = await networkService.patch(
+        sprintf(
+            rootURL + ElabFTWAPI.experiment, [experimentID]),
+        body: json.encode({"body": updateNotes}),
+        headers: {'Authorization': token, "Content-Type": "application/json"},
+      );
+      if (response.statusCode != 200) {
+      return false;
+    }
+    return true;
   }
 
   Future<bool> createImageNote(NoteModel note, experimentID) async {
@@ -441,7 +576,7 @@ class ElabFTW implements NotebookInterface {
         sprintf(rootURL + ElabFTWAPI.images, [experimentID]),
         note.audioFile,
         note.imageCaption,
-        headers: {'Authorization': token});
+        headers: {'Authorization': token, "Content-Type": "multipart/form-data" });
     if (response.statusCode != 201) {
       return false;
     }

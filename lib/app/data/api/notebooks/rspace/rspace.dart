@@ -1,5 +1,7 @@
 import 'dart:async';
-import 'dart:convert';
+import 'package:html/dom.dart';
+import 'package:html/parser.dart' show parse;
+import 'package:html/parser.dart';
 
 import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/app_errors.dart';
@@ -27,6 +29,7 @@ import '../../../models/sample_model.dart';
 class RSpace implements NotebookInterface {
   NotificationService notificationService = Get.find<NotificationService>();
   /*=================== NOTEBOOK OVERRIDES =================*/
+  int tableCount = 0;
   @override
   late dynamic token;
   @override
@@ -110,6 +113,8 @@ class RSpace implements NotebookInterface {
     List<ProtocolModel> protocolList = [];
     var processingList = [];
     var x;
+    bool containsArrows = false;
+    bool containsExit = false;
     try {
       x = await networkService.get(
           sprintf(rootURL + RSpaceAPI.protocols, [experimentID]),
@@ -129,10 +134,71 @@ class RSpace implements NotebookInterface {
     }
     // Find the right fields that contain the 'protocol step' title, and convert them in to protocol steps
     var sections = x.data['fields'];
+    // We only want data section now
     if (sections[0]['name'] == 'Data') {
-      debugPrint('only data section found!');
-      protocolList.add(new ProtocolModel(
-          descriptions: [ProtocolStepModel(textContent: "NO PROTOCOL FOUND")]));
+      // Parse the HTML content
+      Document document = parse(sections[0]['content']);
+
+      List<String> localSections = [];
+      StringBuffer currentSection = StringBuffer();
+      bool collecting = false;
+
+      // Function to add the current section to the list if it's not empty
+      void addCurrentSection() {
+        if (currentSection.isNotEmpty) {
+          localSections.add(currentSection.toString());
+          currentSection = StringBuffer();
+        }
+      }
+
+      // Traverse the document and process elements
+      for (Element element in document.body!.children) {
+        if (element.text.contains('⇒')) {
+          if (collecting) {
+            addCurrentSection(); // Start a new section
+            containsArrows = true;
+          }
+          collecting = true; // Start collecting elements
+        }
+        if (element.text.contains('⊗')) {
+          containsExit = true;
+          addCurrentSection(); // End the current section
+          collecting = false; // Stop collecting elements
+        }
+        if (collecting) {
+          currentSection
+              .write(element.outerHtml); // Add element to the current section
+        }
+      }
+
+    List<ProtocolStepModel> protocolSteps;
+    bool properlyFormatted = true;
+
+    if(containsExit && containsArrows){
+      debugPrint("[RSPACE] Protocol properly formatted, analyzing steps");
+      protocolSteps = analyzeSections(localSections);
+    } else{
+      debugPrint("[RSPACE] Protocol not properly formatted, using entire string");
+      protocolSteps = [
+        ProtocolStepModel(textContent: document.body!.text.toString())
+        ];
+      properlyFormatted = false;
+      }
+
+      if (protocolSteps.isNotEmpty) {
+        var z = new ProtocolModel(descriptions: protocolSteps);
+        if(!properlyFormatted){
+          z.hasCorrectProtocolStructure = false;
+        }
+        protocolList.add(z);
+      }
+
+      if (protocolList.isEmpty) {
+        var protocolModel = new ProtocolModel(descriptions: [
+          new ProtocolStepModel(textContent: "NO PROTOCOL FOUND")
+        ]);
+        protocolList.add(protocolModel);
+      }
       return protocolList;
     }
 
@@ -176,6 +242,78 @@ class RSpace implements NotebookInterface {
     }
     ;
     return protocolList;
+  }
+
+  List<ProtocolStepModel> analyzeSections(List<String> sections) {
+    List<ProtocolStepModel> protocolSteps = [];
+    int tableCount = 0; // Ensure this is initialized properly
+
+    for (String section in sections) {
+      Document sectionDocument = parse(section);
+      StringBuffer stepText = StringBuffer(); // Accumulate text content
+      ProtocolStepModel protocolStep = ProtocolStepModel(textContent: "");
+
+      // Extract text content and handle tables
+      for (Element element in sectionDocument.body!.children) {
+        if (element.localName == 'table') {
+          // Handle tables
+          tableCount++;
+          stepText.writeln("step includes a table"); // Log table presence
+          var rawTableMatrix = getTableData(element);
+          protocolStep.tableData = TableModel(
+            matrix: rawTableMatrix,
+            name: 'Protocol step table $tableCount',
+            isReadOnly: false,
+            numberOfColumns: rawTableMatrix[0].length,
+            numberOfRows: rawTableMatrix.length,
+            serverState: TableModelServerState.unsent,
+          );
+          print("CURRENT TABLE ${protocolStep.tableData?.name}");
+        } else {
+          // Skip spans with color #e03e2d (Ascenscia step notes)
+          if (element.attributes.containsKey('style')) {
+            String style = element.attributes['style']!;
+            if (style.contains('color: #e03e2d')) {
+              // Skip this span (continue with the next element)
+              print("FOUND ONE!");
+              print(element.text);
+              continue;
+            }
+          }
+
+          // Continue with the rest of the text
+          // If it's a paragraph or any other content, process it
+          if (element.text.isNotEmpty) {
+            // Clean up any unwanted symbols and trim whitespace
+            String cleanedText =
+                element.text.replaceAll('⇒', '').replaceAll('⊗', '').trim();
+            if (cleanedText.isNotEmpty) {
+              stepText.writeln(
+                  cleanedText); // Append the cleaned text to the StringBuffer
+            }
+          }
+        }
+      }
+
+      // Assign the accumulated step text to the ProtocolStepModel
+      protocolStep.textContent = stepText.toString();
+      protocolSteps.add(protocolStep);
+    }
+
+    return protocolSteps;
+  }
+
+  List<List<String>> getTableData(Element element) {
+    if (element.localName == 'table') {
+      final rows = element.querySelectorAll('tr');
+      var tableData = rows.map((row) {
+        final cells = row.querySelectorAll('th, td');
+        return cells.map((cell) => cell.text.trim()).toList();
+      }).toList();
+      return tableData;
+    } else {
+      return [];
+    }
   }
 
   // Categorize subprotocol stepnumbers
@@ -305,152 +443,347 @@ class RSpace implements NotebookInterface {
     return [];
   }
 
+  int checkLengthNotesRSpace() {
+    var count = 0;
+    for (var note in notes) {
+      if (note.isUnsentTextNote()) {
+        count++;
+      }
+    }
+    return count;
+  }
+
   Future<bool> sendTableToServer(
       ExperimentModel experimentModel, TableModel tableModel) async {
-    return false;
+    try {
+      // Get the complete HTML
+      var response = await networkService.get(
+          sprintf(
+              rootURL + RSpaceAPI.protocols, [experimentModel.experimentID]),
+          headers: {'apiKey': token});
+      if (response.statusCode != 200) {
+        return false;
+      }
+      print("LET GO SYNC");
+
+      // Extract and print table number
+      int tableNumber = _getTableNumber(tableModel);
+      print(tableNumber);
+      var sections = response.data['fields'];
+      var id = response.data['fields'][0]['id'];
+      // Parse the HTML content
+      Document document = parse(sections[0]['content']);
+      document = _updateTableInDocument(document, tableModel, tableNumber);
+      print("GOT HERE");
+
+      // Convert the updated document back to HTML
+      String updatedHtml = document.outerHtml;
+
+      // MAKE A NEW MAPPING
+      var newSectionMapping = new Map();
+      newSectionMapping['id'] = id.toString();
+      newSectionMapping['content'] = updatedHtml;
+
+      // Send the updated HTML back to the server
+      var success =
+          await createNote(experimentModel.experimentID, newSectionMapping);
+      return true;
+    } catch (e) {
+      print('Error: $e');
+      return false;
+    }
+  }
+
+  int _getTableNumber(TableModel tableModel) {
+    print(tableModel.name);
+    return int.parse(tableModel.name[tableModel.name.length - 1]);
+  }
+
+  Document _updateTableInDocument(
+      Document document, TableModel tableModel, int tableNumber) {
+    int tableIndex = 0;
+    for (Element element in document.body!.children) {
+      if (element.localName == 'table') {
+        if (tableIndex == tableNumber - 1) {
+          print("Updating table number $tableIndex");
+          // Update the table as needed
+          Element newTable = generateHtmlTable(
+              tableModel.matrix.expand((element) => element).toList(),
+              tableModel.numberOfColumns,
+              tableModel.changedCells);
+          element.replaceWith(newTable);
+        }
+        tableIndex++;
+      }
+    }
+    return document;
+  }
+
+  Element generateHtmlTable(
+      List<dynamic> data, int columns, List<int> highlightIndexes) {
+    Element table = Element.tag('table');
+    Element row = Element.tag('tr');
+    for (int i = 0; i < data.length; i++) {
+      Element cell;
+      // Determine if the element is in the header row or data row
+      if (i < columns) {
+        cell = Element.tag('th')..text = data[i].toString();
+      } else {
+        cell = Element.tag('td')..text = data[i].toString();
+      }
+
+      // Add border styling to each cell
+      cell.attributes['style'] = 'border: 1px solid black;';
+
+      if (highlightIndexes.contains(i)) {
+        cell.attributes['style'] =
+            'background-color: yellow; border: 1px solid black;';
+      }
+
+      row.append(cell);
+      // If the current row is complete, append it to the table and start a new row
+      if ((i + 1) % columns == 0) {
+        table.append(row);
+        row = Element.tag('tr');
+      }
+    }
+    // Append the last row if it's not already appended
+    if (row.children.isNotEmpty) {
+      table.append(row);
+    }
+    return table;
+  }
+
+  List<List<String>> createListOfLists(List<dynamic> singleList, int columns) {
+    if (columns <= 0) {
+      throw ArgumentError("Number of columns must be greater than zero");
+    }
+    List<List<String>> listOfLists = [];
+    int rows = (singleList.length ~/ columns);
+
+    for (int i = 0; i < rows; i++) {
+      List<String> row = [];
+      for (int j = 0; j < columns; j++) {
+        int index = i * columns + j;
+        if (index < singleList.length) {
+          row.add(singleList[index].toString());
+        }
+      }
+      listOfLists.add(row);
+    }
+    return listOfLists;
   }
 
   Future<bool> sendNotesToServer(ExperimentModel experimentModel) async {
     dynamic experimentID = experimentModel.experimentID;
-    // Current ids and their contents are retrieved, index of normal notes is 0
-    List originalHTMLText = await getOriginalHtmlSteps(experimentID);
+    String generalNotesContent = "";
+    var finalContent;
+    var id;
 
-    // Get id of the the general notes section, and the original content
-    String generalNotesContent = originalHTMLText[0]['content'].toString();
-    var generalNotesID = originalHTMLText[0]['id'].toString();
-
-    // Sending normal notes count is used to check if it is the last normal note
-    int sendingNormalNotesCount = 0;
-    int normalNotesLen = checkLengthGeneralNotes();
-
+    /// FIRST SEND THE IMAGE NOTES
     try {
       for (var note in notes) {
-        if (note.serverState != NoteModelServerState.sent) {
+        if (note.serverState == NoteModelServerState.sent) {
+          debugPrint('note that was sent found!');
+        } else {
           if (note.isImage == true) {
+            debugPrint("Image note found, throwing through notes api..");
             await createImageNote(note).then((value) {
               note.serverState = NoteModelServerState.sent;
               controller.add(note);
-              elementaService.createEvent('send_to_eln', {});
-              timelineService.noteSent();
             }).catchError((onError) {
               note.serverState = NoteModelServerState.failed;
               controller.add(note);
               throw new Exception();
             });
-          } else if (note.isStepNote == true) {
-            // THE THE ID OF THE STEPNOTE AND THE ORIGINAL CONTENT (WE ADD THE PLUS 1 BECAUSE THE 0th INDEX IS FOR NORMAL NOTES)
-            // MULTI PROTOCOL STEPNUMBER RESOLVING
-            var id;
-            String content;
-
-            if (note.protocolNumber != 0) {
-              Map<dynamic,
-                  dynamic> foundName = originalHTMLText.firstWhere((element) =>
-                      element['name'].toString() ==
-                      ("Subprotocol ${note.protocolNumber} step ${note.stepNumber + 1}"))
-                  as Map;
-              id = foundName['id'].toString();
-              content = foundName['content'].toString();
-            } else {
-              id = originalHTMLText[note.stepNumber + 1]['id'].toString();
-              content =
-                  originalHTMLText[note.stepNumber + 1]['content'].toString();
-            }
-            content = content +
-                ''' \n <p><strong><span style="color: #e03e2d;"> Ascenscia step note taken at ${note.timeStamp.substring(0, 17).replaceAll("T", " ")} ${note.description} ${note.translation} </span></strong></p>''';
-
-            // MAKE A NEW JSON
-            var combinedNotes = new Map();
-            combinedNotes['id'] = id;
-            combinedNotes['content'] = content;
-
-            // SEND TO API
-            await createStepNote(experimentID, combinedNotes).then((value) {
-              if (note.serverState == NoteModelServerState.editedNotSent) {
-                note.serverState = NoteModelServerState.editedSent;
-                controller.add(note);
-              } else {
-                note.serverState = NoteModelServerState.sent;
-                controller.add(note);
+          }
+        }
+      }
+    } on PlatformException catch (ex) {
+      print(ex.message);
+    }
+    // TEXT NOTES
+    if (checkLengthNotesRSpace() > 0) {
+      // GET ORIRIGNAL SECTIONS
+      var x;
+      try {
+        x = await networkService.get(
+            sprintf(rootURL + RSpaceAPI.protocols, [experimentID]),
+            headers: {'apiKey': token});
+      } catch (e) {
+        if (e is DioException) {
+          String message = "Error getting this RSpace protocol";
+          if (e.response!.data["message"] ==
+              "failed to lazily initialize a collection of role: com.researchspace.model.inventory.Container.barcodes, could not initialize proxy - no Session") {
+            message =
+                "This error occurs when you load samples in to your experiment that are on your workbench. Currently we are working together with RSpace for a solution! In the meantime, please remove the samples from this experiment in order to load it.";
+          }
+          throw ELNProtocolException(message);
+        } else {
+          throw e;
+        }
+      }
+           // IF THERE IS NO PROPER PROTOCOL
+    if(!experimentModel.protocols[0].hasCorrectProtocolStructure){
+      debugPrint("[RSPACE] INCORRECT PROTOCOL, SENDING ONLY GENERAL NOTES AT END OF HTML");
+      // GET ALL THE CONTENT
+      var sections = x.data['fields'];
+      id = x.data['fields'][0]['id']; 
+      Document document = parse(sections[0]['content']);
+      // GET ALL GENERAL NOTES
+        for (var note in notes) {
+          if (note.isUnsentTextNote()) {
+            if (!note.isStepNote){
+              // ADD TOGETHER, SEND LATER
+              generalNotesContent = generalNotesContent +
+                  ''' \n <p style="color: #e03e2d;"><strong> Ascenscia General Note taken at ${note.timeStamp.substring(0, 17).replaceAll("T", " ")} ${note.description} ${note.translation} </strong></p>''';
               }
-            }).catchError((onError) {
-              note.serverState = NoteModelServerState.failed;
-              controller.add(note);
-              throw new Exception(onError);
-            });
+            }
+          }
+      // Append the new content to the existing document
+      document.body?.append(Element.html(generalNotesContent));
+      finalContent = document.outerHtml;
+    } 
+      else {
+      var sections = x.data['fields'];
+      id = x.data['fields'][0]['id'];
+      if (sections[0]['name'] == 'Data') {
+        debugPrint('only data section found!');
+        // Parse the HTML content
+        Document document = parse(sections[0]['content']);
+        String contentBeforeArrow = getContentBeforeFirstArrow(document);
+        String contentAfterExitIcon = getContentAfterExitIcon(document);
+        List<String> localSections = [];
+        StringBuffer currentSection = StringBuffer();
+        bool collecting = false;
+        // Function to add the current section to the list if it's not empty
+        void addCurrentSection() {
+          if (currentSection.isNotEmpty) {
+            localSections.add(currentSection.toString());
+            currentSection = StringBuffer();
+          }
+        }
 
-            // IF ITS A NORMAL NOTE, KEEP ADDING UNTIL WE HAVE THE LAST NORMAL NOTE, THEN SEND TO SERVER
-          } else {
-            // ADD THE GENERAL NOTE TO THE CONTENT
-            generalNotesContent = generalNotesContent +
-                ''' \n <p><strong><span style="color: #e03e2d;"> Note taken at ${note.timeStamp.substring(0, 17).replaceAll("T", " ")}  ${note.description} ${note.translation} </span></strong></p>''';
-
-            sendingNormalNotesCount++;
-
-            // LAST NORMAL NOTE WAS ADDED, SENDING TO API
-            if (sendingNormalNotesCount == normalNotesLen) {
-              var combinedNotes = new Map();
-              combinedNotes['id'] = generalNotesID;
-              combinedNotes['content'] = generalNotesContent;
-              await createNote(experimentID, combinedNotes).then((value) {
-                // SET ALL GENERAL NOTES TO SENT
-                for (note in notes) {
-                  if (note.isStepNote == false && note.isImage == false) {
-                    if (note.serverState ==
-                        NoteModelServerState.editedNotSent) {
-                      note.serverState = NoteModelServerState.editedSent;
-                      controller.add(note);
-                    } else {
-                      note.serverState = NoteModelServerState.sent;
-                      controller.add(note);
-                    }
-                  }
-                }
-              }).catchError((onError) {
-                note.serverState = NoteModelServerState.failed;
-                controller.add(note);
-                throw onError.toString();
-              });
+        // Traverse the document and process elements
+        for (Element element in document.body!.children) {
+          if (element.text.contains('⇒')) {
+            if (collecting) {
+              addCurrentSection(); // Start a new section
+            }
+            collecting = true; // Start collecting elements
+          }
+          if (element.text.contains('⊗')) {
+            addCurrentSection(); // End the current section
+            collecting = false; // Stop collecting elements
+          }
+          if (collecting) {
+            currentSection
+                .write(element.outerHtml); // Add element to the current section
+          }
+        }
+        // GO OVER SECTIONS, COMPARE WITH STEPNOTES
+        for (var note in notes) {
+          if (note.isUnsentTextNote()) {
+            if (note.isStepNote) {
+              // CHANGE THE SECTION WITH THE CORRESPODING NUMBER
+              localSections[note.stepNumber] = localSections[note.stepNumber] +
+                  ''' \n <p style="color: #e03e2d;"><strong> Ascenscia step note taken at ${note.timeStamp.substring(0, 17).replaceAll("T", " ")} ${note.description} ${note.translation}</strong> </p>''';
+            } else {
+              // ADD TOGETHER, SEND LATER
+              generalNotesContent = generalNotesContent +
+                  ''' \n <p style="color: #e03e2d;"><strong> Ascenscia General Note taken at ${note.timeStamp.substring(0, 17).replaceAll("T", " ")} ${note.description} ${note.translation} </strong></p>''';
             }
           }
         }
-        timelineService.noteSent();
+        // ADD LAST SECTION WITH STEP AND GENERAL NOTES
+        localSections[localSections.length - 1] =
+            localSections[localSections.length - 1] + generalNotesContent;
+        // ADD EVERYTHING INCLUDING OTHER STUFF IN HTML
+         finalContent = contentBeforeArrow +
+            localSections.join() +
+            "<p>⊗</p>" +
+            contentAfterExitIcon;
+        }}
+        // MAKE A NEW MAPPING
+        var newSectionMapping = new Map();
+        newSectionMapping['id'] = id.toString();
+        newSectionMapping['content'] = finalContent;
+        try {
+          // Await the note creation
+          var response = await createNote(experimentID, newSectionMapping);
+          print(response);
+
+          // Loop through the notes
+          for (var note in notes) {
+            if (note.serverState == NoteModelServerState.editedNotSent) {
+              note.serverState = NoteModelServerState.editedSent;
+            } else {
+              note.serverState = NoteModelServerState.sent;
+            }
+
+            // Assuming controller.add(note) is synchronous, no need for await
+            controller.add(note);
+          }
+        } catch (onError) {
+          // Handle the error for each note
+          for (var note in notes) {
+            note.serverState = NoteModelServerState.failed;
+            controller
+                .add(note); // Add the note to the controller even if it failed
+          }
+          // Optionally, you can throw a new exception if needed
+          throw Exception('Failed to create note: $onError');
+        }
       }
-      elementaService.createEvent('send_to_eln', {});
-      return true;
-    } on PlatformException catch (ex) {
-      print(ex.message);
-      return false;
+       else {
+        debugPrint("No text notes");
+      }
+    return false;
+  }
+
+  String getContentBeforeFirstArrow(Document htmlContent) {
+    StringBuffer contentBeforeArrow =
+        StringBuffer(); // Buffer to store the content before the arrow
+    bool arrowEncountered =
+        false; // Flag to mark when the first arrow is encountered
+    // Traverse through all elements in the body of the document
+    for (Element element in htmlContent.body!.children) {
+      if (element.text.contains('⇒')) {
+        arrowEncountered = true; // Mark that we've hit the first arrow
+        break; // Stop collecting content once the first arrow is encountered
+      }
+      if (!arrowEncountered) {
+        // Accumulate the content before the arrow
+        contentBeforeArrow.write(element.outerHtml);
+      }
     }
+    return contentBeforeArrow.toString();
   }
 
-  Future<bool> createNote(experimentID, combinedNotes) async {
-    var notes = json.encode(combinedNotes);
-    var decoded = json.decode(notes);
-    String id = decoded['id'];
-    String content = decoded['content'];
+  String getContentAfterExitIcon(Document htmlContent) {
+    StringBuffer contentAfterExitIcon =
+        StringBuffer(); // Buffer to store the content after the exit icon
+    bool exitIconEncountered =
+        false; // Flag to mark when the exit icon is encountered
+    // Traverse through all elements in the body of the document
+    for (Element element in htmlContent.body!.children) {
+      if (element.text.contains('⊗')) {
+        exitIconEncountered = true; // Mark that we've hit the exit icon
+        continue; // Skip this element and start collecting content from the next element
+      }
+      if (exitIconEncountered) {
+        // Accumulate the content after the exit icon
+        contentAfterExitIcon.write(element.outerHtml);
+      }
+    }
+    return contentAfterExitIcon.toString();
+  }
 
+  Future<bool> createNote(experimentID, updateNotes) async {
     await networkService
         .put(sprintf(rootURL + 'documents/%s', [experimentID]), body: {
       "fields": [
-        {'id': id, 'content': content}
-      ]
-    }, headers: {
-      'apiKey': token,
-      'Content-type': 'application/json'
-    });
-    return true;
-  }
-
-  Future<bool> createStepNote(experimentID, updateNotes) async {
-    var notes = json.encode(updateNotes);
-    var decoded = json.decode(notes);
-    String id = decoded['id'];
-    String content = decoded['content'];
-    await networkService
-        .put(sprintf(rootURL + 'documents/%s', [experimentID]), body: {
-      "fields": [
-        {'id': id, 'content': content}
+        {'id': updateNotes['id'], 'content': updateNotes['content']}
       ]
     }, headers: {
       'apiKey': token,
@@ -496,52 +829,10 @@ class RSpace implements NotebookInterface {
     experimentCollection?.data = [];
   }
 
-  Future<List<Map<dynamic, dynamic>>> getOriginalHtmlSteps(experimentID) async {
-    var htmlStepsWithFieldID = <Map>[];
-    // GET ALL ORIGINAL STEPS IN HTML AND PUT IN LIST
-    var x = await networkService.get(
-        sprintf(rootURL + RSpaceAPI.protocols, [experimentID]),
-        headers: {'apiKey': token});
-    var sections = x.data['fields'];
-    var protocolSections = sections.where((element) =>
-        element['name'].toString().contains('Protocol Step') ||
-        element['name'].toString().contains('Subprotocol'));
-
-    // GET GENERAL NOTE SECTION AND ADD AT INDEX 0
-    if (sections[0]['name'] == 'Data') {
-      debugPrint('only data section found, sending notes there');
-      var generalMapping = new Map();
-      generalMapping['id'] = sections[0]['id'];
-      generalMapping['content'] = sections[0]['content'];
-      htmlStepsWithFieldID.add(generalMapping);
-    } else {
-      var noteSection = sections
-          .where((element) => element['name'].toString() == "Elementa Notes")
-          .toList();
-      var generalMapping = new Map();
-      generalMapping['id'] = noteSection[0]['id'];
-      generalMapping['content'] = noteSection[0]['content'];
-      htmlStepsWithFieldID.add(generalMapping);
-    }
-
-    // LOOP OVER PROTOCOL STEPS AND ADD TO HTMLSTEPS
-    var listedProcs = protocolSections.toList();
-    for (int i = 0; i < protocolSections.length; i++) {
-      var element = listedProcs[i];
-      var mapping = new Map();
-      mapping['id'] = element['id'];
-      mapping['content'] = element['content'];
-      mapping['name'] = element['name'];
-      htmlStepsWithFieldID.add(mapping);
-    }
-    return htmlStepsWithFieldID;
-  }
-
   int checkLengthGeneralNotes() {
     var count = 0;
     for (var note in notes) {
-      if (note.isStepNote == false &&
-          note.isUnsentTextNote()) {
+      if (note.isStepNote == false && note.isUnsentTextNote()) {
         count++;
       }
     }

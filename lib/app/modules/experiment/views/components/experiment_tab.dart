@@ -404,7 +404,7 @@ class _ExperimentTabWithState extends State<ExperimentTab>
           scrollDirection: Axis.horizontal, // Horizontal scrolling
           child: GestureDetector(
             onLongPress: () async {
-              await experimentController.openTable(tableModel, true);
+              await experimentController.openTable(tableModel, true, false);
               await platformService.stopProtocolMode();
             },
             child: Container(

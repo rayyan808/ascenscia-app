@@ -85,6 +85,7 @@ class MainActivity: FlutterActivity() {
                 voiceServiceBound = true
                 serviceSetupResult.success(true)
                 voiceService!!.initializeMethodChannels(voiceChannel, protocolChannel, tableChannel, uiChannel)
+                voiceService!!.setupAudioChain(bluetoothManager)
             } else {
                 logger.i(logTag, "Android Voice Service startup failure!")
                 voiceServiceBound = false //Zombie instance was still running and we couldn't latch
@@ -182,7 +183,6 @@ class MainActivity: FlutterActivity() {
     }
     override fun onDestroy() {
         unregisterReceiver(bluetoothManager)
-        bluetoothManager.onStop()
         if(voiceServiceBound) {
             voiceService!!.stopVoiceAssisant();
             voiceAssisantActivated = false

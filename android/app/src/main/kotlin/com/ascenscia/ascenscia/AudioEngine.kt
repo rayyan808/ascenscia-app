@@ -3,6 +3,7 @@ package com.ascenscia.ascenscia
 import android.content.Context
 import android.content.Context.AUDIO_SERVICE
 import android.media.AudioAttributes
+import android.media.AudioDeviceInfo
 import android.media.AudioFocusRequest
 import android.media.AudioManager
 import android.media.AudioManager.OnAudioFocusChangeListener
@@ -10,11 +11,12 @@ import android.media.MediaPlayer
 import android.net.Uri
 import kotlin.concurrent.fixedRateTimer
 
-class AudioEngine(applicationContext: Context) {
+class AudioEngine(applicationContext: Context, bluetoothManager: BluetoothManager) {
     private var logTag = "Audio Engine"
     /*==================== PLAYBACK FUNCTIONS ===================*/
     private var mediaPlayer: MediaPlayer? = MediaPlayer()
-    private var audioManager = applicationContext.getSystemService(AUDIO_SERVICE) as AudioManager?
+    private var bluetoothManager : BluetoothManager? = bluetoothManager
+    private val applicationContext: Context? = applicationContext;
     private var audioAttributes : AudioAttributes = AudioAttributes.Builder()
         .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
         .setUsage(AudioAttributes.USAGE_MEDIA)
@@ -22,27 +24,84 @@ class AudioEngine(applicationContext: Context) {
     private var audioFocusListener =
         OnAudioFocusChangeListener { focusChange: Int ->
             when (focusChange) {
-                AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK -> {}
-                AudioManager.AUDIOFOCUS_GAIN -> {}
-                AudioManager.AUDIOFOCUS_LOSS ->             // Implement logic to stop audio playback
-                    audioManager!!.abandonAudioFocusRequest(audioFocusRequest)
+                AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK -> {
+                    logger.i(logTag, "[Audio Engine] We are being ducked!")
+                }
+                AudioManager.AUDIOFOCUS_GAIN -> {
+                    logger.i(logTag, "[Audio Engine] Gained Audio Focus")
+                    configureAudioPlayback()
+                }
+                AudioManager.AUDIOFOCUS_LOSS -> {
+                    releaseAudioFocus()
+                    logger.i(logTag, "[Audio Engine] Lost Audio Focus!")
+                }
+
             }
         }
     private var audioFocusRequest : AudioFocusRequest =
         AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
             .setAudioAttributes(audioAttributes)
-            .setAcceptsDelayedFocusGain(true)
+            .setAcceptsDelayedFocusGain(false)
             .setOnAudioFocusChangeListener(audioFocusListener)
             .build()
 
-    fun requestLoudspeaker(){
-        audioManager?.mode = AudioManager.MODE_NORMAL
-        audioManager?.isSpeakerphoneOn = true
+    private fun requestLoudspeaker(){
+        if(!bluetoothConnected) {
+            val audioManager = applicationContext?.getSystemService(AUDIO_SERVICE) as AudioManager?
+            audioManager?.mode = AudioManager.MODE_NORMAL
+            audioManager?.isSpeakerphoneOn = true
+        }
+    }
+    private fun configureAudioPlayback(){
+        routeAudio()
     }
     fun requestAudioFocus(){
+        var audioManager = applicationContext?.getSystemService(AUDIO_SERVICE) as AudioManager?
         audioManager?.requestAudioFocus(audioFocusRequest)
+        routeAudio()
     }
+
+    private fun routeAudio() {
+        val audioManager = applicationContext?.getSystemService(AUDIO_SERVICE) as AudioManager?
+
+        val inputDevices = audioManager?.getDevices(AudioManager.GET_DEVICES_INPUTS)
+        if (inputDevices != null) {
+            if (inputDevices.isNotEmpty()) {
+                val activeDevice = inputDevices[0]
+                if (activeDevice != null) {
+                    logAudioDeviceInfo(activeDevice)
+                }
+            } else {
+                logger.i(logTag, "No INPUT audio devices detected.")
+            }
+        } else {
+            logger.i(logTag, "INPUT device list was null.")
+        }
+        val outputDevices = audioManager?.getDevices(AudioManager.GET_DEVICES_OUTPUTS)
+        if (outputDevices != null) {
+            if (outputDevices.isNotEmpty()) {
+                val activeDevice = outputDevices[0]
+                if (activeDevice != null) {
+                    logAudioDeviceInfo(activeDevice)
+                }
+            } else {
+                logger.i(logTag, "No OUTPUT audio devices detected.")
+            }
+        } else {
+            logger.i(logTag, "OUTPUT device list was null.")
+        }
+        if (bluetoothConnected) {
+            logger.i(logTag, "[Audio Engine] Routing Playback Audio to BT..")
+            bluetoothManager?.activateBluetoothSco()
+        } else {
+            logger.i(logTag, "[Audio Engine] Routing Playback Audio to LoudSpeaker..")
+           requestLoudspeaker()
+        }
+    }
+
     fun releaseAudioFocus(){
+        logger.i(logTag, "[Audio Engine] Releasing Audio Focus")
+        var audioManager = applicationContext?.getSystemService(AUDIO_SERVICE) as AudioManager?
         audioManager?.abandonAudioFocusRequest(audioFocusRequest)
     }
     init {
@@ -68,13 +127,13 @@ class AudioEngine(applicationContext: Context) {
             logger.i(logTag, "[Audio Engine[ Audio prepared.")
         }
     }
+
     fun release(){
         mediaPlayer?.release()
         mediaPlayer = null
     }
     private fun playAudio(){
-        requestLoudspeaker()
-        mediaPlayer?.start()
+        routeAudio()
         fixedRateTimer("Note Timestamp", daemon = false, initialDelay = 0.toLong(), period = 200) {
             if(mediaPlayer?.isPlaying == true) {
                 sendTimeStamp()
@@ -83,10 +142,11 @@ class AudioEngine(applicationContext: Context) {
             }
         }
         logger.i(logTag, "[Audio Engine] Playing Audio..")
+        mediaPlayer?.start()
     }
     /* IDLE ==> INITIALIZED ==> PREPARED */
     private fun loadAudio(uri: Uri): Int? {
-        requestLoudspeaker()
+        requestAudioFocus()
         mediaPlayer?.reset() //STATE ==> IDLE
         mediaPlayer?.setDataSource(uri.path) //IDLE ==> INITIALIZED
         mediaPlayer?.prepare() //INITIALIZED ==> PREPARED
@@ -108,6 +168,60 @@ class AudioEngine(applicationContext: Context) {
             runOnUiThread {
                 audioChannel.invokeMethod("noteTimestamp", pos)
             }
+        }
+    }
+
+    private fun logAudioDeviceInfo(device: AudioDeviceInfo) {
+        logger.i(logTag, "DEVICE NAME: ${device.productName}")
+        logger.i(logTag, "Device type: ${getDeviceTypeString(device.type)}")
+        logger.i(logTag, "Device ID: ${device.id}")
+        logger.i(logTag, "Device address: ${device.address}")
+        // Log additional details
+        logger.i(logTag, "Device isSource: ${device.isSource}")  // Whether it's an input device
+        logger.i(logTag, "Device isSink: ${device.isSink}")      // Whether it's an output device
+    }
+
+    fun getDeviceTypeString(deviceType: Int): String {
+        return when (deviceType) {
+            AudioDeviceInfo.TYPE_BUILTIN_MIC -> "Built-in Microphone"
+            AudioDeviceInfo.TYPE_BLUETOOTH_SCO -> "Bluetooth SCO Microphone"
+            AudioDeviceInfo.TYPE_USB_DEVICE -> "USB Device"
+            AudioDeviceInfo.TYPE_WIRED_HEADSET -> "Wired Headset Microphone"
+            AudioDeviceInfo.TYPE_USB_HEADSET -> "USB Headset"
+            else -> "Unknown Device Type ($deviceType)" // Log the unknown type
+        }
+    }
+
+    fun setupMicrophoneInput() : AudioDeviceInfo?{
+        val audioManager = applicationContext?.getSystemService(AUDIO_SERVICE) as AudioManager?
+
+        val inputDevices = audioManager?.getDevices(AudioManager.GET_DEVICES_INPUTS)
+        val btInputDevice = inputDevices?.firstOrNull { it.type == AudioDeviceInfo.TYPE_BLUETOOTH_SCO }
+        val usbHeadsetInput = inputDevices?.firstOrNull { it.type == AudioDeviceInfo.TYPE_USB_HEADSET }
+
+        if (inputDevices != null) {
+            if (inputDevices.isNotEmpty()) {
+                val activeDevice = btInputDevice ?: inputDevices[0]
+                logAudioDeviceInfo(activeDevice)
+
+                if (btInputDevice != null) {
+                    logger.i(logTag, "Bluetooth input device detected: ${btInputDevice.productName}")
+                    return btInputDevice
+                } else if (usbHeadsetInput != null){
+                    logAudioDeviceInfo(usbHeadsetInput) // Log the details of the input device
+                    logger.i(logTag, "Using USB Headset Microphone for input.")
+                    return usbHeadsetInput
+                }else {
+                    logger.i(logTag, "Using default input device: ${activeDevice.productName}")
+                    return activeDevice
+                }
+            } else {
+                logger.i(logTag, "No input audio devices detected.")
+                return null
+            }
+        } else {
+            logger.i(logTag, "Input device list was null.")
+            return null
         }
     }
 }

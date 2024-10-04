@@ -3,6 +3,6 @@ class ElabFTWAPI {
   static String experiment = "experiments/%s";
   static String protocols = "experiments/%s";
   static String status = "info";
-  static String images = "experiments/%s/uploads";
+  static String images = "experiments/%s/uploads?entity_type=experiments";
   static String notes = "experiments/%s/comments";
 }

@@ -117,6 +117,8 @@ class ExperimentController extends GetxController {
   bool timerTwoExpanded = false;
   bool timerThreeExpanded = false;
 
+  bool screenLocked = false;
+
   /*==============================================*/
   /*================= LOADING STAES =============*/
 
@@ -130,6 +132,7 @@ class ExperimentController extends GetxController {
   var noteAudio;
   static const bufferChannel =
       const BasicMessageChannel('ascenscia.api/audio', const BinaryCodec());
+
   @override
   void onInit() async {
     super.onInit();
@@ -293,9 +296,9 @@ class ExperimentController extends GetxController {
     return experimentModel.tables[index];
   }
 
-  openTable(TableModel tableModel, bool autoLoad) async {
+  openTable(TableModel tableModel, bool autoLoad, bool lockedScreen) async {
     await platformService.stopProtocolMode();
-    Get.toNamed(Routes.TABLE, arguments: [tableModel, autoLoad]);
+    Get.toNamed(Routes.TABLE, arguments: [tableModel, autoLoad, lockedScreen]);
   }
 
   getSamples() async {

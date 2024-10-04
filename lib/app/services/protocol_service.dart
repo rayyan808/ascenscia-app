@@ -372,7 +372,7 @@ class ProtocolAPIService extends GetxService {
        await experimentController.openTable(
             experimentController.protocolModel
                 .descriptions[experimentController.selectedStep].tableData,
-            true);
+            true, experimentController.screenLocked);
         await platformService.stopProtocolMode();
       }
     } else {
@@ -572,7 +572,7 @@ class ProtocolAPIService extends GetxService {
 
   Future<String> _performMakeAStepNote() async {
     String currentTTSLanguage = settingsService.getTTSLanguage();
-    if (experimentController.selectedStep < 0) {
+    if (experimentController.selectedStep < 0 || !experimentController.protocolModel.hasCorrectProtocolStructure) {
       return AppConstants.you_cant_make_a_step_note[currentTTSLanguage]
           .toString();
     }

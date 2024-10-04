@@ -10,6 +10,7 @@ class ProtocolModel {
   dynamic id = "";
   int selectedProtocolStep = -1;
   List<dynamic> stepIDs = [];
+  bool hasCorrectProtocolStructure = true;
   ProtocolModel({
     required this.descriptions
   });

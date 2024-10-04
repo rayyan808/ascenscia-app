@@ -46,7 +46,7 @@ class _ProtocolCardTableState extends State<ProtocolCardTable> {
         child: GestureDetector(
           onLongPress: () async {
             if(widget.isActive == true){
-              await controller.openTable(widget.tableModel!, true);
+              await controller.openTable(widget.tableModel!, true, false);
               await platformService.stopProtocolMode();
             } else{
               debugPrint("only open tables that are in the active protocol step");

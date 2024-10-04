@@ -2,6 +2,8 @@ import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/data/api/notebook_api.dart';
 import 'package:ascenscia/app/data/models/table_model.dart';
 import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
+import 'package:ascenscia/app/modules/experiment/views/components/overlay_locked_screen.dart';
+import 'package:ascenscia/app/modules/experiment/views/components/overlay_locked_screen_table.dart';
 import 'package:ascenscia/app/modules/table/controllers/helpers/table_settings.dart';
 import 'package:ascenscia/app/services/activity_service.dart';
 import 'package:ascenscia/app/services/flutter_ui_api_service.dart';
@@ -14,6 +16,7 @@ import 'package:ascenscia/app/utilities/type_extensions.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
+import 'package:wakelock/wakelock.dart';
 
 class TableController extends GetxController {
   PlatformService platformService = Get.find<PlatformService>();
@@ -45,6 +48,7 @@ class TableController extends GetxController {
   List<TextEditingController> controllers = [];
 
   bool autoLoadTable = false;
+  bool screenLocked = false;
 
   // Tab related
   int selectedIndex = 0;
@@ -94,43 +98,59 @@ class TableController extends GetxController {
       controllers = List.generate(tableMatrix.length * tableMatrix.first.length,
           (i) => TextEditingController());
 
-      if (autoLoadTable) {
-        debugPrint("AUTOLOAD TABLE");
-        // SET DIRECTION, AND MODE
-        tableDirection = TableDirection.topToBottom;
-        tableMode = TableMode.fillingMode;
+    if (autoLoadTable) {
+  debugPrint("AUTOLOAD TABLE");
+  
+  // SET DIRECTION AND MODE
+  tableDirection = TableDirection.topToBottom;
+  tableMode = TableMode.fillingMode;
 
-        // Find all cells containing '{changeData}' using `where`
-        List<int> foundIndices = tableList
-            .asMap()
-            .entries
-            .where((entry) => entry.value.contains('{changeData}'))
-            .map((entry) => entry.key)
-            .toList();
+  // Find all cells containing '{changeData}' using `where`
+  List<int> foundIndices = tableList
+      .asMap()
+      .entries
+      .where((entry) => entry.value.contains('{changeData}'))
+      .map((entry) => entry.key)
+      .toList();
 
-        List<int> foundGuidanceIndices = tableList
-            .asMap()
-            .entries
-            .where((entry) => !entry.value.contains('{changeData}'))
-            .map((entry) => entry.key)
-            .toList();
+  List<int> foundGuidanceIndices = tableList
+      .asMap()
+      .entries
+      .where((entry) => !entry.value.contains('{changeData}'))
+      .map((entry) => entry.key)
+      .toList();
 
-        if (foundIndices.isNotEmpty) {
-          debugPrint('Filling cells speficied, loading in FillingMode');
-          foundIndices.forEach((index) {
-            handleLongPress(index, -1, CellType.fillingCell);
-          });
-          selectCells(CellType.guidanceCells, foundGuidanceIndices);
-          currentCell = fillingCells[1];
-        } else {
-          debugPrint(
-              'No filling cells specified, loading with all guidance cells');
-        }
-        // SET MODE
-        await navigateTabs(3);
-        tableService.speakTTS("First row" + currentCellStatus().toString());
+  if (foundIndices.isNotEmpty) {
+    debugPrint('Filling cells specified, loading in FillingMode');
+    
+    // Handle all cells that have '{changeData}'
+    foundIndices.forEach((index) {
+      handleLongPress(index, -1, CellType.fillingCell);
+    });
+
+    // Handle guidance cells (those without '{changeData}')
+    selectCells(CellType.guidanceCells, foundGuidanceIndices);
+    currentCell = fillingCells[1];
+  } else {
+    debugPrint('No filling cells specified, loading with all guidance cells');
+    tableMode = TableMode.readMode;
+    setShowColumnGuidanceCells(false);
+
+    // Since no filling cells were found, all cells are guidance cells
+    List<int> allCells = List<int>.generate(tableList.length, (index) => index);
+    selectCells(CellType.guidanceCells, allCells);
+  }
+
+  // SET MODE
+  await navigateTabs(3);
+  tableService.speakTTS("First row" + currentCellStatus().toString());
+
       }
       currentCellStatus();
+      if(screenLocked){
+        Wakelock.enable();
+        Get.dialog(LockedScreenOverlayTable());
+      }
       update();
     }
   }
@@ -159,6 +179,7 @@ class TableController extends GetxController {
           _tableModel?.matrix.expand((element) => element).toList() ?? [];
       tableMatrix = _tableModel?.matrix ?? [];
       autoLoadTable = Get.arguments[1] ?? false;
+      screenLocked = Get.arguments[2] ?? false;
       numberOfColumns = _tableModel?.numberOfColumns ?? 0;
       numberOfRows = _tableModel?.numberOfRows ?? 0;
       _tableModel!.changedCells = [];
@@ -169,6 +190,8 @@ class TableController extends GetxController {
       return false;
     }
   }
+
+  
 
   Future<bool> syncTableWithELN() async {
     try {
@@ -211,6 +234,10 @@ class TableController extends GetxController {
       await platformService.startProtocolMode(settingsService.getLuisAppID());
     }
     Get.back();
+    if(screenLocked){
+      screenLocked = false;
+      Get.back();
+    }
   }
 
   void setTableModel(TableModel tableModel) {
@@ -423,8 +450,10 @@ class TableController extends GetxController {
     _currentGuidanceCells.addAll([...rowGuidanceCells, ...columnGuidanceCells]);
 
     if (autoLoadTable) {
-      _currentGuidanceCells.add(currentCell);
-      currentCellStatus.add(tableList[currentCell]);
+      if(tableMode == TableMode.fillingMode){
+        _currentGuidanceCells.add(currentCell);
+        currentCellStatus.add(tableList[currentCell]);
+      }
     }
 
     currentGuidanceCells = _currentGuidanceCells;

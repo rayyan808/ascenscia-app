@@ -1,7 +1,9 @@
 package com.ascenscia.ascenscia
 
+import android.annotation.SuppressLint
 import android.media.*
 import android.media.AudioRecord.*
+import android.media.MediaRecorder.AudioSource
 import com.microsoft.cognitiveservices.speech.audio.PullAudioInputStreamCallback
 import java.lang.Error
 import java.util.concurrent.atomic.AtomicBoolean
@@ -73,8 +75,9 @@ class MicrophoneStream : PullAudioInputStreamCallback() {
     }
 
     // Synchronized initialization of the microphone recorder
+    @SuppressLint("MissingPermission")
     @Synchronized
-    fun initMic() {
+    fun initMic(audioDevice: AudioDeviceInfo?) {
         logger.i(logTag, "MICROPHONE STREAM CLASS CREATED $instance")
         try {
             if (recorder != null) {
@@ -88,12 +91,21 @@ class MicrophoneStream : PullAudioInputStreamCallback() {
                 .build()
 
             logger.i(logTag, "Creating the AudioRecord")
-
-            recorder = AudioRecord.Builder()
-                .setAudioSource(BLUETOOTH_MIC_PROFILE)
-                .setAudioFormat(af)
-                .setBufferSizeInBytes(getBufferSize())
-                .build()
+            val recorderBuilder = Builder().setAudioFormat(af)
+            if(bluetoothConnected){
+                logger.i(logTag, "[Microphone Stream] Setting up Bluetooth Settings..")
+                recorderBuilder.setAudioSource(AudioSource.VOICE_COMMUNICATION)
+            } else {
+                logger.i(logTag, "[Microphone Stream] Setting up Normal MIC Settings..")
+                recorderBuilder
+                    .setAudioSource(AudioSource.MIC)
+                    .setBufferSizeInBytes(getBufferSize())
+            }
+            recorder = recorderBuilder.build()
+            if(audioDevice != null){
+                logger.i(logTag, "[Microphone Stream] Setting Preferred Device")
+                recorder?.setPreferredDevice(audioDevice)
+            }
 
         } catch (unsupportedError: UnsupportedOperationException) {
             logger.e(logTag, "Unsupported Operation: ERROR: ${unsupportedError.message}")
@@ -103,6 +115,6 @@ class MicrophoneStream : PullAudioInputStreamCallback() {
 
     @Synchronized
     fun getBufferSize(): Int {
-        return AudioRecord.getMinBufferSize(sampleRate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
+        return getMinBufferSize(sampleRate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
     }
 }
