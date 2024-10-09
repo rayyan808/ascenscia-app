@@ -151,6 +151,7 @@ class NetworkService extends GetxService {
   }
 
   Future<Response> put(url, {body, headers, query}) async {
+    _dio!.options.headers.addAll({"Content-Type": "application/json"});
     return await _dio!.put(url,
         data: body, queryParameters: query, options: Options(headers: headers));
   }

@@ -223,15 +223,17 @@ class LabGuru implements NotebookInterface {
             ''' \n <p><strong><span style="color: #e03e2d;"> Ascenscia step note taken at ${note.timeStamp.substring(0, 17).replaceAll("T", " ")} ${note.description} ${note.translation} </span></strong></p>''';
 
         updatedSteps = updateJsonTitle(updatedSteps, note.stepNumber, content);
-        updatedHTMLSteps = json.decode(updatedSteps);
 
         await createStepNote(experimentID, updatedSteps).then((value) {
-          if (note.serverState == NoteModelServerState.editedNotSent) {
-            note.serverState = NoteModelServerState.editedSent;
-            controller.add(note);
-          } else {
-            note.serverState = NoteModelServerState.sent;
-            controller.add(note);
+
+          if (value) {
+            if (note.serverState == NoteModelServerState.editedNotSent) {
+              note.serverState = NoteModelServerState.editedSent;
+              controller.add(note);
+            } else {
+              note.serverState = NoteModelServerState.sent;
+              controller.add(note);
+            }
           }
         }).catchError((onError) {
           note.serverState = NoteModelServerState.failed;
