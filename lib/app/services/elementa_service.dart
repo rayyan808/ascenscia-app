@@ -47,8 +47,7 @@ class ElementaService extends GetxService {
         retry = false;
         return;
       }
-      if (error.response?.statusCode == 403 ||
-          error.response?.statusCode == 401) {
+      if (error.response?.statusCode != 200) {
         debugPrint("Access Token no longer valid! Let's get a new one..");
         try {
           if (!retry) {
@@ -107,9 +106,12 @@ class ElementaService extends GetxService {
     _dio.httpClientAdapter = IOHttpClientAdapter(
         createHttpClient: () {
           HttpClient client = HttpClient();
-          //root checker (HORRIBLY INSECURE WORKAROUND)
+
           client.badCertificateCallback =
-              (X509Certificate? cert, String host, int port) => true;
+              (X509Certificate cert, String host, int port) {
+            print('Certificate from $host: ${cert.pem}');
+            return true;
+          };
           return client;
         },
         //leaf checker
