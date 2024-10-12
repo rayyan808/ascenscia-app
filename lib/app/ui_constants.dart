@@ -42,7 +42,7 @@ class UiConstants {
     "Biovia": 4,
     "ElabFTW": 5,
     "SciNote": 6,
-    // "LabGuru": 7,
+    "LabGuru": 7,
   };
   static final Map<int, String> languageEncodingsTranslation = {
     2: "EN",

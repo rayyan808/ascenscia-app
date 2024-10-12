@@ -43,19 +43,29 @@ class ElnLoginView extends GetView<ElnLoginController> {
                 title: 'LabGuru',
                 eln: elnType,
                 imageUrl: ElnImages.labGuru,
-                formItems: [
-                  FormItem(
-                      hintText: ElnHintText.username,
-                      onChanged: (value) {
-                        controller.username = value!.removeAllWhitespace;
-                      }),
-                  FormItem(
-                      hintText: ElnHintText.password,
-                      obscureText: true,
-                      onChanged: (value) {
-                        controller.password = value!.removeAllWhitespace;
-                      }),
-                ],
+                   qrCode: Container(
+                  padding: EdgeInsets.all(30),
+                  width: double.infinity,
+                  height: double.infinity,
+                  decoration: BoxDecoration(
+                      color: Theme.of(context).colorScheme.background),
+                  child: SafeArea(
+                    child: QRScanner(),
+                  ),
+                ),
+                // formItems: [
+                //   FormItem(
+                //       hintText: ElnHintText.username,
+                //       onChanged: (value) {
+                //         controller.username = value!.removeAllWhitespace;
+                //       }),
+                //   FormItem(
+                //       hintText: ElnHintText.password,
+                //       obscureText: true,
+                //       onChanged: (value) {
+                //         controller.password = value!.removeAllWhitespace;
+                //       }),
+                // ],
               );  
             case Eln.RSpace:
               bool isCustomUrl = false;

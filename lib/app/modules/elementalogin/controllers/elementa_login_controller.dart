@@ -106,12 +106,12 @@ class ElementaLoginController extends GetxController {
           inputPassword,
           AppConfig.ascensciaRootUrl); //Throwable
       if (response.statusCode != 201) {
-        if(response.statusCode == 400 || response.statusCode == 500){
+        if (response.statusCode == 400 || response.statusCode == 500) {
           throw "Login failed: Please check your organization and credentials";
         }
-        if(response.statusCode == null){
+        if (response.statusCode == null) {
           throw "Login failed: Please check your internet connection";
-        } else{
+        } else {
           throw "Failed to login";
         }
       } else {

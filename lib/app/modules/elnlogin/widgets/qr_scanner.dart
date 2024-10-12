@@ -74,10 +74,20 @@ class _QRScannerState extends State<QRScanner> {
           Get.offAndToNamed(Routes.ELEMENTALOGIN);
         } else {
           final String code = barcodes[0].rawValue!;
-          if (code.contains(';')) {
             loginController.qrCode = code;
+
+          // Labguru (change to check elnType)
+          if (code.contains('^')) {
+            loginController.login(Eln.LabGuru);
+          }
+          // ElabJournal (change to check elnType
+          if (code.contains(';')) {
+            // loginController.qrCode = code;
             loginController.login(Eln.ElabJournal);
           }
+
+
+          // }
         }
       });
 }

@@ -7,6 +7,7 @@ import 'package:ascenscia/app/data/api/notebook_api.dart';
 import 'package:ascenscia/app/data/api/notebooks/biovia/constants.dart';
 import 'package:ascenscia/app/data/api/notebooks/labfolder/constants.dart';
 import 'package:ascenscia/app/data/api/notebooks/labguru/constants.dart';
+import 'package:ascenscia/app/data/api/notebooks/labguru/labguru.dart';
 import 'package:ascenscia/app/data/api/notebooks/laboperator/constants.dart';
 import 'package:ascenscia/app/data/api/notebooks/scinote/constants.dart';
 import 'package:ascenscia/app/modules/elnlogin/widgets/eln_login.dart';
@@ -79,9 +80,10 @@ class ElnLoginController extends GetxController {
         // Inputs token directly
         break;
       case Eln.LabGuru:
-        (accessToken, rootURL) = await authenticateLabGuru();
+        (accessToken, rootURL) = await authenticateLabGuruQR();
         break;
     }
+
     loginEln(elnType.name, accessToken, rootURL);
   }
 
@@ -172,6 +174,16 @@ class ElnLoginController extends GetxController {
     } catch (e) {
       return ("failure", "failure");
     }
+  }
+
+  Future<(String token, String rootURL)> authenticateLabGuruQR() async {
+    int midPoint = qrCode.lastIndexOf('^');
+    String token = qrCode.substring(0, midPoint);
+    String rootURL = qrCode.substring(midPoint + 1, qrCode.length);
+
+    rootURL = "https://" + rootURL + "/";
+
+    return (token, rootURL);
   }
 
   void loginSucceeded() {
