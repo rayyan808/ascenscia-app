@@ -49,9 +49,12 @@ class NetworkService extends GetxService {
     _dio!.httpClientAdapter = IOHttpClientAdapter(
         createHttpClient: () {
           HttpClient client = HttpClient();
-          //root checker (HORRIBLY INSECURE WORKAROUND) //@TODO: Make a ticket
+
           client.badCertificateCallback =
-              (X509Certificate? cert, String host, int port) => true;
+              (X509Certificate cert, String host, int port) {
+            print('Certificate from $host: ${cert.pem}');
+            return true;
+          };
           return client;
         },
         //leaf checker
