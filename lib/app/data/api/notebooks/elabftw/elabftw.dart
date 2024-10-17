@@ -183,7 +183,6 @@ class ElabFTW implements NotebookInterface {
       for (Element element in sectionDocument.body!.children) {
         if (element.localName == 'table') {
           tableCount++;
-          step.writeln("step includes a table");
           var rawTableMatrix = getTableData(element);
           protocolStep.tableData = new TableModel(
               matrix: rawTableMatrix,
