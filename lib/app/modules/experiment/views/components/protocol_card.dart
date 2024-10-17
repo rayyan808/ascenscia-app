@@ -34,6 +34,7 @@ class ProtocolCard extends StatelessWidget {
           child: Column(
             children: [
               Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Container(
                     height: 28,
@@ -59,20 +60,27 @@ class ProtocolCard extends StatelessWidget {
                     width: 10,
                   ),
                   Expanded(
-                    child: Text(
-                        settingsService.getAPI() == "LabOperator"
-                            ? protocolStep.textContent.split(":")[0]
-                            : protocolStep.textContent,
-                        style: Theme.of(context)
-                            .textTheme
-                            .displayLarge!
-                            .copyWith(fontSize: 16)),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                      Text(
+                          settingsService.getAPI() == "LabOperator"
+                              ? protocolStep.textContent.split(":")[0]
+                              : protocolStep.textContent,
+                          style: Theme.of(context)
+                              .textTheme
+                              .displayLarge!
+                              .copyWith(fontSize: 16)),
+                      protocolStep.tableData.numberOfColumns != 0
+                          ? ProtocolCardTable(
+                              tableModel: protocolStep.tableData,
+                              isActive: isActive)
+                          : Container(),
+                          
+                    ]),
                   )
                 ],
               ),
-              protocolStep.tableData.numberOfColumns != 0
-                  ? ProtocolCardTable(tableModel: protocolStep.tableData, isActive: isActive)
-                  : Container()
             ],
           ),
         ),
