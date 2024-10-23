@@ -5,6 +5,8 @@ import 'package:ascenscia/app/app_config.dart';
 import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/app_theme.dart';
 import 'package:ascenscia/app/data/api/notebook_api.dart';
+import 'package:ascenscia/app/routes/route_information_parser.dart';
+import 'package:ascenscia/app/routes/router_delegate.dart';
 import 'package:ascenscia/app/services/activity_service.dart';
 import 'package:ascenscia/app/services/elementa_service.dart';
 import 'package:ascenscia/app/services/flutter_ui_api_service.dart';
@@ -80,10 +82,12 @@ void main() async {
 
     // Run the main Flutter application
     runApp(
-      GetMaterialApp(
+      GetMaterialApp.router(
+        routerDelegate: AppRouterDelegate(),
+        routeInformationParser: AppRouteInformationParser(),
         debugShowCheckedModeBanner: false,
         title: "Application",
-        initialRoute: AppPages.INITIAL,
+        // initialRoute: AppPages.INITIAL,
         getPages: AppPages.routes,
         color: appDarkTheme.colorScheme.background,
         themeMode: ThemeMode.light,
