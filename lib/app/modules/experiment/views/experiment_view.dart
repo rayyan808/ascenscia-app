@@ -35,7 +35,8 @@ class ExperimentView extends StatefulWidget {
   }
 }
 
-class _ExperimentViewWithState extends State<ExperimentView> {
+class _ExperimentViewWithState extends State<ExperimentView>
+    with RestorationMixin {
   void refresh() {
     setState(() {});
   }
@@ -45,9 +46,10 @@ class _ExperimentViewWithState extends State<ExperimentView> {
   NotesService notesService = Get.find<NotesService>();
   PlatformService platformService = Get.find<PlatformService>();
   final settingsService = Get.find<SettingsService>();
-  int _bottomNavIndex = 0;
+
+  RestorableInt _bottomNavIndex = RestorableInt(0);
   var iconsExperimentHeaders = [Icons.info];
-  var textExperimentHeaders = ['Current experiment'];
+  // var textExperimentHeaders = ['Current experiment'];
   var iconList = [
     Icons.list,
     Icons.biotech,
@@ -75,6 +77,14 @@ class _ExperimentViewWithState extends State<ExperimentView> {
     'Tables',
     'Custom'
   ];
+
+  @override
+  String? get restorationId => 'experiment_view';
+
+  @override
+  void restoreState(RestorationBucket? oldBucket, bool initialRestore) {
+    registerForRestoration(_bottomNavIndex, 'bottomNavIndex');
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -145,7 +155,7 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                                   return ExpansionTile(
                                     leading: Icon(
                                       iconList[0],
-                                      color: _bottomNavIndex == index
+                                      color: _bottomNavIndex.value == index
                                           ? Theme.of(context)
                                               .colorScheme
                                               .primary
@@ -153,12 +163,13 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                                               .colorScheme
                                               .secondary,
                                     ),
-                                    iconColor: _bottomNavIndex == index
+                                    iconColor: _bottomNavIndex.value == index
                                         ? Theme.of(context).colorScheme.primary
                                         : Theme.of(context)
                                             .colorScheme
                                             .secondary,
-                                    collapsedIconColor: _bottomNavIndex == index
+                                    collapsedIconColor: _bottomNavIndex.value ==
+                                            index
                                         ? Theme.of(context).colorScheme.primary
                                         : Theme.of(context)
                                             .colorScheme
@@ -171,13 +182,14 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                                           .textTheme
                                           .displaySmall!
                                           .copyWith(
-                                            color: _bottomNavIndex == index
-                                                ? Theme.of(context)
-                                                    .colorScheme
-                                                    .primary
-                                                : Theme.of(context)
-                                                    .colorScheme
-                                                    .secondary,
+                                            color:
+                                                _bottomNavIndex.value == index
+                                                    ? Theme.of(context)
+                                                        .colorScheme
+                                                        .primary
+                                                    : Theme.of(context)
+                                                        .colorScheme
+                                                        .secondary,
                                           ),
                                     ),
                                     children: [
@@ -209,8 +221,9 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                                               onTap: () {
                                                 if (!experimentController
                                                     .spinnerState) {
-                                                  if (_bottomNavIndex != 0) {
-                                                    _bottomNavIndex = 0;
+                                                  if (_bottomNavIndex.value !=
+                                                      0) {
+                                                    _bottomNavIndex.value = 0;
                                                     experimentController
                                                         .changeTab(0);
                                                   }
@@ -233,20 +246,22 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                                               : true,
                                       child: ListTile(
                                         leading: Icon(iconList[index]),
-                                        iconColor: _bottomNavIndex == index
-                                            ? Theme.of(context)
-                                                .colorScheme
-                                                .primary
-                                            : Theme.of(context)
-                                                .colorScheme
-                                                .secondary,
+                                        iconColor:
+                                            _bottomNavIndex.value == index
+                                                ? Theme.of(context)
+                                                    .colorScheme
+                                                    .primary
+                                                : Theme.of(context)
+                                                    .colorScheme
+                                                    .secondary,
                                         title: Text(textList[index],
                                             style: Theme.of(context)
                                                 .textTheme
                                                 .displaySmall!
                                                 .copyWith(
                                                   color:
-                                                      _bottomNavIndex == index
+                                                      _bottomNavIndex.value ==
+                                                              index
                                                           ? Theme.of(context)
                                                               .colorScheme
                                                               .primary
@@ -257,7 +272,7 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                                         onTap: () {
                                           if (!experimentController
                                               .spinnerState) {
-                                            _bottomNavIndex = index;
+                                            _bottomNavIndex.value = index;
                                             experimentController
                                                 .changeTab(index);
                                             refresh();
@@ -316,7 +331,7 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                                     onTap: () {
                                       // Handle tap on item
                                       if (!experimentController.spinnerState) {
-                                        _bottomNavIndex = index;
+                                        _bottomNavIndex.value = index;
                                         experimentController.changeTab(index);
                                         refresh();
                                         Navigator.pop(
@@ -352,7 +367,7 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                                     child: ExpansionTile(
                                       leading: Icon(
                                         iconList[5],
-                                        color: _bottomNavIndex == index
+                                        color: _bottomNavIndex.value == index
                                             ? Theme.of(context)
                                                 .colorScheme
                                                 .primary
@@ -360,7 +375,7 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                                                 .colorScheme
                                                 .secondary,
                                       ),
-                                      iconColor: _bottomNavIndex == index
+                                      iconColor: _bottomNavIndex.value == index
                                           ? Theme.of(context)
                                               .colorScheme
                                               .primary
@@ -368,7 +383,7 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                                               .colorScheme
                                               .secondary,
                                       collapsedIconColor:
-                                          _bottomNavIndex == index
+                                          _bottomNavIndex.value == index
                                               ? Theme.of(context)
                                                   .colorScheme
                                                   .primary
@@ -381,13 +396,14 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                                             .textTheme
                                             .displaySmall!
                                             .copyWith(
-                                              color: _bottomNavIndex == index
-                                                  ? Theme.of(context)
-                                                      .colorScheme
-                                                      .primary
-                                                  : Theme.of(context)
-                                                      .colorScheme
-                                                      .secondary,
+                                              color:
+                                                  _bottomNavIndex.value == index
+                                                      ? Theme.of(context)
+                                                          .colorScheme
+                                                          .primary
+                                                      : Theme.of(context)
+                                                          .colorScheme
+                                                          .secondary,
                                             ),
                                       ),
                                       children: [
@@ -462,7 +478,7 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                                 } else {
                                   return ListTile(
                                     leading: Icon(iconList[index]),
-                                    iconColor: _bottomNavIndex == index
+                                    iconColor: _bottomNavIndex.value == index
                                         ? Theme.of(context).colorScheme.primary
                                         : Theme.of(context)
                                             .colorScheme
@@ -482,7 +498,7 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                                             )),
                                     onTap: () {
                                       if (!experimentController.spinnerState) {
-                                        _bottomNavIndex = index;
+                                        _bottomNavIndex.value = index;
                                         experimentController.changeTab(index);
                                         refresh();
                                         Navigator.pop(
@@ -536,9 +552,9 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                 floatingActionButton:
                     experimentController.loadingState == LoadingState.noInternet
                         ? Container()
-                        : _bottomNavIndex == 2
+                        : _bottomNavIndex.value == 2
                             ? _fab()
-                            : _bottomNavIndex == 3
+                            : _bottomNavIndex.value == 3
                                 ? _shareButton()
                                 : _micButton(),
                 floatingActionButtonLocation:
@@ -547,7 +563,7 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                 //bottomNavigationBar: _animatedNavBar(),
                 appBar: ExperimentAppBar(
                   title: Text(
-                    textList[_bottomNavIndex],
+                    textList[_bottomNavIndex.value],
                     style: Theme.of(context).textTheme.displayMedium,
                   ),
                   actions: [
@@ -755,7 +771,7 @@ class _ExperimentViewWithState extends State<ExperimentView> {
             padding: const EdgeInsets.only(bottom: 20.0),
             child: Visibility(
               visible: controller.spinnerState == true ? false : true,
-              child: _bottomNavIndex == 2
+              child: _bottomNavIndex.value == 2
                   ? FloatingActionButton(
                       backgroundColor: Theme.of(context).colorScheme.surface,
                       elevation: 5,
@@ -912,16 +928,16 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                 );
               },
               height: 70,
-              activeIndex: _bottomNavIndex,
+              activeIndex: _bottomNavIndex.value,
               gapLocation: GapLocation.center,
               notchSmoothness: NotchSmoothness.defaultEdge,
               onTap: !experimentController.stopButton &&
                       !experimentController.spinnerState
                   ? (index) => {
-                        (setState(() => {
-                              _bottomNavIndex = index,
-                              experimentController.changeTab(index)
-                            }))
+                        (setState(() {
+                          _bottomNavIndex.value = index;
+                          experimentController.changeTab(index);
+                        }))
                       }
                   : (int) {},
               itemCount: 4,
