@@ -5,6 +5,7 @@ import 'package:ascenscia/app/data/api/notebooks/laboperator/constants.dart';
 import 'package:ascenscia/app/routes/app_pages.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/app/ui_constants.dart';
+import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 
@@ -38,7 +39,8 @@ class ElnController extends GetxController {
   Future<void> callAPILogin() async {
     var isTokenValid = settingsService.getAccessToken() != "empty";
     if (!isTokenValid) {
-      Get.offAndToNamed(Routes.ELNLOGIN);
+      Navigator.restorablePushNamedAndRemoveUntil(
+          Get.context!, Routes.ELNLOGIN, (route) => false);
     }
     var rootUrl = settingsService.getSavedRootURL();
     switch (selectedAPI) {
@@ -150,7 +152,7 @@ class ElnController extends GetxController {
     }
   }
 
-   Future<void> loginLabGuru(bool isTokenValid, String rootUrl) async {
+  Future<void> loginLabGuru(bool isTokenValid, String rootUrl) async {
     if (isTokenValid) {
       print("Attempting to verify previous client ID and secret..");
       var auth = await notebookAPI.loadAPI(
@@ -176,7 +178,11 @@ class ElnController extends GetxController {
   }
 
   void disposeAndTransfer() {
-    Get.offAndToNamed(Routes.HOME);
+    Navigator.restorablePushNamedAndRemoveUntil(
+      Get.context!,
+      Routes.HOME,
+      (Route<dynamic> route) => false, // Remove all previous routes
+    );
     Get.delete<ElnController>();
   }
 
@@ -189,7 +195,9 @@ class ElnController extends GetxController {
     settingsService.setElementaOrganization("");
     settingsService.saveCredentials();
     settingsService.saveSettings();
-    Get.offAndToNamed(Routes.ELEMENTALOGIN);
+
+    Navigator.restorablePushNamedAndRemoveUntil(
+        Get.context!, Routes.ELEMENTALOGIN, (route) => false);
     await Get.delete<ElnController>();
   }
 

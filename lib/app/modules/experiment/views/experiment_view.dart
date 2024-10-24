@@ -413,13 +413,11 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                                                   Navigator.pop(
                                                       context); // CLOSE THE DRAWER
                                                   final bool confirmTableMode =
-                                                      await Get.dialog(
-                                                          ConfirmDialog(
-                                                              title: DialogTitle
-                                                                  .areYouSureBeta,
-                                                              content:
-                                                                  DialogMessage
-                                                                      .tableMode));
+                                                      await Get.dialog(ConfirmDialog(
+                                                          title: DialogTitle
+                                                              .areYouSureBeta,
+                                                          content: DialogMessage
+                                                              .tableMode));
                                                   if (confirmTableMode) {
                                                     // Passing the value
 
@@ -427,7 +425,9 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                                                         experimentController
                                                             .getTableModel(
                                                                 index);
-                                                    await experimentController.openTable(tableModel, false, false);
+                                                    await experimentController
+                                                        .openTable(tableModel,
+                                                            false, false);
                                                     await platformService
                                                         .stopProtocolMode();
                                                   }
@@ -508,7 +508,8 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                                           .secondary,
                                     )),
                             onTap: () {
-                              Get.toNamed(Routes.HELP,
+                              Navigator.restorablePushNamed(
+                                  context, Routes.HELP,
                                   arguments: HelpType.experiment);
                             },
                           ),
@@ -572,12 +573,31 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                     child: SafeArea(
                       child: Column(children: [
                         Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      experimentController.timerTime != 0 ? _timer("Timer 1", experimentController.timerString, 1, experimentController.timerOneExpanded) : Container(),
-                      experimentController.timerTimeTwo != 0 ? _timer("Timer 2", experimentController.timerStringTwo, 2, experimentController.timerTwoExpanded) : Container(),
-                      experimentController.timerTimeThree != 0 ? _timer("Timer 3", experimentController.timerStringThree, 3, experimentController.timerThreeExpanded) : Container(),
-                  ],),
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            experimentController.timerTime != 0
+                                ? _timer(
+                                    "Timer 1",
+                                    experimentController.timerString,
+                                    1,
+                                    experimentController.timerOneExpanded)
+                                : Container(),
+                            experimentController.timerTimeTwo != 0
+                                ? _timer(
+                                    "Timer 2",
+                                    experimentController.timerStringTwo,
+                                    2,
+                                    experimentController.timerTwoExpanded)
+                                : Container(),
+                            experimentController.timerTimeThree != 0
+                                ? _timer(
+                                    "Timer 3",
+                                    experimentController.timerStringThree,
+                                    3,
+                                    experimentController.timerThreeExpanded)
+                                : Container(),
+                          ],
+                        ),
                         Expanded(
                             child: AnimatedSwitcher(
                           duration: Duration(milliseconds: 300),
@@ -668,13 +688,18 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                                   {experimentController.sendToEln()}
                               }),
                   ],
-                  if (experimentController.currentAPI != "SciNote" || experimentController.currentAPI == "SciNote" &&  experimentController.protocolModel.descriptions[0].textContent != "NO PROTOCOL FOUND")
-                  SpeedDialChild(
-                      child: Icon(Icons.camera_alt),
-                      label: 'Add photo note',
-                      labelStyle: Theme.of(context).textTheme.bodyMedium,
-                      foregroundColor: Theme.of(context).colorScheme.secondary,
-                      onTap: () => {notesService.willMakePhoto()}),
+                  if (experimentController.currentAPI != "SciNote" ||
+                      experimentController.currentAPI == "SciNote" &&
+                          experimentController
+                                  .protocolModel.descriptions[0].textContent !=
+                              "NO PROTOCOL FOUND")
+                    SpeedDialChild(
+                        child: Icon(Icons.camera_alt),
+                        label: 'Add photo note',
+                        labelStyle: Theme.of(context).textTheme.bodyMedium,
+                        foregroundColor:
+                            Theme.of(context).colorScheme.secondary,
+                        onTap: () => {notesService.willMakePhoto()}),
                   ...[
                     if (notesService.notes.length > 1 &&
                         settingsService.getDataPrivacy())
@@ -976,7 +1001,7 @@ class _ExperimentViewWithState extends State<ExperimentView> {
               children: [
                 GestureDetector(
                   onLongPress: () {
-                    if(!controller.speechActive && !controller.spinnerState){
+                    if (!controller.speechActive && !controller.spinnerState) {
                       controller.setTimerExpansion(index);
                     }
                   },
@@ -992,8 +1017,8 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                     child: Row(children: [
                       _isExpanded
                           ? GestureDetector(
-                              onTap: () => {                            
-                                  controller.cancelTimer(index),
+                              onTap: () => {
+                                    controller.cancelTimer(index),
                                   },
                               child: Icon(
                                 Icons.cancel,

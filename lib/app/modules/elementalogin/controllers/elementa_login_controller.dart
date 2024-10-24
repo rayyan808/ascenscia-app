@@ -11,6 +11,7 @@ import 'package:ascenscia/app/services/network_service.dart';
 import 'package:ascenscia/app/services/notification_service.dart';
 import 'package:ascenscia/app/services/platform_service.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
+import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 class ElementaLoginController extends GetxController {
@@ -106,12 +107,12 @@ class ElementaLoginController extends GetxController {
           inputPassword,
           AppConfig.ascensciaRootUrl); //Throwable
       if (response.statusCode != 201) {
-        if(response.statusCode == 400 || response.statusCode == 500){
+        if (response.statusCode == 400 || response.statusCode == 500) {
           throw "Login failed: Please check your organization and credentials";
         }
-        if(response.statusCode == null){
+        if (response.statusCode == null) {
           throw "Login failed: Please check your internet connection";
-        } else{
+        } else {
           throw "Failed to login";
         }
       } else {
@@ -182,7 +183,8 @@ class ElementaLoginController extends GetxController {
   }
 
   void redirect() {
-    Get.offAndToNamed(Routes.ELN);
+    Navigator.restorablePushNamedAndRemoveUntil(
+        Get.context!, Routes.ELN, (route) => false);
     Get.delete<ElementaLoginController>();
   }
 

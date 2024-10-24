@@ -176,7 +176,11 @@ class ElnLoginController extends GetxController {
 
   void loginSucceeded() {
     notificationService.notifyClientSuccess(SnackBarMessage.loginSucceeded);
-    Get.offAndToNamed(Routes.HOME);
+    Navigator.restorablePushNamedAndRemoveUntil(
+      Get.context!,
+      Routes.HOME,
+      (Route<dynamic> route) => false, // Remove all previous routes
+    );
     settingsService.saveCredentials();
     uriLinkStream.drain();
     Get.delete<ElnLoginController>();
@@ -190,6 +194,8 @@ class ElnLoginController extends GetxController {
     settingsService.setAPI("empty");
     settingsService.saveSettings();
     Get.delete<ElnLoginController>();
-    Get.offAndToNamed(Routes.ELN);
+
+    Navigator.restorablePushNamedAndRemoveUntil(
+        Get.context!, Routes.ELN, (route) => false);
   }
 }

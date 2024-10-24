@@ -92,7 +92,12 @@ class _SettingsTabWithState extends State<SettingsTab> {
   Widget buildWakeword() => SettingsDropDownTile<int>(
         title: SettingsTitle.wakeword,
         subtitle: SettingsSubtitle.activateCommands,
-        values: <int, String>{2: 'Ascenscia', 3: 'Hey Elly', 4: 'Jarvis', 5 : 'Sophia'},
+        values: <int, String>{
+          2: 'Ascenscia',
+          3: 'Hey Elly',
+          4: 'Jarvis',
+          5: 'Sophia'
+        },
         selected: controller.wakewordIndex,
         onChanged: (value) {
           controller.setWakeword(UiConstants.wakewordEncodings[value]!);
@@ -399,7 +404,8 @@ class _SettingsTabWithState extends State<SettingsTab> {
           if (confirmSetAgreement == true) {
             settingsService.setAgreementSigned(value);
             settingsService.saveSettings();
-            Get.offAllNamed(Routes.SPLASH);
+            Navigator.restorablePushNamedAndRemoveUntil(
+                Get.context!, Routes.SPLASH, (route) => false);
           }
           ;
         },

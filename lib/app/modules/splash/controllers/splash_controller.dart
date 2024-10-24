@@ -17,9 +17,11 @@ class SplashController extends GetxController {
     setDarkMode(settingsService.getDarkMode());
 
     if (!settingsService.agreementSigned()) {
-      Get.offAllNamed(Routes.AGREEMENT);
+      Navigator.restorablePushNamedAndRemoveUntil(
+          Get.context!, Routes.AGREEMENT, (route) => false);
     } else {
-      Get.offAllNamed(Routes.ELEMENTALOGIN);
+      Navigator.restorablePushNamedAndRemoveUntil(
+          Get.context!, Routes.ELEMENTALOGIN, (route) => false);
     }
     super.onInit();
     Get.delete<SplashController>();

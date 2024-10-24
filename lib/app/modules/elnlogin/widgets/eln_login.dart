@@ -71,7 +71,9 @@ class _ElnLoginState extends State<ElnLogin> {
             ), //BACK BUTTON
             onPressed: () async {
               controller.settingsService.setAPI("empty");
-              Get.offAndToNamed(Routes.ELN);
+
+              Navigator.restorablePushNamedAndRemoveUntil(
+                  Get.context!, Routes.ELN, (route) => false);
               Get.delete<ElnLoginView>();
             },
           ),

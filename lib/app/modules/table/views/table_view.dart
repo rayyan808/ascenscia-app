@@ -26,63 +26,101 @@ class _TableViewState extends State<TableView> {
   @override
   Widget build(BuildContext context) {
     return GetBuilder<TableController>(builder: (tableController) {
-    if (tableController.sendToElnState == LoadingState.waiting) {
-      return Container(
-        color: Theme.of(context).colorScheme.background,
-        child: Center(child: 
-        CircularProgressIndicator(
-              color: Theme.of(context).colorScheme.primary),
-        )
-      );
-    } else
-      return SafeArea(
-        top: false,
-        bottom: false,
-        child: Scaffold(
-            resizeToAvoidBottomInset: false,
-            appBar: MainAppBAar(
-              title: Text(
-                tableController.title,
-                style: Theme.of(context).textTheme.displayLarge,
+      if (tableController.sendToElnState == LoadingState.waiting) {
+        return Container(
+            color: Theme.of(context).colorScheme.background,
+            child: Center(
+              child: CircularProgressIndicator(
+                  color: Theme.of(context).colorScheme.primary),
+            ));
+      } else
+        return SafeArea(
+          top: false,
+          bottom: false,
+          child: Scaffold(
+              resizeToAvoidBottomInset: false,
+              appBar: MainAppBAar(
+                title: Text(
+                  tableController.title,
+                  style: Theme.of(context).textTheme.displayLarge,
+                ),
+                leading: Builder(
+                    builder: (context) => Center(
+                        child: IconButton(
+                            icon: new Icon(Icons.menu),
+                            color: Theme.of(context).colorScheme.secondary,
+                            onPressed: () =>
+                                Scaffold.of(context).openDrawer()))),
+                actions: [
+                  IconButton(
+                      onPressed: () {
+                        tableController.screenLocked = true;
+                        Wakelock.enable();
+                        Get.dialog(LockedScreenOverlayTable());
+                      },
+                      icon: Icon(
+                        Icons.lock,
+                        color: Theme.of(context).colorScheme.primary,
+                      )),
+                ],
               ),
-              leading: Builder(
-                  builder: (context) => Center(
-                      child: IconButton(
-                          icon: new Icon(Icons.menu),
-                          color: Theme.of(context).colorScheme.secondary,
-                          onPressed: () => Scaffold.of(context).openDrawer()))),
-               actions: [
-                    IconButton(
-                        onPressed: () {
-                          tableController.screenLocked = true;
-                          Wakelock.enable();
-                          Get.dialog(LockedScreenOverlayTable());
-                        },
-                        icon: Icon(
-                          Icons.lock,
-                          color: Theme.of(context).colorScheme.primary,
-                        )),
-                  ],
-            ),
-            drawer: Drawer(
-              backgroundColor: Theme.of(context).colorScheme.surface,
-              width: 230,
-              child: SafeArea(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children: [
-                    Container(
-                      child: DrawerHeader(
-                        child: Column(
-                          children: [],
+              drawer: Drawer(
+                backgroundColor: Theme.of(context).colorScheme.surface,
+                width: 230,
+                child: SafeArea(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      Container(
+                        child: DrawerHeader(
+                          child: Column(
+                            children: [],
+                          ),
                         ),
                       ),
-                    ),
-                    if (tableController.selectedIndex == 3) ...[
+                      if (tableController.selectedIndex == 3) ...[
+                        ListTile(
+                          leading: Icon(Icons.chevron_left),
+                          iconColor: Theme.of(context).colorScheme.secondary,
+                          title: Text(ButtonActions.back.toUpperCase(),
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .displaySmall!
+                                  .copyWith(
+                                    color:
+                                        Theme.of(context).colorScheme.secondary,
+                                  )),
+                          onTap: () {
+                            setState(() {
+                              // Refactor this later on
+                              tableController.navigateTabs(-1);
+                            });
+                          },
+                        ),
+                        if (!tableController.isReadMode())
+                          ListTile(
+                            leading: Icon(Icons.save),
+                            iconColor: Theme.of(context).colorScheme.secondary,
+                            title: Text('Save / Sync',
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .displaySmall!
+                                    .copyWith(
+                                      color: Theme.of(context)
+                                          .colorScheme
+                                          .secondary,
+                                    )),
+                            onTap: () {
+                              tableController.syncTableWithELN();
+                              //tableController.saveTable();
+                            },
+                          ),
+                      ],
+                      Divider(),
                       ListTile(
-                        leading: Icon(Icons.chevron_left),
+                        leading: Icon(Icons.help),
                         iconColor: Theme.of(context).colorScheme.secondary,
-                        title: Text(ButtonActions.back.toUpperCase(),
+                        title: Text('Help',
                             style: Theme.of(context)
                                 .textTheme
                                 .displaySmall!
@@ -91,76 +129,42 @@ class _TableViewState extends State<TableView> {
                                       Theme.of(context).colorScheme.secondary,
                                 )),
                         onTap: () {
-                          setState(() {
-                            // Refactor this later on
-                            tableController.navigateTabs(-1);
-                          });
+                          Navigator.restorablePushNamed(context, Routes.HELP,
+                              arguments: HelpType.table);
                         },
                       ),
-                      if (!tableController.isReadMode())
                       ListTile(
-                        leading: Icon(Icons.save),
+                        leading: Icon(Icons.exit_to_app),
                         iconColor: Theme.of(context).colorScheme.secondary,
-                        title: Text('Save / Sync',
+                        title: Text(ButtonActions.exit,
                             style: Theme.of(context)
                                 .textTheme
                                 .displaySmall!
                                 .copyWith(
-                                  color:
-                                      Theme.of(context).colorScheme.secondary,
-                                )),
-                        onTap: () {
-                          tableController.syncTableWithELN();
-                          //tableController.saveTable();
-                        },
-                      ),
-                    ],
-                    Divider(),
-                    ListTile(
-                      leading: Icon(Icons.help),
-                      iconColor: Theme.of(context).colorScheme.secondary,
-                      title: Text('Help',
-                          style: Theme.of(context)
-                              .textTheme
-                              .displaySmall!
-                              .copyWith(
-                                color: Theme.of(context).colorScheme.secondary,
-                              )),
-                      onTap: () {
-                        Get.toNamed(Routes.HELP, arguments: HelpType.table);
-                      },
-                    ),
-                    ListTile(
-                      leading: Icon(Icons.exit_to_app),
-                      iconColor: Theme.of(context).colorScheme.secondary,
-                      title: Text(ButtonActions.exit,
-                          style: Theme.of(context)
-                              .textTheme
-                              .displaySmall!
-                              .copyWith(
-                                  color:
-                                      Theme.of(context).colorScheme.secondary)),
-                      onTap: () async {
-                        Navigator.pop(context); // CLOSE THE DRAWER
-                        var result = await Get.dialog(ConfirmDialog(
-                            title: DialogTitle.areYouSure,
-                            content: DialogMessage.exitTableMode,
-                            cancelAction: DialogActions.cancel,
-                            proceedAction: DialogActions.proceed));
+                                    color: Theme.of(context)
+                                        .colorScheme
+                                        .secondary)),
+                        onTap: () async {
+                          Navigator.pop(context); // CLOSE THE DRAWER
+                          var result = await Get.dialog(ConfirmDialog(
+                              title: DialogTitle.areYouSure,
+                              content: DialogMessage.exitTableMode,
+                              cancelAction: DialogActions.cancel,
+                              proceedAction: DialogActions.proceed));
 
-                        if (result) {
-                          Navigator.pop(context); // Close the drawer
-                          tableController.exitTableMode();
-                        }
-                      },
-                    ),
-                    Divider(),
-                  ],
+                          if (result) {
+                            Navigator.pop(context); // Close the drawer
+                            tableController.exitTableMode();
+                          }
+                        },
+                      ),
+                      Divider(),
+                    ],
+                  ),
                 ),
               ),
-            ),
-            body: _getChild(tableController)),
-      );
+              body: _getChild(tableController)),
+        );
     });
   }
 
@@ -322,7 +326,10 @@ class _TableViewState extends State<TableView> {
             // "Tap on a cell to select or deselect it "
           ],
           guidanceText: [
-            Text("Current position: ", style: Theme.of(context).textTheme.bodyMedium,),
+            Text(
+              "Current position: ",
+              style: Theme.of(context).textTheme.bodyMedium,
+            ),
             tableController.currentCellStatus().isNotEmpty
                 ? Wrap(
                     spacing: 2,

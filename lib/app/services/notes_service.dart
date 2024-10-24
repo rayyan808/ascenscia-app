@@ -15,6 +15,7 @@ import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/app/services/timeline_service.dart';
 import 'package:ascenscia/app/services/user_stats_service.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 import 'package:path_provider/path_provider.dart';
 
@@ -54,9 +55,10 @@ class NotesService extends GetxService {
     experimentController.update();
   }
 
-  bool checkIfAllNotesSent(){
-    for(var note in notes){
-      if(note.serverState != NoteModelServerState.sent && note.serverState != NoteModelServerState.editedSent){
+  bool checkIfAllNotesSent() {
+    for (var note in notes) {
+      if (note.serverState != NoteModelServerState.sent &&
+          note.serverState != NoteModelServerState.editedSent) {
         return false;
       }
     }
@@ -207,21 +209,24 @@ class NotesService extends GetxService {
     int totalWords = 0;
     paperSaved = 0;
     timeSaved = 0;
-    for(var note in notes){
-      if(note.isUnsentTextNote()){
-         // Split the string by spaces and filter out any empty elements
-        List<String> words = note.description.split(' ').where((word) => word.isNotEmpty).toList();
+    for (var note in notes) {
+      if (note.isUnsentTextNote()) {
+        // Split the string by spaces and filter out any empty elements
+        List<String> words = note.description
+            .split(' ')
+            .where((word) => word.isNotEmpty)
+            .toList();
         int wordCount = words.length;
         totalWords = totalWords + wordCount;
       }
     }
-    paperSaved = totalWords/100;
-    timeSaved = (((totalWords * 60) / 40) * 2)/60;
+    paperSaved = totalWords / 100;
+    timeSaved = (((totalWords * 60) / 40) * 2) / 60;
   }
 
   /*=================== VIEW LINKAGES ==============*/
   void onNoteTap(NoteModel note) async {
-    await Get.toNamed(Routes.NOTE, arguments: note);
+    Navigator.restorablePushNamed(Get.context!, Routes.NOTE, arguments: note);
     experimentController.update();
   }
 

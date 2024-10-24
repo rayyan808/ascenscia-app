@@ -71,7 +71,9 @@ class _QRScannerState extends State<QRScanner> {
         if (barcodes[0].rawValue == null) {
           Get.snackbar("Error", "Could not read QR.",
               backgroundColor: UiConstants.redAccent, colorText: Colors.white);
-          Get.offAndToNamed(Routes.ELEMENTALOGIN);
+
+          Navigator.restorablePushNamedAndRemoveUntil(
+              Get.context!, Routes.ELEMENTALOGIN, (route) => false);
         } else {
           final String code = barcodes[0].rawValue!;
           if (code.contains(';')) {

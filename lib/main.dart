@@ -80,15 +80,18 @@ void main() async {
 
     // Run the main Flutter application
     runApp(
-      GetMaterialApp(
-        debugShowCheckedModeBanner: false,
-        title: "Application",
-        initialRoute: AppPages.INITIAL,
-        getPages: AppPages.routes,
-        color: appDarkTheme.colorScheme.background,
-        themeMode: ThemeMode.light,
-        darkTheme: ThemeData.dark(),
-        theme: appMainTheme,
+      RootRestorationScope(
+        restorationId: 'root',
+        child: GetMaterialApp(
+          debugShowCheckedModeBanner: false,
+          title: "Application",
+          initialRoute: AppPages.INITIAL,
+          getPages: AppPages.routes,
+          color: appDarkTheme.colorScheme.background,
+          themeMode: ThemeMode.light,
+          darkTheme: ThemeData.dark(),
+          theme: appMainTheme,
+        ),
       ),
     );
     /* Services are listed in ORDER-OF-DEPENDENCY least imported to most*/

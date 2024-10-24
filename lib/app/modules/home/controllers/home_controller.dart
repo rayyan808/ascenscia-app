@@ -20,6 +20,7 @@ import 'package:ascenscia/app/services/platform_service.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/app/ui_constants.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:internet_connection_checker_plus/internet_connection_checker_plus.dart';
@@ -542,8 +543,11 @@ class HomeController extends GetxController {
       loadingState = LoadingState.done;
       update();
 
-      Get.delete<ExperimentController>().whenComplete(() =>
-          Get.offAndToNamed(Routes.EXPERIMENT, arguments: experimentModel));
+      await Get.delete<ExperimentController>();
+
+      Navigator.restorablePushNamedAndRemoveUntil(
+          Get.context!, Routes.EXPERIMENT, (route) => false,
+          arguments: experimentModel);
       return;
     } catch (e) {
       if (e is ELNProtocolException) {

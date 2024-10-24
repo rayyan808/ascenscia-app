@@ -298,7 +298,8 @@ class ExperimentController extends GetxController {
 
   openTable(TableModel tableModel, bool autoLoad, bool lockedScreen) async {
     await platformService.stopProtocolMode();
-    Get.toNamed(Routes.TABLE, arguments: [tableModel, autoLoad, lockedScreen]);
+    Navigator.restorablePushNamed(Get.context!, Routes.TABLE,
+        arguments: [tableModel, autoLoad, lockedScreen]);
   }
 
   getSamples() async {
@@ -603,13 +604,21 @@ class ExperimentController extends GetxController {
         await saveExperiment();
         platformService.stopProtocolMode();
         releaseExperimentResources();
-        Get.offAndToNamed(Routes.HOME);
+        Navigator.restorablePushNamedAndRemoveUntil(
+          Get.context!,
+          Routes.HOME,
+          (Route<dynamic> route) => false, // Remove all previous routes
+        );
       } else if (result == false) {
         //Exit
         cancelAllTimers();
         platformService.stopProtocolMode();
         releaseExperimentResources();
-        Get.offAndToNamed(Routes.HOME);
+        Navigator.restorablePushNamedAndRemoveUntil(
+          Get.context!,
+          Routes.HOME,
+          (Route<dynamic> route) => false, // Remove all previous routes
+        );
       } else {
         //Cancel
         loadingState = LoadingState.done;
@@ -621,7 +630,11 @@ class ExperimentController extends GetxController {
       cancelAllTimers();
       platformService.stopProtocolMode();
       releaseExperimentResources();
-      Get.offAndToNamed(Routes.HOME);
+      Navigator.restorablePushNamedAndRemoveUntil(
+        Get.context!,
+        Routes.HOME,
+        (Route<dynamic> route) => false, // Remove all previous routes
+      );
     }
   }
 
@@ -899,7 +912,7 @@ class ExperimentController extends GetxController {
 
   void sendToEln() async {
     var allNotesSent = notesService.checkIfAllNotesSent();
-    if(!allNotesSent){
+    if (!allNotesSent) {
       try {
         sendToElnState = LoadingState.waiting;
         notesService.countNoteWords();
@@ -920,20 +933,17 @@ class ExperimentController extends GetxController {
         sendToElnState = LoadingState.done;
         update();
       }
-    }
-    else{
+    } else {
       notificationService.notifyClientSuccess("All notes already sent!");
     }
   }
 
   bool showNotesFab() {
-    if(selectingState == SelectingState.multi){
+    if (selectingState == SelectingState.multi) {
       return false;
-    }
-    else if(sendToElnState == LoadingState.waiting){
+    } else if (sendToElnState == LoadingState.waiting) {
       return false;
-    }
-    else{
+    } else {
       return true;
     }
   }
