@@ -1,3 +1,4 @@
+import 'package:ascenscia/app/modules/agreement/views/agreement_view.dart';
 import 'package:ascenscia/app/modules/elementalogin/views/elementa_login_view.dart';
 import 'package:ascenscia/app/modules/experiment/views/experiment_view.dart';
 import 'package:ascenscia/app/modules/help/views/help_view.dart';
@@ -18,15 +19,18 @@ class AppRouterDelegate extends RouterDelegate<AppRoute>
   AppRoute? get currentConfiguration => _currentRoute;
 
   @override
-  GlobalKey<NavigatorState>? get navigatorKey => throw UnimplementedError();
+  GlobalKey<NavigatorState>? get navigatorKey => GlobalKey<NavigatorState>();
 
   @override
   Widget build(BuildContext context) {
     Get.lazyPut<SplashController>(() => SplashController());
 
     return Navigator(
+      key: navigatorKey,
       pages: [
         if (_currentRoute == AppRoute.splash) MaterialPage(child: SplashView()),
+        if (_currentRoute == AppRoute.agreement)
+          MaterialPage(child: AgreementView()),
         if (_currentRoute == AppRoute.login)
           MaterialPage(child: ElementaLoginView()),
         if (_currentRoute == AppRoute.home)

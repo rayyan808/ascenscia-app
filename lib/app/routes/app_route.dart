@@ -1,5 +1,6 @@
 enum AppRoute {
   splash,
+  agreement,
   login,
   eln,
   elnlogin,
@@ -17,6 +18,8 @@ extension AppRouteExtension on AppRoute {
     switch (this) {
       case AppRoute.splash:
         return '/splash';
+      case AppRoute.agreement:
+        return '/agreement';
       case AppRoute.login:
         return '/login';
       case AppRoute.eln:
