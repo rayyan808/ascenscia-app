@@ -10,14 +10,22 @@ class AgreementView extends StatefulWidget {
   _AgreementViewState createState() => _AgreementViewState();
 }
 
-class _AgreementViewState extends State<AgreementView> {
+class _AgreementViewState extends State<AgreementView> with RestorationMixin {
   AgreementController controller = Get.find();
   // By default, the checkbox is unchecked and "agree" is "false"
-  bool agree = false;
+  RestorableBool agree = RestorableBool(false);
 
   // This function is triggered when the button is clicked
   void _agreeAndSave() {
     controller.agreed();
+  }
+
+  @override
+  String? get restorationId => 'agreement_view';
+
+  @override
+  void restoreState(RestorationBucket? oldBucket, bool initialRestore) {
+    registerForRestoration(agree, 'agree');
   }
 
   @override
@@ -52,10 +60,10 @@ class _AgreementViewState extends State<AgreementView> {
                       height: 40.0,
                       width: 24.0,
                       child: Checkbox(
-                        value: agree,
+                        value: agree.value,
                         onChanged: (value) {
                           setState(() {
-                            agree = value ?? false;
+                            agree.value = value ?? false;
                           });
                         },
                       ),
@@ -68,7 +76,7 @@ class _AgreementViewState extends State<AgreementView> {
                       height: 20,
                     ),
                     ElevatedButton(
-                        onPressed: agree ? _agreeAndSave : null,
+                        onPressed: agree.value ? _agreeAndSave : null,
                         child: Text('Continue')),
                   ],
                 )
