@@ -9,22 +9,24 @@ import 'package:lottie/lottie.dart';
 import 'package:toggle_switch/toggle_switch.dart';
 
 class ElementaLoginView extends StatefulWidget {
+  const ElementaLoginView();
+
   @override
   State<StatefulWidget> createState() {
     return _ElementaLoginViewWithState();
   }
 }
 
-class _ElementaLoginViewWithState extends State<ElementaLoginView> {
+class _ElementaLoginViewWithState extends State<ElementaLoginView>
+    with RestorationMixin {
   final ElementaLoginController controller =
       Get.find<ElementaLoginController>();
   SettingsService settingsService = Get.find();
 
-  String inputUrl = '';
-  int initialLabelIndex = 0;
-  final List<String> options = ['Cloud', 'Local'];
-  bool _isVisible = true;
-  bool _onPremiseMode = false;
+  RestorableString inputUrl = RestorableString('');
+  RestorableInt initialLabelIndex = RestorableInt(0);
+  RestorableBool _isVisible = RestorableBool(true);
+  RestorableBool _onPremiseMode = RestorableBool(false);
 
   List<FocusNode> _focusNodes = [
     FocusNode(),
@@ -35,18 +37,29 @@ class _ElementaLoginViewWithState extends State<ElementaLoginView> {
   ];
 
   @override
+  String? get restorationId => 'login_view';
+
+  @override
+  void restoreState(RestorationBucket? oldBucket, bool initialRestore) {
+    registerForRestoration(inputUrl, 'inputUrl');
+    registerForRestoration(initialLabelIndex, 'initialLabelIndex');
+    registerForRestoration(_isVisible, 'isVisible');
+    registerForRestoration(_onPremiseMode, 'onPremiseMode');
+  }
+
+  @override
   void initState() {
     super.initState();
     _focusNodes.forEach((element) {
       element.addListener(() {
         if (element.hasFocus) {
           setState(() {
-            _isVisible = false;
+            // _isVisible.value = false;
             print(_isVisible.toString());
           });
         } else {
           setState(() {
-            _isVisible = true;
+            _isVisible.value = true;
           });
         }
       });
@@ -83,7 +96,7 @@ class _ElementaLoginViewWithState extends State<ElementaLoginView> {
                 child: controller.loadingState == false
                     ? Column(children: [
                         Visibility(
-                            visible: _isVisible,
+                            visible: _isVisible.value,
                             child: SizedBox(
                               height: 20,
                             )),
@@ -92,12 +105,12 @@ class _ElementaLoginViewWithState extends State<ElementaLoginView> {
                             crossAxisAlignment: CrossAxisAlignment.center,
                             children: [
                               Visibility(
-                                  visible: _isVisible,
+                                  visible: _isVisible.value,
                                   child: SizedBox(
                                     height: 20,
                                   )),
                               Visibility(
-                                visible: _isVisible,
+                                visible: _isVisible.value,
                                 child: Container(
                                     decoration: BoxDecoration(
                                         border: Border.all(
@@ -117,15 +130,15 @@ class _ElementaLoginViewWithState extends State<ElementaLoginView> {
                                     )),
                               ),
                               Visibility(
-                                  visible: _isVisible,
+                                  visible: _isVisible.value,
                                   child: SizedBox(
                                     height: 20,
                                   )),
                               Visibility(
-                                  visible: _isVisible,
+                                  visible: _isVisible.value,
                                   child: ToggleSwitch(
                                     minWidth: 100.0,
-                                    initialLabelIndex: initialLabelIndex,
+                                    initialLabelIndex: initialLabelIndex.value,
                                     cornerRadius: 20.0,
                                     activeFgColor: Theme.of(context)
                                         .colorScheme
@@ -144,7 +157,7 @@ class _ElementaLoginViewWithState extends State<ElementaLoginView> {
                                     onToggle: (index) {
                                       print('switched to: $index');
                                       setState(() {
-                                        initialLabelIndex = index!;
+                                        initialLabelIndex.value = index!;
                                         controller.switcherValue =
                                             controller.options[index];
                                       });
@@ -165,13 +178,14 @@ class _ElementaLoginViewWithState extends State<ElementaLoginView> {
                                                       .colorScheme
                                                       .secondary)),
                                           Switch(
-                                              value: _onPremiseMode,
+                                              value: _onPremiseMode.value,
                                               activeColor: Theme.of(context)
                                                   .colorScheme
                                                   .primary,
                                               onChanged: (value) => {
                                                     setState(() {
-                                                      _onPremiseMode = value;
+                                                      _onPremiseMode =
+                                                          RestorableBool(value);
                                                     }),
                                                     controller
                                                             .inputonPremiseMode =
