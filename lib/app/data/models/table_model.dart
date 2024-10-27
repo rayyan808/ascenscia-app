@@ -31,31 +31,37 @@ class TableModel {
       this.elnStepReference});
 
   Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = new Map<String, dynamic>();
-    data['matrixPointer'] = this.matrixPointer;
-    data['isReadOnly'] = this.isReadOnly;
-    data['name'] = this.name;
-    data['matrix'] = this.matrix;
-    data['currentRowName'] = this.currentRowName;
-    data['currentColumnName'] = this.currentColumnName;
-    return data;
+    return {
+      'name': name,
+      'isReadOnly': isReadOnly,
+      'matrixPointer': matrixPointer,
+      'numberOfColumns': numberOfColumns,
+      'numberOfRows': numberOfRows,
+      'matrix': matrix,
+      'activeIndices': activeIndices,
+      'indexPointer': indexPointer,
+      'currentRowName': currentRowName,
+      'currentColumnName': currentColumnName,
+      'movementDirection': movementDirection.index,
+      'serverState': serverState
+    };
   }
 
-  fromJson(Map<String, dynamic> json) {
-    this.matrixPointer = json['matrixPointer'];
-    this.isReadOnly = json['isReadOnly'];
-    this.name = json['name'];
-    this.matrix = json['matrix'];
-    this.currentRowName = json['currentRowName'];
-    this.currentColumnName = json['currentColumnName'];
-  }
-
-  List<List<dynamic>> getRows() {
-    List<List<dynamic>> rows = [];
-    for (int i = 0; i < numberOfRows; i++) {
-      rows.add(matrix.take(numberOfColumns).toList());
-    }
-    return rows;
+  static TableModel fromJson(Map<String, dynamic> json) {
+    return TableModel(
+      name: json['name'],
+      isReadOnly: json['isReadOnly'],
+      matrix: List<List<dynamic>>.from(json['matrix']),
+      numberOfColumns: json['numberOfColumns'],
+      numberOfRows: json['numberOfRows'],
+      serverState: json['serverState'],
+    )
+      ..matrixPointer = json['matrixPointer']
+      ..activeIndices = List<int>.from(json['activeIndices'])
+      ..indexPointer = json['indexPointer']
+      ..currentRowName = json['currentRowName']
+      ..currentColumnName = json['currentColumnName']
+      ..movementDirection = Direction.values[json['movementDirection']];
   }
 
   selectCells(List<Coordinate> coordinates) {
