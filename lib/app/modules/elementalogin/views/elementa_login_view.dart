@@ -1,5 +1,6 @@
 import 'package:ascenscia/app/modules/elementalogin/controllers/elementa_login_controller.dart';
 import 'package:ascenscia/app/modules/elementalogin/views/components/forgot_password_overlay.dart';
+import 'package:ascenscia/app/services/notification_service.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/app/ui_constants.dart';
 import 'package:flutter/gestures.dart';
@@ -21,7 +22,8 @@ class _ElementaLoginViewWithState extends State<ElementaLoginView>
     with RestorationMixin {
   final ElementaLoginController controller =
       Get.find<ElementaLoginController>();
-  SettingsService settingsService = Get.find();
+  SettingsService settingsService = Get.find<SettingsService>();
+  NotificationService notificationService = Get.find<NotificationService>();
 
   RestorableString inputUrl = RestorableString('');
   RestorableInt initialLabelIndex = RestorableInt(0);
@@ -54,12 +56,12 @@ class _ElementaLoginViewWithState extends State<ElementaLoginView>
       element.addListener(() {
         if (element.hasFocus) {
           setState(() {
-            // _isVisible.value = false;
+            _isVisible = RestorableBool(false);
             print(_isVisible.toString());
           });
         } else {
           setState(() {
-            _isVisible.value = true;
+            _isVisible = RestorableBool(true);
           });
         }
       });
@@ -184,8 +186,8 @@ class _ElementaLoginViewWithState extends State<ElementaLoginView>
                                                   .primary,
                                               onChanged: (value) => {
                                                     setState(() {
-                                                      _onPremiseMode =
-                                                          RestorableBool(value);
+                                                      _onPremiseMode.value =
+                                                          value;
                                                     }),
                                                     controller
                                                             .inputonPremiseMode =
@@ -348,7 +350,11 @@ class _ElementaLoginViewWithState extends State<ElementaLoginView>
                                               color: UiConstants.primaryColor),
                                       recognizer: TapGestureRecognizer()
                                         ..onTap = () {
-                                          Get.dialog(ForgotPasswordOverlay());
+                                          Get.dialog(ForgotPasswordOverlay(
+                                            notificationService:
+                                                notificationService,
+                                            elementaLoginController: controller,
+                                          ));
                                         },
                                     ),
                                   ],
