@@ -1,4 +1,5 @@
 import 'package:ascenscia/app/app_enum.dart';
+import 'package:ascenscia/app/modules/home/controllers/home_controller.dart';
 import 'package:ascenscia/app/modules/home/views/components/settings_dropdown_tile.dart';
 import 'package:ascenscia/app/modules/home/views/components/settings_group.dart';
 import 'package:ascenscia/app/modules/home/views/components/settings_screen.dart';
@@ -12,16 +13,41 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 class TableSettingsTab extends StatefulWidget {
+  final TableController tableController;
+  final HomeController homeController;
+
+  TableSettingsTab(
+      {super.key, required this.tableController, required this.homeController});
+
   @override
   State<StatefulWidget> createState() {
     return _SettingsTabWithState();
   }
 }
 
-class _SettingsTabWithState extends State<TableSettingsTab> {
-  TableController tableController = Get.find<TableController>();
-  var isAutoMode = false;
-  var isOnlyNumbers = false;
+class _SettingsTabWithState extends State<TableSettingsTab>
+    with RestorationMixin {
+  RestorableBool isAutoMode = RestorableBool(false);
+  RestorableBool isOnlyNumbers = RestorableBool(false);
+
+  @override
+  String? get restorationId => 'table_view';
+
+  @override
+  void restoreState(RestorationBucket? oldBucket, bool initialRestore) {
+    registerForRestoration(isAutoMode, 'isAutoMode');
+    registerForRestoration(isOnlyNumbers, 'isOnlyNumbers');
+  }
+
+  late TableController tableController;
+  late HomeController homeController;
+
+  @override
+  void initState() {
+    super.initState();
+    tableController = widget.tableController;
+    homeController = widget.homeController;
+  }
 
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -176,6 +202,7 @@ class _SettingsTabWithState extends State<TableSettingsTab> {
             tableController.setTableMode(value);
           });
         },
+        homeController: homeController,
       );
 
   Widget buildTableDirectionSettings() => SettingsSimpleTile(
@@ -207,8 +234,8 @@ class _SettingsTabWithState extends State<TableSettingsTab> {
             tableController.setTableDirection(value);
           });
         },
+        homeController: homeController,
       );
-
 
   Widget buildShowColumn() {
     return SettingsSwitchTile(
@@ -220,6 +247,7 @@ class _SettingsTabWithState extends State<TableSettingsTab> {
           tableController.setShowColumnGuidanceCells(value);
         });
       },
+      homeController: homeController,
     );
   }
 
@@ -233,6 +261,7 @@ class _SettingsTabWithState extends State<TableSettingsTab> {
           tableController.setShowRowGuidanceCells(value);
         });
       },
+      homeController: homeController,
     );
   }
 
@@ -261,6 +290,7 @@ class _SettingsTabWithState extends State<TableSettingsTab> {
           tableController.setAutoMode(value);
         });
       },
+      homeController: homeController,
     );
   }
 
@@ -289,6 +319,7 @@ class _SettingsTabWithState extends State<TableSettingsTab> {
           tableController.isOnlyNumbers = value;
         });
       },
+      homeController: homeController,
     );
   }
 }

@@ -2,34 +2,36 @@ import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/modules/table/controllers/table_controller.dart';
 import 'package:ascenscia/app/ui_constants.dart';
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 
 class SelectionDatatable extends StatefulWidget {
+  final TableController tableController;
+
   final CellType? cellType;
   final Function(int index)? onTap;
   final Function(int index, int rowIndex)? onLongPress;
 
-  const SelectionDatatable({
-    super.key,
-    this.cellType,
-    this.onTap,
-    this.onLongPress,
-  });
+  const SelectionDatatable(
+      {super.key,
+      this.cellType,
+      this.onTap,
+      this.onLongPress,
+      required this.tableController});
 
   @override
   State<SelectionDatatable> createState() => _SelectionDatatableState();
 }
 
 class _SelectionDatatableState extends State<SelectionDatatable> {
-  TableController tableController = Get.find<TableController>();
+  late TableController tableController;
   List<String> _headers = [];
   List<List<dynamic>> _table = [];
 
   @override
   void initState() {
-    super.initState();
+    tableController = widget.tableController;
     _headers = tableController.getHeaders();
     _table = tableController.tableMatrix;
+    super.initState();
   }
 
   @override

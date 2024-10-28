@@ -1,18 +1,21 @@
 import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/modules/table/controllers/table_controller.dart';
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 
 class DatatableTab extends StatefulWidget {
-  final List<String>? tableData;
-  final int? columnLength;
   final List<Widget>? guidanceText;
   final List<String>? instructionText;
+
+  // TODO: check if these two value can be removed
+  final List<String>? tableData;
+  final int? columnLength;
 
   final Widget? wave;
   final Widget? onBack;
   final Widget? onProceed;
   final Widget datatable;
+
+  final TableController tableController;
 
   const DatatableTab(
       {super.key,
@@ -23,7 +26,8 @@ class DatatableTab extends StatefulWidget {
       this.wave,
       this.onBack,
       this.onProceed,
-      required this.datatable});
+      required this.datatable,
+      required this.tableController});
 
   @override
   State<StatefulWidget> createState() {
@@ -32,14 +36,15 @@ class DatatableTab extends StatefulWidget {
 }
 
 class _TableDynamicCellsTabWithState extends State<DatatableTab> {
-  TableController tableController = Get.find<TableController>();
-
-  List<String> tableData = [];
-  int columnLength = 0;
+  // TODO: check if this serves any purpose
+  // List<String> tableData = [];
+  // int columnLength = 0;
   late TableDirection tableDirection;
+  late TableController tableController;
 
   @override
   void initState() {
+    tableController = widget.tableController;
     super.initState();
   }
 

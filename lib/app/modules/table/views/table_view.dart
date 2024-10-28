@@ -1,6 +1,6 @@
 import 'package:ascenscia/app/app_enum.dart';
-import 'package:ascenscia/app/modules/experiment/views/components/overlay_locked_screen.dart';
 import 'package:ascenscia/app/modules/experiment/views/components/overlay_locked_screen_table.dart';
+import 'package:ascenscia/app/modules/home/controllers/home_controller.dart';
 import 'package:ascenscia/app/modules/table/controllers/table_controller.dart';
 import 'package:ascenscia/app/modules/table/views/datatable_tab.dart';
 import 'package:ascenscia/app/modules/table/views/live_datatable.dart';
@@ -23,6 +23,8 @@ class TableView extends StatefulWidget {
 }
 
 class _TableViewState extends State<TableView> {
+  HomeController homeController = Get.find<HomeController>();
+
   @override
   Widget build(BuildContext context) {
     return GetBuilder<TableController>(builder: (tableController) {
@@ -172,7 +174,10 @@ class _TableViewState extends State<TableView> {
     //@TODO: Add lottie waiting symbol
     if (tableController.selectedIndex == 0) {
       debugPrint("[TABLE VIEW] displaying Table Settings Tab");
-      return TableSettingsTab();
+      return TableSettingsTab(
+        tableController: tableController,
+        homeController: homeController,
+      );
     } else if (tableController.selectedIndex == 1) {
       debugPrint("[TABLE VIEW] displaying Table Filling Cells Tab");
       return DatatableTab(
@@ -229,7 +234,9 @@ class _TableViewState extends State<TableView> {
                   index, rowIndex, CellType.fillingCell);
             });
           },
+          tableController: tableController,
         ),
+        tableController: tableController,
       );
     } else if (tableController.selectedIndex == 2) {
       debugPrint("[TABLE VIEW] displaying Table Dynamic Cells Tab");
@@ -317,56 +324,65 @@ class _TableViewState extends State<TableView> {
                   index, rowIndex, CellType.guidanceCells);
             });
           },
+          tableController: tableController,
         ),
+        tableController: tableController,
       );
     } else if (tableController.selectedIndex == 3) {
       debugPrint("[TABLE VIEW] displaying Live Table Tab");
       return DatatableTab(
-          instructionText: [
-            // "Tap on a cell to select or deselect it "
-          ],
-          guidanceText: [
-            Text(
-              "Current position: ",
-              style: Theme.of(context).textTheme.bodyMedium,
-            ),
-            tableController.currentCellStatus().isNotEmpty
-                ? Wrap(
-                    spacing: 2,
-                    runSpacing: 4,
-                    children: <Widget>[
-                      for (var item in tableController.currentCellStatus())
-                        if (item.isNotEmpty) exampleCell(context, item),
-                    ],
-                  )
-                : Container(
-                    padding: EdgeInsets.all(8.0),
-                    decoration: BoxDecoration(
-                      color: UiConstants.primaryColor,
-                      border: Border.all(color: Colors.black, width: 1.0),
-                      borderRadius: BorderRadius.circular(2.0),
-                    ),
-                    child: Text("Select a cell",
-                        style: Theme.of(context)
-                            .textTheme
-                            .displaySmall!
-                            .copyWith(fontSize: 12, color: Colors.white)),
-                  )
-          ],
-          wave: _micButton(context),
-          datatable: tableController.tableMode == TableMode.readMode
-              ? ReadDatatable(onTap: (int index) {
+        instructionText: [
+          // "Tap on a cell to select or deselect it "
+        ],
+        guidanceText: [
+          Text(
+            "Current position: ",
+            style: Theme.of(context).textTheme.bodyMedium,
+          ),
+          tableController.currentCellStatus().isNotEmpty
+              ? Wrap(
+                  spacing: 2,
+                  runSpacing: 4,
+                  children: <Widget>[
+                    for (var item in tableController.currentCellStatus())
+                      if (item.isNotEmpty) exampleCell(context, item),
+                  ],
+                )
+              : Container(
+                  padding: EdgeInsets.all(8.0),
+                  decoration: BoxDecoration(
+                    color: UiConstants.primaryColor,
+                    border: Border.all(color: Colors.black, width: 1.0),
+                    borderRadius: BorderRadius.circular(2.0),
+                  ),
+                  child: Text("Select a cell",
+                      style: Theme.of(context)
+                          .textTheme
+                          .displaySmall!
+                          .copyWith(fontSize: 12, color: Colors.white)),
+                )
+        ],
+        wave: _micButton(context),
+        datatable: tableController.tableMode == TableMode.readMode
+            ? ReadDatatable(
+                onTap: (int index) {
                   setState(() {
                     tableController.currentCell = index;
                     tableController.currentCellStatus();
                   });
-                })
-              : LiveDatatable(onTap: (int index) {
+                },
+                tableController: tableController,
+              )
+            : LiveDatatable(
+                onTap: (int index) {
                   setState(() {
                     tableController.currentCell = index;
                     tableController.currentCellStatus();
                   });
-                }));
+                },
+                tableController: tableController),
+        tableController: tableController,
+      );
     }
   }
 }

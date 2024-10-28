@@ -98,56 +98,57 @@ class TableController extends GetxController {
       controllers = List.generate(tableMatrix.length * tableMatrix.first.length,
           (i) => TextEditingController());
 
-    if (autoLoadTable) {
-  debugPrint("AUTOLOAD TABLE");
-  
-  // SET DIRECTION AND MODE
-  tableDirection = TableDirection.topToBottom;
-  tableMode = TableMode.fillingMode;
+      if (autoLoadTable) {
+        debugPrint("AUTOLOAD TABLE");
 
-  // Find all cells containing '{changeData}' using `where`
-  List<int> foundIndices = tableList
-      .asMap()
-      .entries
-      .where((entry) => entry.value.contains('{changeData}'))
-      .map((entry) => entry.key)
-      .toList();
+        // SET DIRECTION AND MODE
+        tableDirection = TableDirection.topToBottom;
+        tableMode = TableMode.fillingMode;
 
-  List<int> foundGuidanceIndices = tableList
-      .asMap()
-      .entries
-      .where((entry) => !entry.value.contains('{changeData}'))
-      .map((entry) => entry.key)
-      .toList();
+        // Find all cells containing '{changeData}' using `where`
+        List<int> foundIndices = tableList
+            .asMap()
+            .entries
+            .where((entry) => entry.value.contains('{changeData}'))
+            .map((entry) => entry.key)
+            .toList();
 
-  if (foundIndices.isNotEmpty) {
-    debugPrint('Filling cells specified, loading in FillingMode');
-    
-    // Handle all cells that have '{changeData}'
-    foundIndices.forEach((index) {
-      handleLongPress(index, -1, CellType.fillingCell);
-    });
+        List<int> foundGuidanceIndices = tableList
+            .asMap()
+            .entries
+            .where((entry) => !entry.value.contains('{changeData}'))
+            .map((entry) => entry.key)
+            .toList();
 
-    // Handle guidance cells (those without '{changeData}')
-    selectCells(CellType.guidanceCells, foundGuidanceIndices);
-    currentCell = fillingCells[1];
-  } else {
-    debugPrint('No filling cells specified, loading with all guidance cells');
-    tableMode = TableMode.readMode;
-    setShowColumnGuidanceCells(false);
+        if (foundIndices.isNotEmpty) {
+          debugPrint('Filling cells specified, loading in FillingMode');
 
-    // Since no filling cells were found, all cells are guidance cells
-    List<int> allCells = List<int>.generate(tableList.length, (index) => index);
-    selectCells(CellType.guidanceCells, allCells);
-  }
+          // Handle all cells that have '{changeData}'
+          foundIndices.forEach((index) {
+            handleLongPress(index, -1, CellType.fillingCell);
+          });
 
-  // SET MODE
-  await navigateTabs(3);
-  tableService.speakTTS("First row" + currentCellStatus().toString());
+          // Handle guidance cells (those without '{changeData}')
+          selectCells(CellType.guidanceCells, foundGuidanceIndices);
+          currentCell = fillingCells[1];
+        } else {
+          debugPrint(
+              'No filling cells specified, loading with all guidance cells');
+          tableMode = TableMode.readMode;
+          setShowColumnGuidanceCells(false);
 
+          // Since no filling cells were found, all cells are guidance cells
+          List<int> allCells =
+              List<int>.generate(tableList.length, (index) => index);
+          selectCells(CellType.guidanceCells, allCells);
+        }
+
+        // SET MODE
+        await navigateTabs(3);
+        tableService.speakTTS("First row" + currentCellStatus().toString());
       }
       currentCellStatus();
-      if(screenLocked){
+      if (screenLocked) {
         Wakelock.enable();
         Get.dialog(LockedScreenOverlayTable());
       }
@@ -191,8 +192,6 @@ class TableController extends GetxController {
     }
   }
 
-  
-
   Future<bool> syncTableWithELN() async {
     try {
       saveTable();
@@ -229,12 +228,12 @@ class TableController extends GetxController {
   void exitTableMode() async {
     spinnerState = false;
     var stoppedTable = await platformService.stopTableMode();
-    if(stoppedTable) {
+    if (stoppedTable) {
       experimentController.setupLanguageValues();
       await platformService.startProtocolMode(settingsService.getLuisAppID());
     }
     Get.back();
-    if(screenLocked){
+    if (screenLocked) {
       screenLocked = false;
       Get.back();
     }
@@ -450,7 +449,7 @@ class TableController extends GetxController {
     _currentGuidanceCells.addAll([...rowGuidanceCells, ...columnGuidanceCells]);
 
     if (autoLoadTable) {
-      if(tableMode == TableMode.fillingMode){
+      if (tableMode == TableMode.fillingMode) {
         _currentGuidanceCells.add(currentCell);
         currentCellStatus.add(tableList[currentCell]);
       }
@@ -582,7 +581,8 @@ class TableController extends GetxController {
   // Editing table
   Future<bool> changeCellValue(String value) async {
     var useAI = settingsService.getDataPrivacy();
-    controllers[currentCell].text = useAI ? await cleanInputWithAI(value) : cleanInputLocally(value);
+    controllers[currentCell].text =
+        useAI ? await cleanInputWithAI(value) : cleanInputLocally(value);
     _tableModel!.changedCells.add(currentCell);
     setTableHasBeenChanged();
     saveTable();
@@ -636,10 +636,11 @@ class TableController extends GetxController {
     return input;
   }
 
-   Future<String> cleanInputWithAI(String text) async {
+  Future<String> cleanInputWithAI(String text) async {
     String apiKey = '5e045030e418478dac73fa26712f0f5a';
-    String endpoint = 'https://azureopenaiascenscia.openai.azure.com/openai/deployments/ascenscia-gpt4o/chat/completions?api-version=2024-02-15-preview';
-    
+    String endpoint =
+        'https://azureopenaiascenscia.openai.azure.com/openai/deployments/ascenscia-gpt4o/chat/completions?api-version=2024-02-15-preview';
+
     final headers = {
       'Content-Type': 'application/json',
       "api-key": "$apiKey",
@@ -650,8 +651,10 @@ class TableController extends GetxController {
         {
           "role": "system",
           "content": [
-            {"type": "text", 
-            "text": '''Standardize the text by correcting misspellings, replacing variations of these terms with correct scientific abbreviations, and converting written numbers to digits:
+            {
+              "type": "text",
+              "text":
+                  '''Standardize the text by correcting misspellings, replacing variations of these terms with correct scientific abbreviations, and converting written numbers to digits:
               'micro molar' → 'μM'
               'nanoliter' → 'nL'
               'microliter' → 'μL'
@@ -667,7 +670,7 @@ class TableController extends GetxController {
               Clean the text I will send you.
 
               Ensure numbers are in numeric format and return the cleaned text.'''
-          }
+            }
           ]
         },
         {
@@ -692,7 +695,7 @@ class TableController extends GetxController {
       if (response.statusCode == 200) {
         final cleanedText = response.data['choices'][0]['message']['content'];
         if (cleanedText.isNotEmpty && cleanedText.endsWith('.')) {
-            return cleanedText.substring(0, cleanedText.length - 1);
+          return cleanedText.substring(0, cleanedText.length - 1);
         }
         return cleanedText;
       } else {
@@ -704,7 +707,6 @@ class TableController extends GetxController {
       return text;
     }
   }
-
 
   List<int> getCellListByTableMode() {
     return TableMode.readMode == tableMode ? guidanceCells : fillingCells;
