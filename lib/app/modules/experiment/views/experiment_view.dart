@@ -49,7 +49,6 @@ class _ExperimentViewWithState extends State<ExperimentView>
 
   RestorableInt _bottomNavIndex = RestorableInt(0);
   var iconsExperimentHeaders = [Icons.info];
-  // var textExperimentHeaders = ['Current experiment'];
   var iconList = [
     Icons.list,
     Icons.biotech,
@@ -106,7 +105,6 @@ class _ExperimentViewWithState extends State<ExperimentView>
                             child: DrawerHeader(
                                 child: Column(children: [
                               Container(
-                                  //padding: EdgeInsets.all(20),
                                   decoration: BoxDecoration(
                                       border: Border.all(
                                           width: 1.0,
@@ -356,8 +354,11 @@ class _ExperimentViewWithState extends State<ExperimentView>
                                         ),
                                         onTap: () {
                                           Navigator.pop(context);
-                                          Get.dialog(
-                                              WebViewer()); // Close the drawer
+                                          Get.dialog(WebViewer(
+                                            experimentController:
+                                                experimentController,
+                                            settingsService: settingsService,
+                                          )); // Close the drawer
                                           // DO SOMETHING
                                         },
                                       ));
@@ -472,7 +473,11 @@ class _ExperimentViewWithState extends State<ExperimentView>
                                         onTap: () {
                                           // DO SOMETHING
                                           Navigator.pop(context);
-                                          Get.dialog(ExcelPreviewOverlay());
+                                          Get.dialog(ExcelPreviewOverlay(
+                                            experimentController:
+                                                experimentController,
+                                            settingsService: settingsService,
+                                          ));
                                         },
                                       ));
                                 } else {
@@ -571,7 +576,8 @@ class _ExperimentViewWithState extends State<ExperimentView>
                         onPressed: () {
                           experimentController.screenLocked = true;
                           Wakelock.enable();
-                          Get.dialog(LockedScreenOverlay());
+                          Get.dialog(LockedScreenOverlay(
+                              experimentController: experimentController));
                         },
                         icon: Icon(
                           Icons.lock,
@@ -947,19 +953,24 @@ class _ExperimentViewWithState extends State<ExperimentView>
   }
 
   _getChild() {
+    // print(experimentController.protocolModel);
     if (experimentController.selectedIndex == 0)
       return ExperimentTab(
-          api: experimentController.currentAPI,
-          emptyProtocol: experimentController.emptyProtocol,
-          experimentName: experimentController.experimentName,
-          overrideWakeword: experimentController.onMicTap,
-          protocol: Platform.isAndroid
-              ? experimentController.androidState.protocol
-              : experimentController.protocolModel,
-          loadingstate: experimentController.loadingState,
-          getProtocols: experimentController
-              .loadProtocol, //@TODO: confirm application still works after moving to state model
-          selectedProtocolStep: experimentController.selectedStep);
+        api: experimentController.currentAPI,
+        emptyProtocol: experimentController.emptyProtocol,
+        experimentName: experimentController.experimentName,
+        overrideWakeword: experimentController.onMicTap,
+        protocol: Platform.isAndroid
+            ? experimentController.androidState.protocol
+            : experimentController.protocolModel,
+        loadingstate: experimentController.loadingState,
+        getProtocols: experimentController
+            .loadProtocol, //@TODO: confirm application still works after moving to state model
+        selectedProtocolStep: experimentController.selectedStep,
+        experimentController: experimentController,
+        settingsService: settingsService,
+        platformService: platformService,
+      );
     else if (experimentController.selectedIndex == 1) {
       return SamplesTab(
         samples: experimentController.samples,
@@ -977,11 +988,15 @@ class _ExperimentViewWithState extends State<ExperimentView>
         summarizingState: experimentController.summarizingState,
         protocolizingState: experimentController.protocolizingState,
         cancelMultiSelect: experimentController.cancelMultiSelect,
+        experimentController: experimentController,
+        settingsService: settingsService,
+        notesService: notesService,
       );
     }
     return TimelineTab(
       events: timelineService.events,
       transcriptionState: experimentController.transcriptionState,
+      experimentController: experimentController,
     );
   }
 

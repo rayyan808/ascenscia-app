@@ -1,5 +1,4 @@
 import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
-import 'package:ascenscia/app/services/notes_service.dart';
 import 'package:ascenscia/app/ui_constants.dart';
 import 'package:ascenscia/app/widgets/progress_bar.dart';
 import 'package:flutter/material.dart';
@@ -7,7 +6,9 @@ import 'package:get/get.dart';
 import 'package:lottie/lottie.dart';
 
 class TranscribingNotesOverlay extends StatelessWidget {
-  final ExperimentController controller = Get.find<ExperimentController>();
+  final ExperimentController experimentController;
+
+  const TranscribingNotesOverlay({required this.experimentController});
 
   @override
   Widget build(BuildContext context) {
@@ -32,14 +33,16 @@ class TranscribingNotesOverlay extends StatelessWidget {
           Container(
               width: 250,
               child: ProgressBar(
-                  maxValue: controller.notesService.untranscribedNotesAmount,
+                  maxValue: experimentController
+                      .notesService.untranscribedNotesAmount,
                   backgroundColor: UiConstants.successColorFaded,
                   valueColor: UiConstants.successColor,
-                  value: controller.notesService.getTranscribingNotesProgress())),
+                  value: experimentController.notesService
+                      .getTranscribingNotesProgress())),
           Padding(
             padding: EdgeInsets.all(8.0),
             child: Text(
-                'Note ${controller.notesService.transcribedNotesCount} out of ${controller.notesService.untranscribedNotesAmount}',
+                'Note ${experimentController.notesService.transcribedNotesCount} out of ${experimentController.notesService.untranscribedNotesAmount}',
                 textAlign: TextAlign.center),
           ),
         ]),

@@ -42,9 +42,9 @@ class ConfirmGoBack extends StatelessWidget {
                       width: double.infinity,
                       child: ElevatedButton(
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: Theme.of(context).colorScheme.primary,
-                           shadowColor: Colors.transparent
-                        ),
+                            backgroundColor:
+                                Theme.of(context).colorScheme.primary,
+                            shadowColor: Colors.transparent),
                         onPressed: () {
                           Get.back(result: true);
                         },
@@ -60,9 +60,8 @@ class ConfirmGoBack extends StatelessWidget {
                       width: double.infinity,
                       child: ElevatedButton(
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: UiConstants.redAccent,
-                           shadowColor: Colors.transparent
-                        ),
+                            backgroundColor: UiConstants.redAccent,
+                            shadowColor: Colors.transparent),
                         onPressed: () {
                           Get.back(result: false);
                         },
@@ -78,15 +77,18 @@ class ConfirmGoBack extends StatelessWidget {
                       width: double.infinity,
                       child: ElevatedButton(
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: Theme.of(context).colorScheme.shadow,
-                           shadowColor: Colors.transparent
-                        ),
+                            backgroundColor:
+                                Theme.of(context).colorScheme.shadow,
+                            shadowColor: Colors.transparent),
                         onPressed: () {
                           Get.back();
                         },
                         child: Text(
                           "Cancel".toUpperCase(),
-                          style: Theme.of(context).textTheme.labelLarge!.copyWith(color: Colors.grey.shade600),
+                          style: Theme.of(context)
+                              .textTheme
+                              .labelLarge!
+                              .copyWith(color: Colors.grey.shade600),
                         ),
                       ))
                 ],

@@ -7,6 +7,10 @@ import 'package:slide_to_act/slide_to_act.dart';
 import 'package:wakelock/wakelock.dart';
 
 class LockedScreenOverlay extends StatefulWidget {
+  final ExperimentController experimentController;
+
+  const LockedScreenOverlay({required this.experimentController});
+
   @override
   State<StatefulWidget> createState() {
     return _LockedScreenOverlayWithState();
@@ -14,7 +18,13 @@ class LockedScreenOverlay extends StatefulWidget {
 }
 
 class _LockedScreenOverlayWithState extends State<LockedScreenOverlay> {
-  ExperimentController controller = Get.find<ExperimentController>();
+  late ExperimentController experimentController;
+
+  @override
+  void initState() {
+    experimentController = widget.experimentController;
+    super.initState();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -41,25 +51,44 @@ class _LockedScreenOverlayWithState extends State<LockedScreenOverlay> {
                                 height: 20,
                               ),
                               Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          controller.timerTime != 0 ? _timer("Timer 1", controller.timerString, 1, controller.timerOneExpanded) : Container(),
-                          controller.timerTimeTwo != 0 ? _timer("Timer 2", controller.timerStringTwo, 2, controller.timerTwoExpanded) : Container(),
-                          controller.timerTimeThree != 0 ? _timer("Timer 3", controller.timerStringThree, 3, controller.timerThreeExpanded) : Container(),
-                      ],),
-                                    SizedBox(
-                                      height: 20,
-                                    ),
-                                    controller.selectedStep != -1
-                                        ? Text(
-                                            'Current step: ${controller.protocolModel.descriptions[controller.selectedStep].textContent}',
-                                            style: Theme.of(context)
-                                                .textTheme
-                                                .displayLarge!
-                                                .copyWith(
-                                                    color: Colors.grey, fontSize: 22),
-                                          )
-                                        : Container(),
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  controller.timerTime != 0
+                                      ? _timer(
+                                          "Timer 1",
+                                          controller.timerString,
+                                          1,
+                                          controller.timerOneExpanded)
+                                      : Container(),
+                                  controller.timerTimeTwo != 0
+                                      ? _timer(
+                                          "Timer 2",
+                                          controller.timerStringTwo,
+                                          2,
+                                          controller.timerTwoExpanded)
+                                      : Container(),
+                                  controller.timerTimeThree != 0
+                                      ? _timer(
+                                          "Timer 3",
+                                          controller.timerStringThree,
+                                          3,
+                                          controller.timerThreeExpanded)
+                                      : Container(),
+                                ],
+                              ),
+                              SizedBox(
+                                height: 20,
+                              ),
+                              controller.selectedStep != -1
+                                  ? Text(
+                                      'Current step: ${controller.protocolModel.descriptions[controller.selectedStep].textContent}',
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .displayLarge!
+                                          .copyWith(
+                                              color: Colors.grey, fontSize: 22),
+                                    )
+                                  : Container(),
                               SizedBox(
                                 height: 20,
                               ),
@@ -67,14 +96,16 @@ class _LockedScreenOverlayWithState extends State<LockedScreenOverlay> {
                                 onSubmit: () async {
                                   controller.screenLocked = false;
                                   Wakelock.disable();
-                                  Get.back();},
+                                  Get.back();
+                                },
                                 elevation: 0,
                                 textStyle: Theme.of(context)
                                     .textTheme
                                     .headline2!
                                     .copyWith(color: Colors.grey, fontSize: 16),
                                 text: "slide to unlock",
-                                innerColor: Theme.of(context).colorScheme.primary,
+                                innerColor:
+                                    Theme.of(context).colorScheme.primary,
                                 outerColor: UiConstants.surfaceDarkColor,
                                 sliderButtonIconSize: 10,
                                 sliderRotate: false,
@@ -104,7 +135,7 @@ class _LockedScreenOverlayWithState extends State<LockedScreenOverlay> {
             ));
   }
 
-    _timer(
+  _timer(
       String timerTitle, String timerTimeString, int index, bool _isExpanded) {
     return GetBuilder<ExperimentController>(
         builder: (controller) => Row(
@@ -112,7 +143,7 @@ class _LockedScreenOverlayWithState extends State<LockedScreenOverlay> {
               children: [
                 GestureDetector(
                   onLongPress: () {
-                    if(!controller.speechActive && !controller.spinnerState){
+                    if (!controller.speechActive && !controller.spinnerState) {
                       controller.setTimerExpansion(index);
                     }
                   },
@@ -128,8 +159,8 @@ class _LockedScreenOverlayWithState extends State<LockedScreenOverlay> {
                     child: Row(children: [
                       _isExpanded
                           ? GestureDetector(
-                              onTap: () => {                            
-                                  controller.cancelTimer(index),
+                              onTap: () => {
+                                    controller.cancelTimer(index),
                                   },
                               child: Icon(
                                 Icons.cancel,
@@ -163,5 +194,5 @@ class _LockedScreenOverlayWithState extends State<LockedScreenOverlay> {
                 )
               ],
             ));
-      }
+  }
 }

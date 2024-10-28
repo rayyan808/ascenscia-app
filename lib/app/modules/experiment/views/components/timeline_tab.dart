@@ -1,4 +1,3 @@
-
 import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/data/models/timeline_event_model.dart';
 import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
@@ -8,27 +7,32 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 class TimelineTab extends StatelessWidget {
-  final ExperimentController experimentController = Get.find<ExperimentController>();
+  final ExperimentController experimentController;
   final BuildContext? context = Get.context;
   final List<TimelineEventModel> events;
   final LoadingState transcriptionState;
-  TimelineTab({required this.events, required this.transcriptionState});
+
+  TimelineTab(
+      {required this.events,
+      required this.transcriptionState,
+      required this.experimentController});
+
   @override
   Widget build(BuildContext context) {
-      return Column(
-        children: [
-          Expanded(
-            child: Container(
-              padding: EdgeInsets.all(20),
-              child: buildChild(),
-            ),
+    return Column(
+      children: [
+        Expanded(
+          child: Container(
+            padding: EdgeInsets.all(20),
+            child: buildChild(),
           ),
-          SizedBox(height: 10),
-          SizedBox(
-            height: 20,
-          )
-        ],
-      );
+        ),
+        SizedBox(height: 10),
+        SizedBox(
+          height: 20,
+        )
+      ],
+    );
   }
 
   Widget buildChild() {
@@ -37,17 +41,17 @@ class TimelineTab extends StatelessWidget {
         children: [
           Expanded(
               child: Container(
-                padding: EdgeInsets.all(5),
-                child: ListView.builder(
-                    itemCount: events.length,
-                    itemBuilder: (context, index) {
-                      return AdvancedTransition(
-                          child: TimelineCard(
-                            firstOrLast: index == events.length ? -1 : index,
-                            event: events[index],
-                          ));
-                    }),
-              ))
+            padding: EdgeInsets.all(5),
+            child: ListView.builder(
+                itemCount: events.length,
+                itemBuilder: (context, index) {
+                  return AdvancedTransition(
+                      child: TimelineCard(
+                    firstOrLast: index == events.length ? -1 : index,
+                    event: events[index],
+                  ));
+                }),
+          ))
         ],
       );
     return Column(

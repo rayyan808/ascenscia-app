@@ -6,10 +6,10 @@ import 'package:ascenscia/app/data/models/table_model.dart';
 import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
 import 'package:ascenscia/app/modules/experiment/views/components/protocol_card.dart';
 import 'package:ascenscia/app/services/platform_service.dart';
+import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/app/ui_constants.dart';
 import 'package:ascenscia/app/widgets/app_state_handler.dart';
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
 
@@ -22,6 +22,10 @@ class ExperimentTab extends StatefulWidget {
   final Function() getProtocols;
   final Function() overrideWakeword;
   final String experimentName;
+  final ExperimentController experimentController;
+  final SettingsService settingsService;
+  final PlatformService platformService;
+
   ExperimentTab(
       {required this.protocol,
       required this.api,
@@ -30,7 +34,10 @@ class ExperimentTab extends StatefulWidget {
       required this.getProtocols,
       required this.emptyProtocol,
       required this.overrideWakeword,
-      required this.experimentName});
+      required this.experimentName,
+      required this.experimentController,
+      required this.settingsService,
+      required this.platformService});
 
   @override
   State<StatefulWidget> createState() {
@@ -39,24 +46,37 @@ class ExperimentTab extends StatefulWidget {
 }
 
 class _ExperimentTabWithState extends State<ExperimentTab>
-    with SingleTickerProviderStateMixin {
-  late AnimationController controller;
+    with SingleTickerProviderStateMixin, RestorationMixin {
+  late AnimationController animationController;
   late Animation<double> animation;
-  ExperimentController experimentController = Get.find<ExperimentController>();
-  PlatformService platformService = Get.find<PlatformService>();
-  double dragposition = 0;
-  int millis = 500;
+  late ExperimentController experimentController;
+  late SettingsService settingsService;
+  late PlatformService platformService;
+  RestorableDouble dragposition = RestorableDouble(0);
+  RestorableInt millis = RestorableInt(500);
+
+  @override
+  String? get restorationId => 'experiment_view';
+
+  @override
+  void restoreState(RestorationBucket? oldBucket, bool initialRestore) {
+    registerForRestoration(dragposition, 'dragposition');
+    registerForRestoration(millis, 'millis');
+  }
 
   @override
   void initState() {
     super.initState();
-    controller = AnimationController(
+    experimentController = widget.experimentController;
+    settingsService = widget.settingsService;
+    platformService = widget.platformService;
+    animationController = AnimationController(
         duration: const Duration(milliseconds: 200), vsync: this);
 
-    controller.addListener(() {
+    animationController.addListener(() {
       var x = setSide();
       setState(() {
-        dragposition = animation.value;
+        dragposition.value = animation.value;
         experimentController.isMultiView = x;
       });
     });
@@ -64,13 +84,13 @@ class _ExperimentTabWithState extends State<ExperimentTab>
 
   @override
   void dispose() {
-    controller.dispose();
+    animationController.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final angle = dragposition / 180 * pi;
+    final angle = dragposition.value / 180 * pi;
     final transform = Matrix4.identity()
       ..setEntry(3, 2, 0.001)
       ..rotateY(angle);
@@ -118,22 +138,22 @@ class _ExperimentTabWithState extends State<ExperimentTab>
                   onHorizontalDragUpdate: (details) => {
                         setState(
                           () {
-                            dragposition -= details.delta.dx;
-                            dragposition %= 360;
+                            dragposition.value -= details.delta.dx;
+                            dragposition.value %= 360;
                             experimentController.isMultiView = setSide();
                           },
                         )
                       },
                   onHorizontalDragEnd: (details) {
                     double end = experimentController.isMultiView
-                        ? (dragposition > 180 ? 360 : 0)
+                        ? (dragposition.value > 180 ? 360 : 0)
                         : 180;
                     animation = Tween<double>(
-                      begin: dragposition,
+                      begin: dragposition.value,
                       end: end,
-                    ).animate(controller);
+                    ).animate(animationController);
 
-                    controller.forward(from: 0);
+                    animationController.forward(from: 0);
                   },
                   child: Transform(
                       transform: transform,
@@ -230,14 +250,21 @@ class _ExperimentTabWithState extends State<ExperimentTab>
                                                           itemBuilder:
                                                               (context, index) {
                                                             return ProtocolCard(
-                                                                isActive: index ==
-                                                                    widget
-                                                                        .selectedProtocolStep,
-                                                                protocolStep: widget
-                                                                        .protocol
-                                                                        .descriptions[
-                                                                    index],
-                                                                index: index);
+                                                              isActive: index ==
+                                                                  widget
+                                                                      .selectedProtocolStep,
+                                                              protocolStep: widget
+                                                                      .protocol
+                                                                      .descriptions[
+                                                                  index],
+                                                              index: index,
+                                                              experimentController:
+                                                                  experimentController,
+                                                              settingsService:
+                                                                  settingsService,
+                                                              platformService:
+                                                                  platformService,
+                                                            );
                                                           }),
                                                 ],
                                               )),
@@ -346,7 +373,7 @@ class _ExperimentTabWithState extends State<ExperimentTab>
   }
 
   bool setSide() {
-    return dragposition <= 90 || dragposition >= 270;
+    return dragposition.value <= 90 || dragposition.value >= 270;
   }
 
   Widget table(TableModel tableModel) {

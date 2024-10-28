@@ -1,31 +1,53 @@
-import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
-import 'package:flutter/material.dart';
-import 'package:get/get.dart';
-import 'package:lottie/lottie.dart';
 import 'dart:async';
 import 'dart:math';
 
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:lottie/lottie.dart';
 
 class SendingNotesOverlay extends StatefulWidget {
+  const SendingNotesOverlay();
+
   @override
   _SendingNotesOverlayState createState() => _SendingNotesOverlayState();
 }
 
 class _SendingNotesOverlayState extends State<SendingNotesOverlay> {
-  final ExperimentController controller = Get.find<ExperimentController>();
-
   // List of lab facts
- final List<Map<String, String>> labFacts = [
-  {"header": "Did you know?", "content": "Marie Curie’s notebooks are still slightly radioactive today!"},
-  {"header": "Did you know?", "content": "Charles Darwin, the man who revolutionized our understanding of evolution, was plagued by severe seasickness."},
-  {"header": "Did you know?", "content": "The largest known bacterium is Thiomargarita magnifica with an average length of 10 mm!"},
-  {"header": "Did you know?", "content": "A human brain has about 100 billion neurons."},
-  {"header": "Did you know?", "content": "Glass is a supercooled liquid!"},
-  {"header": "While you are waiting..", "content": "Your body is making 3.8 million cells every second!"},
-  {"header": "While you are waiting..", "content": "Our galaxy moves round 600 km every second!"},
-  {"header": "While you are waiting..", "content": "More than 100,000 chemical reactions take place in a single cell every second!"}
-];
-
+  final List<Map<String, String>> labFacts = [
+    {
+      "header": "Did you know?",
+      "content": "Marie Curie’s notebooks are still slightly radioactive today!"
+    },
+    {
+      "header": "Did you know?",
+      "content":
+          "Charles Darwin, the man who revolutionized our understanding of evolution, was plagued by severe seasickness."
+    },
+    {
+      "header": "Did you know?",
+      "content":
+          "The largest known bacterium is Thiomargarita magnifica with an average length of 10 mm!"
+    },
+    {
+      "header": "Did you know?",
+      "content": "A human brain has about 100 billion neurons."
+    },
+    {"header": "Did you know?", "content": "Glass is a supercooled liquid!"},
+    {
+      "header": "While you are waiting..",
+      "content": "Your body is making 3.8 million cells every second!"
+    },
+    {
+      "header": "While you are waiting..",
+      "content": "Our galaxy moves round 600 km every second!"
+    },
+    {
+      "header": "While you are waiting..",
+      "content":
+          "More than 100,000 chemical reactions take place in a single cell every second!"
+    }
+  ];
 
   String currentFact = '';
   String currentFactHeader = '';
@@ -83,13 +105,21 @@ class _SendingNotesOverlayState extends State<SendingNotesOverlay> {
             Text(
               currentFactHeader,
               textAlign: TextAlign.center,
-              style: Theme.of(Get.context!).textTheme.displaySmall!.copyWith(fontWeight: FontWeight.bold, fontSize: 18),
+              style: Theme.of(Get.context!)
+                  .textTheme
+                  .displaySmall!
+                  .copyWith(fontWeight: FontWeight.bold, fontSize: 18),
             ),
-            SizedBox(height: 5,),
+            SizedBox(
+              height: 5,
+            ),
             Text(
               currentFact,
               textAlign: TextAlign.center,
-              style: Theme.of(Get.context!).textTheme.displaySmall!.copyWith( fontSize: 16),
+              style: Theme.of(Get.context!)
+                  .textTheme
+                  .displaySmall!
+                  .copyWith(fontSize: 16),
             ),
           ],
         ),

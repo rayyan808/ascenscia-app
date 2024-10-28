@@ -4,8 +4,11 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 class ExcelPreviewOverlay extends StatefulWidget {
-  final ExperimentController experimentController = Get.find<ExperimentController>();
-  final SettingsService settingsService = Get.find<SettingsService>();
+  final ExperimentController experimentController;
+  final SettingsService settingsService;
+
+  const ExcelPreviewOverlay(
+      {required this.experimentController, required this.settingsService});
 
   @override
   State<ExcelPreviewOverlay> createState() => _ExcelPreviewOverlayState();
@@ -55,7 +58,8 @@ class _ExcelPreviewOverlayState extends State<ExcelPreviewOverlay> {
                           Expanded(
                               child: ElevatedButton(
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: Theme.of(context).colorScheme.shadow,
+                              backgroundColor:
+                                  Theme.of(context).colorScheme.shadow,
                             ),
                             onPressed: () {
                               Get.back();

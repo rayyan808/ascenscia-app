@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 class DataTableOverlay extends StatefulWidget {
+  // TODO: Remove widget as it is unused ???
   final ExperimentController experimentController =
       Get.find<ExperimentController>();
 
@@ -61,10 +62,9 @@ class _DataTableOverlayState extends State<DataTableOverlay>
     }
 
     return InteractiveViewer(
-      transformationController: _transformationController,
-      constrained: true,
-      child: Text('')
-    );
+        transformationController: _transformationController,
+        constrained: true,
+        child: Text(''));
   }
 
   void _handleIndexChange(int newValue) {

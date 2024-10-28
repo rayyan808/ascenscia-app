@@ -6,14 +6,16 @@ import 'package:ascenscia/app/modules/experiment/views/components/sending_notes.
 import 'package:ascenscia/app/modules/experiment/views/components/summarizing_notes.dart';
 import 'package:ascenscia/app/modules/experiment/views/components/transcribing_notes.dart';
 import 'package:ascenscia/app/services/notes_service.dart';
+import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/app/ui_constants.dart';
 import 'package:ascenscia/app/widgets/confirm_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 class NotesTab extends StatelessWidget {
-  final ExperimentController experimentController = Get.find<ExperimentController>();
-  final NotesService notesService = Get.find<NotesService>();
+  final ExperimentController experimentController;
+  final NotesService notesService;
+  final SettingsService settingsService;
   final BuildContext? context = Get.context;
   final List<NoteModel> notes;
   final Function(NoteModel) onTap;
@@ -25,6 +27,7 @@ class NotesTab extends StatelessWidget {
   final LoadingState sendToElnState;
   final LoadingState summarizingState;
   final LoadingState protocolizingState;
+
   NotesTab(
       {required this.notes,
       required this.onTap,
@@ -35,7 +38,10 @@ class NotesTab extends StatelessWidget {
       required this.selectingState,
       required this.summarizingState,
       required this.protocolizingState,
-      required this.cancelMultiSelect,});
+      required this.cancelMultiSelect,
+      required this.experimentController,
+      required this.notesService,
+      required this.settingsService});
   @override
   Widget build(BuildContext context) {
     if (sendToElnState == LoadingState.waiting) {
@@ -44,7 +50,8 @@ class NotesTab extends StatelessWidget {
       );
     } else if (transcriptionState == LoadingState.waiting) {
       return Container(
-        child: TranscribingNotesOverlay(),
+        child: TranscribingNotesOverlay(
+            experimentController: experimentController),
       );
     } else if (summarizingState == LoadingState.waiting) {
       return Container(
@@ -76,16 +83,17 @@ class NotesTab extends StatelessWidget {
 
   Widget buildChild() {
     if (notes.length > 0)
-      return 
-      
-            ListView.builder(
-                itemCount: notes.length,
-                itemBuilder: (context, index) {
-                  return NoteCard(
-                    note: notes[index],
-                    onTap: onTap,
-                  );
-                });
+      return ListView.builder(
+          itemCount: notes.length,
+          itemBuilder: (context, index) {
+            return NoteCard(
+              note: notes[index],
+              onTap: onTap,
+              experimentController: experimentController,
+              settingsService: settingsService,
+              notesService: notesService,
+            );
+          });
     return Column(
       crossAxisAlignment: CrossAxisAlignment.center,
       // mainAxisAlignment: MainAxisAlignment.center,
@@ -139,7 +147,11 @@ class NotesTab extends StatelessWidget {
               shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12))),
           onPressed: () async {
-            var confirmDelete = await Get.dialog(ConfirmDialog(title: DialogTitle.areYouSure, content: DialogMessage.deleteNote, cancelAction: DialogActions.cancel, proceedAction: DialogActions.delete));
+            var confirmDelete = await Get.dialog(ConfirmDialog(
+                title: DialogTitle.areYouSure,
+                content: DialogMessage.deleteNote,
+                cancelAction: DialogActions.cancel,
+                proceedAction: DialogActions.delete));
             if (confirmDelete) {
               notesService.deleteMultipleNotes();
             }
