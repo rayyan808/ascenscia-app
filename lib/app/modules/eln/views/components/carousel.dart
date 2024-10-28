@@ -8,16 +8,37 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 class Carousel extends StatefulWidget {
+  final ElnController elnController;
+  final SettingsService settingsService;
+
+  const Carousel(this.elnController, this.settingsService);
+
   @override
   State<StatefulWidget> createState() {
     return _CarouselWithIndicatorState();
   }
 }
 
-class _CarouselWithIndicatorState extends State<Carousel> {
-  ElnController controller = Get.find<ElnController>();
-  SettingsService settingsService = Get.find();
-  int activeIndex = 0;
+class _CarouselWithIndicatorState extends State<Carousel>
+    with RestorationMixin {
+  late ElnController elnController;
+  late SettingsService settingsService;
+  RestorableInt activeIndex = RestorableInt(0);
+
+  @override
+  void initState() {
+    elnController = widget.elnController;
+    settingsService = widget.settingsService;
+    super.initState();
+  }
+
+  @override
+  String? get restorationId => 'eln_view';
+
+  @override
+  void restoreState(RestorationBucket? oldBucket, bool initialRestore) {
+    registerForRestoration(activeIndex, 'activeIndex');
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -27,7 +48,7 @@ class _CarouselWithIndicatorState extends State<Carousel> {
           children: [
             DotsIndicator(
               dotsCount: AppConstants.elnTitles.length,
-              position: activeIndex,
+              position: activeIndex.value,
             ),
             SizedBox(
               height: 20,
@@ -42,8 +63,8 @@ class _CarouselWithIndicatorState extends State<Carousel> {
                             enableInfiniteScroll: false,
                             onPageChanged: (index, reason) => {
                                   (setState(() => {
-                                        activeIndex = index,
-                                        controller.setSelectedAPI(UiConstants
+                                        activeIndex.value = index,
+                                        elnController.setSelectedAPI(UiConstants
                                             .elnTiles.entries
                                             .firstWhere((element) =>
                                                 element.value == index)

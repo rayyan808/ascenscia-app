@@ -1,6 +1,7 @@
 import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/modules/eln/controllers/eln_controller.dart';
 import 'package:ascenscia/app/modules/eln/views/components/carousel.dart';
+import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/app/ui_constants.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -8,12 +9,14 @@ import 'package:lottie/lottie.dart';
 
 class ElnView extends GetView<ElnController> {
   final ElnController controller = Get.find<ElnController>();
+  final SettingsService settingsService = Get.find<SettingsService>();
+
   @override
   Widget build(BuildContext context) {
     return PopScope(
       canPop: false,
       child: GetBuilder<ElnController>(
-          builder: (controller) => Scaffold(
+          builder: (elnController) => Scaffold(
                 backgroundColor: Theme.of(context).colorScheme.background,
                 body: SafeArea(
                   child: Container(
@@ -22,7 +25,7 @@ class ElnView extends GetView<ElnController> {
                     height: double.infinity,
                     decoration: BoxDecoration(
                         color: Theme.of(context).colorScheme.background),
-                    child: controller.loadingState == LoadingState.done
+                    child: elnController.loadingState == LoadingState.done
                         ? Column(
                             crossAxisAlignment: CrossAxisAlignment.center,
                             mainAxisAlignment: MainAxisAlignment.start,
@@ -31,11 +34,11 @@ class ElnView extends GetView<ElnController> {
                                 children: [
                                   ElevatedButton(
                                     style: ElevatedButton.styleFrom(
-                                      backgroundColor:
-                                          Theme.of(context).unselectedWidgetColor,
+                                      backgroundColor: Theme.of(context)
+                                          .unselectedWidgetColor,
                                     ),
                                     onPressed: () {
-                                      controller.logOut();
+                                      elnController.logOut();
                                     },
                                     child: Text(
                                       "logout".toUpperCase(),
@@ -52,13 +55,14 @@ class ElnView extends GetView<ElnController> {
                               ),
                               Text(
                                 "Choose Connection",
-                                style:
-                                    Theme.of(Get.context!).textTheme.displayLarge,
+                                style: Theme.of(Get.context!)
+                                    .textTheme
+                                    .displayLarge,
                               ),
                               SizedBox(
                                 height: 20,
                               ),
-                              Carousel(),
+                              Carousel(elnController, settingsService),
                               SizedBox(
                                 height: 20,
                               ),
@@ -72,7 +76,7 @@ class ElnView extends GetView<ElnController> {
                                           borderRadius:
                                               BorderRadius.circular(12))),
                                   onPressed: () {
-                                    controller.callAPILogin();
+                                    elnController.callAPILogin();
                                   },
                                   child: Text(
                                     "Choose".toUpperCase(),
@@ -104,8 +108,8 @@ class ElnView extends GetView<ElnController> {
                                 Container(
                                   height: 250,
                                   width: 250,
-                                  child:
-                                      Lottie.asset('assets/lottie/loading.json'),
+                                  child: Lottie.asset(
+                                      'assets/lottie/loading.json'),
                                 ),
                                 ElevatedButton(
                                   style: ElevatedButton.styleFrom(
@@ -113,7 +117,7 @@ class ElnView extends GetView<ElnController> {
                                         Theme.of(context).colorScheme.primary,
                                   ),
                                   onPressed: () {
-                                    controller.logOut();
+                                    elnController.logOut();
                                   },
                                   child: Text(
                                     "Return to login".toUpperCase(),
