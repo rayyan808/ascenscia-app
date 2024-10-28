@@ -56,12 +56,12 @@ class _ElementaLoginViewWithState extends State<ElementaLoginView>
       element.addListener(() {
         if (element.hasFocus) {
           setState(() {
-            _isVisible = RestorableBool(false);
+            _isVisible.value = false;
             print(_isVisible.toString());
           });
         } else {
           setState(() {
-            _isVisible = RestorableBool(true);
+            _isVisible.value = true;
           });
         }
       });
