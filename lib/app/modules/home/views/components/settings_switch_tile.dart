@@ -1,8 +1,8 @@
 import 'package:ascenscia/app/modules/home/controllers/home_controller.dart';
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 
 class SettingsSwitchTile extends StatefulWidget {
+  final HomeController homeController;
   final String title;
   final Widget? leading;
   final String? subtitle;
@@ -13,6 +13,7 @@ class SettingsSwitchTile extends StatefulWidget {
 
   const SettingsSwitchTile({
     super.key,
+    required this.homeController,
     required this.title,
     this.leading,
     this.subtitle,
@@ -27,13 +28,14 @@ class SettingsSwitchTile extends StatefulWidget {
 }
 
 class _SettingsSwitchTileState extends State<SettingsSwitchTile> {
+  late HomeController homeController;
   late bool _value;
-  HomeController controller = Get.find();
 
   @override
   void initState() {
-    super.initState();
+    homeController = widget.homeController;
     _value = widget.value;
+    super.initState();
   }
 
   @override
@@ -44,12 +46,11 @@ class _SettingsSwitchTileState extends State<SettingsSwitchTile> {
             widget.compact ? VisualDensity.compact : VisualDensity.standard,
         title:
             Text(widget.title, style: TextStyle(fontWeight: FontWeight.w500)),
-        
-        subtitle: widget.subtitle != null ? Text(widget.subtitle!,
-            style: Theme.of(context)
-                .textTheme
-                .bodyMedium
-                ?.copyWith(color: Theme.of(context).colorScheme.onBackground)) : null,
+        subtitle: widget.subtitle != null
+            ? Text(widget.subtitle!,
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: Theme.of(context).colorScheme.onBackground))
+            : null,
         secondary: widget.leading,
         activeColor: Theme.of(context).colorScheme.secondary,
         value: _value,
@@ -62,7 +63,7 @@ class _SettingsSwitchTileState extends State<SettingsSwitchTile> {
     setState(() {
       widget.onChanged.call(value);
     });
-    controller.getSettings();
-    controller.update();
+    homeController.getSettings();
+    homeController.update();
   }
 }

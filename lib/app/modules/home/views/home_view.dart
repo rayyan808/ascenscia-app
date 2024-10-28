@@ -2,7 +2,9 @@ import 'package:ascenscia/app/modules/home/controllers/home_controller.dart';
 import 'package:ascenscia/app/modules/home/views/components/profile_tab.dart';
 import 'package:ascenscia/app/modules/home/views/components/settings_tab.dart';
 import 'package:ascenscia/app/routes/app_pages.dart';
+import 'package:ascenscia/app/services/notification_service.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
+import 'package:ascenscia/app/services/user_stats_service.dart';
 import 'package:ascenscia/app/ui_constants.dart';
 import 'package:ascenscia/app/widgets/confirm_dialog.dart';
 import 'package:ascenscia/app/widgets/main_app_bar.dart';
@@ -21,6 +23,8 @@ class HomeView extends StatefulWidget {
 class _HomeViewWithState extends State<HomeView> with RestorationMixin {
   HomeController homeController = Get.find<HomeController>();
   SettingsService settingsService = Get.find<SettingsService>();
+  NotificationService notificationService = Get.find<NotificationService>();
+  UserStatsService userStatsService = Get.find<UserStatsService>();
   RestorableInt currentIndex = RestorableInt(1);
   List drawerIcons = [Icons.science, Icons.settings, Icons.account_circle];
   List drawerTitles = ["Experiments", "Settings", "Profile"];
@@ -224,13 +228,24 @@ class _HomeViewWithState extends State<HomeView> with RestorationMixin {
         getExperiments: homeController.getExperiments,
         onTap: homeController.onExperimentTap,
         state: homeController.loadingState,
+        homeController: homeController,
+        settingsService: settingsService,
+        notificationService: notificationService,
       );
     } else if (homeController.selectedIndex == 1) {
       debugPrint("[HOME VIEW] displaying Settings Tab");
-      return SettingsTab();
+      return SettingsTab(
+        homeController: homeController,
+        settingsService: settingsService,
+      );
     } else if (homeController.selectedIndex == 2) {
       debugPrint("[HOME VIEW] displaying Profile Tab");
-      return ProfileTab();
+      return ProfileTab(
+        homeController: homeController,
+        settingsService: settingsService,
+        notificationService: notificationService,
+        userStatsService: userStatsService,
+      );
     }
   }
 }

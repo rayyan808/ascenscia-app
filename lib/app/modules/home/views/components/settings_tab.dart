@@ -1,12 +1,11 @@
 import 'dart:io';
 
-import 'package:ascenscia/app/app_constants.dart';
 import 'package:ascenscia/app/modules/home/controllers/home_controller.dart';
 import 'package:ascenscia/app/modules/home/views/components/settings_dropdown_tile.dart';
 import 'package:ascenscia/app/modules/home/views/components/settings_group.dart';
+import 'package:ascenscia/app/modules/home/views/components/settings_screen.dart';
 import 'package:ascenscia/app/modules/home/views/components/settings_simple_tile.dart';
 import 'package:ascenscia/app/modules/home/views/components/settings_switch_tile.dart';
-import 'package:ascenscia/app/modules/home/views/components/settings_screen.dart';
 import 'package:ascenscia/app/routes/app_pages.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/app/ui_constants.dart';
@@ -16,6 +15,12 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 class SettingsTab extends StatefulWidget {
+  final SettingsService settingsService;
+  final HomeController homeController;
+
+  const SettingsTab(
+      {required this.homeController, required this.settingsService});
+
   @override
   State<StatefulWidget> createState() {
     return _SettingsTabWithState();
@@ -23,8 +28,15 @@ class SettingsTab extends StatefulWidget {
 }
 
 class _SettingsTabWithState extends State<SettingsTab> {
-  SettingsService settingsService = Get.find();
-  HomeController controller = Get.find();
+  late HomeController homeController;
+  late SettingsService settingsService;
+
+  @override
+  void initState() {
+    settingsService = widget.settingsService;
+    homeController = widget.homeController;
+    super.initState();
+  }
 
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -37,7 +49,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
               height: 5,
             ),
             Center(
-              child: Text("Version number: ${controller.version}",
+              child: Text("Version number: ${homeController.version}",
                   style: Theme.of(context).textTheme.labelLarge!.copyWith(
                       color: Theme.of(context).colorScheme.secondary)),
             ),
@@ -98,11 +110,12 @@ class _SettingsTabWithState extends State<SettingsTab> {
           4: 'Jarvis',
           5: 'Sophia'
         },
-        selected: controller.wakewordIndex,
+        selected: homeController.wakewordIndex,
         onChanged: (value) {
-          controller.setWakeword(UiConstants.wakewordEncodings[value]!);
+          homeController.setWakeword(UiConstants.wakewordEncodings[value]!);
           print('Wakeword : $value');
         },
+        homeController: homeController,
       );
 
   Widget buildLanguageSettings() => SettingsSimpleTile(
@@ -146,12 +159,13 @@ class _SettingsTabWithState extends State<SettingsTab> {
           6: 'Finnish'
         },
         enabled: settingsService.getOnPremiseMode() ? false : true,
-        selected: controller.languageIndex,
+        selected: homeController.languageIndex,
         onChanged: (value) {
-          controller
+          homeController
               .setVoiceInputLanguage(UiConstants.languageEncodings[value]!);
           print('Language : $value');
         },
+        homeController: homeController,
       );
 
   Widget buildTranslation() => SettingsDropDownTile<int>(
@@ -164,12 +178,13 @@ class _SettingsTabWithState extends State<SettingsTab> {
           5: 'German',
         },
         enabled: settingsService.getOnPremiseMode() ? false : true,
-        selected: controller.translationIndex,
+        selected: homeController.translationIndex,
         onChanged: (value) {
-          controller.setTranslationLanguage(
+          homeController.setTranslationLanguage(
               UiConstants.languageEncodingsTranslation[value]!);
           print('Translation language : $value');
         },
+        homeController: homeController,
       );
 
   Widget buildTTSLanguage() => SettingsDropDownTile<int>(
@@ -181,15 +196,16 @@ class _SettingsTabWithState extends State<SettingsTab> {
           4: 'Spanish',
           5: 'German'
         },
-        selected: controller.ttsLanguageIndex,
+        selected: homeController.ttsLanguageIndex,
         enabled: settingsService.getOnPremiseMode() ? false : true,
         onChanged: (value) {
           var languageEncoding = UiConstants.languageEncodings[value]!;
-          controller.setTTSLanguage(languageEncoding);
-          controller.setTTSSpeaker(languageEncoding);
+          homeController.setTTSLanguage(languageEncoding);
+          homeController.setTTSSpeaker(languageEncoding);
           print(
               'General TTS language : $value, TTS Speaker set to: ${settingsService.getTTSSpeaker()}');
         },
+        homeController: homeController,
       );
 
   Widget buildProtocolTTSLanguage() => SettingsDropDownTile<int>(
@@ -203,19 +219,20 @@ class _SettingsTabWithState extends State<SettingsTab> {
           6: 'Finnish',
           7: 'Dutch'
         },
-        selected: controller.ttsProtocolLanguageIndex,
+        selected: homeController.ttsProtocolLanguageIndex,
         enabled: settingsService.getOnPremiseMode() ? false : true,
         onChanged: (value) {
-          controller.setSSMLLanguage(UiConstants.languageEncodings[value]!);
-          controller.setSSMLSpeaker(UiConstants.languageEncodings[value]!);
+          homeController.setSSMLLanguage(UiConstants.languageEncodings[value]!);
+          homeController.setSSMLSpeaker(UiConstants.languageEncodings[value]!);
           print(
               'SSML language : $value, SSML Speaker: ${settingsService.getSSMLSpeaker()}');
         },
+        homeController: homeController,
       );
 
   Widget buildBTConnect() => SettingsSimpleTile(
       title: SettingsTitle.bluetooth,
-      subtitle: controller.bluetoothAvailable
+      subtitle: homeController.bluetoothAvailable
           ? SettingsSubtitle.available
           : SettingsSubtitle
               .notAvailable, //@TODO Variable for paired add connected to the list of possbilities
@@ -225,7 +242,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
       ),
       onTap: () => {
             // GO TO SETTINGS,
-            controller.redirectToBluetoothSettings(),
+            homeController.redirectToBluetoothSettings(),
           });
 
   Widget buildPrivateModeSettings() => SettingsSimpleTile(
@@ -240,15 +257,17 @@ class _SettingsTabWithState extends State<SettingsTab> {
       ));
 
   Widget buildPrivateMode() => SettingsSwitchTile(
-      title: SettingsTitle.privateMode,
-      subtitle: SettingsSubtitle.privateTurnOff,
-      isThreeLine: true,
-      value: !settingsService.getDataPrivacy(),
-      onChanged: (value) async {
-        setState(() {
-          settingsService.setDataPrivacy(!value);
-        });
-      });
+        title: SettingsTitle.privateMode,
+        subtitle: SettingsSubtitle.privateTurnOff,
+        isThreeLine: true,
+        value: !settingsService.getDataPrivacy(),
+        onChanged: (value) async {
+          setState(() {
+            settingsService.setDataPrivacy(!value);
+          });
+        },
+        homeController: homeController,
+      );
 
   Widget buildVoiceSettings() => SettingsSimpleTile(
       title: SettingsTitle.voice,
@@ -275,11 +294,12 @@ class _SettingsTabWithState extends State<SettingsTab> {
           4: 'Sensitive',
           5: 'Very sensitive',
         },
-        selected: controller.voiceSensitivityIndex,
+        selected: homeController.voiceSensitivityIndex,
         onChanged: (value) {
-          controller.setVADSensitivity(value);
+          homeController.setVADSensitivity(value);
           print('VAD Sensitivity : $value');
         },
+        homeController: homeController,
       );
 
   Widget buildVADCuttoff() => SettingsDropDownTile<int>(
@@ -293,11 +313,12 @@ class _SettingsTabWithState extends State<SettingsTab> {
           5: 'Fast (2s)',
           6: 'Very fast (1s)'
         },
-        selected: controller.voiceCutOffTime,
+        selected: homeController.voiceCutOffTime,
         onChanged: (value) {
-          controller.setVADCutOff(value);
+          homeController.setVADCutOff(value);
           print('Cut off set to : $value');
         },
+        homeController: homeController,
       );
 
   Widget buildVADReactivation() => SettingsDropDownTile<int>(
@@ -310,11 +331,12 @@ class _SettingsTabWithState extends State<SettingsTab> {
           5: 'Fast',
           6: 'Very fast'
         },
-        selected: controller.voiceReactivation,
+        selected: homeController.voiceReactivation,
         onChanged: (value) {
-          controller.setVADReactivation(value);
+          homeController.setVADReactivation(value);
           print('VAD reactivation set to : $value');
         },
+        homeController: homeController,
       );
 
   Widget buildVoiceSpeed() => SettingsDropDownTile<int>(
@@ -327,11 +349,12 @@ class _SettingsTabWithState extends State<SettingsTab> {
           5: 'Fast',
           6: 'Very fast'
         },
-        selected: controller.voiceSpeedIndex,
+        selected: homeController.voiceSpeedIndex,
         onChanged: (value) {
-          controller.setVoiceSpeed(value);
+          homeController.setVoiceSpeed(value);
           print('Voice speed set to : $value');
         },
+        homeController: homeController,
       );
 
   Widget buildBTAdvancedSettings() => SettingsSimpleTile(
@@ -351,11 +374,12 @@ class _SettingsTabWithState extends State<SettingsTab> {
   Widget buildBTAudio() => SettingsDropDownTile<int>(
         title: SettingsTitle.bluetoothMode,
         values: UiConstants.bluetoothProfiles,
-        selected: controller.bluetoothProfileIndex,
+        selected: homeController.bluetoothProfileIndex,
         onChanged: (value) {
-          controller.setBluetoothProfile(value);
+          homeController.setBluetoothProfile(value);
           print('BT Mode set to : $value');
         },
+        homeController: homeController,
       );
 
   Widget buildBTProfile() => SettingsDropDownTile<int>(
@@ -374,6 +398,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
         onChanged: (value) {
           print('The BT profile set to : $value');
         },
+        homeController: homeController,
       );
 
   Widget buildDarkMode() => SettingsSwitchTile(
@@ -385,9 +410,10 @@ class _SettingsTabWithState extends State<SettingsTab> {
         value: settingsService.getDarkMode(),
         onChanged: (bool value) async {
           setState(() {
-            controller.setDarkMode(value);
+            homeController.setDarkMode(value);
           });
         },
+        homeController: homeController,
       );
 
   Widget buildTermsOfService() => SettingsSwitchTile(
@@ -409,6 +435,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
           }
           ;
         },
+        homeController: homeController,
       );
 
   Widget buildDeveloperSettings() => SettingsSimpleTile(
@@ -439,5 +466,6 @@ class _SettingsTabWithState extends State<SettingsTab> {
             }
           });
         },
+        homeController: homeController,
       );
 }

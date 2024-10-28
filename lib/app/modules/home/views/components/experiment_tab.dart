@@ -5,17 +5,25 @@ import 'package:ascenscia/app/modules/home/controllers/home_controller.dart';
 import 'package:ascenscia/app/modules/home/views/components/experiment_card.dart';
 import 'package:ascenscia/app/modules/home/views/components/filter_experiments_overlay.dart';
 import 'package:ascenscia/app/modules/home/views/components/filter_teams_overlay.dart';
+import 'package:ascenscia/app/services/notification_service.dart';
+import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/app/widgets/advanced_transition.dart';
 import 'package:ascenscia/app/widgets/app_state_handler.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 class ExperimentTab extends StatefulWidget {
+  final HomeController homeController;
+  final SettingsService settingsService;
+  final NotificationService notificationService;
   final Function(ExperimentModel) onTap;
   final Function(String? query) getExperiments;
   final LoadingState state;
 
   const ExperimentTab({
+    required this.homeController,
+    required this.settingsService,
+    required this.notificationService,
     required this.onTap,
     required this.state,
     required this.getExperiments,
@@ -27,12 +35,17 @@ class ExperimentTab extends StatefulWidget {
 
 class _ExperimentTabState extends State<ExperimentTab> {
   var _textEditingController = TextEditingController();
-  HomeController homeController = Get.find<HomeController>();
+  late HomeController homeController;
+  late SettingsService settingsService;
+  late NotificationService notificationService;
 
   @override
   void initState() {
-    super.initState();
+    homeController = widget.homeController;
+    settingsService = widget.settingsService;
+    notificationService = widget.notificationService;
     _textEditingController.text = homeController.filter;
+    super.initState();
   }
 
   @override
@@ -52,8 +65,7 @@ class _ExperimentTabState extends State<ExperimentTab> {
                 homeController.currentAPI == "ElabFTW" ||
                 homeController.currentAPI == "SciNote" ||
                 homeController.currentAPI == "LabFolder" ||
-                homeController.currentAPI == "LabGuru"
-                ) {
+                homeController.currentAPI == "LabGuru") {
               debugPrint('Reached end of the list. LOADING MORE EXPERIMENTS');
               widget.getExperiments(null);
             }
@@ -191,9 +203,15 @@ class _ExperimentTabState extends State<ExperimentTab> {
                       child: IconButton(
                           onPressed: () {
                             homeController.currentAPI == "ElabJournal"
-                                ? Get.dialog(FilterExperimentsOverlay())
+                                ? Get.dialog(FilterExperimentsOverlay(
+                                    homeController: homeController,
+                                    notificationService: notificationService,
+                                    settingsService: settingsService,
+                                  ))
                                 : homeController.currentAPI == "SciNote"
-                                    ? Get.dialog(FilterTeamsOverlay())
+                                    ? Get.dialog(FilterTeamsOverlay(
+                                        homeController: homeController,
+                                      ))
                                     : print(
                                         'No filters available for this connection');
                           },
@@ -229,7 +247,10 @@ class _ExperimentTabState extends State<ExperimentTab> {
                                     ? ExperimentCard(
                                         onTap: widget.onTap,
                                         experiment:
-                                            experimentCollection.data[index])
+                                            experimentCollection.data[index],
+                                        settingsService: settingsService,
+                                        homeController: homeController,
+                                      )
                                     : SizedBox(height: 0));
                           } else {
                             return Padding(

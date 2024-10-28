@@ -1,22 +1,25 @@
 import 'package:ascenscia/app/app_enum.dart';
-import 'package:ascenscia/app/data/api/notebook_api.dart';
 import 'package:ascenscia/app/modules/home/controllers/home_controller.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:dropdown_search/dropdown_search.dart';
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 
 class DropdownButtonFilterProjects extends StatefulWidget {
-  final HomeController homeController = Get.find();
+  final HomeController homeController;
+  final SettingsService settingsService;
+
   final List<String> dropDownitems;
   final List<String> dropDownItemsStudies;
   final String identifier;
-  DropdownButtonFilterProjects(
-      {Key? key,
-      required this.dropDownitems,
-      required this.dropDownItemsStudies,
-      required this.identifier})
-      : super(key: key);
+
+  DropdownButtonFilterProjects({
+    Key? key,
+    required this.homeController,
+    required this.settingsService,
+    required this.dropDownitems,
+    required this.dropDownItemsStudies,
+    required this.identifier,
+  }) : super(key: key);
 
   @override
   State<DropdownButtonFilterProjects> createState() =>
@@ -24,20 +27,32 @@ class DropdownButtonFilterProjects extends StatefulWidget {
 }
 
 class _DropdownButtonFilterProjectsState
-    extends State<DropdownButtonFilterProjects> {
-  HomeController homeController = Get.find<HomeController>();
-  SettingsService settingsService = Get.find<SettingsService>();
-  String dropdownValue = "";
-  String dropdownValueStudies = "";
-  bool showStudy = false;
+    extends State<DropdownButtonFilterProjects> with RestorationMixin {
+  RestorableString dropdownValue = RestorableString("");
+  RestorableString dropdownValueStudies = RestorableString("");
+  RestorableBool showStudy = RestorableBool(false);
   LoadingState studiesLoadingState = LoadingState.empty;
+  late HomeController homeController;
+  late SettingsService settingsService;
+
+  @override
+  String? get restorationId => 'home_view';
+
+  @override
+  void restoreState(RestorationBucket? oldBucket, bool initialRestore) {
+    registerForRestoration(dropdownValue, 'dropdownValue');
+    registerForRestoration(dropdownValueStudies, 'dropdownValueStudies');
+    registerForRestoration(showStudy, 'showStudy');
+  }
 
   @override
   void initState() {
-    super.initState();
-    dropdownValue = widget.dropDownitems[0];
-    dropdownValueStudies = widget.dropDownItemsStudies[0];
+    dropdownValue = RestorableString(widget.dropDownitems[0]);
+    dropdownValueStudies = RestorableString(widget.dropDownItemsStudies[0]);
     studiesLoadingState = LoadingState.empty;
+    homeController = widget.homeController;
+    settingsService = widget.settingsService;
+    super.initState();
   }
 
   @override
@@ -66,14 +81,14 @@ class _DropdownButtonFilterProjectsState
               showSearchBox: true,
             ),
             items: widget.dropDownitems,
-            selectedItem: dropdownValue,
+            selectedItem: dropdownValue.value,
             dropdownDecoratorProps: DropDownDecoratorProps(),
             onChanged: (String? newValue) async {
               studiesLoadingState = LoadingState.waiting;
               if (newValue != null) {
                 homeController
                     .setQueryParameters({widget.identifier: newValue});
-                dropdownValue = newValue;
+                dropdownValue.value = newValue;
                 var newDrops = [''];
                 debugPrint("CALL FROM DROPDOWN BUTTON");
                 newDrops.addAll(homeController
@@ -87,7 +102,7 @@ class _DropdownButtonFilterProjectsState
                           })).then((value) => print(
                       "Injecting studies \n ${widget.dropDownItemsStudies}"));
                   setState(() {
-                    dropdownValueStudies = widget.dropDownItemsStudies[0];
+                    dropdownValueStudies.value = widget.dropDownItemsStudies[0];
                     studiesLoadingState = LoadingState.done;
                   });
                 } else {
@@ -148,7 +163,7 @@ class _DropdownButtonFilterProjectsState
                         showSearchBox: true,
                       ),
                       items: widget.dropDownItemsStudies,
-                      selectedItem: dropdownValueStudies,
+                      selectedItem: dropdownValueStudies.value,
                       dropdownDecoratorProps: DropDownDecoratorProps(
 
                           // dropdownSearchDecoration: InputDecoration(
@@ -162,7 +177,7 @@ class _DropdownButtonFilterProjectsState
                             setState(() {
                               //dropdownValue = widget.dropDownitems[0];
                             });
-                            dropdownValueStudies = newValue;
+                            dropdownValueStudies.value = newValue;
                             homeController
                                 .setQueryParameters({'study': newValue});
                           } else {

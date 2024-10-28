@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 class AccesibilityOverlay extends StatelessWidget {
+  // TODO: Remove widget as it is unused ???
   final PlatformService platformService = Get.find();
 
   @override
@@ -46,7 +47,8 @@ class AccesibilityOverlay extends StatelessWidget {
                       Expanded(
                           child: ElevatedButton(
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: Theme.of(context).colorScheme.primary,
+                          backgroundColor:
+                              Theme.of(context).colorScheme.primary,
                         ),
                         onPressed: () async {
                           Get.back();

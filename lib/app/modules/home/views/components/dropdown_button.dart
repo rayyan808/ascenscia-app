@@ -1,27 +1,42 @@
-import 'package:ascenscia/app/data/api/notebook_api.dart';
 import 'package:ascenscia/app/modules/home/controllers/home_controller.dart';
 import 'package:dropdown_search/dropdown_search.dart';
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 
 class DropDownButtonFilter extends StatefulWidget {
+  final HomeController homeController;
+
   final List<String> dropDownitems;
   final String identifier;
-  const DropDownButtonFilter(
-      {Key? key, required this.dropDownitems, required this.identifier})
-      : super(key: key);
+
+  const DropDownButtonFilter({
+    Key? key,
+    required this.homeController,
+    required this.dropDownitems,
+    required this.identifier,
+  }) : super(key: key);
 
   @override
   State<DropDownButtonFilter> createState() => _DropDownButtonFilterState();
 }
 
-class _DropDownButtonFilterState extends State<DropDownButtonFilter> {
-  String dropdownValue = "";
-  HomeController homeController = Get.find<HomeController>();
+class _DropDownButtonFilterState extends State<DropDownButtonFilter>
+    with RestorationMixin {
+  late HomeController homeController;
+  RestorableString dropdownValue = RestorableString("");
+
+  @override
+  String? get restorationId => 'home_view';
+
+  @override
+  void restoreState(RestorationBucket? oldBucket, bool initialRestore) {
+    registerForRestoration(dropdownValue, 'dropdownValue');
+  }
+
   @override
   void initState() {
-    super.initState();
-    dropdownValue = widget.dropDownitems[0];
+    homeController = widget.homeController;
+    dropdownValue = RestorableString(widget.dropDownitems[0]);
+
     if (widget.identifier == "team" || widget.identifier == "group") {
       homeController.dropDownLayerOne = widget.dropDownitems[0];
     } else if (widget.identifier == "project") {
@@ -30,6 +45,7 @@ class _DropDownButtonFilterState extends State<DropDownButtonFilter> {
         widget.identifier == "studies") {
       homeController.dropDownLayerThree = widget.dropDownitems[0];
     }
+    super.initState();
   }
 
   @override
@@ -42,12 +58,12 @@ class _DropDownButtonFilterState extends State<DropDownButtonFilter> {
               showSearchBox: widget.dropDownitems.length > 5 ? true : false,
             ),
             items: widget.dropDownitems,
-            selectedItem: dropdownValue,
+            selectedItem: dropdownValue.value,
             dropdownDecoratorProps: DropDownDecoratorProps(),
             onChanged: (String? newValue) {
               setState(() {
                 if (newValue != null) {
-                  dropdownValue = newValue;
+                  dropdownValue.value = newValue;
                   if (widget.identifier == "team" ||
                       widget.identifier == "group") {
                     homeController.dropDownLayerOne = newValue;

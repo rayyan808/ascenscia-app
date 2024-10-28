@@ -1,10 +1,12 @@
 import 'package:ascenscia/app/data/models/experiment_collection.dart';
 import 'package:ascenscia/app/modules/home/controllers/home_controller.dart';
 import 'package:ascenscia/app/modules/home/views/components/dropdown_button_projects.dart';
+import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 class FilterExperimentsOverlayProjectsExperiments extends StatefulWidget {
+  // TODO: Remove widget as it is unused ???
   const FilterExperimentsOverlayProjectsExperiments();
 
   @override
@@ -14,17 +16,17 @@ class FilterExperimentsOverlayProjectsExperiments extends StatefulWidget {
 
 class _FilterExperimentsOverlayProjectsExperimentsState
     extends State<FilterExperimentsOverlayProjectsExperiments> {
-  HomeController controller = Get.find<HomeController>();
-
   @override
   Widget build(BuildContext context) {
     HomeController homeController = Get.find<HomeController>();
+    SettingsService settingsService = Get.find<SettingsService>();
     ExperimentCollection experimentCollection =
         homeController.finalExperimentCollection;
     var projectList = ['Any'];
     projectList.addAll(List.from(experimentCollection.projects.values));
-    var  sciNoteExperimentList = ['Any'];
-    sciNoteExperimentList.addAll(List.from(experimentCollection.sciNoteExperiments.values));
+    var sciNoteExperimentList = ['Any'];
+    sciNoteExperimentList
+        .addAll(List.from(experimentCollection.sciNoteExperiments.values));
     List<String> teamList = [];
     teamList.addAll(List.from(experimentCollection.teams.values));
     if (teamList.length < 1) {
@@ -61,6 +63,8 @@ class _FilterExperimentsOverlayProjectsExperimentsState
                     dropDownitems: projectList,
                     dropDownItemsStudies: sciNoteExperimentList,
                     identifier: "project",
+                    homeController: homeController,
+                    settingsService: settingsService,
                   ),
                   SizedBox(
                     height: 20,

@@ -1,12 +1,17 @@
 import 'package:ascenscia/app/modules/home/controllers/home_controller.dart';
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 
 class DropdownButtonFilterStudies extends StatefulWidget {
+  // TODO: Remove widget as it is unused ???
   final List<String> dropDownitems;
   final String identifier;
+  final HomeController homeController;
+
   const DropdownButtonFilterStudies(
-      {Key? key, required this.dropDownitems, required this.identifier})
+      {Key? key,
+      required this.dropDownitems,
+      required this.identifier,
+      required this.homeController})
       : super(key: key);
 
   @override
@@ -15,13 +20,23 @@ class DropdownButtonFilterStudies extends StatefulWidget {
 }
 
 class _DropdownButtonFilterStudiesState
-    extends State<DropdownButtonFilterStudies> {
-  HomeController homeController = Get.find<HomeController>();
-  String dropdownValue = "";
+    extends State<DropdownButtonFilterStudies> with RestorationMixin {
+  late HomeController homeController;
+  RestorableString dropdownValue = RestorableString("");
+
+  @override
+  String? get restorationId => 'home_view';
+
+  @override
+  void restoreState(RestorationBucket? oldBucket, bool initialRestore) {
+    registerForRestoration(dropdownValue, 'dropdownValue');
+  }
+
   @override
   void initState() {
+    homeController = widget.homeController;
+    dropdownValue.value = widget.dropDownitems[0];
     super.initState();
-    dropdownValue = widget.dropDownitems[0];
   }
 
   @override
@@ -30,7 +45,7 @@ class _DropdownButtonFilterStudiesState
         padding: EdgeInsets.all(2),
         child: DropdownButton<String>(
           dropdownColor: Theme.of(context).colorScheme.secondary,
-          value: dropdownValue,
+          value: dropdownValue.value,
           //icon: Icon(Icons.menu_book),
           style: TextStyle(color: Colors.white),
           // underline: Container(
@@ -40,7 +55,7 @@ class _DropdownButtonFilterStudiesState
           onChanged: (String? newValue) {
             setState(() {
               if (newValue != null) {
-                dropdownValue = newValue;
+                dropdownValue.value = newValue;
                 homeController
                     .setQueryParameters({widget.identifier: newValue});
               } else {

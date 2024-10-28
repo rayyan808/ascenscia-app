@@ -1,29 +1,34 @@
 import 'package:ascenscia/app/data/models/experiment_collection.dart';
 import 'package:ascenscia/app/modules/home/controllers/home_controller.dart';
 import 'package:ascenscia/app/modules/home/views/components/dropdown_button.dart';
-import 'package:ascenscia/app/modules/home/views/components/filter_experiments_overlay_projects_experiments.dart';
 import 'package:ascenscia/app/modules/home/views/components/filter_overlay_layer_three.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 class FilterOverlayLayerTwo extends StatefulWidget {
-  const FilterOverlayLayerTwo();
+  final HomeController homeController;
+
+  const FilterOverlayLayerTwo({required this.homeController});
 
   @override
-  State<FilterOverlayLayerTwo> createState() =>
-      _FilterOverlayLayerTwoState();
+  State<FilterOverlayLayerTwo> createState() => _FilterOverlayLayerTwoState();
 }
 
 class _FilterOverlayLayerTwoState extends State<FilterOverlayLayerTwo> {
+  late HomeController homeController;
+  late ExperimentCollection experimentCollection;
+  List<String> projectList = [];
+
+  @override
+  void initState() {
+    homeController = widget.homeController;
+    experimentCollection = homeController.finalExperimentCollection;
+    projectList.addAll(List.from(experimentCollection.projects.values));
+    super.initState();
+  }
 
   @override
   Widget build(BuildContext context) {
-    HomeController homeController = Get.find<HomeController>();
-    ExperimentCollection experimentCollection =
-        homeController.finalExperimentCollection;
-    List<String> projectList = [];
-    projectList.addAll(List.from(experimentCollection.projects.values));
-
     return Scaffold(
       backgroundColor: Colors.black.withOpacity(0.7),
       body: Padding(
@@ -60,6 +65,7 @@ class _FilterOverlayLayerTwoState extends State<FilterOverlayLayerTwo> {
                   DropDownButtonFilter(
                     dropDownitems: projectList,
                     identifier: "project",
+                    homeController: homeController,
                   ),
                   SizedBox(
                     height: 20,
@@ -72,9 +78,9 @@ class _FilterOverlayLayerTwoState extends State<FilterOverlayLayerTwo> {
                       Expanded(
                           child: ElevatedButton(
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: Theme.of(context).colorScheme.shadow,
-                           shadowColor: Colors.transparent
-                        ),
+                            backgroundColor:
+                                Theme.of(context).colorScheme.shadow,
+                            shadowColor: Colors.transparent),
                         onPressed: () {
                           Get.back();
                         },
@@ -89,12 +95,14 @@ class _FilterOverlayLayerTwoState extends State<FilterOverlayLayerTwo> {
                       Expanded(
                           child: ElevatedButton(
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: Theme.of(context).colorScheme.primary,
-                           shadowColor: Colors.transparent
-                        ),
+                            backgroundColor:
+                                Theme.of(context).colorScheme.primary,
+                            shadowColor: Colors.transparent),
                         onPressed: () async {
-                          await homeController.setQueryParameters({'project': homeController.dropDownLayerTwo});
-                          Get.dialog(FilterOverlayLayerThree());
+                          await homeController.setQueryParameters(
+                              {'project': homeController.dropDownLayerTwo});
+                          Get.dialog(FilterOverlayLayerThree(
+                              homeController: homeController));
                         },
                         child: Text(
                           "Next".toUpperCase(),

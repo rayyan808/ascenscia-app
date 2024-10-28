@@ -1,24 +1,34 @@
 import 'package:ascenscia/app/data/models/experiment_collection.dart';
 import 'package:ascenscia/app/modules/home/controllers/home_controller.dart';
 import 'package:ascenscia/app/modules/home/views/components/dropdown_button.dart';
-import 'package:ascenscia/app/modules/home/views/components/filter_experiments_overlay_projects_experiments.dart';
 import 'package:ascenscia/app/modules/home/views/components/filter_overlay_layer_two.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 class FilterTeamsOverlay extends StatefulWidget {
-  const FilterTeamsOverlay();
+  final HomeController homeController;
+
+  const FilterTeamsOverlay({
+    required this.homeController,
+  });
 
   @override
   State<FilterTeamsOverlay> createState() => _FilterTeamsOverlayState();
 }
 
 class _FilterTeamsOverlayState extends State<FilterTeamsOverlay> {
+  late HomeController homeController;
+  late ExperimentCollection experimentCollection;
+
+  @override
+  void initState() {
+    homeController = widget.homeController;
+    experimentCollection = homeController.finalExperimentCollection;
+    super.initState();
+  }
+
   @override
   Widget build(BuildContext context) {
-    HomeController homeController = Get.find<HomeController>();
-    ExperimentCollection experimentCollection =
-        homeController.finalExperimentCollection;
     var projectList = ['Any'];
     projectList.addAll(List.from(experimentCollection.projects.values));
     var sciNoteExperimentList = ['Any'];
@@ -66,6 +76,7 @@ class _FilterTeamsOverlayState extends State<FilterTeamsOverlay> {
                   DropDownButtonFilter(
                     dropDownitems: teamList,
                     identifier: "team",
+                    homeController: homeController,
                   ),
                   SizedBox(
                     height: 20,
@@ -102,7 +113,9 @@ class _FilterTeamsOverlayState extends State<FilterTeamsOverlay> {
                           print(homeController.dropDownLayerOne);
                           await homeController.setQueryParameters(
                               {'team': homeController.dropDownLayerOne});
-                          Get.dialog(FilterOverlayLayerTwo());
+                          Get.dialog(FilterOverlayLayerTwo(
+                            homeController: homeController,
+                          ));
                         },
                         child: Text(
                           "Next".toUpperCase(),
