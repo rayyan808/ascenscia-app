@@ -8,7 +8,7 @@ import 'package:get/get.dart';
 import '../controllers/help_controller.dart';
 
 class HelpView extends GetView<HelpController> {
-  HelpController controller = Get.find<HelpController>();
+  final HelpController helpController = Get.find<HelpController>();
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -27,8 +27,8 @@ class HelpView extends GetView<HelpController> {
         actions: [],
       ),
       body: controller.helpType == HelpType.experiment
-          ? ExperimentHelp()
-          : TableHelp(),
+          ? ExperimentHelp(helpController: helpController)
+          : TableHelp(helpController: helpController),
     );
   }
 }
