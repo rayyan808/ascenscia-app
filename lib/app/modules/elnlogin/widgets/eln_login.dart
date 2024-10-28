@@ -9,17 +9,17 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 class ElnLogin extends StatefulWidget {
-  const ElnLogin({
-    super.key,
-    required this.title,
-    required this.eln,
-    this.imageUrl,
-    this.isCachedNetworkImage,
-    this.qrCode,
-    this.formItems,
-    this.dropdownItems,
-    this.selectedDropdown,
-  });
+  const ElnLogin(
+      {super.key,
+      required this.title,
+      required this.eln,
+      this.imageUrl,
+      this.isCachedNetworkImage,
+      this.qrCode,
+      this.formItems,
+      this.dropdownItems,
+      this.selectedDropdown,
+      required this.elnLoginController});
 
   final String title;
   final Eln eln;
@@ -29,16 +29,17 @@ class ElnLogin extends StatefulWidget {
   final List<FormItem>? formItems;
   final List<String>? dropdownItems;
   final Function(String)? selectedDropdown;
+  final ElnLoginController elnLoginController;
 
   @override
   State<ElnLogin> createState() => _ElnLoginState();
 }
 
 class _ElnLoginState extends State<ElnLogin> {
-  ElnLoginController controller = Get.find<ElnLoginController>();
   List<String>? _dropDownItems;
   String? _dropdownValue;
   List<FormItem>? _shownFormItems;
+  late ElnLoginController elnLoginController;
 
   GlobalKey<FormState> _formKey = new GlobalKey<FormState>();
 
@@ -50,6 +51,7 @@ class _ElnLoginState extends State<ElnLogin> {
     if (widget.formItems != null) {
       _shownFormItems = shownFormItems(_dropdownValue ?? null);
     }
+    elnLoginController = widget.elnLoginController;
   }
 
   @override
@@ -70,7 +72,7 @@ class _ElnLoginState extends State<ElnLogin> {
               color: Theme.of(context).iconTheme.color,
             ), //BACK BUTTON
             onPressed: () async {
-              controller.settingsService.setAPI("empty");
+              elnLoginController.settingsService.setAPI("empty");
 
               Navigator.restorablePushNamedAndRemoveUntil(
                   Get.context!, Routes.ELN, (route) => false);
@@ -221,7 +223,8 @@ class _ElnLoginState extends State<ElnLogin> {
                                                 false) {
                                               _formKey.currentState!.save();
                                             }
-                                            controller.login(widget.eln);
+                                            elnLoginController
+                                                .login(widget.eln);
                                           }
                                         : null,
                                     child: Text(

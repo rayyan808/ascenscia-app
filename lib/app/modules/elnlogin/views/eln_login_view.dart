@@ -13,6 +13,8 @@ import 'package:get/get.dart';
 class ElnLoginView extends GetView<ElnLoginController> {
   final SettingsService settingsService = Get.find<SettingsService>();
   final ElnController elnController = Get.find<ElnController>();
+  final ElnLoginController elnLoginController = Get.find<ElnLoginController>();
+
   @override
   Widget build(BuildContext context) {
     return PopScope(
@@ -26,6 +28,7 @@ class ElnLoginView extends GetView<ElnLoginController> {
               return ElnLogin(
                 title: ElnTitles.elabJournal,
                 eln: elnType,
+                elnLoginController: elnLoginController,
                 qrCode: Container(
                   padding: EdgeInsets.all(30),
                   width: double.infinity,
@@ -38,11 +41,12 @@ class ElnLoginView extends GetView<ElnLoginController> {
                 ),
               );
             case Eln.LabGuru:
-            controller.inputURL = LabGuruAPI.defaultURL;
-            return ElnLogin(
+              controller.inputURL = LabGuruAPI.defaultURL;
+              return ElnLogin(
                 title: 'LabGuru',
                 eln: elnType,
                 imageUrl: ElnImages.labGuru,
+                elnLoginController: elnLoginController,
                 formItems: [
                   FormItem(
                       hintText: ElnHintText.username,
@@ -56,7 +60,7 @@ class ElnLoginView extends GetView<ElnLoginController> {
                         controller.password = value!.removeAllWhitespace;
                       }),
                 ],
-              );  
+              );
             case Eln.RSpace:
               bool isCustomUrl = false;
               String rSpaceSendUrl = controller.inputURL = UiConstants
@@ -66,6 +70,7 @@ class ElnLoginView extends GetView<ElnLoginController> {
                 eln: elnType,
                 isCachedNetworkImage: true,
                 imageUrl: ElnImages.rSpace,
+                elnLoginController: elnLoginController,
                 formItems: [
                   FormItem(
                       hintText: "Custom RSpace URL",
@@ -101,6 +106,7 @@ class ElnLoginView extends GetView<ElnLoginController> {
                 title: ElnTitles.labFolder,
                 eln: elnType,
                 imageUrl: ElnImages.labFolder,
+                elnLoginController: elnLoginController,
                 formItems: null,
               );
             case Eln.LabOperator:
@@ -108,6 +114,7 @@ class ElnLoginView extends GetView<ElnLoginController> {
                 title: ElnTitles.labOperator,
                 eln: elnType,
                 imageUrl: ElnImages.labOperator,
+                elnLoginController: elnLoginController,
                 formItems: [
                   FormItem(
                       hintText: ElnHintText.organizationName,
@@ -123,6 +130,7 @@ class ElnLoginView extends GetView<ElnLoginController> {
                 title: ElnTitles.biovia,
                 eln: elnType,
                 imageUrl: ElnImages.biovia,
+                elnLoginController: elnLoginController,
                 formItems: [
                   FormItem(
                       hintText: ElnHintText.username,
@@ -149,6 +157,7 @@ class ElnLoginView extends GetView<ElnLoginController> {
                 title: ElnTitles.elabFTW,
                 eln: elnType,
                 imageUrl: ElnImages.elabFTW,
+                elnLoginController: elnLoginController,
                 formItems: [
                   FormItem(
                       hintText: ElnHintText.connectionUrl,
@@ -168,14 +177,17 @@ class ElnLoginView extends GetView<ElnLoginController> {
                 title: ElnTitles.sciNote,
                 eln: elnType,
                 imageUrl: ElnImages.sciNote,
+                elnLoginController: elnLoginController,
                 formItems: [
                   FormItem(
-                  hintText: "Server name",
+                      hintText: "Server name",
                       onChanged: (value) {
                         controller.domainPrefix = value!.removeAllWhitespace;
-                        controller.inputURL = controller.inputURL = "https://" + controller.domainPrefix + ".scinote.net/api/";
+                        controller.inputURL = controller.inputURL = "https://" +
+                            controller.domainPrefix +
+                            ".scinote.net/api/";
                       }),
-                    FormItem(
+                  FormItem(
                       hintText: 'SciNote API key',
                       onChanged: (value) {
                         controller.token = value!.removeAllWhitespace;
