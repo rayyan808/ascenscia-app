@@ -2,8 +2,10 @@ import 'dart:io';
 
 import 'package:animated_bottom_navigation_bar/animated_bottom_navigation_bar.dart';
 import 'package:ascenscia/app/app_enum.dart';
+import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
 import 'package:ascenscia/app/modules/experiment/views/components/note_card.dart';
 import 'package:ascenscia/app/modules/note/controllers/note_controller.dart';
+import 'package:ascenscia/app/services/notes_service.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/app/ui_constants.dart';
 import 'package:ascenscia/app/widgets/main_app_bar.dart';
@@ -13,6 +15,10 @@ import 'package:get/get.dart';
 
 class NoteView extends GetView<NoteController> {
   final BuildContext? context = Get.context;
+  final SettingsService settingsService = Get.find<SettingsService>();
+  final NotesService notesService = Get.find<NotesService>();
+  final ExperimentController experimentController =
+      Get.find<ExperimentController>();
 
   @override
   Widget build(BuildContext context) {
@@ -29,7 +35,7 @@ class NoteView extends GetView<NoteController> {
                         FloatingActionButtonLocation.centerFloat,
                     floatingActionButton:
                         noteController.noteState != NoteState.edit
-                            ? _fab(noteController)
+                            ? _fab(noteController, settingsService)
                             : _fabSave(noteController),
                     appBar: MainAppBAar(
                       title: Text(
@@ -60,16 +66,19 @@ class NoteView extends GetView<NoteController> {
                           children: [
                             // Only show delete when edit is not active
                             Container(
-                              child: noteController.noteState != NoteState.loading
+                              child: noteController.noteState !=
+                                      NoteState.loading
                                   ? noteController.showNotePlayControls
                                       ? Row(
                                           children: [
                                             !noteController.note.isImage
-                                                ? noteController.notePlayState ==
+                                                ? noteController
+                                                            .notePlayState ==
                                                         NoteState.playing
                                                     ? FloatingActionButton(
-                                                        onPressed: noteController
-                                                            .pauseNote,
+                                                        onPressed:
+                                                            noteController
+                                                                .pauseNote,
                                                         heroTag: 'pause',
                                                         tooltip: 'pause',
                                                         mini: true,
@@ -79,12 +88,14 @@ class NoteView extends GetView<NoteController> {
                                                                 .primary,
                                                         foregroundColor:
                                                             Colors.white,
-                                                        child: Icon(Icons.pause),
+                                                        child:
+                                                            Icon(Icons.pause),
                                                       )
                                                     : FloatingActionButton(
                                                         heroTag: 'play',
-                                                        onPressed: (noteController
-                                                            .playNote),
+                                                        onPressed:
+                                                            (noteController
+                                                                .playNote),
                                                         tooltip: 'play',
                                                         mini: true,
                                                         backgroundColor:
@@ -113,10 +124,10 @@ class NoteView extends GetView<NoteController> {
                                             ),
                                             Expanded(
                                               child: LinearProgressIndicator(
-                                                backgroundColor:
-                                                    UiConstants.primaryColorFaded,
-                                                value:
-                                                    controller.percentageProgress,
+                                                backgroundColor: UiConstants
+                                                    .primaryColorFaded,
+                                                value: controller
+                                                    .percentageProgress,
                                                 color: Theme.of(context)
                                                     .unselectedWidgetColor,
                                               ),
@@ -141,7 +152,8 @@ class NoteView extends GetView<NoteController> {
                                                         .copyWith(
                                                             fontSize: 12,
                                                             fontWeight:
-                                                                FontWeight.bold),
+                                                                FontWeight
+                                                                    .bold),
                                                   ),
                                                 )),
                                           ],
@@ -161,6 +173,7 @@ class NoteView extends GetView<NoteController> {
     );
   }
 
+  // TODO: Remove unreferenced function ???
   _animatedNavBarNotes() {
     BuildContext? context = Get.context;
     return GetBuilder<NoteController>(
@@ -198,8 +211,7 @@ class NoteView extends GetView<NoteController> {
         onPressed: controller.save);
   }
 
-  _fab(NoteController controller) {
-    SettingsService settingService = Get.find<SettingsService>();
+  _fab(NoteController controller, SettingsService settingService) {
     return SpeedDial(
       animatedIcon: AnimatedIcons.menu_close,
       foregroundColor: Theme.of(context!).colorScheme.secondary,
@@ -307,6 +319,9 @@ class NoteView extends GetView<NoteController> {
             child: NoteCard(
           note: controller.note,
           onTap: (_) {},
+          notesService: notesService,
+          settingsService: settingsService,
+          experimentController: experimentController,
         )),
       );
   }
