@@ -97,6 +97,7 @@ void main() async {
           title: "Application",
           color: appDarkTheme.colorScheme.background,
           themeMode: ThemeMode.light,
+          home: SplashView(),
           routes: {
             Routes.SPLASH: (context) => SplashView(),
             Routes.AGREEMENT: (context) => AgreementView(),
