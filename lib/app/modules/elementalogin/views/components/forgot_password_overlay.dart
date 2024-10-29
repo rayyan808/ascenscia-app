@@ -1,17 +1,18 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:ascenscia/app/app_config.dart';
 import 'package:ascenscia/app/modules/elementalogin/controllers/elementa_login_controller.dart';
 import 'package:ascenscia/app/services/notification_service.dart';
 import 'package:ascenscia/app/ui_constants.dart';
-import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 
 class ForgotPasswordOverlay extends StatefulWidget {
   final ElementaLoginController elementaLoginController;
   final NotificationService notificationService;
 
-  ForgotPasswordOverlay(
-      {required this.notificationService,
-      required this.elementaLoginController});
+  const ForgotPasswordOverlay({
+    required this.notificationService,
+    required this.elementaLoginController,
+  });
 
   @override
   State<StatefulWidget> createState() {
@@ -21,12 +22,12 @@ class ForgotPasswordOverlay extends StatefulWidget {
 
 class _ForgotPasswordOverlayWithState extends State<ForgotPasswordOverlay>
     with RestorationMixin {
-  RestorableString recoveryEmail = RestorableString('');
-  RestorableString recoveryOrganization = RestorableString('');
-  RestorableString recoveryUrl = RestorableString(AppConfig.ascensciaRootUrl);
+  final RestorableString recoveryEmail = RestorableString('');
+  final RestorableString recoveryOrganization = RestorableString('');
+  final RestorableString recoveryUrl = RestorableString(AppConfig.ascensciaRootUrl);
+  final RestorableBool safeToSend = RestorableBool(false);
 
   Color emailBorderColor = UiConstants.primaryColor;
-  RestorableBool safeToSend = RestorableBool(false);
 
   late ElementaLoginController elementaLoginController;
   late NotificationService notificationService;
@@ -39,7 +40,7 @@ class _ForgotPasswordOverlayWithState extends State<ForgotPasswordOverlay>
   }
 
   @override
-  String? get restorationId => 'elementa_login_view';
+  String? get restorationId => 'forgot_password_overlay';
 
   @override
   void restoreState(RestorationBucket? oldBucket, bool initialRestore) {
@@ -51,226 +52,182 @@ class _ForgotPasswordOverlayWithState extends State<ForgotPasswordOverlay>
 
   @override
   Widget build(BuildContext context) {
-    return GetBuilder<ElementaLoginController>(
-        builder: (controller) => Scaffold(
-            backgroundColor: Colors.black.withOpacity(0.7),
-            body: Padding(
-                padding: const EdgeInsets.fromLTRB(10, 0, 10, 0),
-                child: Center(
-                  child: SingleChildScrollView(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Container(
-                          padding: EdgeInsets.all(20),
-                          decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(10),
-                              color: Theme.of(context).colorScheme.tertiary),
-                          child: controller.passwordSent
-                              ? Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    Text(
-                                      "Forgot password",
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .displayLarge!
-                                          .copyWith(
-                                              color: Colors.white,
-                                              fontSize: 24),
-                                    ),
-                                    SizedBox(
-                                      height: 20,
-                                    ),
-                                    Text(
-                                      "Thanks! If your address is in our system you will get a recovery email now. Don't forget to check your spam folder!",
-                                      style: TextStyle(color: Colors.white),
-                                    ),
-                                    SizedBox(
-                                      height: 20,
-                                    ),
-                                    Row(
-                                      children: [
-                                        Expanded(
-                                          child: Container(),
-                                        ),
-                                        SizedBox(
-                                          width: 5,
-                                        ),
-                                        Expanded(
-                                            child: ElevatedButton(
-                                          style: ElevatedButton.styleFrom(
-                                              backgroundColor: Theme.of(context)
-                                                  .colorScheme
-                                                  .primary),
-                                          onPressed: () {
-                                            controller.passwordSent = false;
-                                            controller.update();
-                                            Get.back();
-                                          },
-                                          child: Text(
-                                            "Return".toUpperCase(),
-                                            style: Theme.of(context)
-                                                .textTheme
-                                                .labelLarge,
-                                          ),
-                                        )),
-                                      ],
-                                    )
-                                  ],
-                                )
-                              : Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    Text(
-                                      "Forgot password",
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .displayLarge!
-                                          .copyWith(
-                                              color: Colors.white,
-                                              fontSize: 24),
-                                    ),
-                                    SizedBox(
-                                      height: 20,
-                                    ),
-                                    Text(
-                                      "Please fill in the email you use as a username so we can send you a recovery email!",
-                                      style: TextStyle(color: Colors.white),
-                                    ),
-                                    SizedBox(
-                                      height: 20,
-                                    ),
-                                    TextFormField(
-                                      initialValue: recoveryEmail.value,
-                                      validator: validateEmail,
-                                      textInputAction: TextInputAction.next,
-                                      decoration: InputDecoration(
-                                        hintText: "Email",
-                                        fillColor: Theme.of(context)
-                                            .inputDecorationTheme
-                                            .fillColor,
-                                        focusedBorder: OutlineInputBorder(
-                                          borderRadius:
-                                              BorderRadius.circular(10.0),
-                                          borderSide: BorderSide(
-                                            color: emailBorderColor,
-                                            width: 2.0,
-                                          ),
-                                        ),
-                                      ),
-                                      onChanged: (value) {
-                                        setState(() {
-                                          if (validateEmail(value) != null) {
-                                            emailBorderColor =
-                                                Color(0xFFE91e63);
-                                            safeToSend.value = false;
-                                          } else {
-                                            emailBorderColor =
-                                                Colors.grey.shade300;
-                                            recoveryEmail.value = value;
-                                            safeToSend.value = true;
-                                          }
-                                        });
-                                      },
-                                    ),
-                                    SizedBox(
-                                      height: 10,
-                                    ),
-                                    TextFormField(
-                                      initialValue: recoveryOrganization.value,
-                                      textInputAction: TextInputAction.next,
-                                      decoration: InputDecoration(
-                                          hintText: "Organization",
-                                          fillColor: Theme.of(context)
-                                              .inputDecorationTheme
-                                              .fillColor),
-                                      onChanged: (value) {
-                                        recoveryOrganization.value = value;
-                                      },
-                                    ),
-                                    SizedBox(
-                                      height: 10,
-                                    ),
-                                    TextFormField(
-                                      initialValue: recoveryUrl.value,
-                                      textInputAction: TextInputAction.done,
-                                      decoration: InputDecoration(
-                                          hintText: "Url",
-                                          fillColor: Theme.of(context)
-                                              .inputDecorationTheme
-                                              .fillColor),
-                                      onChanged: (value) {
-                                        recoveryUrl.value = value;
-                                      },
-                                    ),
-                                    SizedBox(
-                                      height: 30,
-                                    ),
-                                    Row(
-                                      children: [
-                                        Expanded(
-                                            child: ElevatedButton(
-                                          style: ElevatedButton.styleFrom(
-                                            backgroundColor: Theme.of(context)
-                                                .colorScheme
-                                                .shadow,
-                                          ),
-                                          onPressed: () {
-                                            Get.back();
-                                          },
-                                          child: Text(
-                                            "Back".toUpperCase(),
-                                            style: Theme.of(context)
-                                                .textTheme
-                                                .labelLarge,
-                                          ),
-                                        )),
-                                        SizedBox(
-                                          width: 5,
-                                        ),
-                                        Expanded(
-                                            child: ElevatedButton(
-                                          style: ElevatedButton.styleFrom(
-                                            backgroundColor: Theme.of(context)
-                                                .colorScheme
-                                                .primary,
-                                          ),
-                                          onPressed: () {
-                                            setState(() {
-                                              if (recoveryEmail == "") {
-                                                safeToSend.value = false;
-                                              }
-                                            });
-                                            if (safeToSend == true &&
-                                                recoveryOrganization != "") {
-                                              controller.resetPassword(
-                                                  recoveryEmail.value,
-                                                  recoveryOrganization.value,
-                                                  recoveryUrl.value);
-                                            } else {
-                                              notificationService.notifyClientError(
-                                                  "Please fill your email and organisation before you submit");
-                                            }
-                                          },
-                                          child: Text(
-                                            "Send email".toUpperCase(),
-                                            style: Theme.of(context)
-                                                .textTheme
-                                                .labelLarge,
-                                          ),
-                                        )),
-                                      ],
-                                    )
-                                  ],
-                                ),
-                        ),
-                      ],
-                    ),
+    return Scaffold(
+      backgroundColor: Colors.black.withOpacity(0.7),
+      body: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 10),
+        child: Center(
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Container(
+                  padding: EdgeInsets.all(20),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(10),
+                    color: Theme.of(context).colorScheme.tertiary,
                   ),
-                ))));
+                  child: elementaLoginController.passwordSent
+                      ? _buildConfirmationContent()
+                      : _buildForgotPasswordForm(),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildForgotPasswordForm() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          "Forgot password",
+          style: Theme.of(context).textTheme.displayLarge!.copyWith(
+              color: Colors.white, fontSize: 24),
+        ),
+        SizedBox(height: 20),
+        Text(
+          "Please fill in the email you use as a username so we can send you a recovery email!",
+          style: TextStyle(color: Colors.white),
+        ),
+        SizedBox(height: 20),
+        TextFormField(
+          initialValue: recoveryEmail.value,
+          validator: validateEmail,
+          decoration: InputDecoration(
+            hintText: "Email",
+            fillColor: Theme.of(context).inputDecorationTheme.fillColor,
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(10.0),
+              borderSide: BorderSide(
+                color: emailBorderColor,
+                width: 2.0,
+              ),
+            ),
+          ),
+          onChanged: (value) {
+            setState(() {
+              if (validateEmail(value) != null) {
+                emailBorderColor = Color(0xFFE91e63);
+                safeToSend.value = false;
+              } else {
+                emailBorderColor = Colors.grey.shade300;
+                recoveryEmail.value = value;
+                safeToSend.value = true;
+              }
+            });
+          },
+        ),
+        SizedBox(height: 10),
+        TextFormField(
+          initialValue: recoveryOrganization.value,
+          decoration: InputDecoration(
+            hintText: "Organization",
+            fillColor: Theme.of(context).inputDecorationTheme.fillColor,
+          ),
+          onChanged: (value) {
+            recoveryOrganization.value = value;
+          },
+        ),
+        SizedBox(height: 10),
+        TextFormField(
+          initialValue: recoveryUrl.value,
+          decoration: InputDecoration(
+            hintText: "Url",
+            fillColor: Theme.of(context).inputDecorationTheme.fillColor,
+          ),
+          onChanged: (value) {
+            recoveryUrl.value = value;
+          },
+        ),
+        SizedBox(height: 30),
+        Row(
+          children: [
+            Expanded(
+              child: ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Theme.of(context).colorScheme.shadow,
+                ),
+                onPressed: () => Navigator.of(context).pop(),
+                child: Text(
+                  "Back".toUpperCase(),
+                  style: Theme.of(context).textTheme.labelLarge,
+                ),
+              ),
+            ),
+            SizedBox(width: 5),
+            Expanded(
+              child: ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Theme.of(context).colorScheme.primary,
+                ),
+                onPressed: () {
+                  setState(() {
+                    safeToSend.value = recoveryEmail.value.isNotEmpty;
+                  });
+                  if (safeToSend.value && recoveryOrganization.value.isNotEmpty) {
+                    elementaLoginController.resetPassword(
+                      context,
+                      recoveryEmail.value,
+                    );
+                  } else {
+                    notificationService.notifyClientError(
+                        "Please fill your email and organization before you submit");
+                  }
+                },
+                child: Text(
+                  "Send email".toUpperCase(),
+                  style: Theme.of(context).textTheme.labelLarge,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _buildConfirmationContent() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          "Forgot password",
+          style: Theme.of(context).textTheme.displayLarge!.copyWith(
+              color: Colors.white, fontSize: 24),
+        ),
+        SizedBox(height: 20),
+        Text(
+          "Thanks! If your address is in our system you will get a recovery email now. Don't forget to check your spam folder!",
+          style: TextStyle(color: Colors.white),
+        ),
+        SizedBox(height: 20),
+        Row(
+          children: [
+            Expanded(child: Container()),
+            SizedBox(width: 5),
+            Expanded(
+              child: ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Theme.of(context).colorScheme.primary,
+                ),
+                onPressed: () {
+                  elementaLoginController.passwordSent = false;
+                  Navigator.of(context).pop();
+                },
+                child: Text(
+                  "Return".toUpperCase(),
+                  style: Theme.of(context).textTheme.labelLarge,
+                ),
+              ),
+            ),
+          ],
+        )
+      ],
+    );
   }
 
   String? validateEmail(String? value) {
@@ -282,9 +239,6 @@ class _ForgotPasswordOverlayWithState extends State<ForgotPasswordOverlay>
         r'[0-9]|[1-9]?[0-9])|[a-z0-9-]*[a-z0-9]:(?:[\x01-\x08\x0b\x0c\x0e-\x1f\'
         r'x21-\x5a\x53-\x7f]|\\[\x01-\x09\x0b\x0c\x0e-\x7f])+)\])';
     final regex = RegExp(pattern);
-
-    return value!.isNotEmpty && !regex.hasMatch(value)
-        ? 'Enter a valid email address'
-        : null;
+    return value != null && !regex.hasMatch(value) ? 'Enter a valid email address' : null;
   }
 }

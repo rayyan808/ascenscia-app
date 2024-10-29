@@ -13,11 +13,10 @@ import 'package:dio/dio.dart' as network;
 import 'package:dio/io.dart';
 import 'package:firebase_analytics/firebase_analytics.dart';
 import 'package:flutter/foundation.dart';
-import 'package:get/get.dart';
 import 'package:sprintf/sprintf.dart';
 
-class ElementaService extends GetxService {
-  SettingsService settingsService = Get.find<SettingsService>();
+class ElementaService {
+  final SettingsService settingsService;
   FirebaseAnalytics? analytics;
   ActivitySchema? currentActivity;
   String? elementaURL;
@@ -25,200 +24,30 @@ class ElementaService extends GetxService {
   String? organization;
   UserSchema? user;
   bool retry = false;
-  var retryCounter = 0;
-  network.Dio retryDio = network.Dio(network.BaseOptions(
-      connectTimeout: new Duration(seconds: 60), // 60 seconds
-      receiveTimeout: new Duration(seconds: 60) // 60 seconds
-      ));
-  network.Dio _dio = network.Dio(network.BaseOptions(
-      connectTimeout: new Duration(seconds: 60), // 60 seconds
-      receiveTimeout: new Duration(seconds: 60) // 60 seconds
-      ));
-  @override
-  void onInit() async {
-    super.onInit();
-    this
-        ._dio
-        .interceptors
-        .add(network.InterceptorsWrapper(onError: (error, handler) async {
-      print(error.requestOptions.path);
-      if (retry) {
-        handler.resolve(error.response!);
-        retry = false;
-        return;
-      }
-      if (error.response?.statusCode != 200) {
-        debugPrint("Access Token no longer valid! Let's get a new one..");
-        try {
-          if (!retry) {
-            retry = true;
-            var response = await attemptRefreshToken();
-            retry = false;
-            print(
-                "Response from attempt refresh: ${response.statusCode!.toString()}");
-            if (response.data['refreshToken'] == null ||
-                response.data['accessToken'] == null) {
-              throw "Failed to Refresh Token! Handle Fallback logic";
-            } else {
-              debugPrint("Updating Access and Refresh Tokens...");
-              var refreshToken = response.data['refreshToken'];
-              settingsService.setElementaRefreshToken(refreshToken!);
-              var elementaToken = response.data['accessToken'];
-              settingsService.setElementaToken(elementaToken!);
-              settingsService.saveCredentials();
-              debugPrint("Retrying original query...");
-              var newRequestOptions = error.requestOptions;
-              newRequestOptions.headers['Authorization'] =
-                  'Bearer ' + elementaToken!;
-              var retryAttemptResponse = await _retry(newRequestOptions);
-              handler.resolve(retryAttemptResponse);
-              return;
-            }
-          }
-        } catch (e) {
-          print(e.toString());
-          debugPrint("Failed to Refresh Token, calling Handler.resolve");
-          if (error.response == null) {
-            handler.resolve(
-                new network.Response(requestOptions: network.RequestOptions()));
-          } else {
-            handler.resolve(error.response!);
-          }
-          return;
-        }
-      }
-      if (error.response == null) {
-        handler.resolve(
-            new network.Response(requestOptions: network.RequestOptions()));
-      } else {
-        handler.resolve(error.response!);
-      }
-    }));
+  int retryCounter = 0;
+
+  final network.Dio retryDio = network.Dio(network.BaseOptions(
+    connectTimeout: const Duration(seconds: 60), 
+    receiveTimeout: const Duration(seconds: 60),
+  ));
+
+  final network.Dio _dio = network.Dio(network.BaseOptions(
+    connectTimeout: const Duration(seconds: 60), 
+    receiveTimeout: const Duration(seconds: 60),
+  ));
+
+  // Constructor to inject dependencies
+  ElementaService({required this.settingsService}) {
     iniFirebase();
-    currentActivity = new ActivitySchema(
-        organization: "empty",
-        user_id: 'empty',
-        timelines: [],
-        complete: false,
-        started_at: DateTime.now(),
-        experiment_views: 0);
-
-    _dio.httpClientAdapter = IOHttpClientAdapter(
-        createHttpClient: () {
-          HttpClient client = HttpClient();
-
-          client.badCertificateCallback =
-              (X509Certificate cert, String host, int port) {
-            print('Certificate from $host: ${cert.pem}');
-            return true;
-          };
-          return client;
-        },
-        //leaf checker
-        validateCertificate: (X509Certificate? cert, String host, int port) =>
-            true);
-  }
-
-  Future<network.Response<dynamic>> _retry(
-      network.RequestOptions requestOptions) async {
-    final options = new network.Options(
-      method: requestOptions.method,
-      headers: requestOptions.headers,
+    _configureDio();
+    currentActivity = ActivitySchema(
+      organization: "empty",
+      user_id: 'empty',
+      timelines: [],
+      complete: false,
+      started_at: DateTime.now(),
+      experiment_views: 0,
     );
-    return retryDio.request<dynamic>(requestOptions.path,
-        data: requestOptions.data,
-        queryParameters: requestOptions.queryParameters,
-        options: options);
-  }
-
-  Future<network.Response<dynamic>> attemptRefreshToken() async {
-    final username = settingsService.getElementaUsername();
-    final organization = settingsService.getElementaOrganization();
-    final refreshToken = settingsService.getElementaRefreshToken();
-    _dio.options.headers.addAll({
-      "Accept": "application/json",
-      "Content-Type": 'application/json',
-      "Access-Control-Allow-Origin": '*',
-      "Authorization": 'Bearer ' + refreshToken
-    });
-    Map<String, String> body = {
-      "username": username,
-      "refreshToken": refreshToken,
-      "organization": organization
-    };
-    print(
-        "sending to ${elementaURL! + ElementaApi.refreshToken} with $refreshToken $username $organization...");
-    try {
-      return await _dio.post(elementaURL! + ElementaApi.refreshToken,
-          data: body, queryParameters: null);
-    } catch (e) {
-      if (e is network.DioException) {
-        // The request was made and the server responded with a status code
-        // that falls out of the range of 2xx and is also not 304.
-        debugPrint("Caught inside AttemptRefresh catch");
-        print(e.message);
-        throw e;
-      } else if (e is SocketException) {
-        // Error was caught during SEND/RETRIEVE CYCLE of Setup + Request (Network)
-        throw SocketException("Check your internet connection");
-      } else {
-        throw Exception("Error during validate: $e");
-      }
-    }
-  }
-
-  Future<network.Response> elementaLogin(
-      String email, String organization, String password, String url) async {
-    Map<String, String> body = {
-      "username": email,
-      "password": password,
-      "organization": organization
-    };
-    try {
-      _dio.options.headers.addAll({
-        "Accept": "application/json",
-        "Content-Type": 'application/json',
-        "Access-Control-Allow-Origin": '*'
-      });
-      return await _dio.post(url + ElementaApi.login,
-          data: body, queryParameters: null);
-    } catch (e) {
-      if (e is network.DioException) {
-        // The request was made and the server responded with a status code
-        // that falls out of the range of 2xx and is also not 304.
-        throw e;
-      } else if (e is SocketException) {
-        // Error was caught during SEND/RETRIEVE CYCLE of Setup + Request (Network)
-        throw SocketException("Check your internet connection");
-      } else {
-        throw Exception("Error during validate: $e");
-      }
-    }
-  }
-
-  Future<network.Response> verifySession(String username, String organization,
-      String accessToken, String url) async {
-    try {
-      _dio.options.headers.addAll({
-        "Accept": "application/json",
-        "Content-Type": 'application/json',
-        "Access-Control-Allow-Origin": '*',
-        "Authorization": 'Bearer ' + settingsService.getElementaToken(),
-      });
-      return await _dio.get(url + ElementaApi.verifySession);
-    } catch (e) {
-      if (e is network.DioException) {
-        print(e.response.toString());
-        // The request was made and the server responded with a status code
-        // that falls out of the range of 2xx and is also not 304.
-        throw Exception("${e.message}");
-      } else if (e is SocketException) {
-        // Error was caught during SEND/RETRIEVE CYCLE of Setup + Request (Network)
-        throw SocketException("Check your internet connection");
-      } else {
-        throw Exception("Error during validate: $e");
-      }
-    }
   }
 
   void iniFirebase() {
@@ -227,30 +56,116 @@ class ElementaService extends GetxService {
 
   void initializeElementaConfig(String organization, String elementaURL) {
     this.organization = organization;
-    this.currentActivity!.organization = organization;
+    this.currentActivity?.organization = organization;
     this.elementaURL = elementaURL;
+  }
+
+  void _configureDio() {
+    _dio.httpClientAdapter = IOHttpClientAdapter(
+      createHttpClient: () {
+        HttpClient client = HttpClient();
+        client.badCertificateCallback = (X509Certificate cert, String host, int port) => true;
+        return client;
+      },
+      validateCertificate: (X509Certificate? cert, String host, int port) => true,
+    );
+
+    _dio.interceptors.add(network.InterceptorsWrapper(
+      onError: (error, handler) async {
+        if (retry) {
+          handler.resolve(error.response!);
+          retry = false;
+          return;
+        }
+        if (error.response?.statusCode == 401) {
+          try {
+            retry = true;
+            final response = await attemptRefreshToken();
+            retry = false;
+            if (response.data['refreshToken'] != null && response.data['accessToken'] != null) {
+              elementaToken = response.data['accessToken'];
+              settingsService.setElementaToken(elementaToken!);
+              settingsService.setElementaRefreshToken(response.data['refreshToken']);
+              settingsService.saveCredentials();
+              final newRequestOptions = error.requestOptions;
+              newRequestOptions.headers['Authorization'] = 'Bearer $elementaToken';
+              handler.resolve(await _retry(newRequestOptions));
+            } else {
+              throw "Failed to refresh token";
+            }
+          } catch (e) {
+            handler.resolve(error.response!);
+          }
+        } else {
+          handler.next(error);
+        }
+      },
+    ));
+  }
+
+  Future<network.Response<dynamic>> _retry(network.RequestOptions requestOptions) async {
+    final options = network.Options(
+      method: requestOptions.method,
+      headers: requestOptions.headers,
+    );
+    return retryDio.request<dynamic>(requestOptions.path, data: requestOptions.data, options: options);
+  }
+
+  Future<network.Response<dynamic>> attemptRefreshToken() async {
+    final refreshToken = settingsService.getElementaRefreshToken();
+    final username = settingsService.getElementaUsername();
+    final organization = settingsService.getElementaOrganization();
+    _dio.options.headers['Authorization'] = 'Bearer $refreshToken';
+    final body = {
+      "username": username,
+      "refreshToken": refreshToken,
+      "organization": organization,
+    };
+    return await _dio.post(elementaURL! + ElementaApi.refreshToken, data: body);
+  }
+
+  Future<network.Response> elementaLogin(String email, String organization, String password, String url) async {
+    final body = {
+      "username": email,
+      "password": password,
+      "organization": organization,
+    };
+    _dio.options.headers.addAll({
+      "Accept": "application/json",
+      "Content-Type": 'application/json',
+    });
+    return await _dio.post(url + ElementaApi.login, data: body);
+  }
+
+  Future<network.Response> verifySession(String username, String organization, String accessToken, String url) async {
+    _dio.options.headers['Authorization'] = 'Bearer ${settingsService.getElementaToken()}';
+    return await _dio.get(url + ElementaApi.verifySession);
   }
 
   void fillUserSchema(String username, String organization) async {
     try {
-      _dio.options.headers.addAll({
-        "Authorization": 'Bearer ' + settingsService.getElementaToken(),
-        "Accept": "application/json",
-        "Content-Type": 'application/json',
-        "Access-Control-Allow-Origin": '*',
-      });
-      debugPrint("[Elementa Service-setUser] Getting User Data Model..");
-      var queryUrl = sprintf(elementaURL! + ElementaApi.getUserByUsername,
-          [organization, username]);
-      var res = await _dio.get(queryUrl);
-      var user = UserSchema.fromJson(res.data!);
-      this.currentActivity!.user_id = user.id;
+      _dio.options.headers['Authorization'] = 'Bearer ${settingsService.getElementaToken()}';
+      final queryUrl = sprintf(elementaURL! + ElementaApi.getUserByUsername, [organization, username]);
+      final response = await _dio.get(queryUrl);
+      user = UserSchema.fromJson(response.data);
+      currentActivity?.user_id = user!.id;
     } catch (e) {
-      print(e.toString());
+      debugPrint("Error loading user schema: $e");
     }
   }
 
-  void addTimelineToActivity(List<TimelineEventModel> timeline) {
+  Future<network.Response> uploadActivity() async {
+    _dio.options.headers['Authorization'] = 'Bearer ${settingsService.getElementaToken()}';
+    currentActivity?.complete = true;
+    currentActivity?.ended_at = DateTime.now();
+    return await _dio.post(elementaURL! + ElementaApi.uploadActivity, data: currentActivity!.spread());
+  }
+
+  void createEvent(String eventName, Map<String, dynamic> params) {
+    analytics?.logEvent(name: eventName, parameters: params);
+  }
+  
+   void addTimelineToActivity(List<TimelineEventModel> timeline) {
     TimelineSchema timelineSchema =
         new TimelineSchema(events: timeline.map((e) => f(e)).toList());
     currentActivity?.timelines.add(timelineSchema);
@@ -263,39 +178,6 @@ class ElementaService extends GetxService {
         //  timestamp: DateTime.parse(e.timeStamp),
         type: e.eventType,
         timestamp: e.timeStamp);
-  }
-
-  Future<network.Response> uploadActivity() async {
-    //@TODO: Check if elementaToken is still valid, if it isn't then send user to elementa login and pass in the activity
-    //Reauthorize and then send
-    _dio.options.headers.addAll({
-      "Authorization": 'Bearer ' + settingsService.getElementaToken(),
-      "Accept": "application/json",
-      "Content-Type": 'application/json',
-      "Access-Control-Allow-Origin": '*',
-    });
-    currentActivity?.complete = true;
-    currentActivity?.ended_at = DateTime.now();
-    dynamic json = currentActivity!.spread();
-
-    var res = await _dio.post(elementaURL! + ElementaApi.uploadActivity,
-        data: currentActivity!.spread(), queryParameters: null);
-
-    print("Elementa API responsed with code: ${res.statusCode}");
-
-    currentActivity = new ActivitySchema(
-        organization: currentActivity!.organization,
-        user_id: currentActivity!.user_id,
-        timelines: [],
-        complete: false,
-        started_at: DateTime.now(),
-        experiment_views: 0);
-    return res;
-  }
-
-  void createEvent(String eventName, Map<String, dynamic> params) {
-    print(" $eventName  | $params");
-    analytics?.logEvent(name: eventName, parameters: params);
   }
 
   Future<void> uploadNoteAudio(String filePath, String transcript) async {

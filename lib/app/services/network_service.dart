@@ -12,36 +12,50 @@ import 'package:get/get.dart' hide Response, MultipartFile, FormData;
 import 'package:http_parser/http_parser.dart';
 import 'package:ua_client_hints/ua_client_hints.dart';
 
-class NetworkService extends GetxService {
-  SettingsService settingsService = Get.find<SettingsService>();
-  Dio? _dio = Dio(BaseOptions(
-      connectTimeout: new Duration(seconds: 60), // 60 seconds
-      receiveTimeout: new Duration(seconds: 60) // 60 seconds
-      ));
+class NetworkService {
+  final SettingsService settingsService;
+  late Dio _dio;
+
+  // Constructor to initialize dependencies
+  NetworkService({required this.settingsService}) {
+    _initializeDio();
+  }
+
+  void _initializeDio() {
+    _dio = Dio(BaseOptions(
+      connectTimeout: const Duration(seconds: 60),
+      receiveTimeout: const Duration(seconds: 60),
+    ));
+
+    _dio.httpClientAdapter = IOHttpClientAdapter(
+      createHttpClient: () {
+        final client = HttpClient();
+        client.badCertificateCallback = (X509Certificate cert, String host, int port) => true;
+        return client;
+      },
+      validateCertificate: (X509Certificate? cert, String host, int port) => true,
+    );
+
+    _dio.interceptors.add(
+      InterceptorsWrapper(onRequest: (RequestOptions options, handler) async {
+        options.headers.addAll(await userAgentClientHintsHeader());
+        handler.next(options);
+      }),
+    );
+  }
+
+  void destroy() {
+    _dio.close();
+  }
+
   void resetDIO() {
     _dio?.interceptors.clear();
     _dio?.close();
-    _dio = null;
     _dio = new Dio(BaseOptions(
         connectTimeout: new Duration(seconds: 60), // 60 seconds
         receiveTimeout: new Duration(seconds: 60) // 60 seconds
         ));
-  }
-
-  void destroy() {
-    _dio?.close();
-    _dio = null;
-  }
-
-  NetworkService() {
-    ini();
-  }
-  @override
-  void onClose() {
-    debugPrint("Network Service closed.");
-    _dio?.close(force: true);
-    _dio = null;
-    super.onClose();
+    _initializeDio();
   }
 
   void ini() {

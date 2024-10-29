@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:io' as io;
 
-import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 import 'package:dio/dio.dart';
 import 'package:ascenscia/app/app_api_url.dart';
 import 'package:ascenscia/app/app_config.dart';
@@ -11,17 +11,15 @@ import 'package:ascenscia/app/services/network_service.dart';
 import 'package:ascenscia/app/services/notification_service.dart';
 import 'package:ascenscia/app/services/platform_service.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
-import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 
-class ElementaLoginController extends GetxController {
-  PlatformService platformService = Get.find();
-  SettingsService settingsService = Get.find();
-  ElementaService elementaService = Get.find();
-  NetworkService networkService = Get.find();
-  NotificationService notificationService = Get.find<NotificationService>();
+class ElementaLoginController with ChangeNotifier {
+  final PlatformService platformService;
+  final SettingsService settingsService;
+  final ElementaService elementaService;
+  final NetworkService networkService;
+  final NotificationService notificationService;
 
-  String inputUsername = "";
+  String inputUsername= "";
   String inputPassword = "";
   String inputOrganization = "";
   String inputUrl = AppConfig.ascensciaRootUrl;
@@ -35,21 +33,33 @@ class ElementaLoginController extends GetxController {
   bool passwordSent = false;
   bool inputonPremiseMode = false;
 
-  @override
-  void onInit() async {
-    super.onInit();
+  ElementaLoginController({
+    required this.platformService,
+    required this.settingsService,
+    required this.elementaService,
+    required this.networkService,
+    required this.notificationService,
+  }) {
+    onInit();
+  }
+
+  Future<void> onInit() async {
     loadingState = true;
-    stateWatcher();
-    if (io.Platform.isAndroid)
-      platformService
-          .checkAllPermissions(); //@TODO: Add confirmation callback for iOS
+    notifyListeners();  // Notify UI of loading state
+    await stateWatcher();
+    if (io.Platform.isAndroid) {
+      platformService.checkAllPermissions();
+    }
+    loadingState = false;
+    notifyListeners();
   }
 
-  flip() {
+  void flip() {
     checkBox = !checkBox;
+    notifyListeners();
   }
 
-  void stateWatcher() async {
+  Future<void> stateWatcher() async {
     String accessToken = settingsService.getElementaToken();
     String savedUsername = settingsService.getElementaUsername();
     String savedOrganization = settingsService.getElementaOrganization();
@@ -57,98 +67,73 @@ class ElementaLoginController extends GetxController {
     bool onPremiseMode = settingsService.getOnPremiseMode();
     String onPremiseUrl = settingsService.getonPremiseURL();
 
-    if (accessToken != "" && savedUsername != "" && savedOrganization != "") {
+    if (accessToken.isNotEmpty && savedUsername.isNotEmpty && savedOrganization.isNotEmpty) {
       try {
         debugPrint("Attempting to Auto-Login with saved Access Token..");
-        elementaService.initializeElementaConfig(savedOrganization,
-            savedUrl); //Must provide the service with its own copy
+        elementaService.initializeElementaConfig(savedOrganization, savedUrl);
 
         var response = await elementaService.verifySession(
             savedUsername, savedOrganization, accessToken, savedUrl);
-        print("Response from verify Session: ${response.statusCode}");
+
         if (response.statusCode == 200) {
-          //DIO Interceptor has injected the new tokens, we dont need to re-save
-          await loadConfig(null, null, savedUsername, savedOrganization,
-              savedUrl, onPremiseMode, onPremiseUrl);
-          redirect();
+          await loadConfig(
+              accessToken, null, savedUsername, savedOrganization, savedUrl, onPremiseMode, onPremiseUrl);
           loadingState = false;
-          update();
+          notifyListeners();
         } else {
           throw "Expired Token";
         }
       } catch (e) {
         loadingState = false;
-        update();
-        print(e.toString());
+        notifyListeners();
         notificationService.notifyClientError("Security Token expired!");
       }
     } else {
       loadingState = false;
-      print("User didnt have saved accesstoken username org combo");
-      update();
+      notifyListeners();
     }
   }
 
-  Future<void> newLogin() async {
-    inputUrl = inputUrl.removeAllWhitespace;
-    inputUsername = inputUsername.removeAllWhitespace;
-    inputOrganization = inputOrganization.removeAllWhitespace;
-    inputPassword = inputPassword.removeAllWhitespace;
+  void testSpinner(){
+    spinnerStop = true;
+    notifyListeners();
+  }
+
+  Future<void> newLogin(BuildContext context) async {
+    inputUrl = inputUrl.trim();
+    inputUsername = inputUsername.trim();
+    inputOrganization = inputOrganization.trim();
+    inputPassword = inputPassword.trim();
 
     if (switcherValue == 'Cloud') {
       inputUrl = AppConfig.ascensciaRootUrl;
     }
-    AppConfig.ascensciaRootUrl = inputUrl;
-    try {
-      //bubbles up a DioError for Notifications
-      var response = await elementaService.elementaLogin(
-          inputUsername,
-          inputOrganization,
-          inputPassword,
-          AppConfig.ascensciaRootUrl); //Throwable
-      if (response.statusCode != 201) {
-        if (response.statusCode == 400 || response.statusCode == 500) {
-          throw "Login failed: Please check your organization and credentials";
-        }
-        if (response.statusCode == null) {
-          throw "Login failed: Please check your internet connection";
-        } else {
-          throw "Failed to login";
-        }
-      } else {
-        spinnerStop = true;
-        update();
 
-        if (response.data != null) {
-          debugPrint("reading accessToken");
-          var accessToken = response.data['accessToken']!;
-          var refreshToken = response.data['refreshToken']!;
-          await loadConfig(
-              accessToken,
-              refreshToken,
-              inputUsername,
-              inputOrganization,
-              inputUrl,
-              inputonPremiseMode,
-              inputonPremiseURL);
-          settingsService.setOrganizationName(inputOrganization);
-          redirect();
-        } else {
-          throw Exception("Server responded with null data");
-        }
+    try {
+      var response = await elementaService.elementaLogin(
+          inputUsername, inputOrganization, inputPassword, inputUrl);
+
+      if (response.statusCode != 201) {
+        throw "Login failed: Please check your organization and credentials";
+      }
+
+      spinnerStop = true;
+      notifyListeners();
+
+      if (response.data != null) {
+        var accessToken = response.data['accessToken'];
+        var refreshToken = response.data['refreshToken'];
+
+        await loadConfig(accessToken, refreshToken, inputUsername, inputOrganization, inputUrl,
+            inputonPremiseMode, inputonPremiseURL);
+
+        settingsService.setOrganizationName(inputOrganization);
+        redirect(context);
+      } else {
+        throw Exception("Server responded with null data");
       }
     } catch (e) {
-      print(e.toString());
-      switch (e.runtimeType) {
-        case DioException:
-          notificationService
-              .notifyClientError("${(e as DioException).response!.data!}");
-          break;
-        default:
-          print(e.toString());
-          notificationService.notifyClientError(e.toString());
-          break;
-      }
+      handleError(e);
     }
   }
 
@@ -160,8 +145,7 @@ class ElementaLoginController extends GetxController {
       String url,
       bool onPremiseMode,
       String onPremiseURL) async {
-    if (refreshToken != null)
-      settingsService.setElementaRefreshToken(refreshToken);
+    if (refreshToken != null) settingsService.setElementaRefreshToken(refreshToken);
     if (accessToken != null) settingsService.setElementaToken(accessToken);
     settingsService.setElementaUsername(username);
     settingsService.setOnPremiseMode(onPremiseMode);
@@ -169,39 +153,40 @@ class ElementaLoginController extends GetxController {
     settingsService.setElementaOrganization(organization);
     settingsService.setElementaUrl(url);
     settingsService.saveCredentials();
+
     elementaService.initializeElementaConfig(organization, url);
-    try {
-      elementaService.fillUserSchema(username, organization);
-    } catch (e) {
-      print("Failed to load User Schema. Redirecting to Login!");
-      throw "Failed to load User Schema!";
-    }
   }
 
-  void setOnPremiseMode(value) {
+  void setOnPremiseMode(bool value) {
     settingsService.setOnPremiseMode(value);
+    notifyListeners();
   }
 
-  void redirect() {
-    Navigator.restorablePushNamedAndRemoveUntil(
-        Get.context!, Routes.ELN, (route) => false);
-    Get.delete<ElementaLoginController>();
+  void redirect(BuildContext context) {
+    Navigator.restorablePushNamedAndRemoveUntil(context, Routes.ELN, (route) => false);
   }
 
-  void resetPassword(String email, String organization, String url) async {
+  Future<void> resetPassword(BuildContext context, String email) async {
     var params = {
-      "email": email.removeAllWhitespace,
-      "organization": organization.removeAllWhitespace,
+      "email": email.trim(),
+      "organization": inputOrganization.trim(),
     };
     try {
       var response = await networkService
-          .post(url + ElementaApi.requestPassword, body: jsonEncode(params));
+          .post(inputUrl + ElementaApi.requestPassword, body: jsonEncode(params));
       if (response.data == "true") {
         passwordSent = true;
-        update();
+        notifyListeners();
       }
     } catch (e) {
-      print(e.toString());
+      handleError(e);
+    }
+  }
+
+  void handleError(Object e) {
+    if (e is DioException) {
+      notificationService.notifyClientError(e.response?.data.toString() ?? "Unknown Dio error");
+    } else {
       notificationService.notifyClientError(e.toString());
     }
   }

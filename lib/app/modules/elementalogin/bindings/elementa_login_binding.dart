@@ -1,15 +1,15 @@
-import 'package:ascenscia/app/modules/elementalogin/controllers/elementa_login_controller.dart';
-import 'package:ascenscia/app/services/settings_service.dart';
-import 'package:get/get.dart';
+// import 'package:ascenscia/app/modules/elementalogin/controllers/elementa_login_controller.dart';
+// import 'package:ascenscia/app/services/settings_service.dart';
+// import 'package:get/get.dart';
 
-class ElementaLoginBinding extends Bindings {
-  @override
-  void dependencies() {
-    Get.lazyPut<ElementaLoginController>(
-      () => ElementaLoginController(),
-    );
-    Get.lazyPut<SettingsService>(
-      () => SettingsService(),
-    );
-  }
-}
+// class ElementaLoginBinding extends Bindings {
+//   @override
+//   void dependencies() {
+//     Get.lazyPut<ElementaLoginController>(
+//       () => ElementaLoginController(),
+//     );
+//     Get.lazyPut<SettingsService>(
+//       () => SettingsService(),
+//     );
+//   }
+// }
