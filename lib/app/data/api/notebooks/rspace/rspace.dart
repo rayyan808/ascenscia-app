@@ -20,7 +20,6 @@ import 'package:ascenscia/app/services/timeline_service.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
-import 'package:get/get.dart';
 import 'package:sprintf/sprintf.dart';
 
 import '../../../models/experiment_model.dart';

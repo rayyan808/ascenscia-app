@@ -56,7 +56,7 @@ class _ExperimentTabWithState extends State<ExperimentTab>
   RestorableInt millis = RestorableInt(500);
 
   @override
-  String? get restorationId => 'experiment_view';
+  String? get restorationId => 'experiment_tab_view';
 
   @override
   void restoreState(RestorationBucket? oldBucket, bool initialRestore) {
