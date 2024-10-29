@@ -9,7 +9,6 @@ import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/main.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
-import 'package:get/get.dart' as GetX;
 
 class SciNoteInterceptor extends InterceptorsWrapper {
   NotebookAPI notebookAPI = getIt<NotebookAPI>();
@@ -20,7 +19,7 @@ class SciNoteInterceptor extends InterceptorsWrapper {
       connectTimeout: new Duration(seconds: 60),
       receiveTimeout: new Duration(seconds: 60)));
   bool retry = false;
-  SettingsService settingsService = GetX.Get.find<SettingsService>();
+  SettingsService settingsService = getIt<SettingsService>();
 
   @override
   void onError(DioException error, ErrorInterceptorHandler handler) async {}

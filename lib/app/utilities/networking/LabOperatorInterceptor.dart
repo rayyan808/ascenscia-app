@@ -5,9 +5,9 @@ import 'package:ascenscia/app/app_config.dart';
 import 'package:ascenscia/app/app_errors.dart';
 import 'package:ascenscia/app/data/api/notebooks/laboperator/constants.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
+import 'package:ascenscia/main.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
-import 'package:get/get.dart' as GetX;
 
 class LabOperatorInterceptor extends InterceptorsWrapper {
   Dio retryDio = Dio(BaseOptions(
@@ -17,7 +17,7 @@ class LabOperatorInterceptor extends InterceptorsWrapper {
       connectTimeout: new Duration(seconds: 60),
       receiveTimeout: new Duration(seconds: 60)));
   bool retry = false;
-  SettingsService settingsService = GetX.Get.find<SettingsService>();
+  SettingsService settingsService = getIt<SettingsService>();
 
   @override
   void onError(DioException error, ErrorInterceptorHandler handler) async {}

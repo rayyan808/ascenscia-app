@@ -542,7 +542,7 @@ class HomeController extends ChangeNotifier {
 
       Navigator.restorablePushNamedAndRemoveUntil(
           context, Routes.EXPERIMENT, (route) => false,
-          arguments: experimentModel);
+          arguments: experimentModel.toJson());
       return;
     } catch (e) {
       if (e is ELNProtocolException) {
