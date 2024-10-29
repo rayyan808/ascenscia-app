@@ -4,12 +4,5 @@ import 'package:get/get.dart';
 
 class ElnLoginBinding extends Bindings {
   @override
-  void dependencies() {
-    Get.lazyPut<ElnLoginController>(
-      () => ElnLoginController(),
-    );
-    Get.lazyPut<SettingsService>(
-      () => SettingsService(),
-    );
-  }
+  void dependencies() {}
 }

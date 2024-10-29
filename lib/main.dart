@@ -5,20 +5,31 @@ import 'package:ascenscia/app/app_config.dart';
 import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/app_theme.dart';
 import 'package:ascenscia/app/data/api/notebook_api.dart';
+import 'package:ascenscia/app/modules/agreement/controllers/agreement_controller.dart';
 import 'package:ascenscia/app/modules/agreement/views/agreement_view.dart';
+import 'package:ascenscia/app/modules/elementalogin/controllers/elementa_login_controller.dart';
 import 'package:ascenscia/app/modules/elementalogin/views/elementa_login_view.dart';
+import 'package:ascenscia/app/modules/eln/controllers/eln_controller.dart';
 import 'package:ascenscia/app/modules/eln/views/eln_view.dart';
+import 'package:ascenscia/app/modules/elnlogin/controllers/eln_login_controller.dart';
 import 'package:ascenscia/app/modules/elnlogin/views/eln_login_view.dart';
+import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
 import 'package:ascenscia/app/modules/experiment/views/experiment_view.dart';
+import 'package:ascenscia/app/modules/help/controllers/help_controller.dart';
 import 'package:ascenscia/app/modules/help/views/help_view.dart';
+import 'package:ascenscia/app/modules/home/controllers/home_controller.dart';
 import 'package:ascenscia/app/modules/home/views/home_view.dart';
+import 'package:ascenscia/app/modules/note/controllers/note_controller.dart';
 import 'package:ascenscia/app/modules/note/views/note_view.dart';
+import 'package:ascenscia/app/modules/splash/controllers/splash_controller.dart';
 import 'package:ascenscia/app/modules/splash/views/splash_view.dart';
+import 'package:ascenscia/app/modules/table/controllers/table_controller.dart';
 import 'package:ascenscia/app/modules/table/views/table_view.dart';
 import 'package:ascenscia/app/services/activity_service.dart';
 import 'package:ascenscia/app/services/elementa_service.dart';
 import 'package:ascenscia/app/services/flutter_ui_api_service.dart';
 import 'package:ascenscia/app/services/network_service.dart';
+import 'package:ascenscia/app/services/notes_service.dart';
 import 'package:ascenscia/app/services/notification_service.dart';
 import 'package:ascenscia/app/services/platform_service.dart';
 import 'package:ascenscia/app/services/protocol_service.dart';
@@ -88,6 +99,21 @@ void main() async {
     // Set System UI mode
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.manual, overlays: []);
 
+    addAllDependencies();
+    /* Services are listed in ORDER-OF-DEPENDENCY least imported to most*/
+    Get.lazyPut(() => UserStatsService());
+    Get.put<NotificationService>(NotificationService(), permanent: true);
+
+    Get.put<SettingsService>(SettingsService(), permanent: true);
+    Get.put<ElementaService>(ElementaService(), permanent: true);
+    Get.lazyPut(() => NetworkService());
+    Get.put<PlatformService>(PlatformService(), permanent: true);
+    Get.put<FlutterUIService>(FlutterUIService(), permanent: true);
+    Get.put<ActivityService>(ActivityService(), permanent: true);
+    Get.put<ProtocolAPIService>(ProtocolAPIService());
+    Get.put<TableService>(TableService());
+    Get.lazyPut(() => BluetoothService());
+    Get.lazyPut<NotebookAPI>(() => NotebookAPI());
     // Run the main Flutter application
     runApp(
       RootRestorationScope(
@@ -115,21 +141,6 @@ void main() async {
         ),
       ),
     );
-    /* Services are listed in ORDER-OF-DEPENDENCY least imported to most*/
-    Get.lazyPut(() => UserStatsService());
-    Get.put<NotificationService>(NotificationService(), permanent: true);
-
-    Get.put<SettingsService>(SettingsService(), permanent: true);
-    Get.put<ElementaService>(ElementaService(), permanent: true);
-    Get.lazyPut(() => NetworkService());
-    Get.put<PlatformService>(PlatformService(), permanent: true);
-    Get.put<FlutterUIService>(FlutterUIService(), permanent: true);
-    Get.put<ActivityService>(ActivityService(), permanent: true);
-    Get.put<ProtocolAPIService>(ProtocolAPIService());
-    Get.put<TableService>(TableService());
-    Get.lazyPut(() => BluetoothService());
-    Get.lazyPut<NotebookAPI>(() => NotebookAPI());
-
     return ChangeNotifierProvider(create: (context) => ThemeProvider());
   },
       (error, stackTrace) => FirebaseCrashlytics.instance
@@ -168,4 +179,34 @@ Future<void> initializeFlutterFire() async {
     debugPrint("Error during firebase_core setup: " + e.toString());
     // Set `_error` state to true if Firebase initialization fails
   }
+}
+
+void addAllDependencies() {
+  Get.lazyPut<AgreementController>(
+    () => AgreementController(),
+  );
+  Get.lazyPut<ElementaLoginController>(
+    () => ElementaLoginController(),
+  );
+  Get.lazyPut<ElnController>(
+    () => ElnController(),
+  );
+  Get.lazyPut<ElnLoginController>(
+    () => ElnLoginController(),
+  );
+  Get.lazyPut<HelpController>(
+    () => HelpController(),
+  );
+  Get.lazyPut<HomeController>(() => HomeController(), fenix: true);
+  Get.lazyPut<NoteController>(() => NoteController(), fenix: true);
+  Get.lazyPut<NotesService>(
+    () => NotesService(),
+  );
+
+  Get.lazyPut<ExperimentController>(
+    () => ExperimentController(),
+  );
+  Get.lazyPut<TableController>(
+    () => TableController(),
+  );
 }

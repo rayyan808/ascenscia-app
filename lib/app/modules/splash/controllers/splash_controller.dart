@@ -4,27 +4,27 @@ import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:get/get.dart';
 
-class SplashController extends GetxController {
+class SplashController {
   Image? gif;
-  @override
-  void onInit() async {
+
+  SplashController(BuildContext context) {
     gif = Image.asset('assets/images/ascenscia_splash_hq_5s.gif');
     //Find the same service instant
     SettingsService settingsService = Get.find();
     settingsService.loadSettings();
     //@TODO: Load All ELN Assets here so there isn't lag post-splash
-    await Future.delayed(Duration(seconds: 5));
     setDarkMode(settingsService.getDarkMode());
 
     if (!settingsService.agreementSigned()) {
       Navigator.restorablePushNamedAndRemoveUntil(
-          Get.context!, Routes.AGREEMENT, (route) => false);
+          context, Routes.AGREEMENT, (route) => false);
     } else {
       Navigator.restorablePushNamedAndRemoveUntil(
-          Get.context!, Routes.ELEMENTALOGIN, (route) => false);
+          context, Routes.ELEMENTALOGIN, (route) => false);
     }
-    super.onInit();
-    Get.delete<SplashController>();
+  }
+  Future<void> setTimer() async {
+    await Future.delayed(Duration(seconds: 5));
   }
 
   void setDarkMode(bool darkMode) {

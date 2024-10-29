@@ -20,8 +20,7 @@ class ElementaLoginView extends StatefulWidget {
 
 class _ElementaLoginViewWithState extends State<ElementaLoginView>
     with RestorationMixin {
-  final ElementaLoginController controller =
-      Get.find<ElementaLoginController>();
+  final ElementaLoginController controller = ElementaLoginController();
   SettingsService settingsService = Get.find<SettingsService>();
   NotificationService notificationService = Get.find<NotificationService>();
 

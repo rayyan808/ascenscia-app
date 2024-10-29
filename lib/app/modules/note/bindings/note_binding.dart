@@ -4,10 +4,5 @@ import 'package:ascenscia/app/modules/note/controllers/note_controller.dart';
 
 class NoteBinding extends Bindings {
   @override
-  void dependencies() {
-    Get.lazyPut<NoteController>(() => NoteController(), fenix: true);
-    Get.lazyPut<NotesService>(
-      () => NotesService(),
-    );
-  }
+  void dependencies() {}
 }

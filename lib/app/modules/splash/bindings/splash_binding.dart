@@ -3,9 +3,5 @@ import 'package:ascenscia/app/modules/splash/controllers/splash_controller.dart'
 
 class SplashBinding extends Bindings {
   @override
-  void dependencies() {
-    Get.lazyPut<SplashController>(
-      () => SplashController(),
-    );
-  }
+  void dependencies() {}
 }

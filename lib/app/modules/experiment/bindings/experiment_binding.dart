@@ -4,12 +4,5 @@ import 'package:ascenscia/app/modules/experiment/controllers/experiment_controll
 
 class ExperimentBinding extends Bindings {
   @override
-  void dependencies() {
-    Get.lazyPut<ExperimentController>(
-      () => ExperimentController(),
-    );
-    Get.lazyPut<NotesService>(
-      () => NotesService(),
-    );
-  }
+  void dependencies() {}
 }

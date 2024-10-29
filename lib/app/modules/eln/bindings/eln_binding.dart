@@ -3,9 +3,5 @@ import 'package:ascenscia/app/modules/eln/controllers/eln_controller.dart';
 
 class ElnBinding extends Bindings {
   @override
-  void dependencies() {
-    Get.lazyPut<ElnController>(
-      () => ElnController(),
-    );
-  }
+  void dependencies() {}
 }

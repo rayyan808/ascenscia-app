@@ -4,12 +4,5 @@ import 'package:get/get.dart';
 
 class ElementaLoginBinding extends Bindings {
   @override
-  void dependencies() {
-    Get.lazyPut<ElementaLoginController>(
-      () => ElementaLoginController(),
-    );
-    Get.lazyPut<SettingsService>(
-      () => SettingsService(),
-    );
-  }
+  void dependencies() {}
 }

@@ -2,11 +2,6 @@ import 'package:ascenscia/app/modules/agreement/controllers/agreement_controller
 import 'package:get/get.dart';
 
 class AgreementBinding extends Bindings {
-
   @override
-  void dependencies() {
-    Get.lazyPut<AgreementController>(
-          () => AgreementController(),
-    );
-  }
+  void dependencies() {}
 }
