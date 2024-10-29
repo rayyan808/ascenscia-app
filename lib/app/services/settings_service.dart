@@ -7,7 +7,6 @@ import 'package:get_storage/get_storage.dart';
 import '/app/app_config.dart';
 
 class SettingsService extends GetxService {
-  NotificationService notificationService = Get.find();
   final box = GetStorage();
 
   late SettingsModel currentSettings = new SettingsModel(
@@ -271,13 +270,11 @@ class SettingsService extends GetxService {
 
   void setVoiceInputLanguage(String lan) {
     this.currentSettings.voiceInputLanguage = lan;
-    notificationService.notifyClient("Language saved to $lan");
     box.write('language', lan);
   }
 
   void setTTSLanguage(String lan) {
     this.currentSettings.ttsLanguage = lan;
-    notificationService.notifyClient("TTS Language saved to $lan");
     box.write('ttsLanguage', lan);
   }
 
@@ -505,7 +502,6 @@ class SettingsService extends GetxService {
 
   void setSSMLLanguage(String lan) {
     this.currentSettings.ssmlLanguage = lan;
-    notificationService.notifyClient("Protocol TTS Language saved to $lan");
     box.write('ssmlLanguage', lan);
   }
 }

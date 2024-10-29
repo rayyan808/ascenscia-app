@@ -1,33 +1,42 @@
+import 'package:flutter/material.dart';
 import 'package:ascenscia/app/app_theme.dart';
 import 'package:ascenscia/app/routes/app_pages.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
-import 'package:flutter/cupertino.dart';
-import 'package:get/get.dart';
+import 'package:ascenscia/provider/theme_provider.dart';
+import 'package:provider/provider.dart';
 
-class SplashController extends GetxController {
+class SplashController {
+  final SettingsService settingsService;
+  final BuildContext context; // Pass context to handle navigation
   Image? gif;
-  @override
-  void onInit() async {
+
+  SplashController({required this.settingsService, required this.context}) {
+    _initialize();
+  }
+
+  void _initialize() async {
+    // Load the splash GIF
     gif = Image.asset('assets/images/ascenscia_splash_hq_5s.gif');
-    //Find the same service instant
-    SettingsService settingsService = Get.find();
+
+    // Load settings and assets as needed
     settingsService.loadSettings();
-    //@TODO: Load All ELN Assets here so there isn't lag post-splash
     await Future.delayed(Duration(seconds: 5));
+
+    // Set dark mode based on saved settings
     setDarkMode(settingsService.getDarkMode());
 
+    // Navigate based on the agreement status
     if (!settingsService.agreementSigned()) {
-      Navigator.restorablePushNamedAndRemoveUntil(
-          Get.context!, Routes.AGREEMENT, (route) => false);
+      Navigator.restorablePushReplacementNamed(context, Routes.AGREEMENT);
     } else {
-      Navigator.restorablePushNamedAndRemoveUntil(
-          Get.context!, Routes.ELEMENTALOGIN, (route) => false);
+      Navigator.restorablePushReplacementNamed(
+          context, Routes.ELEMENTALOGIN);
     }
-    super.onInit();
-    Get.delete<SplashController>();
   }
 
   void setDarkMode(bool darkMode) {
-    Get.changeTheme(!darkMode ? appMainTheme : appDarkTheme);
+    // Change theme using the Provider-based ThemeProvider
+    final themeProvider = Provider.of<ThemeProvider>(context, listen: false);
+    themeProvider.toggleTheme();
   }
 }

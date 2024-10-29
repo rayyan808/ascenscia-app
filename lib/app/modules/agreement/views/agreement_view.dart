@@ -1,9 +1,10 @@
 import 'dart:io';
 
-import 'package:ascenscia/app/modules/agreement/controllers/agreement_controller.dart';
+import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/app/widgets/in_app_web_viewer.dart';
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:provider/provider.dart';
+import '../controllers/agreement_controller.dart';
 
 class AgreementView extends StatefulWidget {
   @override
@@ -11,21 +12,31 @@ class AgreementView extends StatefulWidget {
 }
 
 class _AgreementViewState extends State<AgreementView> with RestorationMixin {
-  AgreementController controller = Get.find();
-  // By default, the checkbox is unchecked and "agree" is "false"
+  late final AgreementController controller;
+
+  // Restorable property to track whether the agreement dialog should be shown
+  final RestorableBool shouldShowAgreement = RestorableBool(true);
   RestorableBool agree = RestorableBool(false);
 
-  // This function is triggered when the button is clicked
   void _agreeAndSave() {
-    controller.agreed();
+    controller.agree();
   }
 
   @override
-  String? get restorationId => 'agreement_view';
+  String get restorationId => 'agreement_view';
+
+  @override
+  void initState() {
+    super.initState();
+    final settingsService = Provider.of<SettingsService>(context, listen: false);
+    controller = AgreementController(settingsService: settingsService, context: context);
+  }
 
   @override
   void restoreState(RestorationBucket? oldBucket, bool initialRestore) {
+    registerForRestoration(shouldShowAgreement, 'showAgreement');
     registerForRestoration(agree, 'agree');
+    // You could add more restorable properties here if needed.
   }
 
   @override
@@ -82,9 +93,12 @@ class _AgreementViewState extends State<AgreementView> with RestorationMixin {
                 )
               ],
             ),
-          ),
-        ),
-      ),
-    );
+          ))));
+  }
+
+  @override
+  void dispose() {
+    shouldShowAgreement.dispose();
+    super.dispose();
   }
 }

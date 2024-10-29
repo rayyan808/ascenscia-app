@@ -1,11 +1,6 @@
-import 'dart:async';
-import 'dart:io';
-
-import 'package:ascenscia/app/app_config.dart';
-import 'package:ascenscia/app/app_enum.dart';
-import 'package:ascenscia/app/app_theme.dart';
-import 'package:ascenscia/app/data/api/notebook_api.dart';
+import 'package:ascenscia/app/routes/app_pages.dart';
 import 'package:ascenscia/app/services/activity_service.dart';
+import 'package:ascenscia/app/services/bluetooth_service.dart';
 import 'package:ascenscia/app/services/elementa_service.dart';
 import 'package:ascenscia/app/services/flutter_ui_api_service.dart';
 import 'package:ascenscia/app/services/network_service.dart';
@@ -15,136 +10,50 @@ import 'package:ascenscia/app/services/protocol_service.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/app/services/table_service.dart';
 import 'package:ascenscia/app/services/user_stats_service.dart';
-import 'package:ascenscia/provider/theme_provider.dart';
-import 'package:firebase_core/firebase_core.dart';
-import 'package:firebase_crashlytics/firebase_crashlytics.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
-import 'package:flutter_inappwebview/flutter_inappwebview.dart';
-import 'package:get/get.dart';
-import 'package:get_storage/get_storage.dart';
 import 'package:provider/provider.dart';
+import 'provider/theme_provider.dart';
 
-import 'app/routes/app_pages.dart';
-import 'app/services/bluetooth_service.dart';
-import 'firebase_options.dart';
 
-//@todo: Make all services go to elenta server then forward the to the correct intergation
 void main() async {
-  // Use runZoned to ensure that Flutter runs in the same zone
-  runZonedGuarded(() async {
-    // Set BindingBase.debugZoneErrorsAreFatal to true as the first statement
-    BindingBase.debugZoneErrorsAreFatal = true;
+  WidgetsFlutterBinding.ensureInitialized();
 
-    // Use await for Flutter binding initialization
-    WidgetsFlutterBinding.ensureInitialized();
+  runApp(
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (_) => ThemeProvider()),
+        Provider(create: (_) => SettingsService()),
+        Provider(create: (_) => NotificationService()),
+        Provider(create: (_) => ElementaService()),
+        Provider(create: (_) => NetworkService()),
+        Provider(create: (_) => PlatformService()),
+        Provider(create: (_) => FlutterUIService()),
+        Provider(create: (_) => ActivityService()),
+        Provider(create: (_) => ProtocolAPIService()),
+        Provider(create: (_) => TableService()),
+        Provider(create: (_) => BluetoothService()),
+        Provider(create: (_) => UserStatsService()),
+      ],
+      child: MyApp(),
+    ),
+  );
+}
 
-    // Use await for dotenv loading
-    await dotenv.load(fileName: ".env");
-    initializeEnvironmentVariables();
-
-    await initializeFlutterFire();
-    // Enable web contents debugging on Android
-    if (Platform.isAndroid) {
-      await AndroidInAppWebViewController.setWebContentsDebuggingEnabled(true);
-    }
-
-    // Check for DeviceType
-    DeviceType deviceType = DeviceType.getDeviceType();
-
-    // set DeviceOrientation based on DeviceType
-    if (deviceType == DeviceType.phone) {
-      SystemChrome.setPreferredOrientations([
-        DeviceOrientation.portraitUp,
-        DeviceOrientation.portraitDown,
-      ]);
-    } else if (deviceType == DeviceType.tablet) {
-      SystemChrome.setPreferredOrientations([
-        DeviceOrientation.portraitUp,
-        DeviceOrientation.portraitDown,
-        DeviceOrientation.landscapeLeft,
-        DeviceOrientation.landscapeRight,
-      ]);
-    }
-
-    // Initialize GetStorage
-    await GetStorage.init();
-
-    // Set up Flutter error handling with Firebase Crashlytics
-    FlutterError.onError = FirebaseCrashlytics.instance.recordFlutterError;
-
-    // Set System UI mode
-    SystemChrome.setEnabledSystemUIMode(SystemUiMode.manual, overlays: []);
-
-    // Run the main Flutter application
-    runApp(
-      RootRestorationScope(
-        restorationId: 'root',
-        child: GetMaterialApp(
-          debugShowCheckedModeBanner: false,
-          title: "Application",
-          initialRoute: AppPages.INITIAL,
-          getPages: AppPages.routes,
-          color: appDarkTheme.colorScheme.background,
-          themeMode: ThemeMode.light,
-          darkTheme: ThemeData.dark(),
-          theme: appMainTheme,
-        ),
+class MyApp extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return RootRestorationScope(
+      restorationId: 'root',  // Set a unique ID for root restoration scope
+      child: MaterialApp(
+        debugShowCheckedModeBanner: false,
+        title: 'Application',
+        //initialRoute: Routes.SPLASH,
+        onGenerateRoute: generateRoute,
+        restorationScopeId: 'app',  // Enable state restoration for Navigator
+        themeMode: ThemeMode.light,
+        darkTheme: ThemeData.dark(),
+        theme: ThemeData.light(),
       ),
     );
-    /* Services are listed in ORDER-OF-DEPENDENCY least imported to most*/
-    Get.lazyPut(() => UserStatsService());
-    Get.put<NotificationService>(NotificationService(), permanent: true);
-
-    Get.put<SettingsService>(SettingsService(), permanent: true);
-    Get.put<ElementaService>(ElementaService(), permanent: true);
-    Get.lazyPut(() => NetworkService());
-    Get.put<PlatformService>(PlatformService(), permanent: true);
-    Get.put<FlutterUIService>(FlutterUIService(), permanent: true);
-    Get.put<ActivityService>(ActivityService(), permanent: true);
-    Get.put<ProtocolAPIService>(ProtocolAPIService());
-    Get.put<TableService>(TableService());
-    Get.lazyPut(() => BluetoothService());
-    Get.lazyPut<NotebookAPI>(() => NotebookAPI());
-
-    return ChangeNotifierProvider(create: (context) => ThemeProvider());
-  },
-      (error, stackTrace) => FirebaseCrashlytics.instance
-          .recordError(error, stackTrace, fatal: true));
-}
-
-void initializeEnvironmentVariables() {
-  try {
-    EnvironmentVariables.azureOpenAIKey =
-        dotenv.env['AZURE_OPEN_AI_TOKEN']!.toString();
-    EnvironmentVariables.openAIToken = dotenv.env['OPEN_AI_TOKEN']!.toString();
-    EnvironmentVariables.deepLToken = dotenv.env['DEEPL_TOKEN']!.toString();
-    EnvironmentVariables.labOperatorClientID =
-        dotenv.env['LABOPERATOR_CLIENT_ID']!.toString();
-    EnvironmentVariables.labOperatorClientSecret =
-        dotenv.env['LABOPERATOR_CLIENT_SECRET']!.toString();
-  } catch (e) {
-    print(
-        "Failed to load environment varibles. Check the .env file. Aborting..");
-    exit(0);
-  }
-}
-
-Future<void> initializeFlutterFire() async {
-  try {
-    if (Firebase.apps.length == 0) {
-      if (Platform.isAndroid) {
-        await Firebase.initializeApp(
-          options: DefaultFirebaseOptions.currentPlatform,
-        );
-      } else if (Platform.isIOS) {
-        await Firebase.initializeApp();
-      }
-    }
-  } catch (e) {
-    debugPrint("Error during firebase_core setup: " + e.toString());
-    // Set `_error` state to true if Firebase initialization fails
   }
 }

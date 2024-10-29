@@ -1,82 +1,63 @@
-import 'package:ascenscia/app/modules/agreement/bindings/agreement_binding.dart';
 import 'package:ascenscia/app/modules/agreement/views/agreement_view.dart';
-import 'package:ascenscia/app/modules/elementalogin/bindings/elementa_login_binding.dart';
 import 'package:ascenscia/app/modules/elementalogin/views/elementa_login_view.dart';
-import 'package:get/get.dart';
-
-import 'package:ascenscia/app/modules/eln/bindings/eln_binding.dart';
 import 'package:ascenscia/app/modules/eln/views/eln_view.dart';
-import 'package:ascenscia/app/modules/elnlogin/bindings/eln_login_binding.dart';
 import 'package:ascenscia/app/modules/elnlogin/views/eln_login_view.dart';
-import 'package:ascenscia/app/modules/experiment/bindings/experiment_binding.dart';
-import 'package:ascenscia/app/modules/experiment/views/experiment_view.dart';
-import 'package:ascenscia/app/modules/help/bindings/help_binding.dart';
-import 'package:ascenscia/app/modules/help/views/help_view.dart';
-import 'package:ascenscia/app/modules/home/bindings/home_binding.dart';
 import 'package:ascenscia/app/modules/home/views/home_view.dart';
-import 'package:ascenscia/app/modules/note/bindings/note_binding.dart';
-import 'package:ascenscia/app/modules/note/views/note_view.dart';
-import 'package:ascenscia/app/modules/splash/bindings/splash_binding.dart';
 import 'package:ascenscia/app/modules/splash/views/splash_view.dart';
-import 'package:ascenscia/app/modules/table/bindings/table_binding.dart';
-import 'package:ascenscia/app/modules/table/views/table_view.dart';
+import 'package:flutter/material.dart';
 
-part 'app_routes.dart';
+/// Route constants
+abstract class Routes {
+  static const SPLASH = '/splash';
+  static const AGREEMENT = '/agreement';
+  static const ELEMENTALOGIN = '/elementalogin';
+  static const ELN = '/eln';
+  static const ELNLOGIN = '/elnlogin';
+  static const HOME = '/home';
+  static const PROTOCOLS = '/protocols';
+  static const EXPERIMENT = '/experiment';
+  static const TABLE = '/table';
+  static const NOTE = '/note';
+  static const HELP = '/help';
+}
 
-class AppPages {
-  static const INITIAL = Routes.SPLASH;
+/// Route generator function for MaterialApp
+Route<dynamic>? generateRoute(RouteSettings settings) {
+  switch (settings.name) {
+    case Routes.SPLASH:
+      return MaterialPageRoute(
+        builder: (_) => SplashView(),
+      );
 
-  static final routes = [
-    GetPage(
-      name: Routes.SPLASH,
-      page: () => SplashView(),
-      binding: SplashBinding(),
-    ),
-    GetPage(
-      name: Routes.AGREEMENT,
-      page: () => AgreementView(),
-      binding: AgreementBinding(),
-    ),
-    GetPage(
-      name: Routes.ELEMENTALOGIN,
-      page: () => ElementaLoginView(),
-      binding: ElementaLoginBinding(),
-    ),
-    GetPage(
-      name: Routes.ELN,
-      page: () => ElnView(),
-      binding: ElnBinding(),
-    ),
-    GetPage(
-      name: Routes.ELNLOGIN,
-      page: () => ElnLoginView(),
-      binding: ElnLoginBinding(),
-    ),
-    GetPage(
-      name: Routes.HOME,
-      page: () => HomeView(),
-      binding: HomeBinding(),
-    ),
-    GetPage(
-      name: Routes.EXPERIMENT,
-      page: () => ExperimentView(),
-      binding: ExperimentBinding(),
-    ),
-    GetPage(
-        name: Routes.NOTE,
-        page: () => NoteView(),
-        binding: NoteBinding(),
-        transition: Transition.fade,
-        fullscreenDialog: true),
-    GetPage(
-      name: Routes.TABLE,
-      page: () => TableView(),
-      binding: TableBinding(),
-    ),
-    GetPage(
-      name: Routes.HELP,
-      page: () => HelpView(),
-      binding: HelpBinding(),
-    ),
-  ];
+    case Routes.AGREEMENT:
+      return MaterialPageRoute(
+        builder: (_) => AgreementView(),
+      );
+
+    case Routes.ELEMENTALOGIN:
+      return MaterialPageRoute(
+        builder: (_) => ElementaLoginView(),
+      );
+
+    case Routes.ELN:
+      return MaterialPageRoute(
+        builder: (_) => ElnView(),
+      );
+
+    case Routes.ELNLOGIN:
+      return MaterialPageRoute(
+        builder: (_) => ElnLoginView(),
+      );
+
+    case Routes.HOME:
+      return MaterialPageRoute(
+        builder: (_) => HomeView(),
+      );
+
+    // Define additional routes with the same pattern
+    default:
+      return MaterialPageRoute(
+        builder: (_) => SplashView(),
+      );
+  }
 }
