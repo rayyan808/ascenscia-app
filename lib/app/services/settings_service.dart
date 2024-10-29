@@ -1,13 +1,13 @@
 import 'package:ascenscia/app/data/models/settings_model.dart';
 import 'package:ascenscia/app/services/notification_service.dart';
+import 'package:ascenscia/main.dart';
 import 'package:flutter/foundation.dart';
-import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 
 import '/app/app_config.dart';
 
-class SettingsService extends GetxService {
-  NotificationService notificationService = Get.find();
+class SettingsService {
+  NotificationService notificationService = getIt<NotificationService>();
   final box = GetStorage();
 
   late SettingsModel currentSettings = new SettingsModel(

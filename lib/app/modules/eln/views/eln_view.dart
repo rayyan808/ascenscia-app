@@ -3,13 +3,14 @@ import 'package:ascenscia/app/modules/eln/controllers/eln_controller.dart';
 import 'package:ascenscia/app/modules/eln/views/components/carousel.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/app/ui_constants.dart';
+import 'package:ascenscia/main.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:lottie/lottie.dart';
 
 class ElnView extends GetView<ElnController> {
   final ElnController controller = Get.find<ElnController>();
-  final SettingsService settingsService = Get.find<SettingsService>();
+  final SettingsService settingsService = getIt<SettingsService>();
 
   @override
   Widget build(BuildContext context) {

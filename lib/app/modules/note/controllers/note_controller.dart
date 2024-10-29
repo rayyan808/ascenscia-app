@@ -14,6 +14,7 @@ import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/app/services/timeline_service.dart';
 import 'package:ascenscia/app/ui_constants.dart';
 import 'package:ascenscia/app/widgets/confirm_dialog.dart';
+import 'package:ascenscia/main.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
@@ -22,14 +23,14 @@ import 'package:share_plus/share_plus.dart';
 import 'package:sprintf/sprintf.dart';
 
 class NoteController extends GetxController {
-  NotesService notesService = Get.find<NotesService>();
-  SettingsService settingsService = Get.find<SettingsService>();
-  ElementaService elementaService = Get.find<ElementaService>();
-  TimelineService timelineService = Get.find<TimelineService>();
+  NotesService notesService = getIt<NotesService>();
+  SettingsService settingsService = getIt<SettingsService>();
+  ElementaService elementaService = getIt<ElementaService>();
+  TimelineService timelineService = getIt<TimelineService>();
   ExperimentController experimentController = Get.find<ExperimentController>();
   NoteState noteState = NoteState.normal;
-  NetworkService networkService = Get.find<NetworkService>();
-  NotificationService notificationService = Get.find<NotificationService>();
+  NetworkService networkService = getIt<NetworkService>();
+  NotificationService notificationService = getIt<NotificationService>();
   NoteState notePlayState = NoteState.normal;
   int noteDuration = 0;
   late NoteModel note;

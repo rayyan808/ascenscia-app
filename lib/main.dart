@@ -1,6 +1,6 @@
 import 'dart:async';
 import 'dart:io';
-
+import 'package:get_it/get_it.dart';
 import 'package:ascenscia/app/app_config.dart';
 import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/app_theme.dart';
@@ -52,7 +52,7 @@ import 'app/routes/app_pages.dart';
 import 'app/services/bluetooth_service.dart';
 import 'firebase_options.dart';
 
-//@todo: Make all services go to elenta server then forward the to the correct intergation
+final getIt = GetIt.instance;
 void main() async {
   // Use runZoned to ensure that Flutter runs in the same zone
   runZonedGuarded(() async {
@@ -100,20 +100,9 @@ void main() async {
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.manual, overlays: []);
 
     addAllDependencies();
+    setupServiceLocator();
     /* Services are listed in ORDER-OF-DEPENDENCY least imported to most*/
-    Get.lazyPut(() => UserStatsService());
-    Get.put<NotificationService>(NotificationService(), permanent: true);
 
-    Get.put<SettingsService>(SettingsService(), permanent: true);
-    Get.put<ElementaService>(ElementaService(), permanent: true);
-    Get.lazyPut(() => NetworkService());
-    Get.put<PlatformService>(PlatformService(), permanent: true);
-    Get.put<FlutterUIService>(FlutterUIService(), permanent: true);
-    Get.put<ActivityService>(ActivityService(), permanent: true);
-    Get.put<ProtocolAPIService>(ProtocolAPIService());
-    Get.put<TableService>(TableService());
-    Get.lazyPut(() => BluetoothService());
-    Get.lazyPut<NotebookAPI>(() => NotebookAPI());
     // Run the main Flutter application
     runApp(
       RootRestorationScope(
@@ -181,10 +170,27 @@ Future<void> initializeFlutterFire() async {
   }
 }
 
+void setupServiceLocator() {
+  // Lazy singletons
+  getIt.registerLazySingleton<UserStatsService>(() => UserStatsService());
+  getIt.registerLazySingleton<NetworkService>(() => NetworkService());
+  getIt.registerLazySingleton<BluetoothService>(() => BluetoothService());
+  getIt.registerLazySingleton<NotebookAPI>(() => NotebookAPI());
+
+  // Permanent singletons
+  getIt.registerSingleton<NotificationService>(NotificationService());
+  getIt.registerSingleton<SettingsService>(SettingsService());
+  getIt.registerSingleton<ElementaService>(ElementaService());
+  getIt.registerSingleton<PlatformService>(PlatformService());
+  getIt.registerSingleton<FlutterUIService>(FlutterUIService());
+  getIt.registerSingleton<ActivityService>(ActivityService());
+
+  // Singleton (non-permanent)
+  getIt.registerSingleton<ProtocolAPIService>(ProtocolAPIService());
+  getIt.registerSingleton<TableService>(TableService());
+}
+
 void addAllDependencies() {
-  Get.lazyPut<AgreementController>(
-    () => AgreementController(),
-  );
   Get.lazyPut<ElementaLoginController>(
     () => ElementaLoginController(),
   );

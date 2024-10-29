@@ -9,6 +9,7 @@ import 'package:ascenscia/app/prisma/timelineEventSchema.dart';
 import 'package:ascenscia/app/prisma/timelineSchema.dart';
 import 'package:ascenscia/app/prisma/userSchema.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
+import 'package:ascenscia/main.dart';
 import 'package:dio/dio.dart' as network;
 import 'package:dio/io.dart';
 import 'package:firebase_analytics/firebase_analytics.dart';
@@ -17,7 +18,7 @@ import 'package:get/get.dart';
 import 'package:sprintf/sprintf.dart';
 
 class ElementaService extends GetxService {
-  SettingsService settingsService = Get.find<SettingsService>();
+  SettingsService settingsService = getIt<SettingsService>();
   FirebaseAnalytics? analytics;
   ActivitySchema? currentActivity;
   String? elementaURL;

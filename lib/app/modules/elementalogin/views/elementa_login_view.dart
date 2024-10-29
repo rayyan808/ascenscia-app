@@ -3,6 +3,7 @@ import 'package:ascenscia/app/modules/elementalogin/views/components/forgot_pass
 import 'package:ascenscia/app/services/notification_service.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/app/ui_constants.dart';
+import 'package:ascenscia/main.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -21,8 +22,8 @@ class ElementaLoginView extends StatefulWidget {
 class _ElementaLoginViewWithState extends State<ElementaLoginView>
     with RestorationMixin {
   final ElementaLoginController controller = ElementaLoginController();
-  SettingsService settingsService = Get.find<SettingsService>();
-  NotificationService notificationService = Get.find<NotificationService>();
+  SettingsService settingsService = getIt<SettingsService>();
+  NotificationService notificationService = getIt<NotificationService>();
 
   RestorableString inputUrl = RestorableString('');
   RestorableInt initialLabelIndex = RestorableInt(0);

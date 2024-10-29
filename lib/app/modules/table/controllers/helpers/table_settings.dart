@@ -26,7 +26,7 @@ extension TableSettings on TableController {
         this.tableModeIndex = 2;
         this.tableMode = TableMode.checkMode;
     }
-    update();
+    //  update();
   }
 
   int getTableModeIndex() {
@@ -55,8 +55,6 @@ extension TableSettings on TableController {
   int getTableDirectionIndex() {
     return this.tableDirectionIndex;
   }
-
-
 
   void setAutoMode(bool autoMode) {
     this.isAutoMode = autoMode;

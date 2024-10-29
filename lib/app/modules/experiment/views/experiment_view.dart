@@ -19,6 +19,7 @@ import 'package:ascenscia/app/services/timeline_service.dart';
 import 'package:ascenscia/app/ui_constants.dart';
 import 'package:ascenscia/app/widgets/confirm_dialog.dart';
 import 'package:ascenscia/app/widgets/experiment_app_bar.dart';
+import 'package:ascenscia/main.dart';
 import 'package:badges/badges.dart' as badges;
 import 'package:flutter/material.dart';
 import 'package:flutter_speed_dial/flutter_speed_dial.dart';
@@ -42,10 +43,10 @@ class _ExperimentViewWithState extends State<ExperimentView>
   }
 
   ExperimentController experimentController = Get.find<ExperimentController>();
-  TimelineService timelineService = Get.find<TimelineService>();
-  NotesService notesService = Get.find<NotesService>();
-  PlatformService platformService = Get.find<PlatformService>();
-  final settingsService = Get.find<SettingsService>();
+  TimelineService timelineService = getIt<TimelineService>();
+  NotesService notesService = getIt<NotesService>();
+  PlatformService platformService = getIt<PlatformService>();
+  final settingsService = getIt<SettingsService>();
 
   RestorableInt _bottomNavIndex = RestorableInt(0);
   var iconsExperimentHeaders = [Icons.info];

@@ -6,6 +6,7 @@ import 'package:ascenscia/app/services/platform_service.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/app/services/timeline_service.dart';
 import 'package:ascenscia/app/services/user_stats_service.dart';
+import 'package:ascenscia/main.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
@@ -13,9 +14,9 @@ import 'package:get/get.dart';
 import './service_helpers.dart/activity_helper.dart';
 
 class ActivityService extends GetxService {
-  SettingsService settingsService = Get.find<SettingsService>();
-  PlatformService platformService = Get.find<PlatformService>();
-  NetworkService networkService = Get.find<NetworkService>();
+  SettingsService settingsService = getIt<SettingsService>();
+  PlatformService platformService = getIt<PlatformService>();
+  NetworkService networkService = getIt<NetworkService>();
   late NotesService notesService;
   late UserStatsService userStatsService;
   late TimelineService timelineService;
@@ -52,9 +53,9 @@ class ActivityService extends GetxService {
 
   void latchExperimentController() {
     experimentController = Get.find<ExperimentController>();
-    timelineService = Get.find<TimelineService>();
-    userStatsService = Get.find<UserStatsService>();
-    notesService = Get.find<NotesService>();
+    timelineService = getIt<TimelineService>();
+    userStatsService = getIt<UserStatsService>();
+    notesService = getIt<NotesService>();
   }
 
   void latchTableController(TableController tableController) {

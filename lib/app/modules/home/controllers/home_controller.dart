@@ -19,6 +19,7 @@ import 'package:ascenscia/app/services/notification_service.dart';
 import 'package:ascenscia/app/services/platform_service.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/app/ui_constants.dart';
+import 'package:ascenscia/main.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -30,7 +31,7 @@ import '/app/app_config.dart';
 class HomeController extends GetxController {
   static const bluetoothChannel =
       const MethodChannel('ascenscia.api/bluetooth');
-  NotificationService notificationService = Get.find();
+  NotificationService notificationService = getIt<NotificationService>();
 
   String version = "";
   String buildNumber = "";
@@ -43,10 +44,10 @@ class HomeController extends GetxController {
   String appbarTitle = "My experiments";
   String imgUrl = "";
 
-  SettingsService settingsService = Get.find();
-  BluetoothService bluetoothService = Get.find();
-  PlatformService platformService = Get.find();
-  ElementaService elementaService = Get.find();
+  SettingsService settingsService = getIt<SettingsService>();
+  BluetoothService bluetoothService = getIt<BluetoothService>();
+  PlatformService platformService = getIt<PlatformService>();
+  ElementaService elementaService = getIt<ElementaService>();
   NotebookAPI notebookAPI = Get.find<NotebookAPI>();
   ExperimentCollection finalExperimentCollection =
       ExperimentCollection.fromExperimentList([]);

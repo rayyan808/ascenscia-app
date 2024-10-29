@@ -2,7 +2,6 @@ import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/data/api/notebook_api.dart';
 import 'package:ascenscia/app/data/models/table_model.dart';
 import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
-import 'package:ascenscia/app/modules/experiment/views/components/overlay_locked_screen.dart';
 import 'package:ascenscia/app/modules/experiment/views/components/overlay_locked_screen_table.dart';
 import 'package:ascenscia/app/modules/table/controllers/helpers/table_settings.dart';
 import 'package:ascenscia/app/services/activity_service.dart';
@@ -13,21 +12,22 @@ import 'package:ascenscia/app/services/platform_service.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/app/services/table_service.dart';
 import 'package:ascenscia/app/utilities/type_extensions.dart';
+import 'package:ascenscia/main.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:wakelock/wakelock.dart';
 
-class TableController extends GetxController {
-  PlatformService platformService = Get.find<PlatformService>();
-  SettingsService settingsService = Get.find<SettingsService>();
-  TableService tableService = Get.find<TableService>();
+class TableController {
+  PlatformService platformService = getIt<PlatformService>();
+  SettingsService settingsService = getIt<SettingsService>();
+  TableService tableService = getIt<TableService>();
   ExperimentController experimentController = Get.find<ExperimentController>();
-  ActivityService voiceService = Get.find<ActivityService>();
-  FlutterUIService flutterUIService = Get.find<FlutterUIService>();
+  ActivityService voiceService = getIt<ActivityService>();
+  FlutterUIService flutterUIService = getIt<FlutterUIService>();
   NotebookAPI notebookAPI = Get.find<NotebookAPI>();
-  NotificationService notificationService = Get.find<NotificationService>();
-  NetworkService networkService = Get.find<NetworkService>();
+  NotificationService notificationService = getIt<NotificationService>();
+  NetworkService networkService = getIt<NetworkService>();
 
   // Table
   int currentCell = 0;
@@ -85,9 +85,12 @@ class TableController extends GetxController {
   // Sync
   TableModelServerState tableServerState = TableModelServerState.unsent;
 
-  @override
-  void onInit() async {
-    super.onInit();
+  TableController() {
+    flutterUIService.latchTableController(this);
+    voiceService.latchTableController(this);
+    tableService.latchTableController(this);
+    //update();
+
     tabsTitle(selectedIndex);
 
     loadSettings();
@@ -144,7 +147,7 @@ class TableController extends GetxController {
         }
 
         // SET MODE
-        await navigateTabs(3);
+        navigateTabs(3);
         tableService.speakTTS("First row" + currentCellStatus().toString());
       }
       currentCellStatus();
@@ -152,25 +155,16 @@ class TableController extends GetxController {
         Wakelock.enable();
         Get.dialog(LockedScreenOverlayTable());
       }
-      update();
+      //update();
     }
   }
 
-  @override
-  void onReady() {
-    super.onReady();
-    flutterUIService.latchTableController(this);
-    voiceService.latchTableController(this);
-    tableService.latchTableController(this);
-    update();
-  }
-
-  @override
+/*  @override
   void onClose() {
     super.onClose();
     selectedIndex = 0;
     controllers.clear();
-  }
+  }*/
 
   // Table save & load
   bool loadTable() {
@@ -196,7 +190,7 @@ class TableController extends GetxController {
     try {
       saveTable();
       sendToElnState = LoadingState.waiting;
-      update();
+      //update();
       bool jobDone = await notebookAPI.sendTableToServer(
           experimentController.experimentModel, _tableModel!);
       if (jobDone == true) {
@@ -220,7 +214,7 @@ class TableController extends GetxController {
       notificationService.notifyClientError('Failed to upload: $e');
     } finally {
       sendToElnState = LoadingState.done;
-      update();
+      //update();
     }
     return true;
   }
@@ -258,13 +252,13 @@ class TableController extends GetxController {
             .descriptions[experimentController.selectedStep]
             .tableData
             .matrix = getTable(tableList);
-        experimentController.update();
-        debugPrint('SAVED');
+        //  experimentController.//update();
+        //    debugPrint('SAVED');
       } catch (e) {
         print(e);
       }
     }
-    update();
+    //update();
   }
 
   // Tabs navigation
@@ -278,7 +272,7 @@ class TableController extends GetxController {
           .startTableMode("519cf9a1-6394-40ae-aa20-a3ab11009b2d");
     }
     tabsTitle(selectedIndex);
-    update();
+    //update();
   }
 
   void setupLanguageValues() {
@@ -348,7 +342,7 @@ class TableController extends GetxController {
   void setTableHasBeenChanged() {
     _tableModel!.serverState = TableModelServerState.editedNotSent;
     tableServerState = TableModelServerState.editedNotSent;
-    update();
+    //update();
   }
 
   // Skip X Cells
@@ -389,7 +383,7 @@ class TableController extends GetxController {
     (fillingCellsCheck(selectCell) || guidanceCellsCheck(selectCell))
         ? currentCell = selectCell
         : debugPrint('Row/column is not available, refocusing on current cell');
-    update();
+    //update();
   }
 
   List<int> getColumnIndices(List<dynamic> table, int columnCount, int target) {
@@ -586,7 +580,7 @@ class TableController extends GetxController {
     _tableModel!.changedCells.add(currentCell);
     setTableHasBeenChanged();
     saveTable();
-    update();
+    //update();
     return true;
   }
 
@@ -836,24 +830,24 @@ class TableController extends GetxController {
   // Voice recogniction
   void onMicTap() {
     spinnerState = true;
-    update();
+    //update();
     voiceService.invokeMethod("overrideWakeword", null); // Add to service
   }
 
   void onStopButtonTap() {
     stopButton = false;
-    update();
+    //update();
     voiceService.invokeMethod("stopNote", null); // Add to service
   }
 
   void onStopTTSTap() {
     voiceService.invokeMethod("stopTTS", null); // Add to service
-    update();
+    //update();
   }
 
   void manuallyStopIntentRecognizer() {
     spinnerState = false;
-    update();
+    //update();
     voiceService.invokeMethod("stopASR", null); // Add to service
   }
 }

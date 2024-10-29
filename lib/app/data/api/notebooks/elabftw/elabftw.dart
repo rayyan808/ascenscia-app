@@ -14,9 +14,9 @@ import 'package:ascenscia/app/services/network_service.dart';
 import 'package:ascenscia/app/services/notes_service.dart';
 import 'package:ascenscia/app/services/notification_service.dart';
 import 'package:ascenscia/app/services/timeline_service.dart';
+import 'package:ascenscia/main.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
-import 'package:get/get.dart';
 import 'package:html/dom.dart';
 import 'package:html/parser.dart' show parse;
 import 'package:html/parser.dart';
@@ -27,7 +27,7 @@ import '../../../models/protocol_model.dart';
 import '../../../models/sample_model.dart';
 
 class ElabFTW implements NotebookInterface {
-  NotificationService notificationService = Get.find<NotificationService>();
+  NotificationService notificationService = getIt<NotificationService>();
   /*=================== NOTEBOOK OVERRIDES =================*/
   @override
   late dynamic token;
@@ -144,19 +144,17 @@ class ElabFTW implements NotebookInterface {
             .write(element.outerHtml); // Add element to the current section
       }
     }
-     List<ProtocolStepModel> protocolSteps;
+    List<ProtocolStepModel> protocolSteps;
 
-    if(containsExit && containsArrows){
+    if (containsExit && containsArrows) {
       print("properly formatted");
       protocolSteps = analyzeSections(sections);
-    } else{
+    } else {
       print("not properly formatted");
       protocolSteps = [
         ProtocolStepModel(textContent: document.body!.text.toString())
-        ];
+      ];
     }
-
-
 
     if (protocolSteps.isNotEmpty) {
       var z = new ProtocolModel(descriptions: protocolSteps);
@@ -207,11 +205,11 @@ class ElabFTW implements NotebookInterface {
             // Clean up any unwanted symbols and trim whitespace
             String cleanedText =
                 element.text.replaceAll('⇒', '').replaceAll('⊗', '').trim();
-             if (cleanedText.isNotEmpty) {
-            protocolStep.textContent = cleanedText.toString().trim();
+            if (cleanedText.isNotEmpty) {
+              protocolStep.textContent = cleanedText.toString().trim();
+            }
           }
-          }
-        } 
+        }
       }
       protocolSteps.add(protocolStep);
     }
@@ -254,10 +252,10 @@ class ElabFTW implements NotebookInterface {
   int checkLengthNotesElabftw() {
     var count = 0;
     for (var note in notes) {
-       if(note.isUnsentTextNote()){
-          count++;
-       }    
+      if (note.isUnsentTextNote()) {
+        count++;
       }
+    }
     return count;
   }
 
@@ -378,13 +376,12 @@ class ElabFTW implements NotebookInterface {
     return listOfLists;
   }
 
-
   Future<bool> sendNotesToServer(ExperimentModel experimentModel) async {
     dynamic experimentID = experimentModel.experimentID;
     String generalNotesContent = "";
     var id;
 
-     /// FIRST SEND THE IMAGE NOTES
+    /// FIRST SEND THE IMAGE NOTES
     try {
       for (var note in notes) {
         if (note.serverState == NoteModelServerState.sent) {
@@ -413,95 +410,95 @@ class ElabFTW implements NotebookInterface {
       var x;
       try {
         x = await networkService.get(
-        sprintf(rootURL + ElabFTWAPI.experiment, [experimentID]),
-        headers: {'Authorization': token});
+            sprintf(rootURL + ElabFTWAPI.experiment, [experimentID]),
+            headers: {'Authorization': token});
       } catch (e) {
-          throw ELNProtocolException(e.toString());
-        }
+        throw ELNProtocolException(e.toString());
+      }
       // Find the right fields that contain the 'protocol step' title, and convert them in to protocol steps
 
-        Document document = parse(x.data['body']);
-        List<String> sections = [];
-        String contentBeforeArrow = getContentBeforeFirstArrow(document);
-        String contentAfterExitIcon = getContentAfterExitIcon(document);
-        List<String> localSections = [];
-        StringBuffer currentSection = StringBuffer();
-        bool collecting = false;
-        // Function to add the current section to the list if it's not empty
-        void addCurrentSection() {
-          if (currentSection.isNotEmpty) {
-            localSections.add(currentSection.toString());
-            currentSection = StringBuffer();
-          }
+      Document document = parse(x.data['body']);
+      List<String> sections = [];
+      String contentBeforeArrow = getContentBeforeFirstArrow(document);
+      String contentAfterExitIcon = getContentAfterExitIcon(document);
+      List<String> localSections = [];
+      StringBuffer currentSection = StringBuffer();
+      bool collecting = false;
+      // Function to add the current section to the list if it's not empty
+      void addCurrentSection() {
+        if (currentSection.isNotEmpty) {
+          localSections.add(currentSection.toString());
+          currentSection = StringBuffer();
         }
-
-        // Traverse the document and process elements
-        for (Element element in document.body!.children) {
-          if (element.text.contains('⇒')) {
-            if (collecting) {
-              addCurrentSection(); // Start a new section
-            }
-            collecting = true; // Start collecting elements
-          }
-          if (element.text.contains('⊗')) {
-            addCurrentSection(); // End the current section
-            collecting = false; // Stop collecting elements
-          }
-          if (collecting) {
-            currentSection
-                .write(element.outerHtml); // Add element to the current section
-          }
-        }
-        // GO OVER SECTIONS, COMPARE WITH STEPNOTES
-        for (var note in notes) {
-          if (note.isUnsentTextNote()) {
-            if (note.isStepNote) {
-              // CHANGE THE SECTION WITH THE CORRESPODING NUMBER
-              localSections[note.stepNumber] = localSections[note.stepNumber] +
-                  ''' \n <p style='color: #e03e2d;'><strong> Ascenscia step note taken at ${note.timeStamp.substring(0, 17).replaceAll("T", " ")} ${note.description} ${note.translation}</strong> </p>''';
-            } else {
-              // ADD TOGETHER, SEND LATER
-              generalNotesContent = generalNotesContent +
-                  ''' \n <p style='color: #e03e2d;'><strong> Ascenscia General Note taken at ${note.timeStamp.substring(0, 17).replaceAll("T", " ")} ${note.description} ${note.translation} </strong></p>''';
-            }
-          }
-        }
-        // ADD LAST SECTION WITH STEP AND GENERAL NOTES
-        localSections[localSections.length - 1] =
-            localSections[localSections.length - 1] + generalNotesContent;
-        // ADD EVERYTHING INCLUDING OTHER STUFF IN HTML
-        var finalContent = contentBeforeArrow +
-            localSections.join() +
-            "<p>⊗</p>" +
-            contentAfterExitIcon;
-        try {
-          // Await the note creation
-          var response = await createStepNote(experimentID, finalContent);
-          print(response);
-
-          // Loop through the notes
-          for (var note in notes) {
-            if (note.serverState == NoteModelServerState.editedNotSent) {
-              note.serverState = NoteModelServerState.editedSent;
-            } else {
-              note.serverState = NoteModelServerState.sent;
-            }
-            // Assuming controller.add(note) is synchronous, no need for await
-            controller.add(note);
-          }
-        } catch (onError) {
-          // Handle the error for each note
-          for (var note in notes) {
-            note.serverState = NoteModelServerState.failed;
-            controller
-                .add(note); // Add the note to the controller even if it failed
-          }
-          // Optionally, you can throw a new exception if needed
-          throw Exception('Failed to create note: $onError');
-        }
-      } else {
-        debugPrint("No text notes");
       }
+
+      // Traverse the document and process elements
+      for (Element element in document.body!.children) {
+        if (element.text.contains('⇒')) {
+          if (collecting) {
+            addCurrentSection(); // Start a new section
+          }
+          collecting = true; // Start collecting elements
+        }
+        if (element.text.contains('⊗')) {
+          addCurrentSection(); // End the current section
+          collecting = false; // Stop collecting elements
+        }
+        if (collecting) {
+          currentSection
+              .write(element.outerHtml); // Add element to the current section
+        }
+      }
+      // GO OVER SECTIONS, COMPARE WITH STEPNOTES
+      for (var note in notes) {
+        if (note.isUnsentTextNote()) {
+          if (note.isStepNote) {
+            // CHANGE THE SECTION WITH THE CORRESPODING NUMBER
+            localSections[note.stepNumber] = localSections[note.stepNumber] +
+                ''' \n <p style='color: #e03e2d;'><strong> Ascenscia step note taken at ${note.timeStamp.substring(0, 17).replaceAll("T", " ")} ${note.description} ${note.translation}</strong> </p>''';
+          } else {
+            // ADD TOGETHER, SEND LATER
+            generalNotesContent = generalNotesContent +
+                ''' \n <p style='color: #e03e2d;'><strong> Ascenscia General Note taken at ${note.timeStamp.substring(0, 17).replaceAll("T", " ")} ${note.description} ${note.translation} </strong></p>''';
+          }
+        }
+      }
+      // ADD LAST SECTION WITH STEP AND GENERAL NOTES
+      localSections[localSections.length - 1] =
+          localSections[localSections.length - 1] + generalNotesContent;
+      // ADD EVERYTHING INCLUDING OTHER STUFF IN HTML
+      var finalContent = contentBeforeArrow +
+          localSections.join() +
+          "<p>⊗</p>" +
+          contentAfterExitIcon;
+      try {
+        // Await the note creation
+        var response = await createStepNote(experimentID, finalContent);
+        print(response);
+
+        // Loop through the notes
+        for (var note in notes) {
+          if (note.serverState == NoteModelServerState.editedNotSent) {
+            note.serverState = NoteModelServerState.editedSent;
+          } else {
+            note.serverState = NoteModelServerState.sent;
+          }
+          // Assuming controller.add(note) is synchronous, no need for await
+          controller.add(note);
+        }
+      } catch (onError) {
+        // Handle the error for each note
+        for (var note in notes) {
+          note.serverState = NoteModelServerState.failed;
+          controller
+              .add(note); // Add the note to the controller even if it failed
+        }
+        // Optionally, you can throw a new exception if needed
+        throw Exception('Failed to create note: $onError');
+      }
+    } else {
+      debugPrint("No text notes");
+    }
     return false;
   }
 
@@ -558,14 +555,13 @@ class ElabFTW implements NotebookInterface {
 
   Future<bool> createStepNote(experimentID, updateNotes) async {
     print(updateNotes);
-     // Send the updated HTML back to the server
-      var response = await networkService.patch(
-        sprintf(
-            rootURL + ElabFTWAPI.experiment, [experimentID]),
-        body: json.encode({"body": updateNotes}),
-        headers: {'Authorization': token, "Content-Type": "application/json"},
-      );
-      if (response.statusCode != 200) {
+    // Send the updated HTML back to the server
+    var response = await networkService.patch(
+      sprintf(rootURL + ElabFTWAPI.experiment, [experimentID]),
+      body: json.encode({"body": updateNotes}),
+      headers: {'Authorization': token, "Content-Type": "application/json"},
+    );
+    if (response.statusCode != 200) {
       return false;
     }
     return true;
@@ -576,7 +572,10 @@ class ElabFTW implements NotebookInterface {
         sprintf(rootURL + ElabFTWAPI.images, [experimentID]),
         note.audioFile,
         note.imageCaption,
-        headers: {'Authorization': token, "Content-Type": "multipart/form-data" });
+        headers: {
+          'Authorization': token,
+          "Content-Type": "multipart/form-data"
+        });
     if (response.statusCode != 201) {
       return false;
     }

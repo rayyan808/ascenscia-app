@@ -9,14 +9,15 @@ import 'package:ascenscia/app/services/notes_service.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/app/ui_constants.dart';
 import 'package:ascenscia/app/widgets/main_app_bar.dart';
+import 'package:ascenscia/main.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_speed_dial/flutter_speed_dial.dart';
 import 'package:get/get.dart';
 
 class NoteView extends GetView<NoteController> {
   final BuildContext? context = Get.context;
-  final SettingsService settingsService = Get.find<SettingsService>();
-  final NotesService notesService = Get.find<NotesService>();
+  final SettingsService settingsService = getIt<SettingsService>();
+  final NotesService notesService = getIt<NotesService>();
   final ExperimentController experimentController =
       Get.find<ExperimentController>();
 

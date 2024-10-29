@@ -2,10 +2,8 @@ import 'dart:convert';
 
 import 'package:ascenscia/app/app_config.dart';
 import 'package:ascenscia/app/app_enum.dart';
-import 'package:ascenscia/app/modules/table/views/table_view.dart';
 import 'package:ascenscia/app/services/table_service.dart';
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 import 'package:sprintf/sprintf.dart';
 
 extension TableHelper on TableService {
@@ -155,7 +153,7 @@ extension TableHelper on TableService {
       return 'I can\'t find that cell';
     } else {
       tableController.currentCell = skipCells!;
-      tableController.update();
+      //  tableController.update();
       return 'Moving to cell ${tableController.currentCellStatus()}';
     }
   }

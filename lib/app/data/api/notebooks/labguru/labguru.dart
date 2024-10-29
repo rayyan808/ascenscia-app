@@ -14,8 +14,7 @@ import 'package:ascenscia/app/services/network_service.dart';
 import 'package:ascenscia/app/services/notes_service.dart';
 import 'package:ascenscia/app/services/notification_service.dart';
 import 'package:ascenscia/app/services/timeline_service.dart';
-import 'package:flutter/foundation.dart';
-import 'package:get/get.dart' hide FormData, MultipartFile;
+import 'package:ascenscia/main.dart';
 import 'package:html/parser.dart';
 import 'package:sprintf/sprintf.dart';
 
@@ -24,7 +23,7 @@ import '../../../models/protocol_model.dart';
 import '../../../models/sample_model.dart';
 
 class LabGuru implements NotebookInterface {
-  NotificationService notificationService = Get.find<NotificationService>();
+  NotificationService notificationService = getIt<NotificationService>();
   /*=================== NOTEBOOK OVERRIDES =================*/
   @override
   late dynamic token;
@@ -212,9 +211,10 @@ class LabGuru implements NotebookInterface {
 
     var photoNotes = notes
         .where((n) => n.isImage && n.serverState != NoteModelServerState.sent);
-    var textNotes = notes
-        .where((n) => !n.isImage && n.serverState != NoteModelServerState.sent && n.serverState != NoteModelServerState.editedSent);
-
+    var textNotes = notes.where((n) =>
+        !n.isImage &&
+        n.serverState != NoteModelServerState.sent &&
+        n.serverState != NoteModelServerState.editedSent);
 
     for (var note in textNotes) {
       if (note.isStepNote) {
@@ -316,7 +316,7 @@ class LabGuru implements NotebookInterface {
     try {
       var response = await networkService
           .put(sprintf(rootURL + LabGuruAPI.elements, [elementId]), body: data);
-     if (response.statusCode != 200) {
+      if (response.statusCode != 200) {
         return false;
       } else {
         return true;

@@ -6,28 +6,25 @@ import 'package:ascenscia/app/services/platform_service.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/app/services/timeline_service.dart';
 import 'package:ascenscia/app/services/user_stats_service.dart';
+import 'package:ascenscia/main.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
-import 'package:get/get.dart';
 
-class FlutterUIService extends GetxService {
-  SettingsService settingsService = Get.find<SettingsService>();
-  PlatformService platformService = Get.find<PlatformService>();
-  NetworkService networkService = Get.find<NetworkService>();
-  NotificationService notificationService = Get.find<NotificationService>();
+class FlutterUIService {
+  SettingsService settingsService = getIt<SettingsService>();
+  PlatformService platformService = getIt<PlatformService>();
+  NetworkService networkService = getIt<NetworkService>();
+  NotificationService notificationService = getIt<NotificationService>();
   late UserStatsService userStatsService;
   late TimelineService timelineService;
   static const methodChannel = const MethodChannel('ascenscia.api/UI');
   late ExperimentController experimentController;
   late TableController tableController;
 
-  @override
-  void onReady() {
+  FlutterUIService() {
     debugPrint("Flutter UI Service Spooling..");
     methodChannel.setMethodCallHandler(methodCallHandler);
-    super.onReady();
   }
-
   void latchExperimentController(ExperimentController experimentController) {
     this.experimentController = experimentController;
   }
@@ -53,7 +50,7 @@ class FlutterUIService extends GetxService {
       case "toggleSpinnerTable":
         var toggleVal = methodCall.arguments as bool;
         tableController.spinnerState = toggleVal;
-        tableController.update();
+        //  tableController.update();
         break;
       case "toggleStopButton":
         var toggleVal = methodCall.arguments as bool;

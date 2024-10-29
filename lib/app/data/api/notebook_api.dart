@@ -19,6 +19,7 @@ import 'package:ascenscia/app/services/network_service.dart';
 import 'package:ascenscia/app/services/notes_service.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/app/services/timeline_service.dart';
+import 'package:ascenscia/main.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
@@ -27,7 +28,7 @@ import 'notebooks/elabjournal/elabjournal.dart';
 /* Serves an abstract API request from HomeController for a collection of available user Experiments via NotebookInterfaces */
 
 class NotebookAPI extends GetxService {
-  SettingsService settingsService = Get.find<SettingsService>();
+  SettingsService settingsService = getIt<SettingsService>();
   int currentPage = 0;
   late NotebookInterface notebookInterface;
   late ElabJournal elabJournal;
@@ -65,7 +66,7 @@ class NotebookAPI extends GetxService {
       default:
         throw ("[EXPERIMENT API] [ERROR] No matching API was found.");
     }
-    var networkService = Get.find<NetworkService>();
+    var networkService = getIt<NetworkService>();
     networkService.destroy();
     networkService.ini();
     notebookInterface.initialize(

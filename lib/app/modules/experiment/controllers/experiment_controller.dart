@@ -33,6 +33,7 @@ import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/app/services/timeline_service.dart';
 import 'package:ascenscia/app/services/user_stats_service.dart';
 import 'package:ascenscia/app/utilities/networking/LabOperatorInterceptor.dart';
+import 'package:ascenscia/main.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
@@ -42,19 +43,19 @@ import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
 import 'package:sprintf/sprintf.dart';
 
 class ExperimentController extends GetxController {
-  ActivityService voiceService = Get.find<ActivityService>();
+  ActivityService voiceService = getIt<ActivityService>();
 
-  ProtocolAPIService protocolAPIService = Get.find<ProtocolAPIService>();
+  ProtocolAPIService protocolAPIService = getIt<ProtocolAPIService>();
 
-  UserStatsService userStatsService = Get.find<UserStatsService>();
-  PlatformService platformService = Get.find<PlatformService>();
-  NotesService notesService = Get.find<NotesService>();
-  NetworkService networkService = Get.find<NetworkService>();
-  NotificationService notificationService = Get.find<NotificationService>();
-  SettingsService settingsService = Get.find<SettingsService>();
-  TimelineService timelineService = Get.find<TimelineService>();
-  ElementaService elementaService = Get.find<ElementaService>();
-  FlutterUIService flutterUIService = Get.find<FlutterUIService>();
+  UserStatsService userStatsService = getIt<UserStatsService>();
+  PlatformService platformService = getIt<PlatformService>();
+  NotesService notesService = getIt<NotesService>();
+  NetworkService networkService = getIt<NetworkService>();
+  NotificationService notificationService = getIt<NotificationService>();
+  SettingsService settingsService = getIt<SettingsService>();
+  TimelineService timelineService = getIt<TimelineService>();
+  ElementaService elementaService = getIt<ElementaService>();
+  FlutterUIService flutterUIService = getIt<FlutterUIService>();
   LabOperatorInterceptor labOperatorInterceptor = new LabOperatorInterceptor();
 
   NotebookAPI notebookAPI = Get.find<NotebookAPI>();

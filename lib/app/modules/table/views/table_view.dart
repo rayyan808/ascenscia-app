@@ -24,10 +24,10 @@ class TableView extends StatefulWidget {
 
 class _TableViewState extends State<TableView> {
   HomeController homeController = Get.find<HomeController>();
-
+  TableController tableController = TableController();
   @override
   Widget build(BuildContext context) {
-    return GetBuilder<TableController>(builder: (tableController) {
+    return Builder(builder: (context) {
       if (tableController.sendToElnState == LoadingState.waiting) {
         return Container(
             color: Theme.of(context).colorScheme.background,
@@ -362,7 +362,7 @@ class _TableViewState extends State<TableView> {
                           .copyWith(fontSize: 12, color: Colors.white)),
                 )
         ],
-        wave: _micButton(context),
+        wave: _micButton(context, tableController),
         datatable: tableController.tableMode == TableMode.readMode
             ? ReadDatatable(
                 onTap: (int index) {
@@ -387,15 +387,15 @@ class _TableViewState extends State<TableView> {
   }
 }
 
-_micButton(BuildContext context) {
-  return GetBuilder<TableController>(
-    builder: (controller) => controller.spinnerState
+_micButton(BuildContext context, TableController tableController) {
+  return Builder(
+    builder: (controller) => tableController.spinnerState
         ? Column(children: [
             Center(
                 child: Text(
-                    controller.speechActive
+                    tableController.speechActive
                         ? "Speaking.."
-                        : controller.stopButton
+                        : tableController.stopButton
                             ? "Recording your note.."
                             : "Listening for commands..",
                     style: Theme.of(context)
@@ -406,13 +406,13 @@ _micButton(BuildContext context) {
               GestureDetector(
                   onLongPress: () => {
                         // LOGIC FOR CANCELING HERE
-                        if (controller.stopButton)
-                          {controller.onStopButtonTap()}
-                        else if (controller.speechActive)
-                          {controller.onStopTTSTap()}
+                        if (tableController.stopButton)
+                          {tableController.onStopButtonTap()}
+                        else if (tableController.speechActive)
+                          {tableController.onStopTTSTap()}
                         else
                           {
-                            controller.manuallyStopIntentRecognizer(),
+                            tableController.manuallyStopIntentRecognizer(),
                           }
                       },
                   child: SizedBox(
@@ -436,7 +436,7 @@ _micButton(BuildContext context) {
               size: 30,
             ),
             onPressed: () {
-              controller.onMicTap();
+              tableController.onMicTap();
             },
             //params
           ),

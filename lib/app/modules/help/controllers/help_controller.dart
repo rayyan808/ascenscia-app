@@ -2,11 +2,12 @@ import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/modules/help/views/components/feedback_dialog.dart';
 import 'package:ascenscia/app/services/elementa_service.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
+import 'package:ascenscia/main.dart';
 import 'package:get/get.dart';
 
 class HelpController extends GetxController {
-  ElementaService elementaService = Get.find<ElementaService>();
-  SettingsService settingsService = Get.find<SettingsService>();
+  ElementaService elementaService = getIt<ElementaService>();
+  SettingsService settingsService = getIt<SettingsService>();
   var helpType = HelpType.experiment;
   var language = "";
   final count = 0.obs;

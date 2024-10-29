@@ -40,9 +40,9 @@ class GoogleService extends GetxService {
   File? workingDirectory;
 /*===================================================*/
   String driveID = "1337";
-  ElementaService elementaService = Get.find<ElementaService>();
-  NotificationService notificationService = Get.find<NotificationService>();
-  SettingsService settingsService = Get.find<SettingsService>();
+  ElementaService elementaService = getIt<ElementaService>();
+  NotificationService notificationService = getIt<NotificationService>();
+  SettingsService settingsService = getIt<SettingsService>();
   DriveApi? googleDrive;
   String? elementaDriveID;
   Drive elementaDrive = Drive(id: "1337", name: "elementa-experiments");

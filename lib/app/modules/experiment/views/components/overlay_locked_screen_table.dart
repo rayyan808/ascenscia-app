@@ -14,11 +14,11 @@ class LockedScreenOverlayTable extends StatefulWidget {
 
 class _LockedScreenOverlayTableWithState
     extends State<LockedScreenOverlayTable> {
-  TableController controller = Get.find<TableController>();
+  TableController tableController = Get.find<TableController>();
 
   @override
   Widget build(BuildContext context) {
-    return GetBuilder<TableController>(
+    return Builder(
         builder: (controller) => Scaffold(
               backgroundColor: Colors.black,
               body: Padding(
@@ -59,7 +59,7 @@ class _LockedScreenOverlayTableWithState
                               ),
                               SlideAction(
                                 onSubmit: () async {
-                                  controller.screenLocked = false;
+                                  tableController.screenLocked = false;
                                   Wakelock.disable();
                                   Get.back();
                                 },

@@ -2,6 +2,7 @@ import 'package:ascenscia/app/modules/experiment/controllers/experiment_controll
 import 'package:ascenscia/app/services/elementa_service.dart';
 import 'package:ascenscia/app/services/notes_service.dart';
 import 'package:ascenscia/app/ui_constants.dart';
+import 'package:ascenscia/main.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:lottie/lottie.dart';
@@ -9,12 +10,11 @@ import 'package:lottie/lottie.dart';
 class ConfirmEln extends StatelessWidget {
   final ExperimentController experimentController =
       Get.find<ExperimentController>();
-  final ElementaService elementaService = Get.find<ElementaService>();
-  final NotesService notesService = Get.find<NotesService>();
+  final ElementaService elementaService = getIt<ElementaService>();
+  final NotesService notesService = getIt<NotesService>();
 
   @override
   Widget build(BuildContext context) {
-
     return Scaffold(
       backgroundColor: Colors.black.withOpacity(0.7),
       body: Padding(
@@ -33,8 +33,8 @@ class ConfirmEln extends StatelessWidget {
             Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Stack(
-                  children:[ Container(
+                Stack(children: [
+                  Container(
                     padding: EdgeInsets.all(20),
                     decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(10),
@@ -43,7 +43,9 @@ class ConfirmEln extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.center,
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        SizedBox(height: 15,),
+                        SizedBox(
+                          height: 15,
+                        ),
                         Text(
                           "Your notes are sent!",
                           style: Theme.of(context)
@@ -85,8 +87,8 @@ class ConfirmEln extends StatelessWidget {
                                     height: 5,
                                   ), // Time saved icon
                                   Text.rich(
-                                    textAlign:
-                                        TextAlign.center, // Center-align the text
+                                    textAlign: TextAlign
+                                        .center, // Center-align the text
                                     TextSpan(
                                       children: [
                                         TextSpan(
@@ -141,8 +143,8 @@ class ConfirmEln extends StatelessWidget {
                                     height: 5,
                                   ), // Time saved icon
                                   Text.rich(
-                                    textAlign:
-                                        TextAlign.center, // Center-align the text
+                                    textAlign: TextAlign
+                                        .center, // Center-align the text
                                     TextSpan(
                                       children: [
                                         TextSpan(
@@ -200,39 +202,40 @@ class ConfirmEln extends StatelessWidget {
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             SizedBox(
-                              width: 120,
+                                width: 120,
                                 child: ElevatedButton(
-                              style: ElevatedButton.styleFrom(
-                                shadowColor: Colors.transparent,
-                                backgroundColor:
-                                    Theme.of(context).colorScheme.primary,
-                              ),
-                              onPressed: () {
-                                Get.back();
-                                experimentController.willExitExperiment();
-                              },
-                              child: Text(
-                                "Awesome".toUpperCase(),
-                                style: Theme.of(context).textTheme.labelLarge,
-                              ),
-                            )),
+                                  style: ElevatedButton.styleFrom(
+                                    shadowColor: Colors.transparent,
+                                    backgroundColor:
+                                        Theme.of(context).colorScheme.primary,
+                                  ),
+                                  onPressed: () {
+                                    Get.back();
+                                    experimentController.willExitExperiment();
+                                  },
+                                  child: Text(
+                                    "Awesome".toUpperCase(),
+                                    style:
+                                        Theme.of(context).textTheme.labelLarge,
+                                  ),
+                                )),
                           ],
                         )
                       ],
                     ),
                   ),
-              Positioned(
-              right: 0,
-              top: 0,
-              child: IconButton(
-                icon: Icon(Icons.close, color: Colors.white),
-                onPressed: () {
-                  // Close the overlay
-                  Navigator.of(context).pop();
-                },
-              ),
-            ),
-              ]),
+                  Positioned(
+                    right: 0,
+                    top: 0,
+                    child: IconButton(
+                      icon: Icon(Icons.close, color: Colors.white),
+                      onPressed: () {
+                        // Close the overlay
+                        Navigator.of(context).pop();
+                      },
+                    ),
+                  ),
+                ]),
               ],
             ),
           ],

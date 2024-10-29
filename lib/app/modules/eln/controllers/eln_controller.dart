@@ -5,11 +5,10 @@ import 'package:ascenscia/app/data/api/notebooks/laboperator/constants.dart';
 import 'package:ascenscia/app/routes/app_pages.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/app/ui_constants.dart';
+import 'package:ascenscia/main.dart';
 import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
-
-import 'package:flutter/foundation.dart';
 import 'package:sprintf/sprintf.dart';
 
 class ElnController extends GetxController {
@@ -17,7 +16,7 @@ class ElnController extends GetxController {
   final count = 0.obs;
   final box = GetStorage();
   NotebookAPI notebookAPI = Get.find<NotebookAPI>();
-  SettingsService settingsService = Get.find<SettingsService>();
+  SettingsService settingsService = getIt<SettingsService>();
   LoadingState loadingState = LoadingState.waiting;
 
   void setSelectedAPI(String chosen) {
@@ -208,6 +207,7 @@ class ElnController extends GetxController {
       if (!signedIn) {
         this.loadingState = LoadingState.done;
         selectedAPI = UiConstants.elnTiles.entries.first.key;
+        settingsService.setAPI(selectedAPI);
         update();
       } else {
         this.disposeAndTransfer();

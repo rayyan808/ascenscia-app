@@ -11,6 +11,7 @@ import 'package:ascenscia/app/services/platform_service.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/app/services/timeline_service.dart';
 import 'package:ascenscia/app/services/user_stats_service.dart';
+import 'package:ascenscia/main.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
@@ -18,11 +19,11 @@ import 'dart:io' as io;
 
 import 'package:sprintf/sprintf.dart';
 
-class ProtocolAPIService extends GetxService {
-  SettingsService settingsService = Get.find<SettingsService>();
-  PlatformService platformService = Get.find<PlatformService>();
-  NetworkService networkService = Get.find<NetworkService>();
-  NotificationService notificationService = Get.find<NotificationService>();
+class ProtocolAPIService {
+  SettingsService settingsService = getIt<SettingsService>();
+  PlatformService platformService = getIt<PlatformService>();
+  NetworkService networkService = getIt<NetworkService>();
+  NotificationService notificationService = getIt<NotificationService>();
   ProtocolModeConfig protocolModeConfig = ProtocolModeConfig();
   late NotesService notesService;
   late UserStatsService userStatsService;
@@ -320,7 +321,10 @@ class ProtocolAPIService extends GetxService {
           speakTTS(await _performMakeAStepNote());
           break;
         case "setTimer":
-          secondNumber != -1 ? timelineService.timerSet("Timer set for $number minutes and $secondNumber seconds") : timelineService.timerSet("Timer set for $number minutes");
+          secondNumber != -1
+              ? timelineService.timerSet(
+                  "Timer set for $number minutes and $secondNumber seconds")
+              : timelineService.timerSet("Timer set for $number minutes");
           methodChannel.invokeMethod(
               "setTimer", {"number": number, "secondNumber": secondNumber});
           break;
@@ -366,13 +370,14 @@ class ProtocolAPIService extends GetxService {
     }
   }
 
- _perfomConfirmYesNo(String customEntity) async {
+  _perfomConfirmYesNo(String customEntity) async {
     if (customEntity == "yes") {
       if (experimentController.lastIntent == "openTable") {
-       await experimentController.openTable(
+        await experimentController.openTable(
             experimentController.protocolModel
                 .descriptions[experimentController.selectedStep].tableData,
-            true, experimentController.screenLocked);
+            true,
+            experimentController.screenLocked);
         await platformService.stopProtocolMode();
       }
     } else {
@@ -572,7 +577,8 @@ class ProtocolAPIService extends GetxService {
 
   Future<String> _performMakeAStepNote() async {
     String currentTTSLanguage = settingsService.getTTSLanguage();
-    if (experimentController.selectedStep < 0 || !experimentController.protocolModel.hasCorrectProtocolStructure) {
+    if (experimentController.selectedStep < 0 ||
+        !experimentController.protocolModel.hasCorrectProtocolStructure) {
       return AppConstants.you_cant_make_a_step_note[currentTTSLanguage]
           .toString();
     }
@@ -598,18 +604,16 @@ class ProtocolAPIService extends GetxService {
     }
   }
 
-  @override
-  void onReady() {
+  ProtocolAPIService() {
     print("Protocol Service Spooling..");
     methodChannel.setMethodCallHandler(methodCallHandler);
-    super.onReady();
   }
 
   void latchExperimentController() {
     experimentController = Get.find<ExperimentController>();
-    timelineService = Get.find<TimelineService>();
-    userStatsService = Get.find<UserStatsService>();
-    notesService = Get.find<NotesService>();
+    timelineService = getIt<TimelineService>();
+    userStatsService = getIt<UserStatsService>();
+    notesService = getIt<NotesService>();
   }
 
   /* Notifies Intent Recognizer to only accept _intent */

@@ -8,6 +8,7 @@ import 'package:ascenscia/app/services/user_stats_service.dart';
 import 'package:ascenscia/app/ui_constants.dart';
 import 'package:ascenscia/app/widgets/confirm_dialog.dart';
 import 'package:ascenscia/app/widgets/main_app_bar.dart';
+import 'package:ascenscia/main.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -22,9 +23,9 @@ class HomeView extends StatefulWidget {
 
 class _HomeViewWithState extends State<HomeView> with RestorationMixin {
   HomeController homeController = Get.find<HomeController>();
-  SettingsService settingsService = Get.find<SettingsService>();
-  NotificationService notificationService = Get.find<NotificationService>();
-  UserStatsService userStatsService = Get.find<UserStatsService>();
+  SettingsService settingsService = getIt<SettingsService>();
+  NotificationService notificationService = getIt<NotificationService>();
+  UserStatsService userStatsService = getIt<UserStatsService>();
   RestorableInt currentIndex = RestorableInt(1);
   List drawerIcons = [Icons.science, Icons.settings, Icons.account_circle];
   List drawerTitles = ["Experiments", "Settings", "Profile"];

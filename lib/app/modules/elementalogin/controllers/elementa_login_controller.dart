@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io' as io;
 
+import 'package:ascenscia/main.dart';
 import 'package:flutter/foundation.dart';
 import 'package:dio/dio.dart';
 import 'package:ascenscia/app/app_api_url.dart';
@@ -15,11 +16,11 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 class ElementaLoginController extends GetxController {
-  PlatformService platformService = Get.find();
-  SettingsService settingsService = Get.find();
-  ElementaService elementaService = Get.find();
-  NetworkService networkService = Get.find();
-  NotificationService notificationService = Get.find<NotificationService>();
+  PlatformService platformService = getIt<PlatformService>();
+  SettingsService settingsService = getIt<SettingsService>();
+  ElementaService elementaService = getIt<ElementaService>();
+  NetworkService networkService = getIt<NetworkService>();
+  NotificationService notificationService = getIt<NotificationService>();
 
   String inputUsername = "";
   String inputPassword = "";
