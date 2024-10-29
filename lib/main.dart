@@ -5,6 +5,16 @@ import 'package:ascenscia/app/app_config.dart';
 import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/app_theme.dart';
 import 'package:ascenscia/app/data/api/notebook_api.dart';
+import 'package:ascenscia/app/modules/agreement/views/agreement_view.dart';
+import 'package:ascenscia/app/modules/elementalogin/views/elementa_login_view.dart';
+import 'package:ascenscia/app/modules/eln/views/eln_view.dart';
+import 'package:ascenscia/app/modules/elnlogin/views/eln_login_view.dart';
+import 'package:ascenscia/app/modules/experiment/views/experiment_view.dart';
+import 'package:ascenscia/app/modules/help/views/help_view.dart';
+import 'package:ascenscia/app/modules/home/views/home_view.dart';
+import 'package:ascenscia/app/modules/note/views/note_view.dart';
+import 'package:ascenscia/app/modules/splash/views/splash_view.dart';
+import 'package:ascenscia/app/modules/table/views/table_view.dart';
 import 'package:ascenscia/app/services/activity_service.dart';
 import 'package:ascenscia/app/services/elementa_service.dart';
 import 'package:ascenscia/app/services/flutter_ui_api_service.dart';
@@ -82,13 +92,23 @@ void main() async {
     runApp(
       RootRestorationScope(
         restorationId: 'root',
-        child: GetMaterialApp(
+        child: MaterialApp(
           debugShowCheckedModeBanner: false,
           title: "Application",
-          initialRoute: AppPages.INITIAL,
-          getPages: AppPages.routes,
           color: appDarkTheme.colorScheme.background,
           themeMode: ThemeMode.light,
+          routes: {
+            Routes.SPLASH: (context) => SplashView(),
+            Routes.AGREEMENT: (context) => AgreementView(),
+            Routes.ELEMENTALOGIN: (context) => ElementaLoginView(),
+            Routes.ELN: (context) => ElnView(),
+            Routes.ELNLOGIN: (context) => ElnLoginView(),
+            Routes.HOME: (context) => HomeView(),
+            Routes.EXPERIMENT: (context) => ExperimentView(),
+            Routes.NOTE: (context) => NoteView(),
+            Routes.TABLE: (context) => TableView(),
+            Routes.HELP: (context) => HelpView(),
+          },
           darkTheme: ThemeData.dark(),
           theme: appMainTheme,
         ),
