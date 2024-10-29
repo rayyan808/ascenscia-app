@@ -22,8 +22,8 @@ import 'package:url_launcher/url_launcher.dart';
 
 // To make a new connection, add
 
-class ElnLoginController {
-  NotebookAPI notebookAPI = Get.find<NotebookAPI>();
+class ElnLoginController extends ChangeNotifier {
+  NotebookAPI notebookAPI = getIt<NotebookAPI>();
   SettingsService settingsService = getIt<SettingsService>();
   NetworkService networkService = getIt<NetworkService>();
   NotificationService notificationService = getIt<NotificationService>();

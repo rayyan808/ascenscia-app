@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'package:ascenscia/app/services/timeline_service.dart';
 import 'package:get_it/get_it.dart';
 import 'package:ascenscia/app/app_config.dart';
 import 'package:ascenscia/app/app_enum.dart';
@@ -108,11 +109,12 @@ void main() async {
       RootRestorationScope(
         restorationId: 'root',
         child: MaterialApp(
+          restorationScopeId: 'main',
           debugShowCheckedModeBanner: false,
           title: "Application",
           color: appDarkTheme.colorScheme.background,
           themeMode: ThemeMode.light,
-          home: SplashView(),
+          home: HomeView(),
           routes: {
             Routes.SPLASH: (context) => SplashView(),
             Routes.AGREEMENT: (context) => AgreementView(),
@@ -176,8 +178,11 @@ void setupServiceLocator() {
   getIt.registerLazySingleton<NetworkService>(() => NetworkService());
   getIt.registerLazySingleton<BluetoothService>(() => BluetoothService());
   getIt.registerLazySingleton<NotebookAPI>(() => NotebookAPI());
+  getIt.registerLazySingleton<TimelineService>(() => TimelineService());
+  getIt.registerLazySingleton<NotesService>(() => NotesService());
 
   // Permanent singletons
+
   getIt.registerSingleton<NotificationService>(NotificationService());
   getIt.registerSingleton<SettingsService>(SettingsService());
   getIt.registerSingleton<ElementaService>(ElementaService());
@@ -191,12 +196,6 @@ void setupServiceLocator() {
 }
 
 void addAllDependencies() {
-  Get.lazyPut<ElementaLoginController>(
-    () => ElementaLoginController(),
-  );
-  Get.lazyPut<ElnController>(
-    () => ElnController(),
-  );
   Get.lazyPut<ElnLoginController>(
     () => ElnLoginController(),
   );

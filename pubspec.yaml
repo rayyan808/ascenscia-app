@@ -75,6 +75,7 @@ dependencies:
   internet_connection_checker_plus: ^2.2.0
   uni_links: ^0.5.1
   get_it: ^8.0.1
+  watch_it: ^1.5.1
 
 
 dev_dependencies:

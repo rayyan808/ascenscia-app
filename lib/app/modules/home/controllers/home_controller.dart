@@ -48,7 +48,7 @@ class HomeController extends GetxController {
   BluetoothService bluetoothService = getIt<BluetoothService>();
   PlatformService platformService = getIt<PlatformService>();
   ElementaService elementaService = getIt<ElementaService>();
-  NotebookAPI notebookAPI = Get.find<NotebookAPI>();
+  NotebookAPI notebookAPI = getIt<NotebookAPI>();
   ExperimentCollection finalExperimentCollection =
       ExperimentCollection.fromExperimentList([]);
 

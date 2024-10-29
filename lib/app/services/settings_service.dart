@@ -44,6 +44,9 @@ class SettingsService {
       luisAppID: '',
       organizationName: '');
 
+  SettingsService() {
+    loadSettings();
+  }
   SettingsModel loadSettings() {
     this.currentSettings.luisAppID = box.read('luisAppID') != null
         ? box.read('luisAppID')

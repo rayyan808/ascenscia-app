@@ -6,12 +6,13 @@ import 'package:ascenscia/app/app_errors.dart';
 import 'package:ascenscia/app/data/api/notebook_api.dart';
 import 'package:ascenscia/app/data/api/notebooks/scinote/constants.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
+import 'package:ascenscia/main.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:get/get.dart' as GetX;
 
 class SciNoteInterceptor extends InterceptorsWrapper {
-  NotebookAPI notebookAPI = GetX.Get.find<NotebookAPI>();
+  NotebookAPI notebookAPI = getIt<NotebookAPI>();
   Dio retryDio = Dio(BaseOptions(
       connectTimeout: new Duration(seconds: 60),
       receiveTimeout: new Duration(seconds: 60)));

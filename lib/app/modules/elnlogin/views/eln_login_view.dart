@@ -13,11 +13,11 @@ import 'package:get/get.dart';
 
 class ElnLoginView extends StatelessWidget {
   final SettingsService settingsService = getIt<SettingsService>();
-  final ElnController elnController = ElnController();
   final ElnLoginController elnLoginController = ElnLoginController();
 
   @override
   Widget build(BuildContext context) {
+    final ElnController elnController = ElnController(context);
     return PopScope(
       canPop: false,
       child: Builder(

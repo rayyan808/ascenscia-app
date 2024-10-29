@@ -1,9 +1,8 @@
-import 'package:ascenscia/app/ui_constants.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:audioplayers/audioplayers.dart';
 
-class NotificationService extends GetxService {
+class NotificationService {
   BuildContext? context = Get.context;
 
   void notifyClient(String s) async {

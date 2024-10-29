@@ -1,7 +1,5 @@
-import 'package:get/get.dart';
-
 //@deprecated
-class BluetoothService extends GetxService {
+class BluetoothService {
   /*
   static const bluetoothChannel = const MethodChannel('ascenscia.api/bluetooth');
   NotificationService notificationService = Get.find();

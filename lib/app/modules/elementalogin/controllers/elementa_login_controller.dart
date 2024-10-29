@@ -2,7 +2,6 @@ import 'dart:convert';
 import 'dart:io' as io;
 
 import 'package:ascenscia/main.dart';
-import 'package:flutter/foundation.dart';
 import 'package:dio/dio.dart';
 import 'package:ascenscia/app/app_api_url.dart';
 import 'package:ascenscia/app/app_config.dart';
@@ -15,7 +14,7 @@ import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-class ElementaLoginController extends GetxController {
+class ElementaLoginController extends ChangeNotifier {
   PlatformService platformService = getIt<PlatformService>();
   SettingsService settingsService = getIt<SettingsService>();
   ElementaService elementaService = getIt<ElementaService>();
@@ -29,17 +28,21 @@ class ElementaLoginController extends GetxController {
   String inputonPremiseURL = "onpremdev.westeurope.cloudapp.azure.com";
   final List<String> options = ['Cloud', 'Local'];
   String switcherValue = 'Cloud';
+  bool _loadingState = false;
+  get loadingState => _loadingState;
 
-  bool loadingState = false;
   bool checkBox = false;
-  bool spinnerStop = false;
-  bool passwordSent = false;
+  bool _spinnerStop = false;
+  bool _passwordSent = false;
+  get spinnerStop => _spinnerStop;
+  get passwordSent => _passwordSent;
   bool inputonPremiseMode = false;
-
-  @override
-  void onInit() async {
-    super.onInit();
-    loadingState = true;
+  late BuildContext context;
+  ElementaLoginController(BuildContext context) {
+    this.context = context;
+    inputOrganization = settingsService.getOrganizationName() ?? '';
+    _loadingState = true;
+    notifyListeners();
     stateWatcher();
     if (io.Platform.isAndroid)
       platformService
@@ -72,21 +75,21 @@ class ElementaLoginController extends GetxController {
           await loadConfig(null, null, savedUsername, savedOrganization,
               savedUrl, onPremiseMode, onPremiseUrl);
           redirect();
-          loadingState = false;
-          update();
+          _loadingState = false;
+          notifyListeners();
         } else {
           throw "Expired Token";
         }
       } catch (e) {
-        loadingState = false;
-        update();
+        _loadingState = false;
+        notifyListeners();
         print(e.toString());
         notificationService.notifyClientError("Security Token expired!");
       }
     } else {
-      loadingState = false;
+      _loadingState = false;
       print("User didnt have saved accesstoken username org combo");
-      update();
+      notifyListeners();
     }
   }
 
@@ -109,6 +112,8 @@ class ElementaLoginController extends GetxController {
           AppConfig.ascensciaRootUrl); //Throwable
       if (response.statusCode != 201) {
         if (response.statusCode == 400 || response.statusCode == 500) {
+          print(inputUsername);
+          print(inputOrganization);
           throw "Login failed: Please check your organization and credentials";
         }
         if (response.statusCode == null) {
@@ -117,8 +122,8 @@ class ElementaLoginController extends GetxController {
           throw "Failed to login";
         }
       } else {
-        spinnerStop = true;
-        update();
+        _spinnerStop = true;
+        notifyListeners();
 
         if (response.data != null) {
           debugPrint("reading accessToken");
@@ -185,7 +190,7 @@ class ElementaLoginController extends GetxController {
 
   void redirect() {
     Navigator.restorablePushNamedAndRemoveUntil(
-        Get.context!, Routes.ELN, (route) => false);
+        context, Routes.ELN, (route) => false);
     Get.delete<ElementaLoginController>();
   }
 
@@ -198,8 +203,8 @@ class ElementaLoginController extends GetxController {
       var response = await networkService
           .post(url + ElementaApi.requestPassword, body: jsonEncode(params));
       if (response.data == "true") {
-        passwordSent = true;
-        update();
+        _passwordSent = true;
+        notifyListeners();
       }
     } catch (e) {
       print(e.toString());

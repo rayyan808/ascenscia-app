@@ -58,7 +58,7 @@ class ExperimentController extends GetxController {
   FlutterUIService flutterUIService = getIt<FlutterUIService>();
   LabOperatorInterceptor labOperatorInterceptor = new LabOperatorInterceptor();
 
-  NotebookAPI notebookAPI = Get.find<NotebookAPI>();
+  NotebookAPI notebookAPI = getIt<NotebookAPI>();
   late StreamSubscription<InternetStatus> listener;
   int selectedIndex = 0;
   int selectedStep = -1;

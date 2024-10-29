@@ -14,10 +14,9 @@ import 'package:dio/dio.dart' as network;
 import 'package:dio/io.dart';
 import 'package:firebase_analytics/firebase_analytics.dart';
 import 'package:flutter/foundation.dart';
-import 'package:get/get.dart';
 import 'package:sprintf/sprintf.dart';
 
-class ElementaService extends GetxService {
+class ElementaService {
   SettingsService settingsService = getIt<SettingsService>();
   FirebaseAnalytics? analytics;
   ActivitySchema? currentActivity;
@@ -35,9 +34,9 @@ class ElementaService extends GetxService {
       connectTimeout: new Duration(seconds: 60), // 60 seconds
       receiveTimeout: new Duration(seconds: 60) // 60 seconds
       ));
-  @override
-  void onInit() async {
-    super.onInit();
+
+  ElementaService() {
+    print("CONSTRUCTOR!");
     this
         ._dio
         .interceptors
@@ -244,9 +243,11 @@ class ElementaService extends GetxService {
       var queryUrl = sprintf(elementaURL! + ElementaApi.getUserByUsername,
           [organization, username]);
       var res = await _dio.get(queryUrl);
+      print(res);
       var user = UserSchema.fromJson(res.data!);
       this.currentActivity!.user_id = user.id;
     } catch (e) {
+      print("caught here");
       print(e.toString());
     }
   }

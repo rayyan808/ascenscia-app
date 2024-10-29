@@ -51,8 +51,9 @@ class _ForgotPasswordOverlayWithState extends State<ForgotPasswordOverlay>
 
   @override
   Widget build(BuildContext context) {
-    return GetBuilder<ElementaLoginController>(
-        builder: (controller) => Scaffold(
+    bool passwordSent = elementaLoginController.passwordSent;
+    return Builder(
+        builder: (context) => Scaffold(
             backgroundColor: Colors.black.withOpacity(0.7),
             body: Padding(
                 padding: const EdgeInsets.fromLTRB(10, 0, 10, 0),
@@ -66,7 +67,7 @@ class _ForgotPasswordOverlayWithState extends State<ForgotPasswordOverlay>
                           decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(10),
                               color: Theme.of(context).colorScheme.tertiary),
-                          child: controller.passwordSent
+                          child: passwordSent
                               ? Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   mainAxisAlignment: MainAxisAlignment.center,
@@ -105,8 +106,7 @@ class _ForgotPasswordOverlayWithState extends State<ForgotPasswordOverlay>
                                                   .colorScheme
                                                   .primary),
                                           onPressed: () {
-                                            controller.passwordSent = false;
-                                            controller.update();
+                                            passwordSent = false;
                                             Get.back();
                                           },
                                           child: Text(
@@ -246,10 +246,12 @@ class _ForgotPasswordOverlayWithState extends State<ForgotPasswordOverlay>
                                             });
                                             if (safeToSend == true &&
                                                 recoveryOrganization != "") {
-                                              controller.resetPassword(
-                                                  recoveryEmail.value,
-                                                  recoveryOrganization.value,
-                                                  recoveryUrl.value);
+                                              /*  elementaLoginController
+                                                  .resetPassword(
+                                                      recoveryEmail.value,
+                                                      recoveryOrganization
+                                                          .value,
+                                                      recoveryUrl.value);*/
                                             } else {
                                               notificationService.notifyClientError(
                                                   "Please fill your email and organisation before you submit");

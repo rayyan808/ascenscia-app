@@ -13,7 +13,7 @@ import 'package:get/get.dart';
 
 import './service_helpers.dart/activity_helper.dart';
 
-class ActivityService extends GetxService {
+class ActivityService {
   SettingsService settingsService = getIt<SettingsService>();
   PlatformService platformService = getIt<PlatformService>();
   NetworkService networkService = getIt<NetworkService>();
@@ -62,21 +62,9 @@ class ActivityService extends GetxService {
     this.tableController = tableController;
   }
 
-  @override
-  void onReady() {
+  ActivityService() {
     debugPrint("Activity Service Spooling..");
     ActivityService.activityChannel
         .setMethodCallHandler(activityMethodCallHandler);
-    super.onReady();
-  }
-
-  @override
-  void onInit() {
-    super.onInit();
-  }
-
-  @override
-  void onClose() {
-    super.onClose();
   }
 }

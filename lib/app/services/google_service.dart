@@ -22,7 +22,7 @@ import 'package:path_provider/path_provider.dart';
 /*============================================ HOW IT WORKS //@TODO: Lirry start here ========================================*/
 /* tHE EXPERIMENT API class invokes Google Services when Google is the current API. The entry point is getExperiments.
 ISSUE: The sequence of async operations isn't always correct which breaks some shit*/
-class GoogleService extends GetxService {
+class GoogleServicee {
   static const STEPNOTE_INDEX = 2;
   static const NOTES_INDEX = 3;
 /*================= QUERY PARAMS ==============*/

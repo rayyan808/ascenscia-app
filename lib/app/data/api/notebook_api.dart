@@ -27,7 +27,7 @@ import 'notebooks/elabjournal/elabjournal.dart';
 /*=========================== EXPERIMENT API SWITCH ROUTER ================= */
 /* Serves an abstract API request from HomeController for a collection of available user Experiments via NotebookInterfaces */
 
-class NotebookAPI extends GetxService {
+class NotebookAPI {
   SettingsService settingsService = getIt<SettingsService>();
   int currentPage = 0;
   late NotebookInterface notebookInterface;
@@ -70,10 +70,10 @@ class NotebookAPI extends GetxService {
     networkService.destroy();
     networkService.ini();
     notebookInterface.initialize(
-        Get.put(TimelineService()),
+        getIt<TimelineService>(),
         networkService,
-        Get.find<ElementaService>(),
-        Get.put(NotesService()),
+        getIt<ElementaService>(),
+        getIt<NotesService>(),
         rootUrl,
         token,
         params);
@@ -82,12 +82,12 @@ class NotebookAPI extends GetxService {
 
   /* Invoked for disposal of Notebook Interface when ELN Logged out */
   void dispose() async {
-    try {
+    /*  try {
       await Get.delete<NotebookAPI>();
     } catch (e) {
       print("[Notebook API] Error during disposable:");
       print(e.toString());
-    }
+    }*/
   }
 
   /* CRITICAL FAILURE POSSIBLE. ONLY CALL IN A LOGICALLY ASSURED RE-INITIALIZATION CYCLE */

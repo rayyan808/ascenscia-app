@@ -206,8 +206,8 @@ class _HomeViewWithState extends State<HomeView> with RestorationMixin {
                   color: Theme.of(context).colorScheme.background),
               child: Column(
                 children: [
-                  GetBuilder<HomeController>(
-                    builder: (_) => Expanded(
+                  Builder(
+                    builder: (context) => Expanded(
                       child: AnimatedSwitcher(
                         duration: Duration(milliseconds: 500),
                         child: _getChild(),

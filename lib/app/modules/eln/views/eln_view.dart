@@ -5,19 +5,18 @@ import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/app/ui_constants.dart';
 import 'package:ascenscia/main.dart';
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 import 'package:lottie/lottie.dart';
 
-class ElnView extends GetView<ElnController> {
-  final ElnController controller = Get.find<ElnController>();
+class ElnView extends StatelessWidget {
   final SettingsService settingsService = getIt<SettingsService>();
 
   @override
   Widget build(BuildContext context) {
+    final ElnController elnController = ElnController(context);
     return PopScope(
       canPop: false,
-      child: GetBuilder<ElnController>(
-          builder: (elnController) => Scaffold(
+      child: Builder(
+          builder: (context) => Scaffold(
                 backgroundColor: Theme.of(context).colorScheme.background,
                 body: SafeArea(
                   child: Container(
@@ -43,7 +42,7 @@ class ElnView extends GetView<ElnController> {
                                     },
                                     child: Text(
                                       "logout".toUpperCase(),
-                                      style: Theme.of(Get.context!)
+                                      style: Theme.of(context)
                                           .textTheme
                                           .labelLarge!
                                           .copyWith(fontSize: 16),
@@ -56,9 +55,7 @@ class ElnView extends GetView<ElnController> {
                               ),
                               Text(
                                 "Choose Connection",
-                                style: Theme.of(Get.context!)
-                                    .textTheme
-                                    .displayLarge,
+                                style: Theme.of(context).textTheme.displayLarge,
                               ),
                               SizedBox(
                                 height: 20,
@@ -81,7 +78,7 @@ class ElnView extends GetView<ElnController> {
                                   },
                                   child: Text(
                                     "Choose".toUpperCase(),
-                                    style: Theme.of(Get.context!)
+                                    style: Theme.of(context)
                                         .textTheme
                                         .labelLarge!
                                         .copyWith(fontSize: 16),
@@ -98,14 +95,14 @@ class ElnView extends GetView<ElnController> {
                             children: [
                                 Text('Fetching ELN data..',
                                     textAlign: TextAlign.center,
-                                    style: Theme.of(Get.context!)
+                                    style: Theme.of(context)
                                         .textTheme
                                         .displayLarge),
                                 SizedBox(
                                   height: 10,
                                 ),
                                 //Text('${controller.untranscribedNotesCount}', textAlign: TextAlign.center,
-                                //style: Theme.of(Get.context!).textTheme.displayLarge),
+                                //style: Theme.of(context).textTheme.displayLarge),
                                 Container(
                                   height: 250,
                                   width: 250,

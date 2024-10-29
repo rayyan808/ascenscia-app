@@ -3,7 +3,7 @@ import 'package:ascenscia/app/data/models/timeline_event_model.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-class TimelineService extends GetxService {
+class TimelineService {
   List<TimelineEventModel> events = [];
   BuildContext? context = Get.context;
 
@@ -44,7 +44,7 @@ class TimelineService extends GetxService {
       }
     });
   }
-  
+
   DateTime getISOTime() {
     return DateTime.now();
   }
@@ -60,7 +60,7 @@ class TimelineService extends GetxService {
         id: 1));
   }
 
-    void editedNote(String oldNote, String newNote) {
+  void editedNote(String oldNote, String newNote) {
     events.add(new TimelineEventModel(
         timeStamp: getISOTime(),
         eventString: "Edited note from $oldNote, to $newNote",

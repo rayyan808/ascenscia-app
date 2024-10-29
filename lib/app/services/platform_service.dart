@@ -2,10 +2,9 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
-import 'package:get/get.dart';
 import 'dart:io' as io;
 
-class PlatformService extends GetxService {
+class PlatformService {
   static const platformChannel = const MethodChannel('ascenscia.api/platform');
 
   Future<bool> startService() async {

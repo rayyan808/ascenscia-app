@@ -14,19 +14,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter_speed_dial/flutter_speed_dial.dart';
 import 'package:get/get.dart';
 
-class NoteView extends GetView<NoteController> {
-  final BuildContext? context = Get.context;
+class NoteView extends StatelessWidget {
   final SettingsService settingsService = getIt<SettingsService>();
   final NotesService notesService = getIt<NotesService>();
   final ExperimentController experimentController =
       Get.find<ExperimentController>();
-
+  final NoteController noteController = NoteController();
   @override
   Widget build(BuildContext context) {
     return PopScope(
       canPop: false,
-      child: GetBuilder<NoteController>(
-          builder: (noteController) => SafeArea(
+      child: Builder(
+          builder: (context) => SafeArea(
                 top: false,
                 bottom: false,
                 child: Scaffold(
@@ -36,8 +35,8 @@ class NoteView extends GetView<NoteController> {
                         FloatingActionButtonLocation.centerFloat,
                     floatingActionButton:
                         noteController.noteState != NoteState.edit
-                            ? _fab(noteController, settingsService)
-                            : _fabSave(noteController),
+                            ? _fab(context, noteController, settingsService)
+                            : _fabSave(context, noteController),
                     appBar: MainAppBAar(
                       title: Text(
                         'Note details',
@@ -127,7 +126,7 @@ class NoteView extends GetView<NoteController> {
                                               child: LinearProgressIndicator(
                                                 backgroundColor: UiConstants
                                                     .primaryColorFaded,
-                                                value: controller
+                                                value: noteController
                                                     .percentageProgress,
                                                 color: Theme.of(context)
                                                     .unselectedWidgetColor,
@@ -201,18 +200,19 @@ class NoteView extends GetView<NoteController> {
     );
   }
 
-  _fabSave(NoteController controller) {
+  _fabSave(BuildContext context, NoteController controller) {
     return FloatingActionButton(
-        foregroundColor: Theme.of(context!).colorScheme.secondary,
-        backgroundColor: Theme.of(context!).colorScheme.surface,
+        foregroundColor: Theme.of(context).colorScheme.secondary,
+        backgroundColor: Theme.of(context).colorScheme.surface,
         child: Icon(
           Icons.save,
-          color: Theme.of(context!).colorScheme.secondary,
+          color: Theme.of(context).colorScheme.secondary,
         ),
         onPressed: controller.save);
   }
 
-  _fab(NoteController controller, SettingsService settingService) {
+  _fab(BuildContext context, NoteController controller,
+      SettingsService settingService) {
     return SpeedDial(
       animatedIcon: AnimatedIcons.menu_close,
       foregroundColor: Theme.of(context!).colorScheme.secondary,

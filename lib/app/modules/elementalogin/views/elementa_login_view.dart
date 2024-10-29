@@ -19,9 +19,8 @@ class ElementaLoginView extends StatefulWidget {
   }
 }
 
-class _ElementaLoginViewWithState extends State<ElementaLoginView>
+class _ElementaLoginViewWithState extends State<StatefulWidget>
     with RestorationMixin {
-  final ElementaLoginController controller = ElementaLoginController();
   SettingsService settingsService = getIt<SettingsService>();
   NotificationService notificationService = getIt<NotificationService>();
 
@@ -66,8 +65,6 @@ class _ElementaLoginViewWithState extends State<ElementaLoginView>
         }
       });
     });
-
-    controller.inputOrganization = settingsService.getOrganizationName() ?? '';
   }
 
   @override
@@ -80,8 +77,11 @@ class _ElementaLoginViewWithState extends State<ElementaLoginView>
 
   @override
   Widget build(BuildContext context) {
-    return GetBuilder<ElementaLoginController>(
-      builder: (controller) => PopScope(
+    final ElementaLoginController controller = ElementaLoginController(context);
+
+    bool loadingState = controller.loadingState;
+    return Builder(
+      builder: (context) => PopScope(
         canPop: false,
         child: GestureDetector(
           onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
@@ -95,7 +95,7 @@ class _ElementaLoginViewWithState extends State<ElementaLoginView>
               decoration: BoxDecoration(
                   color: Theme.of(context).colorScheme.background),
               child: SafeArea(
-                child: controller.loadingState == false
+                child: loadingState == false
                     ? Column(children: [
                         Visibility(
                             visible: _isVisible.value,
@@ -374,7 +374,7 @@ class _ElementaLoginViewWithState extends State<ElementaLoginView>
                             onPressed: () async {
                               await controller.newLogin();
                             },
-                            child: controller.loadingState
+                            child: loadingState
                                 ? CircularProgressIndicator(color: Colors.white)
                                 : Text(
                                     "Login".toUpperCase(),
@@ -389,14 +389,12 @@ class _ElementaLoginViewWithState extends State<ElementaLoginView>
                         children: [
                           Text('Waking up assistant..',
                               textAlign: TextAlign.center,
-                              style: Theme.of(Get.context!)
-                                  .textTheme
-                                  .displayLarge),
+                              style: Theme.of(context).textTheme.displayLarge),
                           SizedBox(
                             height: 10,
                           ),
                           //Text('${controller.untranscribedNotesCount}', textAlign: TextAlign.center,
-                          //style: Theme.of(Get.context!).textTheme.displayLarge),
+                          //style: Theme.of(context).textTheme.displayLarge),
                           Container(
                             height: 250,
                             width: 250,

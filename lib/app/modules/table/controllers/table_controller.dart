@@ -25,7 +25,7 @@ class TableController {
   ExperimentController experimentController = Get.find<ExperimentController>();
   ActivityService voiceService = getIt<ActivityService>();
   FlutterUIService flutterUIService = getIt<FlutterUIService>();
-  NotebookAPI notebookAPI = Get.find<NotebookAPI>();
+  NotebookAPI notebookAPI = getIt<NotebookAPI>();
   NotificationService notificationService = getIt<NotificationService>();
   NetworkService networkService = getIt<NetworkService>();
 

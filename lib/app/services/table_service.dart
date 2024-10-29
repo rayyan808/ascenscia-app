@@ -8,9 +8,8 @@ import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/main.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
-import 'package:get/get.dart';
 
-class TableService extends GetxService {
+class TableService {
   SettingsService settingsService = getIt<SettingsService>();
   NetworkService networkService = getIt<NetworkService>();
   PlatformService platformService = getIt<PlatformService>();
@@ -123,10 +122,8 @@ class TableService extends GetxService {
     this.tableController = tableController;
   }
 
-  @override
-  void onReady() {
+  TableService() {
     debugPrint("Table Service Spooling..");
     activityChannel.setMethodCallHandler(tableMethodCallHandler);
-    super.onReady();
   }
 }
