@@ -77,6 +77,5 @@ class _SettingsDropDownTileState<T> extends State<SettingsDropDownTile<T>> {
       widget.onChanged.call(value);
     });
     homeController.getSettings();
-    homeController.update();
   }
 }

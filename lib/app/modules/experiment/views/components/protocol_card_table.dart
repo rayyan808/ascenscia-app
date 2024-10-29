@@ -5,7 +5,6 @@ import 'package:ascenscia/app/services/platform_service.dart';
 import 'package:ascenscia/app/ui_constants.dart';
 import 'package:ascenscia/app/utilities/hex_color.dart';
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 
 class ProtocolCardTable extends StatefulWidget {
   final ExperimentController experimentController;
@@ -47,8 +46,8 @@ class _ProtocolCardTableState extends State<ProtocolCardTable> {
 
   @override
   Widget build(BuildContext context) {
-    return GetBuilder<ExperimentController>(
-        builder: (controller) =>
+    return Builder(
+        builder: (context) =>
             Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               SizedBox(
                 height: 10,
@@ -58,7 +57,7 @@ class _ProtocolCardTableState extends State<ProtocolCardTable> {
                   child: GestureDetector(
                       onLongPress: () async {
                         if (widget.isActive == true) {
-                          await controller.openTable(
+                          await experimentController.openTable(
                               widget.tableModel!, true, false);
                           await platformService.stopProtocolMode();
                         } else {

@@ -196,13 +196,12 @@ void setupServiceLocator() {
 }
 
 void addAllDependencies() {
-  Get.lazyPut<ElnLoginController>(
+  /* Get.lazyPut<ElnLoginController>(
     () => ElnLoginController(),
   );
   Get.lazyPut<HelpController>(
     () => HelpController(),
   );
-  Get.lazyPut<HomeController>(() => HomeController(), fenix: true);
   Get.lazyPut<NoteController>(() => NoteController(), fenix: true);
   Get.lazyPut<NotesService>(
     () => NotesService(),
@@ -213,5 +212,5 @@ void addAllDependencies() {
   );
   Get.lazyPut<TableController>(
     () => TableController(),
-  );
+  );*/
 }

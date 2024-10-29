@@ -64,6 +64,5 @@ class _SettingsSwitchTileState extends State<SettingsSwitchTile> {
       widget.onChanged.call(value);
     });
     homeController.getSettings();
-    homeController.update();
   }
 }

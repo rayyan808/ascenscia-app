@@ -28,8 +28,8 @@ class _LockedScreenOverlayWithState extends State<LockedScreenOverlay> {
 
   @override
   Widget build(BuildContext context) {
-    return GetBuilder<ExperimentController>(
-        builder: (controller) => Scaffold(
+    return Builder(
+        builder: (context) => Scaffold(
               backgroundColor: Colors.black,
               body: Padding(
                 padding: const EdgeInsets.all(20.0),
@@ -53,35 +53,39 @@ class _LockedScreenOverlayWithState extends State<LockedScreenOverlay> {
                               Row(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
-                                  controller.timerTime != 0
+                                  experimentController.timerTime != 0
                                       ? _timer(
+                                          experimentController,
                                           "Timer 1",
-                                          controller.timerString,
+                                          experimentController.timerString,
                                           1,
-                                          controller.timerOneExpanded)
+                                          experimentController.timerOneExpanded)
                                       : Container(),
-                                  controller.timerTimeTwo != 0
+                                  experimentController.timerTimeTwo != 0
                                       ? _timer(
+                                          experimentController,
                                           "Timer 2",
-                                          controller.timerStringTwo,
+                                          experimentController.timerStringTwo,
                                           2,
-                                          controller.timerTwoExpanded)
+                                          experimentController.timerTwoExpanded)
                                       : Container(),
-                                  controller.timerTimeThree != 0
+                                  experimentController.timerTimeThree != 0
                                       ? _timer(
+                                          experimentController,
                                           "Timer 3",
-                                          controller.timerStringThree,
+                                          experimentController.timerStringThree,
                                           3,
-                                          controller.timerThreeExpanded)
+                                          experimentController
+                                              .timerThreeExpanded)
                                       : Container(),
                                 ],
                               ),
                               SizedBox(
                                 height: 20,
                               ),
-                              controller.selectedStep != -1
+                              experimentController.selectedStep != -1
                                   ? Text(
-                                      'Current step: ${controller.protocolModel.descriptions[controller.selectedStep].textContent}',
+                                      'Current step: ${experimentController.protocolModel.descriptions[experimentController.selectedStep].textContent}',
                                       style: Theme.of(context)
                                           .textTheme
                                           .displayLarge!
@@ -94,7 +98,7 @@ class _LockedScreenOverlayWithState extends State<LockedScreenOverlay> {
                               ),
                               SlideAction(
                                 onSubmit: () async {
-                                  controller.screenLocked = false;
+                                  experimentController.screenLocked = false;
                                   Wakelock.disable();
                                   Get.back();
                                 },
@@ -135,16 +139,17 @@ class _LockedScreenOverlayWithState extends State<LockedScreenOverlay> {
             ));
   }
 
-  _timer(
-      String timerTitle, String timerTimeString, int index, bool _isExpanded) {
-    return GetBuilder<ExperimentController>(
+  _timer(ExperimentController experimentController, String timerTitle,
+      String timerTimeString, int index, bool _isExpanded) {
+    return Builder(
         builder: (controller) => Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 GestureDetector(
                   onLongPress: () {
-                    if (!controller.speechActive && !controller.spinnerState) {
-                      controller.setTimerExpansion(index);
+                    if (!experimentController.speechActive &&
+                        !experimentController.spinnerState) {
+                      experimentController.setTimerExpansion(index);
                     }
                   },
                   child: AnimatedContainer(
@@ -160,7 +165,7 @@ class _LockedScreenOverlayWithState extends State<LockedScreenOverlay> {
                       _isExpanded
                           ? GestureDetector(
                               onTap: () => {
-                                    controller.cancelTimer(index),
+                                    experimentController.cancelTimer(index),
                                   },
                               child: Icon(
                                 Icons.cancel,

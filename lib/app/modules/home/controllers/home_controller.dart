@@ -20,15 +20,13 @@ import 'package:ascenscia/app/services/platform_service.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/app/ui_constants.dart';
 import 'package:ascenscia/main.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:get/get.dart';
 import 'package:internet_connection_checker_plus/internet_connection_checker_plus.dart';
 
 import '/app/app_config.dart';
 
-class HomeController extends GetxController {
+class HomeController extends ChangeNotifier {
   static const bluetoothChannel =
       const MethodChannel('ascenscia.api/bluetooth');
   NotificationService notificationService = getIt<NotificationService>();
@@ -36,7 +34,7 @@ class HomeController extends GetxController {
   String version = "";
   String buildNumber = "";
   String currentAPI = "";
-
+  late BuildContext context;
   bool deviceSupported = true;
   bool isAdapterReady = false;
   bool isHeadsetReady = false;
@@ -99,7 +97,7 @@ class HomeController extends GetxController {
       case "setToggleValue":
         bluetoothToggleStatus = methodCall.arguments;
         setBluetoothToggle(bluetoothToggleStatus);
-        update();
+        notifyListeners();
         break;
       case "bluetoothEnabled":
         print("BT Hardware set to ${methodCall.arguments}!");
@@ -109,18 +107,17 @@ class HomeController extends GetxController {
         print("Recieved undefined Method Call at Bluetooth Service.");
         break;
     }
-    update();
+    notifyListeners();
   }
 
-  @override
+/*  @override
   void onClose() async {
     super.onClose();
     await listener.cancel();
-  }
+  }*/
 
-  @override
-  void onInit() async {
-    super.onInit();
+  HomeController(BuildContext context) {
+    this.context = context;
     currentAPI = settingsService.getAPI();
     /*================== Internet Listener Stream =============================*/
     listener =
@@ -137,6 +134,8 @@ class HomeController extends GetxController {
           break;
       }
     });
+
+    setupEnvironment();
     /*===============================================*/
   }
 
@@ -171,7 +170,7 @@ class HomeController extends GetxController {
             .notifyClientNegative("No suitable BT Device found. Re-connect.");
         break;
     }
-    update();
+    notifyListeners();
   }
 
   /* Sets the Bluetooth Toggle boolean value according to native response
@@ -197,12 +196,6 @@ class HomeController extends GetxController {
       print(e.message);
       return;
     }
-  }
-
-  @override
-  void onReady() async {
-    super.onReady();
-    setupEnvironment();
   }
 
   void setupEnvironment() async {
@@ -255,6 +248,7 @@ class HomeController extends GetxController {
     bluetoothProfileIndex = UiConstants.bluetoothProfiles.keys.firstWhere(
         (element) =>
             UiConstants.bluetoothProfiles[element] == bluetoothProfile);
+    notifyListeners();
   }
 
   void setVADSensitivity(int index) {
@@ -410,7 +404,7 @@ class HomeController extends GetxController {
     print("[HOME CONTROLLER] Selected index: $index");
     setAppBarTitle(index);
     this.selectedIndex = index;
-    update();
+    notifyListeners();
   }
 
   void setImgUrl() {
@@ -457,11 +451,13 @@ class HomeController extends GetxController {
   }
 
   void setDarkMode(bool darkMode) {
-    Get.changeTheme(!darkMode ? appMainTheme : appDarkTheme);
+    //Get.changeTheme(!darkMode ? appMainTheme : appDarkTheme);
     settingsService.setDarkMode(darkMode);
   }
 
   void getExperiments(String? query) async {
+    notebookAPI.loadAPI(settingsService.getAPI(),
+        settingsService.getSavedRootURL(), settingsService.getAccessToken());
     loadingExperimentsForNewPage = true;
     loadingState = LoadingState.waiting;
     try {
@@ -500,7 +496,7 @@ class HomeController extends GetxController {
     } finally {
       loadingExperimentsForNewPage = false;
       print("[Home Controller] UPDATING..");
-      update();
+      notifyListeners();
     }
   }
 
@@ -508,7 +504,7 @@ class HomeController extends GetxController {
     currentExperimentCollectionLength = 0;
     hasMoreExperiments = true;
     notebookAPI.resetPageData();
-    update();
+    notifyListeners();
   }
 
   void incrementCurrentPage() {
@@ -528,13 +524,13 @@ class HomeController extends GetxController {
         experimentModel.visible = true;
       }
     });
-    update();
+    notifyListeners();
     //}
   }
 
   onExperimentTap(ExperimentModel experimentModel) async {
     loadingState = LoadingState.waiting;
-    update();
+    notifyListeners();
     resetPageData();
     experimentModel.removeProtocols();
     try {
@@ -542,12 +538,10 @@ class HomeController extends GetxController {
           await notebookAPI.getProtocols(experimentModel);
       experimentModel.addProtocols(protocols);
       loadingState = LoadingState.done;
-      update();
-
-      await Get.delete<ExperimentController>();
+      notifyListeners();
 
       Navigator.restorablePushNamedAndRemoveUntil(
-          Get.context!, Routes.EXPERIMENT, (route) => false,
+          context, Routes.EXPERIMENT, (route) => false,
           arguments: experimentModel);
       return;
     } catch (e) {
@@ -557,14 +551,14 @@ class HomeController extends GetxController {
         ErrorConfig.errorMessage = e.toString();
       }
       loadingState = LoadingState.error;
-      update();
+      notifyListeners();
       return;
     }
   }
 
   setBluetoothToggle(bool val) async {
     bluetoothToggleStatus = val;
-    update();
+    notifyListeners();
   }
 
   setBluetoothProfile(int val) async {
@@ -616,8 +610,6 @@ class HomeController extends GetxController {
   logoutFromELN() async {
     settingsService.resetELNCredentials();
     try {
-      await Get.delete<NetworkService>();
-      await Get.delete<ExperimentController>();
       notebookAPI.dispose();
     } catch (e) {
       print('ERROR IN DISPOSAL: $e');
@@ -626,7 +618,7 @@ class HomeController extends GetxController {
 
   disposeAndRouteTo(String route) async {
     finalExperimentCollection = ExperimentCollection.fromExperimentList([]);
-    await Get.delete<HomeController>();
-    await Get.offAndToNamed(route);
+    Navigator.restorablePushNamedAndRemoveUntil(
+        context, route, (route) => false);
   }
 }
