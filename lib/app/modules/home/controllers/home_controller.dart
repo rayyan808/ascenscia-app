@@ -617,7 +617,7 @@ class HomeController extends GetxController {
     try {
       await Get.delete<NetworkService>();
       await Get.delete<ExperimentController>();
-      notebookAPI.dispose();
+      //notebookAPI.dispose();
     } catch (e) {
       print('ERROR IN DISPOSAL: $e');
     }

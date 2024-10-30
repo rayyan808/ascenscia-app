@@ -11,6 +11,7 @@ import 'package:ascenscia/app/services/platform_service.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/app/services/timeline_service.dart';
 import 'package:ascenscia/app/services/user_stats_service.dart';
+import 'package:ascenscia/main.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
@@ -19,10 +20,10 @@ import 'dart:io' as io;
 import 'package:sprintf/sprintf.dart';
 
 class ProtocolAPIService extends GetxService {
-  SettingsService settingsService = Get.find<SettingsService>();
-  PlatformService platformService = Get.find<PlatformService>();
-  NetworkService networkService = Get.find<NetworkService>();
-  NotificationService notificationService = Get.find<NotificationService>();
+  SettingsService settingsService = getIt<SettingsService>();
+  PlatformService platformService = getIt<PlatformService>();
+  NetworkService networkService = getIt<NetworkService>();
+  NotificationService notificationService = getIt<NotificationService>();
   ProtocolModeConfig protocolModeConfig = ProtocolModeConfig();
   late NotesService notesService;
   late UserStatsService userStatsService;

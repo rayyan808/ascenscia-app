@@ -5,23 +5,37 @@ import 'package:ascenscia/app/data/api/notebooks/laboperator/constants.dart';
 import 'package:ascenscia/app/routes/app_pages.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/app/ui_constants.dart';
+import 'package:ascenscia/main.dart';
 import 'package:flutter/widgets.dart';
-import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
-
-import 'package:flutter/foundation.dart';
 import 'package:sprintf/sprintf.dart';
 
-class ElnController extends GetxController {
+class ElnController extends ChangeNotifier {
   String selectedAPI = "empty";
-  final count = 0.obs;
+  final count = 0;
   final box = GetStorage();
-  NotebookAPI notebookAPI = Get.find<NotebookAPI>();
-  SettingsService settingsService = Get.find<SettingsService>();
+  NotebookAPI notebookAPI = getIt<NotebookAPI>();
+  SettingsService settingsService = getIt<SettingsService>();
   LoadingState loadingState = LoadingState.waiting;
+  late BuildContext context;
 
   void setSelectedAPI(String chosen) {
     selectedAPI = chosen;
+  }
+
+  ElnController(BuildContext context) {
+    this.context = context;
+    selectedAPI = settingsService.getAPI();
+    isAPISaved(settingsService.getAPI()).then((signedIn) {
+      if (!signedIn) {
+        this.loadingState = LoadingState.done;
+        selectedAPI = UiConstants.elnTiles.entries.first.key;
+        settingsService.setAPI(selectedAPI);
+        notifyListeners();
+      } else {
+        this.disposeAndTransfer();
+      }
+    });
   }
 
   Future<bool> isAPISaved(String previousAPI) async {
@@ -39,8 +53,8 @@ class ElnController extends GetxController {
   Future<void> callAPILogin() async {
     var isTokenValid = settingsService.getAccessToken() != "empty";
     if (!isTokenValid) {
-      Navigator.restorablePushNamedAndRemoveUntil(
-          Get.context!, Routes.ELNLOGIN, (route) => false);
+      // Navigator.restorablePushNamedAndRemoveUntil(
+      //     context, Routes.ELN, (route) => false);
     }
     var rootUrl = settingsService.getSavedRootURL();
     switch (selectedAPI) {
@@ -179,11 +193,19 @@ class ElnController extends GetxController {
 
   void disposeAndTransfer() {
     Navigator.restorablePushNamedAndRemoveUntil(
-      Get.context!,
+      context,
       Routes.HOME,
       (Route<dynamic> route) => false, // Remove all previous routes
     );
-    Get.delete<ElnController>();
+  }
+
+
+  void goToELNView(){
+     Navigator.restorablePushNamedAndRemoveUntil(
+      context,
+      Routes.ELNLOGIN,
+      (Route<dynamic> route) => false, // Remove all previous routes
+    );
   }
 
   void logOut() async {
@@ -197,23 +219,6 @@ class ElnController extends GetxController {
     settingsService.saveSettings();
 
     Navigator.restorablePushNamedAndRemoveUntil(
-        Get.context!, Routes.ELEMENTALOGIN, (route) => false);
-    await Get.delete<ElnController>();
+        context, Routes.ELEMENTALOGIN, (route) => false);
   }
-
-  @override
-  void onReady() {
-    selectedAPI = settingsService.getAPI();
-    isAPISaved(settingsService.getAPI()).then((signedIn) {
-      if (!signedIn) {
-        this.loadingState = LoadingState.done;
-        selectedAPI = UiConstants.elnTiles.entries.first.key;
-        update();
-      } else {
-        this.disposeAndTransfer();
-      }
-    });
-  }
-
-  void increment() => count.value++;
 }

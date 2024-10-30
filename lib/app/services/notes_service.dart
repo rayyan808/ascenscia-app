@@ -14,22 +14,22 @@ import 'package:ascenscia/app/services/network_service.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/app/services/timeline_service.dart';
 import 'package:ascenscia/app/services/user_stats_service.dart';
+import 'package:ascenscia/main.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:get/get.dart';
 import 'package:path_provider/path_provider.dart';
 
-class NotesService extends GetxService {
-  UserStatsService userStatsService = Get.find<UserStatsService>();
-  ActivityService activityService = Get.find<ActivityService>();
-  ElementaService elementaService = Get.find<ElementaService>();
-  NetworkService networkService = Get.find<NetworkService>();
-  TimelineService timelineService = Get.find<TimelineService>();
+class NotesService {
+  UserStatsService userStatsService = getIt<UserStatsService>();
+  ActivityService activityService = getIt<ActivityService>();
+  ElementaService elementaService = getIt<ElementaService>();
+  NetworkService networkService = getIt<NetworkService>();
+  TimelineService timelineService = getIt<TimelineService>();
   late ExperimentController experimentController;
   List<NoteModel> notes = [];
   StreamController<NoteModel> controller =
       StreamController<NoteModel>.broadcast();
-  SettingsService settingsService = Get.find<SettingsService>();
+  SettingsService settingsService = getIt<SettingsService>();
 
   int transcribeCount = 1;
   int transcribedNotesCount = 0;
@@ -139,8 +139,9 @@ class NotesService extends GetxService {
   }
 
   Future<void> willMakePhoto() async {
-    var response = await Get.dialog(
-        PhotoNoteOverlay()); //Confirm Return value syntax of getm.dialog
+    var response = ["REFACTOR THIS"];
+    // var response = await Get.dialog(
+    //     PhotoNoteOverlay()); //Confirm Return value syntax of getm.dialog
     if (response != "fail") {
       debugPrint("Picture captured.");
       experimentController.saveableQueryExecuted(true);
@@ -226,7 +227,8 @@ class NotesService extends GetxService {
 
   /*=================== VIEW LINKAGES ==============*/
   void onNoteTap(NoteModel note) async {
-    Navigator.restorablePushNamed(Get.context!, Routes.NOTE, arguments: note);
+    // REFACTOR
+   // Navigator.restorablePushNamed(context, Routes.NOTE, arguments: note);
     experimentController.update();
   }
 

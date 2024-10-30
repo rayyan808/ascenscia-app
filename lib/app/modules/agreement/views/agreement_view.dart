@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/app/widgets/in_app_web_viewer.dart';
+import 'package:ascenscia/main.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../controllers/agreement_controller.dart';
@@ -28,7 +29,7 @@ class _AgreementViewState extends State<AgreementView> with RestorationMixin {
   @override
   void initState() {
     super.initState();
-    final settingsService = Provider.of<SettingsService>(context, listen: false);
+    SettingsService settingsService = getIt<SettingsService>();
     controller = AgreementController(settingsService: settingsService, context: context);
   }
 

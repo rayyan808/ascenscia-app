@@ -5,14 +5,15 @@ import 'package:ascenscia/app/services/network_service.dart';
 import 'package:ascenscia/app/services/platform_service.dart';
 import 'package:ascenscia/app/services/service_helpers.dart/table_helper.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
+import 'package:ascenscia/main.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 
 class TableService extends GetxService {
-  SettingsService settingsService = Get.find<SettingsService>();
-  NetworkService networkService = Get.find<NetworkService>();
-  PlatformService platformService = Get.find<PlatformService>();
+  SettingsService settingsService = getIt<SettingsService>();
+  NetworkService networkService = getIt<NetworkService>();
+  PlatformService platformService = getIt<PlatformService>();
 
   static const activityChannel = const MethodChannel('ascenscia.api/table');
   late TableController tableController;

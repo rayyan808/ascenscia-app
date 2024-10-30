@@ -1,12 +1,10 @@
 import 'package:ascenscia/app/data/models/settings_model.dart';
-import 'package:ascenscia/app/services/notification_service.dart';
 import 'package:flutter/foundation.dart';
-import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 
 import '/app/app_config.dart';
 
-class SettingsService extends GetxService {
+class SettingsService {
   final box = GetStorage();
 
   late SettingsModel currentSettings = new SettingsModel(
@@ -153,6 +151,8 @@ class SettingsService extends GetxService {
   }
 
   String getAPI() {
+    print("GET API CURRENT API");
+    print(this.currentSettings.currentAPI);
     return this.currentSettings.currentAPI;
   }
 

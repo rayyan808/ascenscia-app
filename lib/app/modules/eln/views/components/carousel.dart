@@ -5,7 +5,6 @@ import 'package:ascenscia/app/ui_constants.dart';
 import 'package:carousel_slider/carousel_slider.dart';
 import 'package:dots_indicator/dots_indicator.dart';
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 
 class Carousel extends StatefulWidget {
   final ElnController elnController;
@@ -23,7 +22,7 @@ class _CarouselWithIndicatorState extends State<Carousel>
     with RestorationMixin {
   late ElnController elnController;
   late SettingsService settingsService;
-  RestorableInt activeIndex = RestorableInt(0);
+  RestorableInt activeIndex = RestorableInt(1);
 
   @override
   void initState() {
@@ -79,7 +78,7 @@ class _CarouselWithIndicatorState extends State<Carousel>
                               AppConstants.elnDescriptions[index];
                           final connectionImage = AppConstants.elnImages[index];
                           return buildImage(connectionTitle,
-                              connectionDescription, connectionImage, index);
+                              connectionDescription, connectionImage, index, context);
                         },
                       )
                     : CarouselSlider.builder(
@@ -100,7 +99,7 @@ class _CarouselWithIndicatorState extends State<Carousel>
                           final connectionImage = AppConstants.elnImages[
                               UiConstants.elnTiles[settingsService.getAPI()]!];
                           return buildImage(connectionTitle,
-                              connectionDescription, connectionImage, index);
+                              connectionDescription, connectionImage, index, context);
                         },
                       )),
           ]),
@@ -109,11 +108,11 @@ class _CarouselWithIndicatorState extends State<Carousel>
 }
 
 Widget buildImage(String connectionTitle, String connectionDescription,
-        String connectionImage, int index) =>
+        String connectionImage, int index, BuildContext context) =>
     Container(
         width: 300,
         child: Card(
-          color: Theme.of(Get.context!).colorScheme.surface,
+          color: Theme.of(context).colorScheme.surface,
           child: Padding(
             padding: const EdgeInsets.all(20.0),
             child: Container(
@@ -132,14 +131,14 @@ Widget buildImage(String connectionTitle, String connectionDescription,
                     ),
                   ),
                   Text(connectionTitle,
-                      style: Theme.of(Get.context!).textTheme.displayLarge),
+                      style: Theme.of(context).textTheme.displayLarge),
                   SizedBox(
                     height: 10,
                   ),
                   Text(
                     connectionDescription,
                     style: TextStyle(
-                        color: Theme.of(Get.context!).indicatorColor,
+                        color: Theme.of(context).indicatorColor,
                         fontSize: 14),
                   ),
                   SizedBox(

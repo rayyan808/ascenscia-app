@@ -8,13 +8,12 @@ import 'package:ascenscia/app/data/api/notebooks/biovia/constants.dart';
 import 'package:ascenscia/app/data/api/notebooks/labfolder/constants.dart';
 import 'package:ascenscia/app/data/api/notebooks/labguru/constants.dart';
 import 'package:ascenscia/app/data/api/notebooks/laboperator/constants.dart';
-import 'package:ascenscia/app/data/api/notebooks/scinote/constants.dart';
-import 'package:ascenscia/app/modules/elnlogin/widgets/eln_login.dart';
 import 'package:ascenscia/app/routes/app_pages.dart';
 import 'package:ascenscia/app/services/network_service.dart';
 import 'package:ascenscia/app/services/notification_service.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/app/ui_constants.dart';
+import 'package:ascenscia/main.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:sprintf/sprintf.dart';
@@ -23,11 +22,11 @@ import 'package:url_launcher/url_launcher.dart';
 
 // To make a new connection, add
 
-class ElnLoginController extends GetxController {
-  NotebookAPI notebookAPI = Get.find<NotebookAPI>();
-  SettingsService settingsService = Get.find();
-  NetworkService networkService = Get.find();
-  NotificationService notificationService = Get.find();
+class ElnLoginController extends ChangeNotifier {
+  NotebookAPI notebookAPI = getIt<NotebookAPI>();
+  SettingsService settingsService = getIt<SettingsService>();
+  NetworkService networkService = getIt<NetworkService>();
+  NotificationService notificationService = getIt<NotificationService>();
 
   String username = "";
   String password = "";
@@ -45,11 +44,6 @@ class ElnLoginController extends GetxController {
 
   String authCode = "";
   String domainPrefix = "";
-
-  @override
-  void onInit() {
-    super.onInit();
-  }
 
   void login(Eln elnType) async {
     String accessToken = token;
@@ -183,7 +177,6 @@ class ElnLoginController extends GetxController {
     );
     settingsService.saveCredentials();
     uriLinkStream.drain();
-    Get.delete<ElnLoginController>();
   }
 
   void loginFailed(String eln, String accessToken, String rootURL) {
@@ -193,7 +186,6 @@ class ElnLoginController extends GetxController {
     settingsService.setElnCredentials("empty", "empty", "empty");
     settingsService.setAPI("empty");
     settingsService.saveSettings();
-    Get.delete<ElnLoginController>();
 
     Navigator.restorablePushNamedAndRemoveUntil(
         Get.context!, Routes.ELN, (route) => false);

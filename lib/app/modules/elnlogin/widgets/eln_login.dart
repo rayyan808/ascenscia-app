@@ -75,8 +75,7 @@ class _ElnLoginState extends State<ElnLogin> {
               elnLoginController.settingsService.setAPI("empty");
 
               Navigator.restorablePushNamedAndRemoveUntil(
-                  Get.context!, Routes.ELN, (route) => false);
-              Get.delete<ElnLoginView>();
+                 context, Routes.ELN, (route) => false);
             },
           ),
           actions: [],
