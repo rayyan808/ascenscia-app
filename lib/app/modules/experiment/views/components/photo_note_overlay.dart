@@ -113,7 +113,7 @@ class _PhotoNoteOverlayWithState extends State<PhotoNoteOverlay> {
                                               .shadow,
                                           shadowColor: Colors.transparent),
                                       onPressed: () {
-                                        Get.back();
+                                        Navigator.pop(context);;
                                       },
                                       child: Text(
                                         "Cancel".toUpperCase(),
@@ -215,7 +215,7 @@ class _PhotoNoteOverlayWithState extends State<PhotoNoteOverlay> {
                                             .shadow,
                                       ),
                                       onPressed: () {
-                                        Get.back();
+                                        Navigator.pop(context);;
                                       },
                                       child: Text(
                                         "Cancel".toUpperCase(),

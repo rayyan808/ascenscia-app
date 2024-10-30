@@ -10,13 +10,12 @@ import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/app/ui_constants.dart';
 import 'package:ascenscia/app/widgets/confirm_dialog.dart';
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 
 class NotesTab extends StatelessWidget {
   final ExperimentController experimentController;
   final NotesService notesService;
   final SettingsService settingsService;
-  final BuildContext? context = Get.context;
+  final BuildContext? context;
   final List<NoteModel> notes;
   final Function(NoteModel) onTap;
   final Function() onSendToEln;
@@ -41,7 +40,7 @@ class NotesTab extends StatelessWidget {
       required this.cancelMultiSelect,
       required this.experimentController,
       required this.notesService,
-      required this.settingsService});
+      required this.settingsService, this.context});
   @override
   Widget build(BuildContext context) {
     if (sendToElnState == LoadingState.waiting) {
@@ -63,12 +62,12 @@ class NotesTab extends StatelessWidget {
           Expanded(
             child: Padding(
               padding: EdgeInsets.all(20),
-              child: buildChild(),
+              child: buildChild(context),
             ),
           ),
           SizedBox(height: 10),
           Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-            _getMultiSelectButtons(),
+            _getMultiSelectButtons(context),
             SizedBox(
               width: 10,
             ),
@@ -81,7 +80,7 @@ class NotesTab extends StatelessWidget {
     }
   }
 
-  Widget buildChild() {
+  Widget buildChild(BuildContext context) {
     if (notes.length > 0)
       return ListView.builder(
           itemCount: notes.length,
@@ -119,7 +118,7 @@ class NotesTab extends StatelessWidget {
     );
   }
 
-  _getMultiSelectButtons() {
+  _getMultiSelectButtons(BuildContext context) {
     if (selectingState == SelectingState.multi) {
       return Row(children: [
         ElevatedButton(
@@ -132,7 +131,7 @@ class NotesTab extends StatelessWidget {
           },
           child: Text(
             "Cancel".toUpperCase(),
-            style: Theme.of(Get.context!)
+            style: Theme.of(context!)
                 .textTheme
                 .labelLarge!
                 .copyWith(color: Colors.white),
@@ -142,23 +141,33 @@ class NotesTab extends StatelessWidget {
           width: 30,
         ),
         ElevatedButton(
-          style: ElevatedButton.styleFrom(
-              backgroundColor: UiConstants.redAccent,
-              shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12))),
-          onPressed: () async {
-            var confirmDelete = await Get.dialog(ConfirmDialog(
-                title: DialogTitle.areYouSure,
-                content: DialogMessage.deleteNote,
-                cancelAction: DialogActions.cancel,
-                proceedAction: DialogActions.delete));
-            if (confirmDelete) {
-              notesService.deleteMultipleNotes();
-            }
-          },
+  style: ElevatedButton.styleFrom(
+    backgroundColor: UiConstants.redAccent,
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(12),
+    ),
+  ),
+  onPressed: () async {
+    var confirmDelete = await showDialog<bool>(
+      context: context,
+      builder: (BuildContext context) {
+        return ConfirmDialog(
+          title: DialogTitle.areYouSure,
+          content: DialogMessage.deleteNote,
+          cancelAction: DialogActions.cancel,
+          proceedAction: DialogActions.delete,
+        );
+      },
+    );
+
+    if (confirmDelete == true) {
+      notesService.deleteMultipleNotes();
+    }
+  },
+
           child: Text(
             "Delete".toUpperCase(),
-            style: Theme.of(Get.context!).textTheme.labelLarge,
+            style: Theme.of(context!).textTheme.labelLarge,
           ),
         ),
       ]);

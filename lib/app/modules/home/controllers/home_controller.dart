@@ -461,8 +461,8 @@ class HomeController extends ChangeNotifier {
     loadingExperimentsForNewPage = true;
     loadingState = LoadingState.waiting;
     try {
-      if (await InternetConnection().hasInternetAccess == false)
-        throw NoInternetException();
+      // if (await InternetConnection().hasInternetAccess == false)
+      //   throw NoInternetException();
       finalExperimentCollection = query == null
           ? await notebookAPI.getAll()
           : await notebookAPI.searchAllExperiments(query);

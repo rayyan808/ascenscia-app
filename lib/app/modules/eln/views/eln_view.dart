@@ -12,8 +12,11 @@ class ElnView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ElnController elnController = ElnController(context);
-    return PopScope(
+    ElnController elnController = ElnController(context);
+    return ListenableBuilder(
+        listenable: elnController,
+        builder: (BuildContext context, Widget? child) {
+          return PopScope(
       canPop: false,
       child: Builder(
           builder: (context) => Scaffold(
@@ -127,5 +130,5 @@ class ElnView extends StatelessWidget {
                 ),
               )),
     );
-  }
-}
+  });
+}}

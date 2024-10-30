@@ -210,7 +210,7 @@ class ConfirmEln extends StatelessWidget {
                                         Theme.of(context).colorScheme.primary,
                                   ),
                                   onPressed: () {
-                                    Get.back();
+                                    Navigator.pop(context);
                                     experimentController.willExitExperiment();
                                   },
                                   child: Text(

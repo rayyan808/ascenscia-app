@@ -21,7 +21,7 @@ class TranscribingNotesOverlay extends StatelessWidget {
         child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
           Text('Transcribing notes',
               textAlign: TextAlign.center,
-              style: Theme.of(Get.context!).textTheme.displayLarge),
+              style: Theme.of(context).textTheme.displayLarge),
           SizedBox(
             height: 10,
           ),

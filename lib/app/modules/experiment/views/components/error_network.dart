@@ -49,7 +49,7 @@ class ErrorNetworkOverlay extends StatelessWidget {
                         ),
                         onPressed: () {
                           // TODO THIS GOES TO THE LOG IN SCREEN
-                          Get.back();
+                          Navigator.pop(context);;
                         },
                         child: Text(
                           "OK".toUpperCase(),

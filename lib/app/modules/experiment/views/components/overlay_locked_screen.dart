@@ -100,7 +100,7 @@ class _LockedScreenOverlayWithState extends State<LockedScreenOverlay> {
                                 onSubmit: () async {
                                   experimentController.screenLocked = false;
                                   Wakelock.disable();
-                                  Get.back();
+                                  Navigator.pop(context);;
                                 },
                                 elevation: 0,
                                 textStyle: Theme.of(context)

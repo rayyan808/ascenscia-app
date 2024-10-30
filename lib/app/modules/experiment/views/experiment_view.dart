@@ -696,7 +696,7 @@ class _ExperimentViewWithState extends State<ExperimentView>
                                 Expanded(
                                     child: AnimatedSwitcher(
                                   duration: Duration(milliseconds: 300),
-                                  child: _getChild(experimentController),
+                                  child: _getChild(experimentController, context),
                                 )),
                                 experimentController.spinnerState
                                     ? Column(children: [
@@ -1026,7 +1026,7 @@ class _ExperimentViewWithState extends State<ExperimentView>
     );
   }
 
-  _getChild(ExperimentController experimentController) {
+  _getChild(ExperimentController experimentController, BuildContext context) {
     // print(experimentController.protocolModel);
     if (experimentController.selectedIndex == 0)
       return ExperimentTab(

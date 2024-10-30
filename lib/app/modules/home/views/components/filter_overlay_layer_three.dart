@@ -83,7 +83,7 @@ class _FilterOverlayLayerThreeState extends State<FilterOverlayLayerThree> {
                                 Theme.of(context).colorScheme.shadow,
                             shadowColor: Colors.transparent),
                         onPressed: () {
-                          Get.back();
+                          Navigator.pop(context);;
                         },
                         child: Text(
                           "Back".toUpperCase(),

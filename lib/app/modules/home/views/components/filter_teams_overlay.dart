@@ -93,7 +93,7 @@ class _FilterTeamsOverlayState extends State<FilterTeamsOverlay> {
                                 Theme.of(context).colorScheme.shadow,
                             shadowColor: Colors.transparent),
                         onPressed: () {
-                          Get.back();
+                          Navigator.pop(context);;
                         },
                         child: Text(
                           "Back".toUpperCase(),

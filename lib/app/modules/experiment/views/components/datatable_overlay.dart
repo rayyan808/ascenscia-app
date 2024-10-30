@@ -118,7 +118,7 @@ class _DataTableOverlayState extends State<DataTableOverlay>
                                     Theme.of(context).colorScheme.shadow,
                               ),
                               onPressed: () {
-                                Get.back();
+                                Navigator.pop(context);;
                               },
                               child: Text(
                                 "Back".toUpperCase(),

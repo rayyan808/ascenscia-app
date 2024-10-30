@@ -82,7 +82,7 @@ class _FilterExperimentsOverlayProjectsExperimentsState
                           backgroundColor: Theme.of(context).colorScheme.shadow,
                         ),
                         onPressed: () {
-                          Get.back();
+                          Navigator.pop(context);;
                         },
                         child: Text(
                           "Back".toUpperCase(),

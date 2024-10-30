@@ -27,7 +27,7 @@ class CarouselCard extends StatelessWidget {
               ),
               Text(
                 "eLabJournal",
-                style: Theme.of(Get.context!).textTheme.displayMedium,
+                style: Theme.of(context).textTheme.displayMedium,
               ),
               SizedBox(
                 height: 10,

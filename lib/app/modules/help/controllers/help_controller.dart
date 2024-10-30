@@ -24,11 +24,6 @@ class HelpController extends GetxController {
     super.onReady();
   }
 
-  Future<void> getFeedback() async {
-    await Get.dialog(FeedbackDialog());
-    Get.back();
-  }
-
   Future<void> uploadFeedback(String newText) async {
     elementaService.uploadString(newText, "Feedback");
   }

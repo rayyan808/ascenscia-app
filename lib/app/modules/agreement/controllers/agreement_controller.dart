@@ -6,6 +6,7 @@ import 'package:flutter/widgets.dart';
 class AgreementController {
   SettingsService settingsService = getIt<SettingsService>();
   late BuildContext context;
+  
   AgreementController(BuildContext context) {
     this.context = context;
   }

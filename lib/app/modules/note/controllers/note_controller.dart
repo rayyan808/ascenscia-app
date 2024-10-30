@@ -42,6 +42,7 @@ class NoteController extends GetxController {
   String? _documentsPath;
   String oldNoteDescription = "";
   LoadingState loadingState = LoadingState.waiting;
+  late BuildContext context;
   @override
   void onReady() {
     AppConstants.audioChannel.setMethodCallHandler(audioPlayerCallback);
@@ -86,7 +87,7 @@ class NoteController extends GetxController {
       experimentController.saveableQueryExecuted(true);
     }
     update();
-    Get.back();
+    Navigator.pop(context);
   }
 
   Future<bool> playNote() async {
@@ -211,7 +212,7 @@ class NoteController extends GetxController {
       experimentController.saveableQueryExecuted(true);
       experimentController.update();
       update();
-      Get.back();
+      Navigator.pop(context);
       notificationService.notifyClientSuccess(SnackBarMessage.noteProtocolized);
     }
   }
@@ -224,7 +225,7 @@ class NoteController extends GetxController {
       experimentController.saveableQueryExecuted(true);
     }
     note.description = newNoteDescrption;
-    Get.back();
+    Navigator.pop(context);
   }
 
   void edit() {

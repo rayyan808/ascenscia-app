@@ -48,7 +48,7 @@ class NoteView extends StatelessWidget {
                           color: Theme.of(context).colorScheme.onBackground,
                         ), //BACK BUTTON
                         onPressed: () async {
-                          Get.back();
+                          Navigator.pop(context);;
                         },
                       ),
                       actions: [],

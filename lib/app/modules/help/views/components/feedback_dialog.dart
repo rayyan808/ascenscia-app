@@ -76,7 +76,7 @@ class FeedbackDialog extends StatelessWidget {
                               backgroundColor: Theme.of(context).colorScheme.secondary,
                             ),
                             onPressed: () {
-                              Get.back();
+                              Navigator.pop(context);;
                             },
                             child: Text(
                               "Cancel".toUpperCase(),
@@ -94,7 +94,7 @@ class FeedbackDialog extends StatelessWidget {
                             ),
                             onPressed: () {
                               HelpController().uploadFeedback(newText);
-                              Get.back();
+                              Navigator.pop(context);;
                             },
                             child: Text(
                               "Send".toUpperCase(),

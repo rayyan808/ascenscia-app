@@ -3,7 +3,7 @@ import 'package:get/get.dart';
 import 'package:audioplayers/audioplayers.dart';
 
 class NotificationService {
-  BuildContext? context = Get.context;
+  BuildContext? context;
 
   void notifyClient(String s) async {
     BuildContext? context = Get.context;

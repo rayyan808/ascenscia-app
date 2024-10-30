@@ -200,25 +200,39 @@ class _ExperimentTabState extends State<ExperimentTab> {
                           // ],
                           color: Theme.of(context).colorScheme.surface,
                           borderRadius: BorderRadius.circular(10)),
-                      child: IconButton(
+                      child: 
+                        IconButton(
                           onPressed: () {
-                            homeController.currentAPI == "ElabJournal"
-                                ? Get.dialog(FilterExperimentsOverlay(
+                            if (homeController.currentAPI == "ElabJournal") {
+                              showDialog(
+                                context: context,
+                                builder: (BuildContext context) {
+                                  return FilterExperimentsOverlay(
                                     homeController: homeController,
                                     notificationService: notificationService,
                                     settingsService: settingsService,
-                                  ))
-                                : homeController.currentAPI == "SciNote"
-                                    ? Get.dialog(FilterTeamsOverlay(
-                                        homeController: homeController,
-                                      ))
-                                    : print(
-                                        'No filters available for this connection');
+                                  );
+                                },
+                              );
+                            } else if (homeController.currentAPI == "SciNote") {
+                              showDialog(
+                                context: context,
+                                builder: (BuildContext context) {
+                                  return FilterTeamsOverlay(
+                                    homeController: homeController,
+                                  );
+                                },
+                              );
+                            } else {
+                              print('No filters available for this connection');
+                            }
                           },
                           icon: Icon(
                             Icons.filter_list,
                             color: Theme.of(context).colorScheme.secondary,
-                          )),
+                          ),
+                        ),
+
                     ),
                   ),
                 ],

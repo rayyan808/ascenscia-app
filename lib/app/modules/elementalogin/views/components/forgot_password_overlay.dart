@@ -107,7 +107,7 @@ class _ForgotPasswordOverlayWithState extends State<ForgotPasswordOverlay>
                                                   .primary),
                                           onPressed: () {
                                             passwordSent = false;
-                                            Get.back();
+                                            Navigator.pop(context);
                                           },
                                           child: Text(
                                             "Return".toUpperCase(),
@@ -219,7 +219,7 @@ class _ForgotPasswordOverlayWithState extends State<ForgotPasswordOverlay>
                                                 .shadow,
                                           ),
                                           onPressed: () {
-                                            Get.back();
+                                            Navigator.pop(context);
                                           },
                                           child: Text(
                                             "Back".toUpperCase(),

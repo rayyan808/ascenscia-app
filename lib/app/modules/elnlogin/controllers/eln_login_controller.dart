@@ -15,7 +15,6 @@ import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/app/ui_constants.dart';
 import 'package:ascenscia/main.dart';
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 import 'package:sprintf/sprintf.dart';
 import 'package:uni_links/uni_links.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -45,7 +44,7 @@ class ElnLoginController extends ChangeNotifier {
   String authCode = "";
   String domainPrefix = "";
 
-  void login(Eln elnType) async {
+  void login(Eln elnType, BuildContext context) async {
     String accessToken = token;
     String rootURL = inputURL;
     switch (elnType) {
@@ -63,11 +62,11 @@ class ElnLoginController extends ChangeNotifier {
         break;
       case Eln.LabFolder:
         (accessToken, rootURL) =
-            await authenticateLabForward(Eln.LabFolder.name);
+            await authenticateLabForward(Eln.LabFolder.name, context);
         break;
       case Eln.LabOperator:
         (accessToken, rootURL) =
-            await authenticateLabForward(Eln.LabOperator.name);
+            await authenticateLabForward(Eln.LabOperator.name, context);
         break;
       case Eln.SciNote:
         // Inputs token directly
@@ -76,24 +75,24 @@ class ElnLoginController extends ChangeNotifier {
         (accessToken, rootURL) = await authenticateLabGuru();
         break;
     }
-    loginEln(elnType.name, accessToken, rootURL);
+    loginEln(elnType.name, accessToken, rootURL, context);
   }
 
-  void loginEln(String eln, String token, String rootURL) async {
+  void loginEln(String eln, String token, String rootURL, BuildContext context) async {
     var auth = await notebookAPI.loadAPI(eln, rootURL, token);
     if (!auth) {
-      loginFailed(eln, token, rootURL);
+      loginFailed(eln, token, rootURL, context);
       return;
     }
     settingsService.setElnCredentials(eln, notebookAPI.getToken(), rootURL);
     print('TOKEN! ${notebookAPI.getToken()}');
     settingsService.saveCredentials();
 
-    loginSucceeded();
+    loginSucceeded(context);
   }
 
   Future<(String accessToken, String rootURL)> authenticateLabForward(
-      String product) async {
+      String product, BuildContext context) async {
     Map<String, String> params = LabOperatorAPI.authObject;
     params['client_secret'] = EnvironmentVariables.labOperatorClientSecret;
     params['client_id'] = EnvironmentVariables.labOperatorClientID;
@@ -130,7 +129,7 @@ class ElnLoginController extends ChangeNotifier {
               return (token, sprintf(LabOperatorAPI.defaultURL, [orgName]));
           }
         } catch (e) {
-          loginFailed(product, token, LabOperatorAPI.oAuthExchange);
+          loginFailed(product, token, LabOperatorAPI.oAuthExchange, context);
           print("CAUGHT EXCEPTION HERE.");
         }
       }
@@ -168,28 +167,26 @@ class ElnLoginController extends ChangeNotifier {
     }
   }
 
-  void loginSucceeded() {
+  void loginSucceeded(BuildContext context) {
     notificationService.notifyClientSuccess(SnackBarMessage.loginSucceeded);
     Navigator.restorablePushNamedAndRemoveUntil(
-      Get.context!,
+      context,
       Routes.HOME,
       (Route<dynamic> route) => false, // Remove all previous routes
     );
     settingsService.saveCredentials();
     uriLinkStream.drain();
-    Get.delete<ElnLoginController>();
   }
 
-  void loginFailed(String eln, String accessToken, String rootURL) {
+  void loginFailed(String eln, String accessToken, String rootURL, BuildContext context) {
     print(
         "ELN: $eln failed with \n Token $accessToken \n and Root URL: \n $rootURL");
     notificationService.notifyClientError(SnackBarMessage.loginFailed);
     settingsService.setElnCredentials("empty", "empty", "empty");
     settingsService.setAPI("empty");
     settingsService.saveSettings();
-    Get.delete<ElnLoginController>();
 
     Navigator.restorablePushNamedAndRemoveUntil(
-        Get.context!, Routes.ELN, (route) => false);
+       context, Routes.ELN, (route) => false);
   }
 }

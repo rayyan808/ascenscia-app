@@ -102,7 +102,7 @@ class _FilterExperimentsOverlayState extends State<FilterExperimentsOverlay> {
                                 Theme.of(context).colorScheme.shadow,
                             shadowColor: Colors.transparent),
                         onPressed: () {
-                          Get.back();
+                          Navigator.pop(context);
                         },
                         child: Text(
                           "Back".toUpperCase(),
@@ -118,14 +118,19 @@ class _FilterExperimentsOverlayState extends State<FilterExperimentsOverlay> {
                             backgroundColor:
                                 Theme.of(context).colorScheme.primary,
                             shadowColor: Colors.transparent),
-                        onPressed: () {
-                          Get.dialog(FilterExperimentsOverlayProjectsStudies(
-                            homeController: homeController,
-                            notificationService: notificationService,
-                            settingsService: settingsService,
-                          ));
-                        },
-                        child: Text(
+                            onPressed: () {
+                              showDialog(
+                                context: context,
+                                builder: (BuildContext context) {
+                                  return FilterExperimentsOverlayProjectsStudies(
+                                    homeController: homeController,
+                                    notificationService: notificationService,
+                                    settingsService: settingsService,
+                                  );
+                                },
+                              );
+                            },                        
+                            child: Text(
                           "Next".toUpperCase(),
                           style: Theme.of(context).textTheme.labelLarge,
                         ),

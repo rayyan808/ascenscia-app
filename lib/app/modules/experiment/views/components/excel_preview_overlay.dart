@@ -62,7 +62,7 @@ class _ExcelPreviewOverlayState extends State<ExcelPreviewOverlay> {
                                   Theme.of(context).colorScheme.shadow,
                             ),
                             onPressed: () {
-                              Get.back();
+                              Navigator.pop(context);;
                             },
                             child: Text(
                               "Back".toUpperCase(),

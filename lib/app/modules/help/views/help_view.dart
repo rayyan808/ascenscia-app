@@ -21,7 +21,7 @@ class HelpView extends StatelessWidget {
           icon: Icon(Icons.arrow_back,
               color: Theme.of(context).colorScheme.secondary),
           onPressed: () async {
-            Get.back();
+            Navigator.pop(context);;
           },
         ),
         actions: [],

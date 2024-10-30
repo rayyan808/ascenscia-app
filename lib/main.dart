@@ -24,7 +24,6 @@ import 'package:ascenscia/app/modules/note/controllers/note_controller.dart';
 import 'package:ascenscia/app/modules/note/views/note_view.dart';
 import 'package:ascenscia/app/modules/splash/controllers/splash_controller.dart';
 import 'package:ascenscia/app/modules/splash/views/splash_view.dart';
-import 'package:ascenscia/app/modules/table/controllers/table_controller.dart';
 import 'package:ascenscia/app/modules/table/views/table_view.dart';
 import 'package:ascenscia/app/services/activity_service.dart';
 import 'package:ascenscia/app/services/elementa_service.dart';

@@ -81,7 +81,7 @@ class ConfirmGoBack extends StatelessWidget {
                                 Theme.of(context).colorScheme.shadow,
                             shadowColor: Colors.transparent),
                         onPressed: () {
-                          Get.back();
+                          Navigator.pop(context);
                         },
                         child: Text(
                           "Cancel".toUpperCase(),

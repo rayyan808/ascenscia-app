@@ -129,7 +129,7 @@ class _SettingsTabWithState extends State<TableSettingsTab>
 
                       if (result) {
                         Navigator.pop(context); // CLOSE THE DRAWER
-                        Get.back(); // Close the drawer
+                        Navigator.pop(context);; // Close the drawer
                       }
                     },
                     child: Text(

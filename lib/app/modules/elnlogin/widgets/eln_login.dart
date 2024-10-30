@@ -75,7 +75,7 @@ class _ElnLoginState extends State<ElnLogin> {
               elnLoginController.settingsService.setAPI("empty");
 
               Navigator.restorablePushNamedAndRemoveUntil(
-                  Get.context!, Routes.ELN, (route) => false);
+                  context, Routes.ELN, (route) => false);
               Get.delete<ElnLoginView>();
             },
           ),
@@ -115,7 +115,7 @@ class _ElnLoginState extends State<ElnLogin> {
                                       child: Text(value),
                                     );
                                   }).toList(),
-                                  style: Theme.of(Get.context!)
+                                  style: Theme.of(context)
                                       .textTheme
                                       .labelLarge!
                                       .copyWith(
@@ -224,12 +224,12 @@ class _ElnLoginState extends State<ElnLogin> {
                                               _formKey.currentState!.save();
                                             }
                                             elnLoginController
-                                                .login(widget.eln);
+                                                .login(widget.eln, context);
                                           }
                                         : null,
                                     child: Text(
                                       "Login".toUpperCase(),
-                                      style: Theme.of(Get.context!)
+                                      style: Theme.of(context)
                                           .textTheme
                                           .labelLarge,
                                     ),

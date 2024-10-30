@@ -28,6 +28,7 @@ class TableController {
   NotebookAPI notebookAPI = getIt<NotebookAPI>();
   NotificationService notificationService = getIt<NotificationService>();
   NetworkService networkService = getIt<NetworkService>();
+  late BuildContext context;
 
   // Table
   int currentCell = 0;
@@ -85,7 +86,8 @@ class TableController {
   // Sync
   TableModelServerState tableServerState = TableModelServerState.unsent;
 
-  TableController() {
+  TableController(BuildContext context) {
+    this.context = context;
     flutterUIService.latchTableController(this);
     voiceService.latchTableController(this);
     tableService.latchTableController(this);
@@ -226,10 +228,10 @@ class TableController {
       experimentController.setupLanguageValues();
       await platformService.startProtocolMode(settingsService.getLuisAppID());
     }
-    Get.back();
+    Navigator.pop(context);
     if (screenLocked) {
       screenLocked = false;
-      Get.back();
+      Navigator.pop(context);
     }
   }
 

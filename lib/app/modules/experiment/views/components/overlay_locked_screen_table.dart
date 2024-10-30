@@ -61,7 +61,7 @@ class _LockedScreenOverlayTableWithState
                                 onSubmit: () async {
                                   tableController.screenLocked = false;
                                   Wakelock.disable();
-                                  Get.back();
+                                  Navigator.pop(context);;
                                 },
                                 elevation: 0,
                                 textStyle: Theme.of(context)

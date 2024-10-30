@@ -52,7 +52,7 @@ class AccesibilityOverlay extends StatelessWidget {
                               Theme.of(context).colorScheme.primary,
                         ),
                         onPressed: () async {
-                          Get.back();
+                          Navigator.pop(context);;
                         },
                         child: Text(
                           "Go to settings".toUpperCase(),

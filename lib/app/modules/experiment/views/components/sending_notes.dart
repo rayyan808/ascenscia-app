@@ -95,7 +95,7 @@ class _SendingNotesOverlayState extends State<SendingNotesOverlay> {
             Text(
               'Sending notes ..',
               textAlign: TextAlign.center,
-              style: Theme.of(Get.context!).textTheme.displayLarge,
+              style: Theme.of(context).textTheme.displayLarge,
             ),
             Container(
               height: 200,
@@ -105,7 +105,7 @@ class _SendingNotesOverlayState extends State<SendingNotesOverlay> {
             Text(
               currentFactHeader,
               textAlign: TextAlign.center,
-              style: Theme.of(Get.context!)
+              style: Theme.of(context)
                   .textTheme
                   .displaySmall!
                   .copyWith(fontWeight: FontWeight.bold, fontSize: 18),
@@ -116,7 +116,7 @@ class _SendingNotesOverlayState extends State<SendingNotesOverlay> {
             Text(
               currentFact,
               textAlign: TextAlign.center,
-              style: Theme.of(Get.context!)
+              style: Theme.of(context)
                   .textTheme
                   .displaySmall!
                   .copyWith(fontSize: 16),

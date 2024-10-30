@@ -191,7 +191,6 @@ class ElementaLoginController extends ChangeNotifier {
   void redirect() {
     Navigator.restorablePushNamedAndRemoveUntil(
         context, Routes.ELN, (route) => false);
-    Get.delete<ElementaLoginController>();
   }
 
   void resetPassword(String email, String organization, String url) async {

@@ -14,12 +14,13 @@ class QRScanner extends StatefulWidget {
 
 class _QRScannerState extends State<QRScanner> {
   final qrKey = GlobalKey(debugLabel: 'QR');
-  final loginController = Get.find<ElnLoginController>();
+  late final ElnLoginController elnLoginController = ElnLoginController();
   MobileScannerController controller = MobileScannerController(
       detectionSpeed: DetectionSpeed.noDuplicates, detectionTimeoutMs: 1500);
   Barcode? barcode;
   bool loggedIn = false;
   bool loadingQR = false;
+  
   @override
   void dispose() {
     controller.dispose();
@@ -73,12 +74,12 @@ class _QRScannerState extends State<QRScanner> {
               backgroundColor: UiConstants.redAccent, colorText: Colors.white);
 
           Navigator.restorablePushNamedAndRemoveUntil(
-              Get.context!, Routes.ELEMENTALOGIN, (route) => false);
+              context, Routes.ELEMENTALOGIN, (route) => false);
         } else {
           final String code = barcodes[0].rawValue!;
           if (code.contains(';')) {
-            loginController.qrCode = code;
-            loginController.login(Eln.ElabJournal);
+            elnLoginController.qrCode = code;
+            elnLoginController.login(Eln.ElabJournal, context);
           }
         }
       });
