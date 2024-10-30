@@ -36,7 +36,7 @@ class _FilterExperimentsOverlayProjectsStudiesState
     var groupList = experimentCollection.groups.values.toList();
 
     if (groupList.isEmpty) {
-      notificationService.notifyClientError("NO GROUPS FOUND FOR USER..");
+      notificationService.notifyClientError(context, "NO GROUPS FOUND FOR USER..");
     }
 
     return Scaffold(

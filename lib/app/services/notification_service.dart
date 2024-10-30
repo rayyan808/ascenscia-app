@@ -1,55 +1,42 @@
-import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 import 'package:audioplayers/audioplayers.dart';
+import 'package:flutter/material.dart';
 
 class NotificationService {
-  BuildContext? context;
-
-  void notifyClient(String s) async {
-    BuildContext? context = Get.context;
-    Get.snackbar("Message: ", s,
-        duration: Duration(seconds: 2),
-        margin: EdgeInsets.all(10),
-        backgroundColor: Theme.of(context!).colorScheme.primary,
-        colorText: Colors.white,
-        forwardAnimationCurve: Curves.bounceIn,
-        snackPosition: SnackPosition.TOP);
+  // Method to show a generic message notification
+  void notifyClient(BuildContext context, String message) {
+    _showSnackBar(context, message, Colors.blue);
   }
 
-  void notifyClientError(String s) async {
-    print("Notfying client: " + s);
-    /* Get.snackbar("Message: ", s,
-        duration: Duration(seconds: 3),
-        backgroundColor: Colors.red,
-        margin: EdgeInsets.all(10),
-        instantInit: true,
-        colorText: Colors.white,
-        forwardAnimationCurve: Curves.bounceIn,
-        snackPosition: SnackPosition.TOP);*/
+  // Method to show an error notification
+  void notifyClientError(BuildContext context, String message) {
+    _showSnackBar(context, message, Colors.red);
   }
 
-  void notifyClientSuccess(String s) async {
-    print("Notfying client: " + s);
-    Get.snackbar("Message: ", s,
-        duration: Duration(seconds: 2),
-        margin: EdgeInsets.all(10),
-        backgroundColor: Color.fromARGB(255, 5, 130, 9),
-        colorText: Colors.white,
-        forwardAnimationCurve: Curves.bounceIn,
-        snackPosition: SnackPosition.TOP);
+  // Method to show a success notification
+  void notifyClientSuccess(BuildContext context, String message) {
+    _showSnackBar(context, message, Colors.green);
   }
 
-  void notifyClientNegative(String s) async {
-    print("Notfying client: " + s);
-    Get.snackbar("Message: ", s,
-        duration: Duration(seconds: 2),
-        backgroundColor: Theme.of(context!).colorScheme.primary,
-        colorText: Colors.orangeAccent,
-        snackPosition: SnackPosition.TOP);
+  // Method to show a warning notification
+  void notifyClientNegative(BuildContext context, String message) {
+    _showSnackBar(context, message, Colors.orange);
   }
 
-  void playLocalAudio(String path) async {
-    var player = AudioPlayer();
+  // Private helper to display SnackBar with custom color
+  void _showSnackBar(BuildContext context, String message, Color backgroundColor) {
+    final snackBar = SnackBar(
+      content: Text(message, style: TextStyle(color: Colors.white)),
+      duration: Duration(seconds: 2),
+      backgroundColor: backgroundColor,
+      behavior: SnackBarBehavior.floating,
+      margin: EdgeInsets.all(10),
+    );
+    ScaffoldMessenger.of(context).showSnackBar(snackBar);
+  }
+
+  // Method to play local audio
+  Future<void> playLocalAudio(String path) async {
+    final player = AudioPlayer();
     await player.play(AssetSource(path));
     player.onPlayerComplete.listen((_) {
       player.dispose();

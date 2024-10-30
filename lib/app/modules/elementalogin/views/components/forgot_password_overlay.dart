@@ -254,7 +254,7 @@ class _ForgotPasswordOverlayWithState extends State<ForgotPasswordOverlay>
                                                       recoveryUrl.value);*/
                                             } else {
                                               notificationService.notifyClientError(
-                                                  "Please fill your email and organisation before you submit");
+                                                  context, "Please fill your email and organisation before you submit");
                                             }
                                           },
                                           child: Text(

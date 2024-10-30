@@ -155,7 +155,7 @@ class ExperimentController extends ChangeNotifier {
         case InternetStatus.connected:
           if (loadingState == LoadingState.noInternet) {
             initVoiceAssistant(await loadProtocol(protocolIndex));
-            notificationService.notifyClientSuccess("Internet connected!");
+            notificationService.notifyClientSuccess(context, "Internet connected!");
             platformService.setIsInternetAvailable(true);
             if (selectedIndex == 0 || selectedIndex == 1) {
               notificationService.playLocalAudio('audio/internetrestored.wav');
@@ -168,7 +168,7 @@ class ExperimentController extends ChangeNotifier {
           platformService.setIsInternetAvailable(false);
           loadingState = LoadingState.noInternet;
           notificationService
-              .notifyClientError("Internet failed. Auto-saving progress!");
+              .notifyClientError(context,"Internet failed. Auto-saving progress!");
           saveExperiment();
           platformService.stopProtocolMode();
           notifyListeners();
@@ -232,7 +232,7 @@ class ExperimentController extends ChangeNotifier {
         .then((v) => {
               if (v == false)
                 {
-                  notificationService.notifyClient(
+                  notificationService.notifyClient(context,
                       'Error loading wakeword, trigger with button only')
                 }
             });
@@ -252,7 +252,7 @@ class ExperimentController extends ChangeNotifier {
 
     await initVoiceAssistant(await loadProtocol(protocolIndex));
     print("Voice mode turned on!");
-    notificationService.notifyClientSuccess("Voice mode turned on!");
+    notificationService.notifyClientSuccess(context, "Voice mode turned on!");
     await getTables();
 
     if (settingsService.getAPI() == "ElabJournal") {
@@ -309,18 +309,18 @@ class ExperimentController extends ChangeNotifier {
       debugPrint("Loading samples from Notebook API");
       samples = await notebookAPI.getSamples(experimentModel);
     } on ELNInvalidPermissions catch (e) {
-      notificationService.notifyClient("${e.action}:${e.message}");
+      notificationService.notifyClient(context,"${e.action}:${e.message}");
     } on FormatException catch (e) {
       loadingState = LoadingState.error;
       ErrorConfig.errorMessage = e.message;
     } on Exception catch (e) {
       //loadingState = LoadingState.empty;
       ErrorConfig.errorMessage = e.toString();
-      notificationService.notifyClient(e.toString());
+      notificationService.notifyClient(context,e.toString());
     } catch (_) {
       loadingState = LoadingState.empty;
       ErrorConfig.errorMessage = e.toString();
-      notificationService.notifyClient(e.toString());
+      notificationService.notifyClient(context,e.toString());
     }
   }
 
@@ -336,11 +336,11 @@ class ExperimentController extends ChangeNotifier {
     } on Exception catch (e) {
       loadingState = LoadingState.empty;
       ErrorConfig.errorMessage = e.toString();
-      notificationService.notifyClient(e.toString());
+      notificationService.notifyClient(context,e.toString());
     } catch (e) {
       //loadingState = LoadingState.empty;
       ErrorConfig.errorMessage = e.toString();
-      notificationService.notifyClient(e.toString());
+      notificationService.notifyClient(context,e.toString());
     }
     if (experimentModel.tables.length > 0) {
       debugPrint("tables loaded!");
@@ -359,11 +359,11 @@ class ExperimentController extends ChangeNotifier {
     } on Exception catch (e) {
       loadingState = LoadingState.empty;
       ErrorConfig.errorMessage = e.toString();
-      notificationService.notifyClient(e.toString());
+      notificationService.notifyClient(context,e.toString());
     } catch (_) {
       //loadingState = LoadingState.empty;
       ErrorConfig.errorMessage = e.toString();
-      notificationService.notifyClient(e.toString());
+      notificationService.notifyClient(context,e.toString());
     }
     if (excelExpJournalID.length > 0) {
       debugPrint("custom excel loaded!");
@@ -467,11 +467,11 @@ class ExperimentController extends ChangeNotifier {
     } on Exception catch (e) {
       //loadingState = LoadingState.empty;
       ErrorConfig.errorMessage = e.toString();
-      notificationService.notifyClient(e.toString());
+      notificationService.notifyClient(context,e.toString());
     } catch (_) {
       loadingState = LoadingState.empty;
       ErrorConfig.errorMessage = e.toString();
-      notificationService.notifyClient(e.toString());
+      notificationService.notifyClient(context,e.toString());
     }
     if (originalProtocolUrl != "") {
       hasCalculatedValues = true;
@@ -563,7 +563,7 @@ class ExperimentController extends ChangeNotifier {
           });
     } on PlatformException catch (err) {
       print(err.message);
-      notificationService.notifyClient(err.message!);
+      notificationService.notifyClient(context,err.message!);
     }
     return;
   }
@@ -725,7 +725,7 @@ class ExperimentController extends ChangeNotifier {
         loadingState = LoadingState.waiting;
         notifyListeners();
         await platformService.startProtocolMode(settingsService.getLuisAppID());
-        notificationService.notifyClientSuccess("Voice mode turned on!");
+        notificationService.notifyClientSuccess(context, "Voice mode turned on!");
         voiceModeActive = true;
         loadingState = LoadingState.done;
         notifyListeners();
@@ -737,10 +737,10 @@ class ExperimentController extends ChangeNotifier {
         notifyListeners();
         var result = await platformService.stopProtocolMode();
         if (!result) {
-          notificationService.notifyClientError("Failed to stop voice system");
+          notificationService.notifyClientError(context,"Failed to stop voice system");
           print("[unhandled] Stop Protocol Mode returned FALSE");
         } else {
-          notificationService.notifyClientError(
+          notificationService.notifyClientError(context,
               "Voice mode turned off! Return to the protocol or samples tab to use your voice again.");
         }
         voiceModeActive = false;
@@ -945,7 +945,7 @@ class ExperimentController extends ChangeNotifier {
         notifyListeners();
       }
     } else {
-      notificationService.notifyClientSuccess("All notes already sent!");
+      notificationService.notifyClientSuccess(context, "All notes already sent!");
     }
   }
 

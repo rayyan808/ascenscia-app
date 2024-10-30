@@ -70,8 +70,7 @@ class _QRScannerState extends State<QRScanner> {
       onDetect: (capture) {
         final List<Barcode> barcodes = capture.barcodes;
         if (barcodes[0].rawValue == null) {
-          Get.snackbar("Error", "Could not read QR.",
-              backgroundColor: UiConstants.redAccent, colorText: Colors.white);
+          print("SOMETINGWONG");
 
           Navigator.restorablePushNamedAndRemoveUntil(
               context, Routes.ELEMENTALOGIN, (route) => false);

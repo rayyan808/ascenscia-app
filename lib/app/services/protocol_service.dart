@@ -438,8 +438,10 @@ class ProtocolAPIService {
       }
       speakSSML(speakText);
     } else {
-      notificationService
-          .notifyClient("This experiment doesn't have a protocol.");
+      // REFACTOR TO CONTROLLER
+      print("Something wrong");
+      // notificationService
+      //     .notifyClient("This experiment doesn't have a protocol.");
     }
   }
 

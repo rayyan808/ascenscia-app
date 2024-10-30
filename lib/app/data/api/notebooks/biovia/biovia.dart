@@ -142,8 +142,8 @@ class Biovia implements NotebookInterface {
         element['title'].toString().contains('Ascenscia Protocol'));
     var listedProcs = protocolSections.toList();
     if (listedProcs.length == 0) {
-      notificationService
-          .notifyClientError('This experiment is not formatted for Ascenscia');
+      // notificationService
+      //     .notifyClientError('This experiment is not formatted for Ascenscia');
       protocolList.add(new ProtocolModel(descriptions: [
         new ProtocolStepModel(textContent: "NO PROTOCOL FOUND")
       ]));

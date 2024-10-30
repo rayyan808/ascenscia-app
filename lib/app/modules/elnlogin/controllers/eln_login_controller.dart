@@ -168,7 +168,7 @@ class ElnLoginController extends ChangeNotifier {
   }
 
   void loginSucceeded(BuildContext context) {
-    notificationService.notifyClientSuccess(SnackBarMessage.loginSucceeded);
+    notificationService.notifyClientSuccess(context, SnackBarMessage.loginSucceeded);
     Navigator.restorablePushNamedAndRemoveUntil(
       context,
       Routes.HOME,
@@ -181,7 +181,7 @@ class ElnLoginController extends ChangeNotifier {
   void loginFailed(String eln, String accessToken, String rootURL, BuildContext context) {
     print(
         "ELN: $eln failed with \n Token $accessToken \n and Root URL: \n $rootURL");
-    notificationService.notifyClientError(SnackBarMessage.loginFailed);
+    notificationService.notifyClientError(context, SnackBarMessage.loginFailed);
     settingsService.setElnCredentials("empty", "empty", "empty");
     settingsService.setAPI("empty");
     settingsService.saveSettings();

@@ -162,7 +162,7 @@ class NoteController extends GetxController {
       var translation = jsonResponse['translations'][0]['text'];
       if (translation == null) {
         notificationService.notifyClientError(
-            "Error translating: Incorrect response from translation serivce");
+            context, "Error translating: Incorrect response from translation serivce");
       } else {
         note.translation = "Translation : " + translation.toString();
         note.serverState = NoteModelServerState.editedNotSent;
@@ -172,7 +172,7 @@ class NoteController extends GetxController {
       }
     } catch (e) {
       print(e.toString());
-      notificationService.notifyClientError("Error translating: $e");
+      notificationService.notifyClientError(context, "Error translating: $e");
     }
   }
 
@@ -213,7 +213,7 @@ class NoteController extends GetxController {
       experimentController.update();
       update();
       Navigator.pop(context);
-      notificationService.notifyClientSuccess(SnackBarMessage.noteProtocolized);
+      notificationService.notifyClientSuccess(context, SnackBarMessage.noteProtocolized);
     }
   }
 

@@ -84,7 +84,7 @@ class ElementaLoginController extends ChangeNotifier {
         _loadingState = false;
         notifyListeners();
         print(e.toString());
-        notificationService.notifyClientError("Security Token expired!");
+        notificationService.notifyClientError(context, "Security Token expired!");
       }
     } else {
       _loadingState = false;
@@ -148,11 +148,11 @@ class ElementaLoginController extends ChangeNotifier {
       switch (e.runtimeType) {
         case DioException:
           notificationService
-              .notifyClientError("${(e as DioException).response!.data!}");
+              .notifyClientError(context, "${(e as DioException).response!.data!}");
           break;
         default:
           print(e.toString());
-          notificationService.notifyClientError(e.toString());
+          notificationService.notifyClientError(context, e.toString());
           break;
       }
     }
@@ -207,7 +207,7 @@ class ElementaLoginController extends ChangeNotifier {
       }
     } catch (e) {
       print(e.toString());
-      notificationService.notifyClientError(e.toString());
+      notificationService.notifyClientError(context, e.toString());
     }
   }
 }

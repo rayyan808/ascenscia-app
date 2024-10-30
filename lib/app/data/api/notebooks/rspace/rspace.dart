@@ -341,8 +341,8 @@ class RSpace implements NotebookInterface {
     var listedProcs = protocolSections.toList();
     if (listedProcs.length == 0) {
       debugPrint('no protocol found');
-      notificationService
-          .notifyClientError('This experiment is not formatted for Ascenscia');
+      // notificationService
+      //     .notifyClientError('This experiment is not formatted for Ascenscia');
       return [];
     }
     // Convert the protocol steps, add to list of protocol steps. Additionally, add the raw html steps to another list to use as stepnotes

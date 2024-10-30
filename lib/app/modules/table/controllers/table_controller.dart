@@ -209,11 +209,11 @@ class TableController {
 
         return true;
       } else {
-        notificationService.notifyClientError('Failed to upload');
+        notificationService.notifyClientError(context, 'Failed to upload');
         return false;
       }
     } catch (e) {
-      notificationService.notifyClientError('Failed to upload: $e');
+      notificationService.notifyClientError(context, 'Failed to upload: $e');
     } finally {
       sendToElnState = LoadingState.done;
       //update();

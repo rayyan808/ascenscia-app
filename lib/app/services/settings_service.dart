@@ -274,13 +274,11 @@ class SettingsService {
 
   void setVoiceInputLanguage(String lan) {
     this.currentSettings.voiceInputLanguage = lan;
-    notificationService.notifyClient("Language saved to $lan");
     box.write('language', lan);
   }
 
   void setTTSLanguage(String lan) {
     this.currentSettings.ttsLanguage = lan;
-    notificationService.notifyClient("TTS Language saved to $lan");
     box.write('ttsLanguage', lan);
   }
 
@@ -508,7 +506,6 @@ class SettingsService {
 
   void setSSMLLanguage(String lan) {
     this.currentSettings.ssmlLanguage = lan;
-    notificationService.notifyClient("Protocol TTS Language saved to $lan");
     box.write('ssmlLanguage', lan);
   }
 }

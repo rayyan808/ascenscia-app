@@ -37,9 +37,9 @@ class FlutterUIService {
     MethodCall methodCall,
   ) async {
     switch (methodCall.method) {
-      case "notifyClient":
-        notificationService.notifyClient(methodCall.arguments.toString());
-        break;
+      // case "notifyClient":
+      //   notificationService.notifyClient(methodCall.arguments.toString());
+      //   break;
       case "toggleSpinner":
         var toggleVal = methodCall.arguments as bool;
         experimentController.spinnerState = toggleVal;
