@@ -3,7 +3,6 @@ import 'package:ascenscia/app/modules/help/views/components/experiment_help.dart
 import 'package:ascenscia/app/modules/help/views/components/table_help.dart';
 import 'package:ascenscia/app/widgets/main_app_bar.dart';
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 
 import '../controllers/help_controller.dart';
 

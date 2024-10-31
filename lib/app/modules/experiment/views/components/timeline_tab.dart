@@ -4,7 +4,6 @@ import 'package:ascenscia/app/modules/experiment/controllers/experiment_controll
 import 'package:ascenscia/app/modules/experiment/views/components/timeline_card.dart';
 import 'package:ascenscia/app/widgets/advanced_transition.dart';
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 
 class TimelineTab extends StatelessWidget {
   final ExperimentController experimentController;

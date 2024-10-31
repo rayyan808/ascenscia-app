@@ -1,7 +1,6 @@
 import 'package:ascenscia/app/services/platform_service.dart';
 import 'package:ascenscia/main.dart';
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 
 class AccesibilityOverlay extends StatelessWidget {
   // TODO: Remove widget as it is unused ???

@@ -12,7 +12,6 @@ import 'package:ascenscia/app/ui_constants.dart';
 import 'package:ascenscia/app/widgets/confirm_dialog.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 
 class SettingsTab extends StatefulWidget {
   final SettingsService settingsService;

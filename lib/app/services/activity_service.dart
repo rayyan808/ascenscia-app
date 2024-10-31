@@ -9,7 +9,6 @@ import 'package:ascenscia/app/services/user_stats_service.dart';
 import 'package:ascenscia/main.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
-import 'package:get/get.dart';
 
 import './service_helpers.dart/activity_helper.dart';
 

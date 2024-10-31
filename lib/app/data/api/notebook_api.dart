@@ -22,7 +22,6 @@ import 'package:ascenscia/app/services/timeline_service.dart';
 import 'package:ascenscia/main.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
-import 'package:get/get.dart';
 import 'notebooks/elabjournal/elabjournal.dart';
 /*=========================== EXPERIMENT API SWITCH ROUTER ================= */
 /* Serves an abstract API request from HomeController for a collection of available user Experiments via NotebookInterfaces */

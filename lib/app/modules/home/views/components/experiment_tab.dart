@@ -10,7 +10,6 @@ import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/app/widgets/advanced_transition.dart';
 import 'package:ascenscia/app/widgets/app_state_handler.dart';
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 
 class ExperimentTab extends StatefulWidget {
   final HomeController homeController;

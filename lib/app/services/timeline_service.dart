@@ -2,7 +2,6 @@ import 'package:ascenscia/app/app_constants.dart';
 import 'package:ascenscia/app/data/models/timeline_event_model.dart';
 import 'package:ascenscia/app/ui_constants.dart';
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 
 class TimelineService {
   List<TimelineEventModel> events = [];

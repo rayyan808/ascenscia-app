@@ -2,7 +2,6 @@ import 'package:ascenscia/app/data/models/experiment_collection.dart';
 import 'package:ascenscia/app/modules/home/controllers/home_controller.dart';
 import 'package:ascenscia/app/modules/home/views/components/dropdown_button.dart';
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 
 class FilterOverlayLayerThree extends StatefulWidget {
   final HomeController homeController;

@@ -1,6 +1,5 @@
 import 'package:ascenscia/app/ui_constants.dart';
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 
 class ConfirmGoBack extends StatelessWidget {
   @override

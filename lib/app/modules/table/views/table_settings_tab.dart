@@ -10,7 +10,6 @@ import 'package:ascenscia/app/modules/table/controllers/table_controller.dart';
 import 'package:ascenscia/app/ui_constants.dart';
 import 'package:ascenscia/app/widgets/confirm_dialog.dart';
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 
 class TableSettingsTab extends StatefulWidget {
   final TableController tableController;
