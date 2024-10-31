@@ -2,7 +2,7 @@ import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/modules/elnlogin/controllers/eln_login_controller.dart';
 import 'package:ascenscia/app/modules/elnlogin/views/eln_login_view.dart';
 import 'package:ascenscia/app/modules/elnlogin/widgets/eln_login_image.dart';
-import 'package:ascenscia/app/routes/app_pages.dart';
+import 'package:ascenscia/app/routes/app_routes.dart';
 import 'package:ascenscia/app/ui_constants.dart';
 import 'package:ascenscia/app/widgets/main_app_bar.dart';
 import 'package:flutter/material.dart';

@@ -6,7 +6,7 @@ import 'package:ascenscia/app/modules/home/views/components/settings_group.dart'
 import 'package:ascenscia/app/modules/home/views/components/settings_screen.dart';
 import 'package:ascenscia/app/modules/home/views/components/settings_simple_tile.dart';
 import 'package:ascenscia/app/modules/home/views/components/settings_switch_tile.dart';
-import 'package:ascenscia/app/routes/app_pages.dart';
+import 'package:ascenscia/app/routes/app_routes.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/app/ui_constants.dart';
 import 'package:ascenscia/app/widgets/confirm_dialog.dart';

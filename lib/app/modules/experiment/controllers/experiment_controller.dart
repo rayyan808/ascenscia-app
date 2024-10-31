@@ -19,7 +19,7 @@ import 'package:ascenscia/app/data/models/timeline_event_model.dart';
 import 'package:ascenscia/app/modules/experiment/controllers/helpers/helper.dart';
 import 'package:ascenscia/app/modules/experiment/views/components/confirm_eln.dart';
 import 'package:ascenscia/app/modules/experiment/views/components/confirm_go_back.dart';
-import 'package:ascenscia/app/routes/app_pages.dart';
+import 'package:ascenscia/app/routes/app_routes.dart';
 import 'package:ascenscia/app/services/activity_service.dart';
 import 'package:ascenscia/app/services/elementa_service.dart';
 import 'package:ascenscia/app/services/flutter_ui_api_service.dart';

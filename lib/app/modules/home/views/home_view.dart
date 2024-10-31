@@ -1,7 +1,7 @@
 import 'package:ascenscia/app/modules/home/controllers/home_controller.dart';
 import 'package:ascenscia/app/modules/home/views/components/profile_tab.dart';
 import 'package:ascenscia/app/modules/home/views/components/settings_tab.dart';
-import 'package:ascenscia/app/routes/app_pages.dart';
+import 'package:ascenscia/app/routes/app_routes.dart';
 import 'package:ascenscia/app/services/notification_service.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/app/services/user_stats_service.dart';

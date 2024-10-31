@@ -8,7 +8,7 @@ import 'package:ascenscia/app/data/api/notebooks/biovia/constants.dart';
 import 'package:ascenscia/app/data/api/notebooks/labfolder/constants.dart';
 import 'package:ascenscia/app/data/api/notebooks/labguru/constants.dart';
 import 'package:ascenscia/app/data/api/notebooks/laboperator/constants.dart';
-import 'package:ascenscia/app/routes/app_pages.dart';
+import 'package:ascenscia/app/routes/app_routes.dart';
 import 'package:ascenscia/app/services/network_service.dart';
 import 'package:ascenscia/app/services/notification_service.dart';
 import 'package:ascenscia/app/services/settings_service.dart';

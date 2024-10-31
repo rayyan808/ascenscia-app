@@ -7,7 +7,7 @@ import 'package:ascenscia/app/modules/table/views/live_datatable.dart';
 import 'package:ascenscia/app/modules/table/views/read_datatable.dart';
 import 'package:ascenscia/app/modules/table/views/selection_datatable.dart';
 import 'package:ascenscia/app/modules/table/views/table_settings_tab.dart';
-import 'package:ascenscia/app/routes/app_pages.dart';
+import 'package:ascenscia/app/routes/app_routes.dart';
 import 'package:ascenscia/app/ui_constants.dart';
 import 'package:ascenscia/app/widgets/confirm_dialog.dart';
 import 'package:ascenscia/app/widgets/main_app_bar.dart';

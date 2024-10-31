@@ -1,9 +1,7 @@
 import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/modules/elnlogin/controllers/eln_login_controller.dart';
-import 'package:ascenscia/app/routes/app_pages.dart';
-import 'package:ascenscia/app/ui_constants.dart';
+import 'package:ascenscia/app/routes/app_routes.dart';
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 import 'package:lottie/lottie.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 

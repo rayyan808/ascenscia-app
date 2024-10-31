@@ -1,4 +1,4 @@
-import 'package:ascenscia/app/routes/app_pages.dart';
+import 'package:ascenscia/app/routes/app_routes.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/main.dart';
 import 'package:flutter/widgets.dart';

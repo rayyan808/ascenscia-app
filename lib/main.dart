@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'package:ascenscia/app/routes/app_routes.dart';
 import 'package:ascenscia/app/services/timeline_service.dart';
 import 'package:get_it/get_it.dart';
 import 'package:ascenscia/app/app_config.dart';
@@ -46,8 +47,6 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:provider/provider.dart';
-
-import 'app/routes/app_pages.dart';
 import 'app/services/bluetooth_service.dart';
 import 'firebase_options.dart';
 
