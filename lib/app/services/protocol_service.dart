@@ -240,7 +240,7 @@ class ProtocolAPIService {
       print("No intent filter on, parsing intents for $intent");
       switch (intent) {
         case "startProtocol":
-          await _performProtocolCommand();
+          await _performStartProtocol();
           break;
         case "switchProtocol":
           if (number != null) {
@@ -422,18 +422,18 @@ class ProtocolAPIService {
   }
 
   // This is for the startProtocol intent (so basically starting the experiment)
-  _performProtocolCommand() async {
+  _performStartProtocol() async {
     experimentController.saveableQueryExecuted(true);
     experimentController.selectedStep = 0;
+    experimentController.update();
     if (experimentController.protocolModel.descriptions.isNotEmpty) {
       timelineService.protocolStarted();
       var speakText = experimentController.protocolModel
-          .descriptions[experimentController.selectedStep].textContent;
-      if (experimentController.protocolModel
-          .descriptions[experimentController.selectedStep].tableData!.name
-          .contains("Protocol step table")) {
+          .descriptions[experimentController.selectedStep].textContent;    
+      var hasTable = checkForProtocolStepTable();
+      if(hasTable){
         speakText +=
-            ("... This step contains a table, do you want to open it in table mode?");
+              ("... This s tep contains a table, do you want to open it in table mode?");
       }
       speakSSML(speakText);
     } else {
@@ -472,11 +472,10 @@ class ProtocolAPIService {
       experimentController.update();
       var speakText = experimentController.protocolModel
           .descriptions[experimentController.selectedStep].textContent;
-      if (experimentController.protocolModel
-          .descriptions[experimentController.selectedStep].tableData!.name
-          .contains("Protocol step table")) {
+      var hasTable = checkForProtocolStepTable();
+      if(hasTable){
         speakText +=
-            ("... This step contains a table, do you want to open it in table mode?");
+              ("... This s tep contains a table, do you want to open it in table mode?");
       }
       speakSSML(speakText);
     }
@@ -507,17 +506,12 @@ class ProtocolAPIService {
         experimentController.scrollToStep();
       }
       experimentController.update();
-
       var speakText = experimentController.protocolModel
           .descriptions[experimentController.selectedStep].textContent;
-      if(experimentController.protocolModel
-          .descriptions[experimentController.selectedStep].tableData != null){
-        if (experimentController.protocolModel
-            .descriptions[experimentController.selectedStep].tableData!.name
-            .contains("Protocol step table")) {
-          speakText +=
+      var hasTable = checkForProtocolStepTable();
+      if(hasTable){
+        speakText +=
               ("... This s tep contains a table, do you want to open it in table mode?");
-        }
       }
       speakSSML(speakText);
     }
@@ -531,7 +525,7 @@ class ProtocolAPIService {
           .toString());
     }
     experimentController.saveableQueryExecuted(true);
-    var returnVal = "";
+    var speakText = "";
     if (experimentController.selectedStep == 0) {
       speakTTS(AppConstants.there_are_no_steps_before[currentTTSLanguage]!
           .toString());
@@ -544,16 +538,15 @@ class ProtocolAPIService {
         experimentController.scrollToStep();
       }
       experimentController.update();
-      returnVal = experimentController.protocolModel
+      speakText = experimentController.protocolModel
           .descriptions[experimentController.selectedStep].textContent;
-      if (experimentController.protocolModel
-          .descriptions[experimentController.selectedStep].tableData!.name
-          .contains("Protocol step table")) {
-        returnVal +=
-            ("... This step contains a table, do you want to open it in table mode?");
+       var hasTable = checkForProtocolStepTable();
+      if(hasTable){
+        speakText +=
+              ("... This s tep contains a table, do you want to open it in table mode?");
       }
     }
-    speakSSML(returnVal);
+    speakSSML(speakText);
   }
 
   /*======= REPEAT STEP IN PROTOCOL =============*/
@@ -565,12 +558,11 @@ class ProtocolAPIService {
     }
     var speakText = experimentController.protocolModel
         .descriptions[experimentController.selectedStep].textContent;
-    if (experimentController.protocolModel
-        .descriptions[experimentController.selectedStep].tableData!.name
-        .contains("Protocol step table")) {
-      speakText +=
-          ("... This step contains a table, do you want to open it in table mode?");
-    }
+    var hasTable = checkForProtocolStepTable();
+      if(hasTable){
+        speakText +=
+              ("... This s tep contains a table, do you want to open it in table mode?");
+      }
     speakSSML(speakText);
   }
 
@@ -619,6 +611,20 @@ class ProtocolAPIService {
     userStatsService = getIt<UserStatsService>();
     notesService = getIt<NotesService>();
   }
+
+  bool checkForProtocolStepTable(){
+  if(experimentController.protocolModel
+          .descriptions[experimentController.selectedStep].tableData != null){
+        if(experimentController.protocolModel
+          .descriptions[experimentController.selectedStep].tableData!.name.contains(
+            "Protocol Step Table"
+          )){  
+            return true;  
+    }
+  }
+  return false;
+  }
+  
 
   /* Notifies Intent Recognizer to only accept _intent */
   void setIntentFilter(String _intent) {
