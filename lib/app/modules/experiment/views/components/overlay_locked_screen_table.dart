@@ -1,11 +1,14 @@
 import 'package:ascenscia/app/modules/table/controllers/table_controller.dart';
 import 'package:ascenscia/app/ui_constants.dart';
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 import 'package:slide_to_act/slide_to_act.dart';
 import 'package:wakelock/wakelock.dart';
 
 class LockedScreenOverlayTable extends StatefulWidget {
+  final TableController tableController;
+
+  const LockedScreenOverlayTable({required this.tableController});
+
   @override
   State<StatefulWidget> createState() {
     return _LockedScreenOverlayTableWithState();
@@ -14,12 +17,18 @@ class LockedScreenOverlayTable extends StatefulWidget {
 
 class _LockedScreenOverlayTableWithState
     extends State<LockedScreenOverlayTable> {
-  TableController tableController = Get.find<TableController>();
+  late TableController tableController;
+
+  @override
+  void initState() {
+   tableController = widget.tableController;
+    super.initState();
+  }
+  
 
   @override
   Widget build(BuildContext context) {
-    return Builder(
-        builder: (controller) => Scaffold(
+    return Scaffold(
               backgroundColor: Colors.black,
               body: Padding(
                 padding: const EdgeInsets.all(20.0),
@@ -97,6 +106,6 @@ class _LockedScreenOverlayTableWithState
                   ),
                 ),
               ),
-            ));
+            );
   }
 }

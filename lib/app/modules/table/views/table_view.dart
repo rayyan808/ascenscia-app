@@ -63,7 +63,7 @@ class _TableViewState extends State<TableView> {
                 Wakelock.enable();
                 showDialog(
                   context: context,
-                  builder: (_) => LockedScreenOverlayTable(),
+                  builder: (_) => LockedScreenOverlayTable(tableController: tableController),
                 );
               },
               icon: Icon(Icons.lock, color: Theme.of(context).colorScheme.primary),

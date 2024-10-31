@@ -155,7 +155,7 @@ class TableController {
       currentCellStatus();
       if (screenLocked) {
         Wakelock.enable();
-        showDialog(context: context, builder: (context) =>  LockedScreenOverlayTable());
+        showDialog(context: context, builder: (context) =>  LockedScreenOverlayTable(tableController: this,));
       }
       //update();
     }
