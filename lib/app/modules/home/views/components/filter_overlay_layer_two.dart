@@ -101,8 +101,11 @@ class _FilterOverlayLayerTwoState extends State<FilterOverlayLayerTwo> {
                         onPressed: () async {
                           await homeController.setQueryParameters(
                               {'project': homeController.dropDownLayerTwo});
-                          Get.dialog(FilterOverlayLayerThree(
-                              homeController: homeController));
+                              showDialog(
+                                context: context,
+                                builder: (BuildContext context) {
+                                  return FilterOverlayLayerThree(
+                              homeController: homeController);});
                         },
                         child: Text(
                           "Next".toUpperCase(),

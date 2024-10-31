@@ -113,10 +113,13 @@ class _FilterTeamsOverlayState extends State<FilterTeamsOverlay> {
                           print(homeController.dropDownLayerOne);
                           await homeController.setQueryParameters(
                               {'team': homeController.dropDownLayerOne});
-                          Get.dialog(FilterOverlayLayerTwo(
+                         showDialog(
+                        context: context,
+                        builder: (BuildContext context) {
+                          return FilterOverlayLayerTwo(
                             homeController: homeController,
-                          ));
-                        },
+                          );});},
+                          
                         child: Text(
                           "Next".toUpperCase(),
                           style: Theme.of(context).textTheme.labelLarge,

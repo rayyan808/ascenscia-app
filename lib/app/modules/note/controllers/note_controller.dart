@@ -76,19 +76,25 @@ class NoteController extends GetxController {
     super.onInit();
   }
 
-  void deleteNote() async {
-    var result = await Get.dialog(ConfirmDialog(
+  void deleteNote(BuildContext context) async {
+  var result = await showDialog<bool>(
+    context: context,
+    builder: (BuildContext context) {
+      return ConfirmDialog(
         title: DialogTitle.areYouSure,
         content: DialogMessage.deleteNote,
         cancelAction: DialogActions.cancel,
-        proceedAction: DialogActions.delete));
-    if (result == true) {
-      notesService.deleteNote(note);
-      experimentController.saveableQueryExecuted(true);
-    }
+        proceedAction: DialogActions.delete,
+      );
+    },
+  );
+  if (result == true) {
+    notesService.deleteNote(note);
+    experimentController.saveableQueryExecuted(true);
     update();
-    Navigator.pop(context);
   }
+  Navigator.pop(context);
+}
 
   Future<bool> playNote() async {
     if (!note.isImage) {

@@ -2,7 +2,6 @@ import 'package:ascenscia/app/modules/experiment/controllers/experiment_controll
 import 'package:ascenscia/app/ui_constants.dart';
 import 'package:ascenscia/app/widgets/progress_bar.dart';
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 import 'package:lottie/lottie.dart';
 
 class TranscribingNotesOverlay extends StatelessWidget {

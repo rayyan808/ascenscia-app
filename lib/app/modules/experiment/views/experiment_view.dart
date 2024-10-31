@@ -399,14 +399,16 @@ class _ExperimentViewWithState extends State<ExperimentView>
                                                       .displaySmall,
                                                 ),
                                                 onTap: () {
-                                                  Navigator.pop(context);
-                                                  Get.dialog(WebViewer(
-                                                    experimentController:
-                                                        experimentController,
-                                                    settingsService:
-                                                        settingsService,
-                                                  )); // Close the drawer
-                                                  // DO SOMETHING
+                                                  Navigator.pop(context); // Close the drawer
+                                                  showDialog(
+                                                    context: context,
+                                                    builder: (BuildContext context) {
+                                                      return WebViewer(
+                                                        experimentController: experimentController,
+                                                        settingsService: settingsService,
+                                                      );
+                                                    },
+                                                  );
                                                 },
                                               ));
                                         } else if (index == 5) {
@@ -484,31 +486,23 @@ class _ExperimentViewWithState extends State<ExperimentView>
                                                                   ),
                                                         ),
                                                         onTap: () async {
-                                                          Navigator.pop(
-                                                              context); // CLOSE THE DRAWER
-                                                          final bool
-                                                              confirmTableMode =
-                                                              await Get.dialog(ConfirmDialog(
-                                                                  title: DialogTitle
-                                                                      .areYouSureBeta,
-                                                                  content:
-                                                                      DialogMessage
-                                                                          .tableMode));
-                                                          if (confirmTableMode) {
-                                                            // Passing the value
+                                                          Navigator.pop(context); // Close the drawer
 
-                                                            TableModel
-                                                                tableModel =
-                                                                experimentController
-                                                                    .getTableModel(
-                                                                        index);
-                                                            await experimentController
-                                                                .openTable(
-                                                                    tableModel,
-                                                                    false,
-                                                                    false);
-                                                            await platformService
-                                                                .stopProtocolMode();
+                                                          final confirmTableMode = await showDialog<bool>(
+                                                            context: context,
+                                                            builder: (BuildContext context) {
+                                                              return ConfirmDialog(
+                                                                title: DialogTitle.areYouSureBeta,
+                                                                content: DialogMessage.tableMode,
+                                                              );
+                                                            },
+                                                          );
+                                                          // Check if the user confirmed (true) or dialog was dismissed (null or false)
+                                                          if (confirmTableMode == true) {
+                                                            // Get the table model and perform actions if confirmed
+                                                            TableModel tableModel = experimentController.getTableModel(index);
+                                                            await experimentController.openTable(tableModel, false, false);
+                                                            await platformService.stopProtocolMode();
                                                           }
                                                         },
                                                       );
@@ -535,13 +529,16 @@ class _ExperimentViewWithState extends State<ExperimentView>
                                                 onTap: () {
                                                   // DO SOMETHING
                                                   Navigator.pop(context);
-                                                  Get.dialog(
+                                                  showDialog(
+                                                context: context,
+                                                builder: (BuildContext context) {
+                                                  return
                                                       ExcelPreviewOverlay(
                                                     experimentController:
                                                         experimentController,
                                                     settingsService:
-                                                        settingsService,
-                                                  ));
+                                                        settingsService);
+                                                });
                                                 },
                                               ));
                                         } else {
