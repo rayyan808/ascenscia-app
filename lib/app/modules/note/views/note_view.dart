@@ -249,7 +249,7 @@ class NoteView extends StatelessWidget {
                   label: 'Delete note',
                   labelStyle: Theme.of(context!).textTheme.bodyMedium,
                   foregroundColor: UiConstants.redAccent,
-                  onTap: () => controller.deleteNote()),
+                  onTap: () => controller.deleteNote(context)),
             ]
           : [
               SpeedDialChild(
@@ -269,7 +269,7 @@ class NoteView extends StatelessWidget {
                   label: 'Delete note',
                   labelStyle: Theme.of(context!).textTheme.bodyMedium,
                   foregroundColor: UiConstants.redAccent,
-                  onTap: () => controller.deleteNote()),
+                  onTap: () => controller.deleteNote(context)),
             ],
     );
   }
