@@ -2,7 +2,6 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path/path.dart' as Path;
 import 'package:path_provider/path_provider.dart';
@@ -214,7 +213,7 @@ class _PhotoNoteOverlayWithState extends State<PhotoNoteOverlay> {
                                             .shadow,
                                       ),
                                       onPressed: () {
-                                        Navigator.pop(context);;
+                                        Navigator.pop(context);
                                       },
                                       child: Text(
                                         "Cancel".toUpperCase(),

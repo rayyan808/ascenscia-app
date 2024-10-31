@@ -14,7 +14,6 @@ import 'package:ascenscia/app/services/user_stats_service.dart';
 import 'package:ascenscia/main.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
-import 'package:get/get.dart';
 import 'dart:io' as io;
 
 import 'package:sprintf/sprintf.dart';
@@ -615,7 +614,7 @@ class ProtocolAPIService {
   }
 
   void latchExperimentController(ExperimentController experimentController) {
-    experimentController = experimentController;
+    this.experimentController = experimentController;
     timelineService = getIt<TimelineService>();
     userStatsService = getIt<UserStatsService>();
     notesService = getIt<NotesService>();

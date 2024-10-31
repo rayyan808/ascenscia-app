@@ -14,7 +14,6 @@ import 'package:ascenscia/app/services/table_service.dart';
 import 'package:ascenscia/app/utilities/type_extensions.dart';
 import 'package:ascenscia/main.dart';
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:wakelock/wakelock.dart';
 
@@ -22,13 +21,13 @@ class TableController {
   PlatformService platformService = getIt<PlatformService>();
   SettingsService settingsService = getIt<SettingsService>();
   TableService tableService = getIt<TableService>();
-  ExperimentController experimentController = Get.find<ExperimentController>();
   ActivityService voiceService = getIt<ActivityService>();
   FlutterUIService flutterUIService = getIt<FlutterUIService>();
   NotebookAPI notebookAPI = getIt<NotebookAPI>();
   NotificationService notificationService = getIt<NotificationService>();
   NetworkService networkService = getIt<NetworkService>();
   late BuildContext context;
+  late ExperimentController experimentController;
 
   // Table
   int currentCell = 0;
@@ -86,8 +85,9 @@ class TableController {
   // Sync
   TableModelServerState tableServerState = TableModelServerState.unsent;
 
-  TableController(BuildContext context) {
+  TableController(BuildContext context, ExperimentController experimentController) {
     this.context = context;
+    experimentController = experimentController;
     flutterUIService.latchTableController(this);
     voiceService.latchTableController(this);
     tableService.latchTableController(this);
@@ -155,7 +155,7 @@ class TableController {
       currentCellStatus();
       if (screenLocked) {
         Wakelock.enable();
-        Get.dialog(LockedScreenOverlayTable());
+        showDialog(context: context, builder: (context) =>  LockedScreenOverlayTable());
       }
       //update();
     }
@@ -171,12 +171,15 @@ class TableController {
   // Table save & load
   bool loadTable() {
     try {
-      _tableModel = Get.arguments[0] ?? [];
+      // Retrieve arguments from ModalRoute
+      final arguments = ModalRoute.of(context)!.settings.arguments as List<dynamic>?;
+
+      _tableModel = arguments![0] ?? [];
       tableList =
           _tableModel?.matrix.expand((element) => element).toList() ?? [];
       tableMatrix = _tableModel?.matrix ?? [];
-      autoLoadTable = Get.arguments[1] ?? false;
-      screenLocked = Get.arguments[2] ?? false;
+      autoLoadTable = arguments[1] ?? false;
+      screenLocked = arguments[2] ?? false;
       numberOfColumns = _tableModel?.numberOfColumns ?? 0;
       numberOfRows = _tableModel?.numberOfRows ?? 0;
       _tableModel!.changedCells = [];

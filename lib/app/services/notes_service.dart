@@ -6,7 +6,6 @@ import 'package:ascenscia/app/app_constants.dart';
 import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/data/models/note_model.dart';
 import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
-import 'package:ascenscia/app/modules/experiment/views/components/photo_note_overlay.dart';
 import 'package:ascenscia/app/services/activity_service.dart';
 import 'package:ascenscia/app/services/elementa_service.dart';
 import 'package:ascenscia/app/services/network_service.dart';
@@ -14,8 +13,8 @@ import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/app/services/timeline_service.dart';
 import 'package:ascenscia/app/services/user_stats_service.dart';
 import 'package:ascenscia/main.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter/widgets.dart';
-import 'package:get/get.dart';
 import 'package:path_provider/path_provider.dart';
 
 class NotesService {
@@ -134,24 +133,6 @@ class NotesService {
     }
     transcribeCount++;
     experimentController.saveableQueryExecuted(true);
-    experimentController.update();
-  }
-
-  Future<void> willMakePhoto() async {
-    var response = await Get.dialog(
-        PhotoNoteOverlay()); //Confirm Return value syntax of getm.dialog
-    if (response != "fail") {
-      debugPrint("Picture captured.");
-      experimentController.saveableQueryExecuted(true);
-      var imageNote = NoteModel.fromImage(response);
-      if (settingsService.getAPI() == "SciNote") {
-        imageNote.protocolID = experimentController.protocolModel.id;
-        print("CURRENT PROTOCOL ID! ${experimentController.protocolModel.id};");
-      }
-      notes.add(imageNote);
-    }
-    timelineService.photoTaken();
-    elementaService.createEvent('photo_note', {});
     experimentController.update();
   }
 

@@ -121,17 +121,22 @@ class _SettingsTabWithState extends State<TableSettingsTab>
                         shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(12))),
                     onPressed: () async {
-                      var result = await Get.dialog(ConfirmDialog(
-                          title: DialogTitle.areYouSure,
-                          content: DialogMessage.exitTableMode,
-                          cancelAction: DialogActions.cancel,
-                          proceedAction: DialogActions.proceed));
+                              var result = await showDialog<bool>(
+                                context: context,
+                                barrierDismissible: false,
+                                builder: (context) => ConfirmDialog(
+                                  title: DialogTitle.areYouSure,
+                                  content: DialogMessage.exitTableMode,
+                                  cancelAction: DialogActions.cancel,
+                                  proceedAction: DialogActions.proceed,
+                                ),
+                              );
 
-                      if (result) {
-                        Navigator.pop(context); // CLOSE THE DRAWER
-                        Navigator.pop(context);; // Close the drawer
-                      }
-                    },
+                              if (result == true) {
+                                Navigator.pop(context); // CLOSE THE DRAWER
+                                Navigator.pop(context); // Return to experiment
+                              }
+                            },
                     child: Text(
                       ButtonActions.exit.toUpperCase(),
                       style: Theme.of(context).textTheme.labelLarge,

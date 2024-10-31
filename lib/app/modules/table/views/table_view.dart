@@ -1,4 +1,5 @@
 import 'package:ascenscia/app/app_enum.dart';
+import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
 import 'package:ascenscia/app/modules/experiment/views/components/overlay_locked_screen_table.dart';
 import 'package:ascenscia/app/modules/home/controllers/home_controller.dart';
 import 'package:ascenscia/app/modules/table/controllers/table_controller.dart';
@@ -25,12 +26,13 @@ class TableView extends StatefulWidget {
 class _TableViewState extends State<TableView> {
   late final HomeController homeController;
   late final TableController tableController;
+  late final ExperimentController experimentController;
 
   @override
   void initState() {
     super.initState();
     homeController = HomeController(context);
-    tableController = TableController(context);
+    tableController = TableController(context, experimentController);
   }
 
   @override

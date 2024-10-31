@@ -646,18 +646,23 @@ class _ExperimentViewWithState extends State<ExperimentView>
                             style: Theme.of(context).textTheme.displayMedium,
                           ),
                           actions: [
-                            IconButton(
+                              IconButton(
                                 onPressed: () {
                                   experimentController.screenLocked = true;
                                   Wakelock.enable();
-                                  Get.dialog(LockedScreenOverlay(
-                                      experimentController:
-                                          experimentController));
+                                  showDialog(
+                                    context: context,
+                                    barrierDismissible: false,
+                                    builder: (context) => LockedScreenOverlay(
+                                      experimentController: experimentController,
+                                    ),
+                                  );
                                 },
                                 icon: Icon(
                                   Icons.lock,
                                   color: Theme.of(context).colorScheme.primary,
-                                )),
+                                ),
+                              ),
                           ],
                         ),
                         body: Builder(
@@ -808,7 +813,7 @@ class _ExperimentViewWithState extends State<ExperimentView>
                         labelStyle: Theme.of(context).textTheme.bodyMedium,
                         foregroundColor:
                             Theme.of(context).colorScheme.secondary,
-                        onTap: () => {notesService.willMakePhoto()}),
+                        onTap: () => {experimentController.willMakePhoto()}),
                   ...[
                     if (notesService.notes.length > 1 &&
                         settingsService.getDataPrivacy())

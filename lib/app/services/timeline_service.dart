@@ -1,11 +1,11 @@
 import 'package:ascenscia/app/app_constants.dart';
 import 'package:ascenscia/app/data/models/timeline_event_model.dart';
+import 'package:ascenscia/app/ui_constants.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 class TimelineService {
   List<TimelineEventModel> events = [];
-  BuildContext? context = Get.context;
 
   void reset() {
     events = [];
@@ -77,7 +77,7 @@ class TimelineService {
         eventString: str,
         eventType: TIMELINE_EVENT_TYPE.EXPERIMENT_ACTION.name,
         eventIcon: Icons.rate_review,
-        eventColor: Theme.of(context!).colorScheme.primary,
+        eventColor: UiConstants.primaryColor,
         id: 1));
   }
 
@@ -87,7 +87,7 @@ class TimelineService {
         eventString: "Note uploaded to ELN",
         eventType: TIMELINE_EVENT_TYPE.UPLOAD.name,
         eventIcon: Icons.rate_review,
-        eventColor: Theme.of(context!).colorScheme.primary,
+        eventColor: UiConstants.primaryColor,
         id: 1));
   }
 
@@ -127,7 +127,7 @@ class TimelineService {
         eventString: "Asked location for sample ${sampleNr + 1}.",
         eventType: TIMELINE_EVENT_TYPE.INTENT.name,
         eventIcon: Icons.search,
-        eventColor: Theme.of(context!).colorScheme.primary,
+        eventColor: UiConstants.primaryColor,
         id: 1));
   }
 

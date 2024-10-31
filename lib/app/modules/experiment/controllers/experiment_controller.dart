@@ -19,6 +19,7 @@ import 'package:ascenscia/app/data/models/timeline_event_model.dart';
 import 'package:ascenscia/app/modules/experiment/controllers/helpers/helper.dart';
 import 'package:ascenscia/app/modules/experiment/views/components/confirm_eln.dart';
 import 'package:ascenscia/app/modules/experiment/views/components/confirm_go_back.dart';
+import 'package:ascenscia/app/modules/experiment/views/components/photo_note_overlay.dart';
 import 'package:ascenscia/app/routes/app_routes.dart';
 import 'package:ascenscia/app/services/activity_service.dart';
 import 'package:ascenscia/app/services/elementa_service.dart';
@@ -933,7 +934,10 @@ class ExperimentController extends ChangeNotifier {
           userStatsService.incrementPaperSaved(notesService.paperSaved);
           settingsService.getAPI() == "LabOperator"
               ? print('job done')
-              : Get.dialog(ConfirmEln());
+              :     showDialog(
+      context: context,
+      builder: (context) => ConfirmEln()
+      );
         } else {
           print("Failed to upload..");
         }
@@ -956,6 +960,28 @@ class ExperimentController extends ChangeNotifier {
     } else {
       return true;
     }
+  }
+
+
+  Future<void> willMakePhoto() async {
+    var response = await showDialog(
+    context: context,
+    barrierDismissible: false,
+    builder: (context) => PhotoNoteOverlay(),
+    );
+    if (response != "fail") {
+      debugPrint("Picture captured.");
+      saveableQueryExecuted(true);
+      var imageNote = NoteModel.fromImage(response);
+      if (settingsService.getAPI() == "SciNote") {
+        imageNote.protocolID = protocolModel.id;
+        print("CURRENT PROTOCOL ID! ${protocolModel.id};");
+      }
+      notesService.notes.add(imageNote);
+    }
+    timelineService.photoTaken();
+    elementaService.createEvent('photo_note', {});
+    update();
   }
 
   Future<bool?> showConfirmGoBackDialog(BuildContext context) async {
