@@ -15,7 +15,6 @@ import 'package:ascenscia/app/data/models/protocol_model.dart';
 import 'package:ascenscia/app/data/models/sample_model.dart';
 import 'package:ascenscia/app/data/models/state_model.dart';
 import 'package:ascenscia/app/data/models/table_model.dart';
-import 'package:ascenscia/app/data/models/table_model.dart';
 import 'package:ascenscia/app/data/models/timeline_event_model.dart';
 import 'package:ascenscia/app/modules/experiment/controllers/helpers/helper.dart';
 import 'package:ascenscia/app/modules/experiment/views/components/confirm_eln.dart';
@@ -139,14 +138,16 @@ class ExperimentController extends ChangeNotifier {
     this.context = context;
     loadingState = LoadingState.waiting;
     notifyListeners();
-    var experimentModel = ExperimentModel.fromJson(
-        ModalRoute.of(context)!.settings.arguments as Map<String, dynamic>);
+    final experimentData = ModalRoute.of(context)!.settings.arguments as Map<String, dynamic>;
+    experimentModel = ExperimentModel.fromJson(experimentData);
+    print("IN EXPERIMENT");
     if (experimentModel.protocols.isEmpty) {
       loadingState = LoadingState.empty;
       notifyListeners();
       return;
     }
     protocolModel = experimentModel.protocols[protocolIndex];
+    onReady();
     /*================== Internet Listener Stream =============================*/
     listener = InternetConnection()
         .onStatusChange
@@ -197,7 +198,6 @@ class ExperimentController extends ChangeNotifier {
     settingsService.saveSettings();
   }
 
-  @override
   void onReady() async {
     print("ON READY IS CALLED");
     loadingState = LoadingState.waiting;
@@ -237,8 +237,8 @@ class ExperimentController extends ChangeNotifier {
                 }
             });
     experimentName = experimentModel.name;
-    voiceService.latchExperimentController();
-    protocolAPIService.latchExperimentController();
+    voiceService.latchExperimentController(this);
+    protocolAPIService.latchExperimentController(this);
     flutterUIService.latchExperimentController(this);
 
     // IF THERE IS NO PROTOCOL SECTION
@@ -607,8 +607,7 @@ class ExperimentController extends ChangeNotifier {
       //@TODO: Local Storage system
     }
     if (androidState.didModifyExperiment || didModifyExperiment) {
-      var result = await Get.dialog(
-          ConfirmGoBack()); //Confirm Return value syntax of getm.dialog
+      var result = await showConfirmGoBackDialog(context);
       if (result == true) {
         //Save & Exit
         cancelAllTimers();
@@ -958,4 +957,12 @@ class ExperimentController extends ChangeNotifier {
       return true;
     }
   }
+
+  Future<bool?> showConfirmGoBackDialog(BuildContext context) async {
+  return await showDialog<bool>(
+    context: context,
+    barrierDismissible: false, // Prevents dismissing by tapping outside
+    builder: (BuildContext context) => ConfirmGoBack(),
+  );
+}
 }

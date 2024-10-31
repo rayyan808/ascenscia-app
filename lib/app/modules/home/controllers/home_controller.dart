@@ -539,7 +539,6 @@ class HomeController extends ChangeNotifier {
       experimentModel.addProtocols(protocols);
       loadingState = LoadingState.done;
       notifyListeners();
-
       Navigator.restorablePushNamedAndRemoveUntil(
           context, Routes.EXPERIMENT, (route) => false,
           arguments: experimentModel.toJson());

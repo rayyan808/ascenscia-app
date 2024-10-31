@@ -51,8 +51,8 @@ class ActivityService {
     ActivityService.activityChannel.invokeMethod("catchWakeword", _val);
   }
 
-  void latchExperimentController() {
-    experimentController = Get.find<ExperimentController>();
+  void latchExperimentController(ExperimentController experimentController) {
+    experimentController = experimentController;
     timelineService = getIt<TimelineService>();
     userStatsService = getIt<UserStatsService>();
     notesService = getIt<NotesService>();

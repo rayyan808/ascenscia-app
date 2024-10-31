@@ -98,7 +98,6 @@ void main() async {
     // Set System UI mode
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.manual, overlays: []);
 
-    addAllDependencies();
     setupServiceLocator();
     /* Services are listed in ORDER-OF-DEPENDENCY least imported to most*/
 
@@ -193,22 +192,3 @@ void setupServiceLocator() {
   getIt.registerSingleton<TableService>(TableService());
 }
 
-void addAllDependencies() {
-  /* Get.lazyPut<ElnLoginController>(
-    () => ElnLoginController(),
-  );
-  Get.lazyPut<HelpController>(
-    () => HelpController(),
-  );
-  Get.lazyPut<NoteController>(() => NoteController(), fenix: true);
-  Get.lazyPut<NotesService>(
-    () => NotesService(),
-  );
-
-  Get.lazyPut<ExperimentController>(
-    () => ExperimentController(),
-  );
-  Get.lazyPut<TableController>(
-    () => TableController(),
-  );*/
-}

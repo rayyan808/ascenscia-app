@@ -375,7 +375,7 @@ class ProtocolAPIService {
       if (experimentController.lastIntent == "openTable") {
         await experimentController.openTable(
             experimentController.protocolModel
-                .descriptions[experimentController.selectedStep].tableData,
+                .descriptions[experimentController.selectedStep].tableData!,
             true,
             experimentController.screenLocked);
         await platformService.stopProtocolMode();
@@ -431,7 +431,7 @@ class ProtocolAPIService {
       var speakText = experimentController.protocolModel
           .descriptions[experimentController.selectedStep].textContent;
       if (experimentController.protocolModel
-          .descriptions[experimentController.selectedStep].tableData.name
+          .descriptions[experimentController.selectedStep].tableData!.name
           .contains("Protocol step table")) {
         speakText +=
             ("... This step contains a table, do you want to open it in table mode?");
@@ -474,7 +474,7 @@ class ProtocolAPIService {
       var speakText = experimentController.protocolModel
           .descriptions[experimentController.selectedStep].textContent;
       if (experimentController.protocolModel
-          .descriptions[experimentController.selectedStep].tableData.name
+          .descriptions[experimentController.selectedStep].tableData!.name
           .contains("Protocol step table")) {
         speakText +=
             ("... This step contains a table, do you want to open it in table mode?");
@@ -511,11 +511,14 @@ class ProtocolAPIService {
 
       var speakText = experimentController.protocolModel
           .descriptions[experimentController.selectedStep].textContent;
-      if (experimentController.protocolModel
-          .descriptions[experimentController.selectedStep].tableData.name
-          .contains("Protocol step table")) {
-        speakText +=
-            ("... This step contains a table, do you want to open it in table mode?");
+      if(experimentController.protocolModel
+          .descriptions[experimentController.selectedStep].tableData != null){
+        if (experimentController.protocolModel
+            .descriptions[experimentController.selectedStep].tableData!.name
+            .contains("Protocol step table")) {
+          speakText +=
+              ("... This s tep contains a table, do you want to open it in table mode?");
+        }
       }
       speakSSML(speakText);
     }
@@ -545,7 +548,7 @@ class ProtocolAPIService {
       returnVal = experimentController.protocolModel
           .descriptions[experimentController.selectedStep].textContent;
       if (experimentController.protocolModel
-          .descriptions[experimentController.selectedStep].tableData.name
+          .descriptions[experimentController.selectedStep].tableData!.name
           .contains("Protocol step table")) {
         returnVal +=
             ("... This step contains a table, do you want to open it in table mode?");
@@ -564,7 +567,7 @@ class ProtocolAPIService {
     var speakText = experimentController.protocolModel
         .descriptions[experimentController.selectedStep].textContent;
     if (experimentController.protocolModel
-        .descriptions[experimentController.selectedStep].tableData.name
+        .descriptions[experimentController.selectedStep].tableData!.name
         .contains("Protocol step table")) {
       speakText +=
           ("... This step contains a table, do you want to open it in table mode?");
@@ -611,8 +614,8 @@ class ProtocolAPIService {
     methodChannel.setMethodCallHandler(methodCallHandler);
   }
 
-  void latchExperimentController() {
-    experimentController = Get.find<ExperimentController>();
+  void latchExperimentController(ExperimentController experimentController) {
+    experimentController = experimentController;
     timelineService = getIt<TimelineService>();
     userStatsService = getIt<UserStatsService>();
     notesService = getIt<NotesService>();

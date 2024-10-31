@@ -105,7 +105,7 @@ class _FilterOverlayLayerThreeState extends State<FilterOverlayLayerThree> {
                             'experiment': homeController.dropDownLayerThree
                           });
                           homeController.getExperiments(null);
-                          Get.back(closeOverlays: true);
+                          Navigator.pop(context);
                         },
                         child: Text(
                           "Next".toUpperCase(),

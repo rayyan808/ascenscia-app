@@ -134,8 +134,7 @@ class _PhotoNoteOverlayWithState extends State<PhotoNoteOverlay> {
                                               .colorScheme
                                               .primary),
                                       onPressed: () {
-                                        Get.back(
-                                            result: [image!.path, caption]);
+                                        Navigator.pop(context, [image!.path, caption]);
                                       },
                                       child: Text(
                                         "Use".toUpperCase(),

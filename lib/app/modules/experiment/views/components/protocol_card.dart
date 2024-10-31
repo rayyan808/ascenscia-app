@@ -76,7 +76,7 @@ class ProtocolCard extends StatelessWidget {
                   )
                 ],
               ),
-              protocolStep.tableData.numberOfColumns != 0
+              protocolStep.tableData != null
                   ? ProtocolCardTable(
                       tableModel: protocolStep.tableData,
                       isActive: isActive,

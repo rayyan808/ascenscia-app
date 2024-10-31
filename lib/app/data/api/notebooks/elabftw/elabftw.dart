@@ -190,7 +190,7 @@ class ElabFTW implements NotebookInterface {
               numberOfColumns: rawTableMatrix[0].length,
               numberOfRows: rawTableMatrix.length,
               serverState: TableModelServerState.unsent);
-          print("CURRENT TABLE ${protocolStep.tableData.name}");
+          print("CURRENT TABLE ${protocolStep.tableData!.name}");
         } else {
           // Skip <p> with color #e03e2d (Ascenscia step notes)
           if (element.attributes.containsKey('style')) {

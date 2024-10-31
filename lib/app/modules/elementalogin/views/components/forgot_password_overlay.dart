@@ -3,7 +3,6 @@ import 'package:ascenscia/app/modules/elementalogin/controllers/elementa_login_c
 import 'package:ascenscia/app/services/notification_service.dart';
 import 'package:ascenscia/app/ui_constants.dart';
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 
 class ForgotPasswordOverlay extends StatefulWidget {
   final ElementaLoginController elementaLoginController;

@@ -1,5 +1,4 @@
 import 'dart:math';
-
 import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/data/models/protocol_model.dart';
 import 'package:ascenscia/app/data/models/table_model.dart';
@@ -11,6 +10,7 @@ import 'package:ascenscia/app/ui_constants.dart';
 import 'package:ascenscia/app/widgets/app_state_handler.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:provider/provider.dart';
 import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
 
 class ExperimentTab extends StatefulWidget {
@@ -18,26 +18,27 @@ class ExperimentTab extends StatefulWidget {
   final int selectedProtocolStep;
   final bool emptyProtocol;
   final String api;
-  final LoadingState loadingstate;
+  final LoadingState loadingState;
   final Function() getProtocols;
   final Function() overrideWakeword;
   final String experimentName;
-  final ExperimentController experimentController;
   final SettingsService settingsService;
   final PlatformService platformService;
+  final BuildContext context;
 
-  ExperimentTab(
-      {required this.protocol,
-      required this.api,
-      required this.selectedProtocolStep,
-      required this.loadingstate,
-      required this.getProtocols,
-      required this.emptyProtocol,
-      required this.overrideWakeword,
-      required this.experimentName,
-      required this.experimentController,
-      required this.settingsService,
-      required this.platformService});
+  ExperimentTab({
+    required this.protocol,
+    required this.api,
+    required this.selectedProtocolStep,
+    required this.loadingState,
+    required this.getProtocols,
+    required this.emptyProtocol,
+    required this.overrideWakeword,
+    required this.experimentName,
+    required this.settingsService,
+    required this.platformService,
+    required this.context,
+  });
 
   @override
   State<StatefulWidget> createState() {
@@ -50,9 +51,7 @@ class _ExperimentTabWithState extends State<ExperimentTab>
   late AnimationController animationController;
   late Animation<double> animation;
   late ExperimentController experimentController;
-  late SettingsService settingsService;
-  late PlatformService platformService;
-  RestorableDouble dragposition = RestorableDouble(0);
+  RestorableDouble dragPosition = RestorableDouble(0);
   RestorableInt millis = RestorableInt(500);
 
   @override
@@ -60,24 +59,21 @@ class _ExperimentTabWithState extends State<ExperimentTab>
 
   @override
   void restoreState(RestorationBucket? oldBucket, bool initialRestore) {
-    registerForRestoration(dragposition, 'dragposition');
+    registerForRestoration(dragPosition, 'dragPosition');
     registerForRestoration(millis, 'millis');
   }
 
   @override
   void initState() {
     super.initState();
-    experimentController = widget.experimentController;
-    settingsService = widget.settingsService;
-    platformService = widget.platformService;
-    animationController = AnimationController(
-        duration: const Duration(milliseconds: 200), vsync: this);
-
+    
+    animationController =
+        AnimationController(duration: const Duration(milliseconds: 200), vsync: this);
     animationController.addListener(() {
-      var x = setSide();
+      var isMultiView = setSide();
       setState(() {
-        dragposition.value = animation.value;
-        experimentController.isMultiView = x;
+        dragPosition.value = animation.value;
+        experimentController.isMultiView = isMultiView;
       });
     });
   }
@@ -90,373 +86,335 @@ class _ExperimentTabWithState extends State<ExperimentTab>
 
   @override
   Widget build(BuildContext context) {
-    final angle = dragposition.value / 180 * pi;
+    // Use Provider to obtain ExperimentController instance
+    experimentController = Provider.of<ExperimentController>(context);
+    final angle = dragPosition.value / 180 * pi;
     final transform = Matrix4.identity()
       ..setEntry(3, 2, 0.001)
       ..rotateY(angle);
 
-    return Column(children: [
-      // CHECK IF EMPTY PROTOCOL
-      widget.emptyProtocol
-          ? Expanded(
-              flex: 7,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                // mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  SizedBox(
-                    height: 120,
-                  ),
-                  Container(
-                      padding: EdgeInsets.all(5),
-                      child: Icon(
-                        Icons.list,
-                        color: Theme.of(context).indicatorColor,
-                        size: 40,
-                      )),
-                  SizedBox(
-                    height: 20,
-                  ),
-                  Text(
-                    widget.api == "SciNote"
-                        ? "This protocol step does not contain checklists."
-                        : "This experiment does not contain protocol steps.",
-                    style: TextStyle(color: Theme.of(context).indicatorColor),
-                  ),
-                  SizedBox(
-                    height: 5,
-                  ),
-                  Text(
-                    "You can still make notes!",
-                    style: TextStyle(color: Theme.of(context).indicatorColor),
-                  ),
-                ],
-              ))
-          : Expanded(
-              flex: 7,
-              child: GestureDetector(
-                  onHorizontalDragUpdate: (details) => {
-                        setState(
-                          () {
-                            dragposition.value -= details.delta.dx;
-                            dragposition.value %= 360;
-                            experimentController.isMultiView = setSide();
-                          },
-                        )
-                      },
-                  onHorizontalDragEnd: (details) {
-                    double end = experimentController.isMultiView
-                        ? (dragposition.value > 180 ? 360 : 0)
-                        : 180;
-                    animation = Tween<double>(
-                      begin: dragposition.value,
-                      end: end,
-                    ).animate(animationController);
+    return Column(
+      children: [
+        widget.emptyProtocol
+            ? _buildEmptyProtocolView(context)
+            : _buildProtocolView(context, transform),
+        SizedBox(height: 40),
+      ],
+    );
+  }
 
-                    animationController.forward(from: 0);
-                  },
-                  child: Transform(
-                      transform: transform,
-                      alignment: Alignment.center,
-                      child: experimentController.isMultiView
-                          ? Column(
-                              children: [
-                                Expanded(
-                                  child: Container(
-                                    padding: EdgeInsets.all(20),
+  Widget _buildEmptyProtocolView(BuildContext context) {
+    return Expanded(
+      flex: 7,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          SizedBox(height: 120),
+          Container(
+            padding: EdgeInsets.all(5),
+            child: Icon(Icons.list, color: Theme.of(context).indicatorColor, size: 40),
+          ),
+          SizedBox(height: 20),
+          Text(
+            widget.api == "SciNote"
+                ? "This protocol step does not contain checklists."
+                : "This experiment does not contain protocol steps.",
+            style: TextStyle(color: Theme.of(context).indicatorColor),
+          ),
+          SizedBox(height: 5),
+          Text(
+            "You can still make notes!",
+            style: TextStyle(color: Theme.of(context).indicatorColor),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildProtocolView(BuildContext context, Matrix4 transform) {
+    return Expanded(
+      flex: 7,
+      child: GestureDetector(
+        onHorizontalDragUpdate: (details) {
+          setState(() {
+            dragPosition.value -= details.delta.dx;
+            dragPosition.value %= 360;
+            experimentController.isMultiView = setSide();
+          });
+        },
+        onHorizontalDragEnd: (details) {
+          double end = experimentController.isMultiView
+              ? (dragPosition.value > 180 ? 360 : 0)
+              : 180;
+          animation = Tween<double>(begin: dragPosition.value, end: end)
+              .animate(animationController);
+          animationController.forward(from: 0);
+        },
+        child: Transform(
+          transform: transform,
+          alignment: Alignment.center,
+          child: experimentController.isMultiView
+              ? _buildMultiViewContent(context)
+              : _buildSingleViewContent(context),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildMultiViewContent(BuildContext context) {
+    return Column(
+      children: [
+        Expanded(
+          child: Container(
+            padding: EdgeInsets.all(20),
+            child: Column(
+              children: [
+                experimentController.loadingState != LoadingState.noInternet
+                    ? _buildExperimentHeader(context)
+                    : Container(),
+                Expanded(
+                  child: AppStateHandler(
+                    state: widget.loadingState,
+                    onRetry: widget.getProtocols,
+                    child: Container(
+                      padding: EdgeInsets.all(20),
+                      decoration: BoxDecoration(
+                        color: Theme.of(context).colorScheme.surface,
+                        borderRadius: BorderRadius.only(
+                          bottomLeft: Radius.circular(10),
+                          bottomRight: Radius.circular(10),
+                        ),
+                      ),
+                      child: Stack(
+                        alignment: AlignmentDirectional.bottomEnd,
+                        children: [
+                          Icon(Icons.swipe_left,
+                              color: UiConstants.primaryColor.withOpacity(0.2)),
+                          ScrollablePositionedList.builder(
+                            itemScrollController:
+                                experimentController.itemScrollController,
+                            itemCount: widget.protocol.descriptions.length,
+                            itemBuilder: (context, index) {
+                              return ProtocolCard(
+                                isActive: index == widget.selectedProtocolStep,
+                                protocolStep: widget.protocol.descriptions[index],
+                                index: index,
+                                experimentController: experimentController,
+                                settingsService: widget.settingsService,
+                                platformService: widget.platformService,
+                              );
+                            },
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        if (!experimentController.hasTables && !experimentController.hasCalculatedValues)
+          SizedBox(height: 20),
+      ],
+    );
+  }
+
+  Widget _buildSingleViewContent(BuildContext context) {
+    return Transform(
+      transform: Matrix4.identity()..rotateY(pi),
+      alignment: Alignment.center,
+      child: Column(
+        children: [
+          Expanded(
+            child: Container(
+              padding: EdgeInsets.all(20),
+              child: Column(
+                children: [
+                  Expanded(
+                    child: AppStateHandler(
+                      state: widget.loadingState,
+                      onRetry: widget.getProtocols,
+                      child: Container(
+                        padding: EdgeInsets.all(20),
+                        decoration: BoxDecoration(
+                          color: Theme.of(context).colorScheme.surface,
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Stack(
+                          alignment: AlignmentDirectional.bottomEnd,
+                          children: [
+                            Icon(Icons.swipe_left,
+                                color: UiConstants.primaryColor.withOpacity(0.2)),
+                            widget.selectedProtocolStep >= 0
+                                ? Center(
                                     child: Column(
+                                      mainAxisAlignment: MainAxisAlignment.center,
                                       children: [
-                                        experimentController.loadingState !=
-                                                LoadingState.noInternet
-                                            ? Container(
-                                                child: Container(
-                                                    width: double.infinity,
-                                                    padding: EdgeInsets.all(10),
-                                                    decoration: BoxDecoration(
-                                                        // boxShadow: [
-                                                        //   BoxShadow(
-                                                        //       color: Theme.of(context).colorScheme.shadow,
-                                                        //       spreadRadius: 1,
-                                                        //       blurRadius: 5)
-                                                        // ],
-                                                        color: Theme.of(context)
-                                                            .unselectedWidgetColor,
-                                                        borderRadius:
-                                                            BorderRadius.only(
-                                                                topRight: Radius
-                                                                    .circular(
-                                                                        10),
-                                                                topLeft: Radius
-                                                                    .circular(
-                                                                        10))),
-                                                    child: Row(
-                                                      mainAxisAlignment:
-                                                          MainAxisAlignment
-                                                              .spaceBetween,
-                                                      children: [
-                                                        Flexible(
-                                                            child: Text(
-                                                          '${widget.experimentName} (${widget.protocol.name})',
-                                                          softWrap: true,
-                                                          style: GoogleFonts
-                                                              .openSans(
-                                                                  color: Colors
-                                                                      .white,
-                                                                  fontSize: 16,
-                                                                  fontWeight:
-                                                                      FontWeight
-                                                                          .w500),
-                                                        )),
-                                                      ],
-                                                    )))
-                                            : Container(),
-                                        Expanded(
-                                            child: AppStateHandler(
-                                          state: widget.loadingstate,
-                                          onRetry: widget.getProtocols,
-                                          child: Container(
-                                              padding: EdgeInsets.all(20),
-                                              decoration: BoxDecoration(
-                                                  color: Theme.of(context)
-                                                      .colorScheme
-                                                      .surface,
-                                                  borderRadius:
-                                                      BorderRadius.only(
-                                                          bottomLeft:
-                                                              Radius.circular(
-                                                                  10),
-                                                          bottomRight:
-                                                              Radius.circular(
-                                                                  10))),
-                                              child: Stack(
-                                                alignment: AlignmentDirectional
-                                                    .bottomEnd,
-                                                children: [
-                                                  Icon(
-                                                    Icons.swipe_left,
-                                                    color: UiConstants
-                                                        .primaryColor
-                                                        .withOpacity(0.2),
-                                                  ),
-                                                  ScrollablePositionedList
-                                                      .builder(
-                                                          itemScrollController:
-                                                              experimentController
-                                                                  .itemScrollController,
-                                                          itemCount: widget
-                                                              .protocol
-                                                              .descriptions
-                                                              .length,
-                                                          itemBuilder:
-                                                              (context, index) {
-                                                            return ProtocolCard(
-                                                              isActive: index ==
-                                                                  widget
-                                                                      .selectedProtocolStep,
-                                                              protocolStep: widget
-                                                                      .protocol
-                                                                      .descriptions[
-                                                                  index],
-                                                              index: index,
-                                                              experimentController:
-                                                                  experimentController,
-                                                              settingsService:
-                                                                  settingsService,
-                                                              platformService:
-                                                                  platformService,
-                                                            );
-                                                          }),
-                                                ],
-                                              )),
-                                        )),
+                                        Text(
+                                          '${widget.protocol.descriptions[widget.selectedProtocolStep].textContent}',
+                                          style: Theme.of(context)
+                                              .textTheme
+                                              .displayLarge!
+                                              .copyWith(fontSize: 20),
+                                        ),
+                                        widget.protocol.descriptions[widget.selectedProtocolStep]
+                                                    .tableData
+                                                     !=
+                                                null
+                                            ? _buildTable(
+                                                widget.protocol
+                                                    .descriptions[widget.selectedProtocolStep]
+                                                    .tableData!)
+                                            : Container()
                                       ],
                                     ),
-                                  ),
-                                ),
-                                (!experimentController.hasTables &&
-                                        !experimentController
-                                            .hasCalculatedValues)
-                                    ? SizedBox(
-                                        height: 20,
-                                      )
-                                    : Container(),
-                              ],
-                            )
-                          : Transform(
-                              transform: Matrix4.identity()..rotateY(pi),
-                              alignment: Alignment.center,
-                              child: Column(
-                                children: [
-                                  Expanded(
-                                    child: Container(
-                                      padding: EdgeInsets.all(20),
-                                      child: Column(
-                                        children: [
-                                          Expanded(
-                                            child: AppStateHandler(
-                                              state: widget.loadingstate,
-                                              onRetry: widget.getProtocols,
-                                              child: Container(
-                                                  padding: EdgeInsets.all(20),
-                                                  decoration: BoxDecoration(
-                                                      color: Theme.of(context)
-                                                          .colorScheme
-                                                          .surface,
-                                                      borderRadius:
-                                                          BorderRadius.circular(
-                                                              10)),
-                                                  child: Stack(
-                                                      alignment:
-                                                          AlignmentDirectional
-                                                              .bottomEnd,
-                                                      children: [
-                                                        Icon(
-                                                          Icons.swipe_left,
-                                                          color: UiConstants
-                                                              .primaryColor
-                                                              .withOpacity(0.2),
-                                                        ),
-                                                        widget.selectedProtocolStep >=
-                                                                0
-                                                            ? Center(
-                                                                child: Column(
-                                                                mainAxisAlignment:
-                                                                    MainAxisAlignment
-                                                                        .center,
-                                                                children: [
-                                                                  Text(
-                                                                    '${widget.protocol.descriptions[widget.selectedProtocolStep].textContent}',
-                                                                    style: Theme.of(
-                                                                            context)
-                                                                        .textTheme
-                                                                        .displayLarge!
-                                                                        .copyWith(
-                                                                            fontSize:
-                                                                                20),
-                                                                  ),
-                                                                  widget.protocol.descriptions[widget.selectedProtocolStep].tableData.numberOfColumns !=
-                                                                          0
-                                                                      ? table(widget
-                                                                          .protocol
-                                                                          .descriptions[
-                                                                              widget.selectedProtocolStep]
-                                                                          .tableData)
-                                                                      : Container()
-                                                                ],
-                                                              ))
-                                                            : Center(
-                                                                child: Text(
-                                                                  "Please start your protocol first",
-                                                                  style: Theme.of(
-                                                                          context)
-                                                                      .textTheme
-                                                                      .displayLarge!
-                                                                      .copyWith(
-                                                                          fontSize:
-                                                                              20),
-                                                                ),
-                                                              )
-                                                      ])),
-                                            ),
-                                          ),
-                                        ],
-                                      ),
+                                  )
+                                : Center(
+                                    child: Text(
+                                      "Please start your protocol first",
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .displayLarge!
+                                          .copyWith(fontSize: 20),
                                     ),
                                   ),
-                                ],
-                              ),
-                            )))),
-      SizedBox(
-        height: 40,
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
       ),
-    ]);
+    );
+  }
+
+  Widget _buildExperimentHeader(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: Theme.of(context).unselectedWidgetColor,
+        borderRadius: BorderRadius.only(
+          topRight: Radius.circular(10),
+          topLeft: Radius.circular(10),
+        ),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Flexible(
+            child: Text(
+              '${widget.experimentName} (${widget.protocol.name})',
+              softWrap: true,
+              style: GoogleFonts.openSans(
+                color: Colors.white,
+                fontSize: 16,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   bool setSide() {
-    return dragposition.value <= 90 || dragposition.value >= 270;
+    return dragPosition.value <= 90 || dragPosition.value >= 270;
   }
 
-  Widget table(TableModel tableModel) {
+  Widget _buildTable(TableModel tableModel) {
     List<String> headers = List<String>.from(tableModel.matrix[0]);
     List<List<String>> rows = tableModel.matrix
         .sublist(1)
         .map((row) => List<String>.from(row))
         .toList();
-    print(rows.toString());
 
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      SizedBox(
-        height: 10,
-      ),
-      Padding(
-        padding: const EdgeInsets.only(bottom: 10),
-        child: Container(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(height: 10),
+        Padding(
+          padding: const EdgeInsets.only(bottom: 10),
+          child: Container(
             height: 24,
-            // padding: EdgeInsets.all(5),
             decoration: BoxDecoration(
-                color: tableModel.serverState == TableModelServerState.sent
-                    ? Colors.green
-                    : tableModel.serverState == TableModelServerState.failed
-                        ? UiConstants.redAccent
-                        : tableModel.serverState ==
-                                TableModelServerState.editedNotSent
-                            ? UiConstants.redAccent
-                            : tableModel.serverState ==
-                                    TableModelServerState.editedSent
-                                ? Colors.green
-                                : UiConstants.informationTextColor,
-                borderRadius: BorderRadius.circular(5)),
+              color: _getTableStatusColor(tableModel),
+              borderRadius: BorderRadius.circular(5),
+            ),
             child: Center(
               widthFactor: 1.2,
               child: Text(
-                tableModel.serverState == TableModelServerState.sent
-                    ? "Table synced"
-                    : tableModel.serverState == TableModelServerState.failed
-                        ? "Table syncing failed"
-                        : tableModel.serverState ==
-                                TableModelServerState.editedNotSent
-                            ? "Table edited, not synced"
-                            : tableModel.serverState ==
-                                    TableModelServerState.editedSent
-                                ? "Table edited, synced"
-                                : "Table in sync with the ELN",
+                _getTableStatusText(tableModel),
                 style: Theme.of(context).textTheme.displayLarge!.copyWith(
-                    fontSize: 12,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.white),
+                    fontSize: 12, fontWeight: FontWeight.bold, color: Colors.white),
               ),
-            )),
-      ),
-      SingleChildScrollView(
-          scrollDirection: Axis.horizontal, // Horizontal scrolling
+            ),
+          ),
+        ),
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
           child: GestureDetector(
             onLongPress: () async {
               await experimentController.openTable(tableModel, true, false);
-              await platformService.stopProtocolMode();
+              await widget.platformService.stopProtocolMode();
             },
             child: Container(
               constraints: BoxConstraints(maxHeight: 200),
               child: SingleChildScrollView(
-                scrollDirection: Axis.vertical, // Vertical scrolling
+                scrollDirection: Axis.vertical,
                 child: DataTable(
                   border: TableBorder.all(color: Colors.black),
                   headingRowColor: MaterialStateProperty.all(Colors.grey[100]),
                   dataRowColor: MaterialStateProperty.all(Colors.white),
-                  columns: headers
-                      .map((header) => DataColumn(label: Text(header)))
-                      .toList(),
+                  columns: headers.map((header) => DataColumn(label: Text(header))).toList(),
                   rows: rows
                       .map(
                         (row) => DataRow(
-                          cells:
-                              row.map((cell) => DataCell(Text(cell))).toList(),
+                          cells: row.map((cell) => DataCell(Text(cell))).toList(),
                         ),
                       )
                       .toList(),
                 ),
               ),
             ),
-          ))
-    ]);
+          ),
+        ),
+      ],
+    );
+  }
+
+  // Utility methods to get table status color and text
+  Color _getTableStatusColor(TableModel tableModel) {
+    switch (tableModel.serverState) {
+      case TableModelServerState.sent:
+        return Colors.green;
+      case TableModelServerState.failed:
+      case TableModelServerState.editedNotSent:
+        return UiConstants.redAccent;
+      case TableModelServerState.editedSent:
+        return Colors.green;
+      default:
+        return UiConstants.informationTextColor;
+    }
+  }
+
+  String _getTableStatusText(TableModel tableModel) {
+    switch (tableModel.serverState) {
+      case TableModelServerState.sent:
+        return "Table synced";
+      case TableModelServerState.failed:
+        return "Table syncing failed";
+      case TableModelServerState.editedNotSent:
+        return "Table edited, not synced";
+      case TableModelServerState.editedSent:
+        return "Table edited, synced";
+      default:
+        return "Table in sync with the ELN";
+    }
   }
 }

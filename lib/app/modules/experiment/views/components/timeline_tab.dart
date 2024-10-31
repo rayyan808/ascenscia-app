@@ -8,12 +8,13 @@ import 'package:get/get.dart';
 
 class TimelineTab extends StatelessWidget {
   final ExperimentController experimentController;
-  final BuildContext? context = Get.context;
+  final BuildContext? context;
   final List<TimelineEventModel> events;
   final LoadingState transcriptionState;
 
   TimelineTab(
       {required this.events,
+      required this.context,
       required this.transcriptionState,
       required this.experimentController});
 

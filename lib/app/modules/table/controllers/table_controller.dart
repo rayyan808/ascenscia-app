@@ -202,7 +202,7 @@ class TableController {
               .protocolModel
               .descriptions[experimentController.selectedStep]
               .tableData
-              .serverState = tableServerState;
+              !.serverState = tableServerState;
         } catch (e) {
           debugPrint("no table found");
         }
@@ -253,7 +253,7 @@ class TableController {
             .protocolModel
             .descriptions[experimentController.selectedStep]
             .tableData
-            .matrix = getTable(tableList);
+            !.matrix = getTable(tableList);
         //  experimentController.//update();
         //    debugPrint('SAVED');
       } catch (e) {

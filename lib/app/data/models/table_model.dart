@@ -4,147 +4,161 @@ import 'package:ascenscia/app/data/converters/Matrix.dart';
 import 'package:flutter/foundation.dart';
 
 class TableModel {
-  String name = "Unnamed table";
-  bool isReadOnly = false;
-  int matrixPointer = 0;
+  String name;
+  bool isReadOnly;
+  int matrixPointer;
   int numberOfColumns;
   int numberOfRows;
   dynamic elnReference;
-  List<List<dynamic>> matrix;
-  List<int> activeIndices = []; //used for selected cells i.e Fill in Mode
-  List<int> changedCells = [];
-  int indexPointer = 0;
-  String currentRowName = "Unassigned Row";
-  String currentColumnName = "Unassigned Column";
-  Direction movementDirection = Direction.downwards; //Default to downwards
-  TableModelServerState serverState = TableModelServerState.unsent;
   dynamic elnStepReference;
+  List<List<dynamic>> matrix;
+  List<int> activeIndices; // Selected cells for fill mode
+  List<int> changedCells;
+  int indexPointer;
+  String currentRowName;
+  String currentColumnName;
+  Direction movementDirection;
+  TableModelServerState serverState;
 
-  TableModel(
-      {required this.name,
-      required this.isReadOnly,
-      required this.matrix,
-      required this.numberOfColumns,
-      required this.numberOfRows,
-      required this.serverState,
-      this.elnReference,
-      this.elnStepReference});
+  TableModel({
+    this.name = "Unnamed table",
+    this.isReadOnly = false,
+    this.matrixPointer = 0,
+    required this.numberOfColumns,
+    required this.numberOfRows,
+    required this.matrix,
+    this.elnReference,
+    this.elnStepReference,
+    this.activeIndices = const [],
+    this.changedCells = const [],
+    this.indexPointer = 0,
+    this.currentRowName = "Unassigned Row",
+    this.currentColumnName = "Unassigned Column",
+    this.movementDirection = Direction.downwards,
+    this.serverState = TableModelServerState.unsent,
+  });
 
   Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = new Map<String, dynamic>();
-    data['matrixPointer'] = this.matrixPointer;
-    data['isReadOnly'] = this.isReadOnly;
-    data['name'] = this.name;
-    data['matrix'] = this.matrix;
-    data['currentRowName'] = this.currentRowName;
-    data['currentColumnName'] = this.currentColumnName;
-    return data;
+    return {
+      'name': name,
+      'isReadOnly': isReadOnly,
+      'matrixPointer': matrixPointer,
+      'numberOfColumns': numberOfColumns,
+      'numberOfRows': numberOfRows,
+      'elnReference': elnReference,
+      'elnStepReference': elnStepReference,
+      'matrix': matrix,
+      'activeIndices': activeIndices,
+      'changedCells': changedCells,
+      'indexPointer': indexPointer,
+      'currentRowName': currentRowName,
+      'currentColumnName': currentColumnName,
+      'movementDirection': movementDirection.toString(),
+      'serverState': serverState.toString(),
+    };
   }
 
-  fromJson(Map<String, dynamic> json) {
-    this.matrixPointer = json['matrixPointer'];
-    this.isReadOnly = json['isReadOnly'];
-    this.name = json['name'];
-    this.matrix = json['matrix'];
-    this.currentRowName = json['currentRowName'];
-    this.currentColumnName = json['currentColumnName'];
+  factory TableModel.fromJson(Map<String, dynamic> json) {
+    return TableModel(
+      name: json['name'] ?? "Unnamed table",
+      isReadOnly: json['isReadOnly'] ?? false,
+      matrixPointer: json['matrixPointer'] ?? 0,
+      numberOfColumns: json['numberOfColumns'] ?? 1,
+      numberOfRows: json['numberOfRows'] ?? 1,
+      elnReference: json['elnReference'],
+      elnStepReference: json['elnStepReference'],
+      matrix: List<List<dynamic>>.from(
+          json['matrix'] ?? []), // Assumes a valid 2D list structure
+      activeIndices: List<int>.from(json['activeIndices'] ?? []),
+      changedCells: List<int>.from(json['changedCells'] ?? []),
+      indexPointer: json['indexPointer'] ?? 0,
+      currentRowName: json['currentRowName'] ?? "Unassigned Row",
+      currentColumnName: json['currentColumnName'] ?? "Unassigned Column",
+      movementDirection: Direction.values.firstWhere(
+        (e) => e.toString() == json['movementDirection'],
+        orElse: () => Direction.downwards,
+      ),
+      serverState: TableModelServerState.values.firstWhere(
+        (e) => e.toString() == json['serverState'],
+        orElse: () => TableModelServerState.unsent,
+      ),
+    );
   }
 
   List<List<dynamic>> getRows() {
     List<List<dynamic>> rows = [];
     for (int i = 0; i < numberOfRows; i++) {
-      rows.add(matrix.take(numberOfColumns).toList());
+      rows.add(matrix[i].take(numberOfColumns).toList());
     }
     return rows;
   }
 
-  selectCells(List<Coordinate> coordinates) {
-    activeIndices =
-        coordinates.map((coord) => (coord.x + numberOfRows) + coord.y).toList();
+  void selectCells(List<Coordinate> coordinates) {
+    activeIndices = coordinates
+        .map((coord) => (coord.x * numberOfColumns) + coord.y)
+        .toList();
     debugPrint("Selected Indices updated.");
   }
 
-  setMatrixValue(dynamic value) {
-    matrix[matrixPointer] = value;
+  void setMatrixValue(dynamic value) {
+    if (matrixPointer >= 0 && matrixPointer < matrix.length) {
+      matrix[matrixPointer] = value;
+    }
   }
 
-  setMatrix(List<List<dynamic>> table) {
-    this.matrix = table;
+  void setMatrix(List<List<dynamic>> table) {
+    matrix = table;
   }
 
-  traverseSelectedMatrix() {
-    if (indexPointer + 1 > activeIndices.length) {
+  void traverseSelectedMatrix() {
+    if (indexPointer + 1 >= activeIndices.length) {
       throw SelectedTableMovementException();
     }
     indexPointer++;
     matrixPointer = activeIndices[indexPointer];
   }
 
-  /* Moves the Pointer based off the directional settings.
-  If there are active indices */
-  traverseMatrix() {
+  void traverseMatrix() {
     var displacement;
-    //Update the Row name and Column Name after each movement
-    //M = Rows
-    //N = Columns
-    //(i * Rows) + j
-    /**
-     * If we want to move down a row in the matrix, we add M
-     * If we want to move UP a row in the matrix, we minus M
-     * If we want to move LEFT, we 
-     */
     switch (movementDirection) {
       case Direction.upwards:
-        displacement = matrixPointer - numberOfRows;
-        if (displacement < 0)
-          throw MatrixMovementException(
-              "No more cells in the upward direction");
+        displacement = matrixPointer - numberOfColumns;
+        if (displacement < 0) throw MatrixMovementException("Reached top boundary.");
         break;
       case Direction.downwards:
-        displacement = matrixPointer + numberOfRows;
-        if (displacement > numberOfColumns)
-          throw MatrixMovementException(
-              "No more cells in the downwards direction");
+        displacement = matrixPointer + numberOfColumns;
+        if (displacement >= matrix.length) throw MatrixMovementException("Reached bottom boundary.");
         break;
       case Direction.left:
-        displacement = matrixPointer + 1;
-        if (displacement > matrix.length - 1)
-          throw MatrixMovementException("No more cells in the left direction");
+        displacement = matrixPointer - 1;
+        if (displacement < 0 || displacement % numberOfColumns == numberOfColumns - 1) throw MatrixMovementException("Reached left boundary.");
         break;
       case Direction.right:
-        displacement = (matrixPointer - 1);
-        if (displacement < 0)
-          throw MatrixMovementException("No more cells in the right direction");
+        displacement = matrixPointer + 1;
+        if (displacement % numberOfColumns == 0) throw MatrixMovementException("Reached right boundary.");
         break;
     }
     matrixPointer = displacement;
   }
 
-  //Opposite of traverseMatrix
-  traverseBackMatrix() {
+  void traverseBackMatrix() {
     var displacement;
     switch (movementDirection) {
       case Direction.downwards:
-        displacement = matrixPointer - numberOfRows;
-        if (displacement < 0)
-          throw MatrixMovementException(
-              "No more cells in the upward direction");
+        displacement = matrixPointer - numberOfColumns;
+        if (displacement < 0) throw MatrixMovementException("Reached top boundary.");
         break;
       case Direction.upwards:
-        displacement = matrixPointer + numberOfRows;
-        if (displacement > numberOfColumns)
-          throw MatrixMovementException(
-              "No more cells in the downwards direction");
+        displacement = matrixPointer + numberOfColumns;
+        if (displacement >= matrix.length) throw MatrixMovementException("Reached bottom boundary.");
         break;
       case Direction.right:
-        displacement = matrixPointer + 1;
-        if (displacement > matrix.length - 1)
-          throw MatrixMovementException("No more cells in the left direction");
+        displacement = matrixPointer - 1;
+        if (displacement < 0 || displacement % numberOfColumns == numberOfColumns - 1) throw MatrixMovementException("Reached left boundary.");
         break;
       case Direction.left:
-        displacement = (matrixPointer - 1);
-        if (displacement < 0)
-          throw MatrixMovementException("No more cells in the right direction");
+        displacement = matrixPointer + 1;
+        if (displacement % numberOfColumns == 0) throw MatrixMovementException("Reached right boundary.");
         break;
     }
     matrixPointer = displacement;

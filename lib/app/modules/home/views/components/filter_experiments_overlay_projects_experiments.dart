@@ -102,7 +102,7 @@ class _FilterExperimentsOverlayProjectsExperimentsState
                         onPressed: () {
                           homeController.resetPageData();
                           homeController.getExperiments(null);
-                          Get.back(closeOverlays: true);
+                          Navigator.pop(context);
                         },
                         child: Text(
                           "Apply".toUpperCase(),

@@ -2,22 +2,51 @@
 import 'package:ascenscia/app/data/models/protocol_step_model.dart';
 
 class ProtocolModel {
-  List<ProtocolStepModel> descriptions = [];
-  String name = "Unnamed Protocol";
-  dynamic containerID =
-      null; //Used by LabFolder to identify data element within entryID==expJournalID
-  dynamic expJournalID = "";
-  dynamic id = "";
-  int selectedProtocolStep = -1;
-  List<dynamic> stepIDs = [];
-  bool hasCorrectProtocolStructure = true;
+  List<ProtocolStepModel> descriptions;
+  String name;
+  dynamic containerID; // Identifier for LabFolder data element within entryID==expJournalID
+  dynamic expJournalID;
+  dynamic id;
+  int selectedProtocolStep;
+  List<dynamic> stepIDs;
+  bool hasCorrectProtocolStructure;
+
   ProtocolModel({
-    required this.descriptions
+    required this.descriptions,
+    this.name = "Unnamed Protocol",
+    this.containerID,
+    this.expJournalID = "",
+    this.id = "",
+    this.selectedProtocolStep = -1,
+    this.stepIDs = const [],
+    this.hasCorrectProtocolStructure = true,
   });
 
   Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = new Map<String, dynamic>();
-    data['descriptions'] = descriptions.map((e) => e.toJson()).toList();
-    return data;
+    return {
+      'descriptions': descriptions.map((e) => e.toJson()).toList(),
+      'name': name,
+      'containerID': containerID,
+      'expJournalID': expJournalID,
+      'id': id,
+      'selectedProtocolStep': selectedProtocolStep,
+      'stepIDs': stepIDs,
+      'hasCorrectProtocolStructure': hasCorrectProtocolStructure,
+    };
+  }
+
+  factory ProtocolModel.fromJson(Map<String, dynamic> json) {
+    return ProtocolModel(
+      descriptions: (json['descriptions'] as List)
+          .map((e) => ProtocolStepModel.fromJson(e))
+          .toList(),
+      name: json['name'] ?? "Unnamed Protocol",
+      containerID: json['containerID'],
+      expJournalID: json['expJournalID'] ?? "",
+      id: json['id'] ?? "",
+      selectedProtocolStep: json['selectedProtocolStep'] ?? -1,
+      stepIDs: List<dynamic>.from(json['stepIDs'] ?? []),
+      hasCorrectProtocolStructure: json['hasCorrectProtocolStructure'] ?? true,
+    );
   }
 }

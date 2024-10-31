@@ -26,6 +26,7 @@ import 'package:flutter_speed_dial/flutter_speed_dial.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:lottie/lottie.dart';
+import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:wakelock/wakelock.dart';
 
@@ -46,6 +47,7 @@ class _ExperimentViewWithState extends State<ExperimentView>
   NotesService notesService = getIt<NotesService>();
   PlatformService platformService = getIt<PlatformService>();
   final settingsService = getIt<SettingsService>();
+  late ExperimentController experimentController;
 
   RestorableInt _bottomNavIndex = RestorableInt(0);
   var iconsExperimentHeaders = [Icons.info];
@@ -85,12 +87,20 @@ class _ExperimentViewWithState extends State<ExperimentView>
     registerForRestoration(_bottomNavIndex, 'bottomNavIndex');
   }
 
+   @override
+  void initState() {
+    super.initState();
+    //experimentController = ExperimentController(context); // Initialize once
+  }
+  
+
   @override
   Widget build(BuildContext context) {
-    ExperimentController experimentController = ExperimentController(context);
-    return ListenableBuilder(
-        listenable: experimentController,
-        builder: (BuildContext context, Widget? child) {
+    // Use ChangeNotifierProvider to manage ExperimentController instance
+    return ChangeNotifierProvider(
+      create: (_) => ExperimentController(context),
+      child: Consumer<ExperimentController>(
+        builder: (context, experimentController, _) {
           return PopScope(
               canPop: false,
               child: Builder(
@@ -760,7 +770,7 @@ class _ExperimentViewWithState extends State<ExperimentView>
                           ),
                         ),
                       ))));
-        });
+        }));
   }
 
   _fab(ExperimentController experimentController) {
@@ -1030,6 +1040,7 @@ class _ExperimentViewWithState extends State<ExperimentView>
     // print(experimentController.protocolModel);
     if (experimentController.selectedIndex == 0)
       return ExperimentTab(
+        context: context,
         api: experimentController.currentAPI,
         emptyProtocol: experimentController.emptyProtocol,
         experimentName: experimentController.experimentName,
@@ -1037,13 +1048,11 @@ class _ExperimentViewWithState extends State<ExperimentView>
         protocol: Platform.isAndroid
             ? experimentController.androidState.protocol
             : experimentController.protocolModel,
-        loadingstate: experimentController.loadingState,
         getProtocols: experimentController
             .loadProtocol, //@TODO: confirm application still works after moving to state model
         selectedProtocolStep: experimentController.selectedStep,
-        experimentController: experimentController,
         settingsService: settingsService,
-        platformService: platformService,
+        platformService: platformService, loadingState: experimentController.loadingState,
       );
     else if (experimentController.selectedIndex == 1) {
       return SamplesTab(
@@ -1052,6 +1061,7 @@ class _ExperimentViewWithState extends State<ExperimentView>
       );
     } else if (experimentController.selectedIndex == 2) {
       return NotesTab(
+        context: context,
         notes: notesService.notes,
         onTap: notesService.onNoteTap,
         onSendToEln: experimentController.sendToEln,
@@ -1068,6 +1078,7 @@ class _ExperimentViewWithState extends State<ExperimentView>
       );
     }
     return TimelineTab(
+      context: context,
       events: timelineService.events,
       transcriptionState: experimentController.transcriptionState,
       experimentController: experimentController,

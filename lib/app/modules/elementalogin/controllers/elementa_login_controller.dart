@@ -12,7 +12,7 @@ import 'package:ascenscia/app/services/notification_service.dart';
 import 'package:ascenscia/app/services/platform_service.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:get/get_utils/src/extensions/string_extensions.dart';
 
 class ElementaLoginController extends ChangeNotifier {
   PlatformService platformService = getIt<PlatformService>();

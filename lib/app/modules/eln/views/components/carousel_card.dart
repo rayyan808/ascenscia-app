@@ -1,6 +1,5 @@
 import 'package:ascenscia/app/widgets/cached_network_image.dart';
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 
 class CarouselCard extends StatelessWidget {
   @override

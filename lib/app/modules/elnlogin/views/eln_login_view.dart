@@ -9,7 +9,7 @@ import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/app/ui_constants.dart';
 import 'package:ascenscia/main.dart';
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:get/get_utils/src/extensions/string_extensions.dart';
 
 class ElnLoginView extends StatelessWidget {
   final SettingsService settingsService = getIt<SettingsService>();

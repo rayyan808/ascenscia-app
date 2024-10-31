@@ -46,7 +46,7 @@ class ConfirmGoBack extends StatelessWidget {
                                 Theme.of(context).colorScheme.primary,
                             shadowColor: Colors.transparent),
                         onPressed: () {
-                          Get.back(result: true);
+                          Navigator.pop(context, true);
                         },
                         child: Text(
                           "Save".toUpperCase(),
@@ -63,7 +63,7 @@ class ConfirmGoBack extends StatelessWidget {
                             backgroundColor: UiConstants.redAccent,
                             shadowColor: Colors.transparent),
                         onPressed: () {
-                          Get.back(result: false);
+                         Navigator.pop(context, false);
                         },
                         child: Text(
                           "Don't Save".toUpperCase(),
