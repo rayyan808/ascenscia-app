@@ -123,19 +123,24 @@ class TableModel {
     switch (movementDirection) {
       case Direction.upwards:
         displacement = matrixPointer - numberOfColumns;
-        if (displacement < 0) throw MatrixMovementException("Reached top boundary.");
+        if (displacement < 0)
+          throw MatrixMovementException("Reached top boundary.");
         break;
       case Direction.downwards:
         displacement = matrixPointer + numberOfColumns;
-        if (displacement >= matrix.length) throw MatrixMovementException("Reached bottom boundary.");
+        if (displacement >= matrix.length)
+          throw MatrixMovementException("Reached bottom boundary.");
         break;
       case Direction.left:
         displacement = matrixPointer - 1;
-        if (displacement < 0 || displacement % numberOfColumns == numberOfColumns - 1) throw MatrixMovementException("Reached left boundary.");
+        if (displacement < 0 ||
+            displacement % numberOfColumns == numberOfColumns - 1)
+          throw MatrixMovementException("Reached left boundary.");
         break;
       case Direction.right:
         displacement = matrixPointer + 1;
-        if (displacement % numberOfColumns == 0) throw MatrixMovementException("Reached right boundary.");
+        if (displacement % numberOfColumns == 0)
+          throw MatrixMovementException("Reached right boundary.");
         break;
     }
     matrixPointer = displacement;
@@ -146,19 +151,24 @@ class TableModel {
     switch (movementDirection) {
       case Direction.downwards:
         displacement = matrixPointer - numberOfColumns;
-        if (displacement < 0) throw MatrixMovementException("Reached top boundary.");
+        if (displacement < 0)
+          throw MatrixMovementException("Reached top boundary.");
         break;
       case Direction.upwards:
         displacement = matrixPointer + numberOfColumns;
-        if (displacement >= matrix.length) throw MatrixMovementException("Reached bottom boundary.");
+        if (displacement >= matrix.length)
+          throw MatrixMovementException("Reached bottom boundary.");
         break;
       case Direction.right:
         displacement = matrixPointer - 1;
-        if (displacement < 0 || displacement % numberOfColumns == numberOfColumns - 1) throw MatrixMovementException("Reached left boundary.");
+        if (displacement < 0 ||
+            displacement % numberOfColumns == numberOfColumns - 1)
+          throw MatrixMovementException("Reached left boundary.");
         break;
       case Direction.left:
         displacement = matrixPointer + 1;
-        if (displacement % numberOfColumns == 0) throw MatrixMovementException("Reached right boundary.");
+        if (displacement % numberOfColumns == 0)
+          throw MatrixMovementException("Reached right boundary.");
         break;
     }
     matrixPointer = displacement;

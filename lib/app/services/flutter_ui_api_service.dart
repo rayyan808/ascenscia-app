@@ -1,4 +1,5 @@
 import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
+import 'package:ascenscia/app/modules/experiment/state/experiment_state.dart';
 import 'package:ascenscia/app/modules/table/controllers/table_controller.dart';
 import 'package:ascenscia/app/services/network_service.dart';
 import 'package:ascenscia/app/services/notification_service.dart';
@@ -19,6 +20,7 @@ class FlutterUIService {
   late TimelineService timelineService;
   static const methodChannel = const MethodChannel('ascenscia.api/UI');
   late ExperimentController experimentController;
+  late RestorableExperimentState experimentState;
   late TableController tableController;
 
   FlutterUIService() {
@@ -27,6 +29,7 @@ class FlutterUIService {
   }
   void latchExperimentController(ExperimentController experimentController) {
     this.experimentController = experimentController;
+    this.experimentState = experimentController.experimentState;
   }
 
   void latchTableController(TableController tableController) {
@@ -42,7 +45,7 @@ class FlutterUIService {
       //   break;
       case "toggleSpinner":
         var toggleVal = methodCall.arguments as bool;
-        experimentController.spinnerState = toggleVal;
+        experimentState.value.spinnerState = toggleVal;
         experimentController.update();
         // tableController.spinnerState = toggleVal;
         // tableController.update();
@@ -54,25 +57,25 @@ class FlutterUIService {
         break;
       case "toggleStopButton":
         var toggleVal = methodCall.arguments as bool;
-        experimentController.stopButton = toggleVal;
+        experimentState.value.stopButton = toggleVal;
         experimentController.update();
         break;
       case "updateTimer":
-        experimentController.timerTime = methodCall.arguments as int;
-        experimentController.timerString =
-            formatMinutesSeconds(experimentController.timerTime);
+        experimentState.value.timerTime = methodCall.arguments as int;
+        experimentState.value.timerString =
+            formatMinutesSeconds(experimentState.value.timerTime);
         experimentController.update();
         break;
       case "updateTimerTwo":
-        experimentController.timerTimeTwo = methodCall.arguments as int;
-        experimentController.timerStringTwo =
-            formatMinutesSeconds(experimentController.timerTimeTwo);
+        experimentState.value.timerTimeTwo = methodCall.arguments as int;
+        experimentState.value.timerStringTwo =
+            formatMinutesSeconds(experimentState.value.timerTimeTwo);
         experimentController.update();
         break;
       case "updateTimerThree":
-        experimentController.timerTimeThree = methodCall.arguments as int;
-        experimentController.timerStringThree =
-            formatMinutesSeconds(experimentController.timerTimeThree);
+        experimentState.value.timerTimeThree = methodCall.arguments as int;
+        experimentState.value.timerStringThree =
+            formatMinutesSeconds(experimentState.value.timerTimeThree);
         experimentController.update();
         break;
     }

@@ -4,6 +4,7 @@ import 'package:ascenscia/app/app_config.dart';
 import 'package:ascenscia/app/app_constants.dart';
 import 'package:ascenscia/app/config/protocol_config.dart';
 import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
+import 'package:ascenscia/app/modules/experiment/state/experiment_state.dart';
 import 'package:ascenscia/app/services/network_service.dart';
 import 'package:ascenscia/app/services/notes_service.dart';
 import 'package:ascenscia/app/services/notification_service.dart';
@@ -29,7 +30,7 @@ class ProtocolAPIService {
   late TimelineService timelineService;
   static const methodChannel = const MethodChannel('ascenscia.api/protocol');
   late ExperimentController experimentController;
-
+  late RestorableExperimentState experimentState;
   Future<T?> invokeMethod<T>(String method, [dynamic arguments]) {
     // activityChannel.invokeMap
     return methodChannel.invokeMethod(method, arguments);
@@ -51,8 +52,8 @@ class ProtocolAPIService {
       //Android only for some reason
       case "intentFilter":
         debugPrint("INTENT TRIGGER");
-        experimentController.lastIntent = methodCall.arguments['lastIntent'];
-        experimentController.intentFilter =
+        experimentState.value.lastIntent = methodCall.arguments['lastIntent'];
+        experimentState.value.intentFilter =
             methodCall.arguments['intentFilter'];
         break;
       case "labOperatorSendNotes":
@@ -62,10 +63,7 @@ class ProtocolAPIService {
 
       ///SELECTED STEP IS UNUSED, REMOVE AFTER REFACTOR
       case "selectedStep":
-        experimentController.selectedStep = methodCall.arguments;
-        if (io.Platform.isAndroid)
-          experimentController.androidState.selectedStep =
-              experimentController.selectedStep;
+        experimentState.value.selectedStep = methodCall.arguments;
         experimentController.saveableQueryExecuted(true);
         userStatsService.incrementProtocolStepsTaken();
         experimentController.update();
@@ -223,16 +221,16 @@ class ProtocolAPIService {
   void handleIntentResponse(String intent, int? number, int? secondNumber,
       dynamic? customEntity) async {
     String currentLanguage = settingsService.getVoiceInputLanguage();
-    if (experimentController.intentFilter != "") {
-      if (experimentController.intentFilter != intent) {
+    if (experimentState.value.intentFilter != "") {
+      if (experimentState.value.intentFilter != intent) {
         methodChannel.invokeMethod("None");
-        experimentController.intentFilter = "";
+        experimentState.value.intentFilter = "";
         return;
       } else {
         if (intent == "confirmYesNo") {
           debugPrint("confirm yes no intent filter");
           await _perfomConfirmYesNo(customEntity.toString().toLowerCase());
-          experimentController.intentFilter = "";
+          experimentState.value.intentFilter = "";
           return;
         }
       }
@@ -353,14 +351,15 @@ class ProtocolAPIService {
 
   void _performSwitchProtocol(int index) async {
     index = index - 1; // FOR ZERO INDEXING
-    if (experimentController.protocolNamesList.length <= 1) {
+    if (experimentState.value.protocolNamesList.length <= 1) {
       speakTTS(AppConstants
           .there_are_no_other_protocols[settingsService.getTTSLanguage()]!
           .toString());
       return;
     }
-    if (index > -1 && index <= experimentController.protocolNamesList.length) {
-      speakTTS("Switching to ${experimentController.protocolNamesList[index]}");
+    if (index > -1 && index <= experimentState.value.protocolNamesList.length) {
+      speakTTS(
+          "Switching to ${experimentState.value.protocolNamesList[index]}");
       experimentController.switchProtocols(index);
     } else {
       speakTTS(AppConstants
@@ -371,12 +370,12 @@ class ProtocolAPIService {
 
   _perfomConfirmYesNo(String customEntity) async {
     if (customEntity == "yes") {
-      if (experimentController.lastIntent == "openTable") {
+      if (experimentState.value.lastIntent == "openTable") {
         await experimentController.openTable(
-            experimentController.protocolModel
-                .descriptions[experimentController.selectedStep].tableData!,
+            experimentState.value.protocolModel
+                .descriptions[experimentState.value.selectedStep].tableData!,
             true,
-            experimentController.screenLocked);
+            experimentState.value.screenLocked);
         await platformService.stopProtocolMode();
       }
     } else {
@@ -386,33 +385,33 @@ class ProtocolAPIService {
 
   Future<String> _performSampleSearch(int index) async {
     String currentTTSLanguage = settingsService.getTTSLanguage();
-    if (experimentController.samples.length == 0) {
+    if (experimentState.value.samples.length == 0) {
       return AppConstants.invalid_sample_number[currentTTSLanguage]!.toString();
     }
-    if (index > 0 && index <= experimentController.samples.length) {
+    if (index > 0 && index <= experimentState.value.samples.length) {
       index = index - 1;
       timelineService.sampleSearched(index);
       String nameString =
           AppConstants.your_sample_with_name[currentTTSLanguage]!.toString() +
-              experimentController.samples[index].name +
+              experimentState.value.samples[index].name +
               AppConstants.is_located_at[currentTTSLanguage]!.toString();
       String locationString =
-          experimentController.samples[index].location != "Location undefined"
-              ? experimentController.samples[index].location
+          experimentState.value.samples[index].location != "Location undefined"
+              ? experimentState.value.samples[index].location
               : " ";
       String locationDrawerString =
-          experimentController.samples[index].locationDrawer !=
+          experimentState.value.samples[index].locationDrawer !=
                   "Drawer undefined"
-              ? experimentController.samples[index].locationDrawer
+              ? experimentState.value.samples[index].locationDrawer
               : " ";
       String locationBoxString =
-          experimentController.samples[index].locationBox != "Box undefined"
-              ? experimentController.samples[index].locationBox
+          experimentState.value.samples[index].locationBox != "Box undefined"
+              ? experimentState.value.samples[index].locationBox
               : " ";
       dynamic locationPositionString =
-          experimentController.samples[index].locationPosition != -1
+          experimentState.value.samples[index].locationPosition != -1
               ? " position " +
-                  experimentController.samples[index].locationPosition
+                  experimentState.value.samples[index].locationPosition
                       .toString()
               : "";
       return "$nameString $locationString $locationDrawerString $locationBoxString ${locationPositionString.toString()}";
@@ -424,16 +423,16 @@ class ProtocolAPIService {
   // This is for the startProtocol intent (so basically starting the experiment)
   _performStartProtocol() async {
     experimentController.saveableQueryExecuted(true);
-    experimentController.selectedStep = 0;
+    experimentState.value.selectedStep = 0;
     experimentController.update();
-    if (experimentController.protocolModel.descriptions.isNotEmpty) {
+    if (experimentState.value.protocolModel.descriptions.isNotEmpty) {
       timelineService.protocolStarted();
-      var speakText = experimentController.protocolModel
-          .descriptions[experimentController.selectedStep].textContent;    
+      var speakText = experimentState.value.protocolModel
+          .descriptions[experimentState.value.selectedStep].textContent;
       var hasTable = checkForProtocolStepTable();
-      if(hasTable){
+      if (hasTable) {
         speakText +=
-              ("... This s tep contains a table, do you want to open it in table mode?");
+            ("... This s tep contains a table, do you want to open it in table mode?");
       }
       speakSSML(speakText);
     } else {
@@ -447,8 +446,8 @@ class ProtocolAPIService {
   _performJump(int? slotValue) async {
     String currentTTSLanguage = settingsService.getTTSLanguage();
     experimentController.saveableQueryExecuted(true);
-    var old = experimentController.selectedStep;
-    int len = experimentController.protocolModel.descriptions.length;
+    var old = experimentState.value.selectedStep;
+    int len = experimentState.value.protocolModel.descriptions.length;
     if (slotValue == null) {
       debugPrint("SLOT VALUE WAS NULL");
       speakTTS(
@@ -457,25 +456,25 @@ class ProtocolAPIService {
       if (slotValue > len || slotValue - 1 < 0) {
         speakTTS(
             AppConstants.invalid_step_number[currentTTSLanguage]!.toString());
-      } else if (experimentController.selectedStep < 0) {
+      } else if (experimentState.value.selectedStep < 0) {
         speakTTS(AppConstants
             .you_did_not_start_the_protocol[currentTTSLanguage]!
             .toString());
       }
-      experimentController.selectedStep = slotValue - 1;
+      experimentState.value.selectedStep = slotValue - 1;
       userStatsService.incrementProtocolStepsTaken();
       timelineService.stepComplete(
-          old + 1, experimentController.selectedStep + 1);
-      if (experimentController.isMultiView == true) {
+          old + 1, experimentState.value.selectedStep + 1);
+      if (experimentState.value.isMultiView == true) {
         experimentController.scrollToStep();
       }
       experimentController.update();
-      var speakText = experimentController.protocolModel
-          .descriptions[experimentController.selectedStep].textContent;
+      var speakText = experimentState.value.protocolModel
+          .descriptions[experimentState.value.selectedStep].textContent;
       var hasTable = checkForProtocolStepTable();
-      if(hasTable){
+      if (hasTable) {
         speakText +=
-              ("... This s tep contains a table, do you want to open it in table mode?");
+            ("... This s tep contains a table, do you want to open it in table mode?");
       }
       speakSSML(speakText);
     }
@@ -484,34 +483,34 @@ class ProtocolAPIService {
   /*======= NAVIGATE TO NEXT STEP IN PROTOCOL iOS ONLY =============*/
   _performNextStep() async {
     String currentTTSLanguage = settingsService.getTTSLanguage();
-    if (experimentController.selectedStep < 0) {
+    if (experimentState.value.selectedStep < 0) {
       debugPrint("Returning you did not start protocol");
       speakTTS(AppConstants.you_did_not_start_the_protocol[currentTTSLanguage]!
           .toString());
     }
     experimentController.saveableQueryExecuted(true);
-    experimentController.selectedStep++;
+    experimentState.value.selectedStep++;
     experimentController.userStatsService.incrementProtocolStepsTaken();
     experimentController.update();
-    if (experimentController.selectedStep >=
-        experimentController.protocolModel.descriptions.length) {
-      experimentController.selectedStep =
-          experimentController.protocolModel.descriptions.length - 1;
+    if (experimentState.value.selectedStep >=
+        experimentState.value.protocolModel.descriptions.length) {
+      experimentState.value.selectedStep =
+          experimentState.value.protocolModel.descriptions.length - 1;
       speakTTS(AppConstants.there_are_no_steps_after[currentTTSLanguage]!
           .toString());
     } else {
-      timelineService.stepComplete(experimentController.selectedStep,
-          experimentController.selectedStep + 1);
-      if (experimentController.isMultiView == true) {
+      timelineService.stepComplete(experimentState.value.selectedStep,
+          experimentState.value.selectedStep + 1);
+      if (experimentState.value.isMultiView == true) {
         experimentController.scrollToStep();
       }
       experimentController.update();
-      var speakText = experimentController.protocolModel
-          .descriptions[experimentController.selectedStep].textContent;
+      var speakText = experimentState.value.protocolModel
+          .descriptions[experimentState.value.selectedStep].textContent;
       var hasTable = checkForProtocolStepTable();
-      if(hasTable){
+      if (hasTable) {
         speakText +=
-              ("... This s tep contains a table, do you want to open it in table mode?");
+            ("... This s tep contains a table, do you want to open it in table mode?");
       }
       speakSSML(speakText);
     }
@@ -520,30 +519,30 @@ class ProtocolAPIService {
   /*======= NAVIGATE TO PREVIOUS STEP IN PROTOCOL iOS ONLY =============*/
   _performPreviousStep() async {
     String currentTTSLanguage = settingsService.getTTSLanguage();
-    if (experimentController.selectedStep < 0) {
+    if (experimentState.value.selectedStep < 0) {
       speakTTS(AppConstants.you_did_not_start_the_protocol[currentTTSLanguage]!
           .toString());
     }
     experimentController.saveableQueryExecuted(true);
     var speakText = "";
-    if (experimentController.selectedStep == 0) {
+    if (experimentState.value.selectedStep == 0) {
       speakTTS(AppConstants.there_are_no_steps_before[currentTTSLanguage]!
           .toString());
     } else {
-      experimentController.selectedStep--;
+      experimentState.value.selectedStep--;
       userStatsService.incrementProtocolStepsTaken();
-      timelineService.stepComplete((experimentController.selectedStep + 1) + 1,
-          experimentController.selectedStep + 1);
-      if (experimentController.isMultiView == true) {
+      timelineService.stepComplete((experimentState.value.selectedStep + 1) + 1,
+          experimentState.value.selectedStep + 1);
+      if (experimentState.value.isMultiView == true) {
         experimentController.scrollToStep();
       }
       experimentController.update();
-      speakText = experimentController.protocolModel
-          .descriptions[experimentController.selectedStep].textContent;
-       var hasTable = checkForProtocolStepTable();
-      if(hasTable){
+      speakText = experimentState.value.protocolModel
+          .descriptions[experimentState.value.selectedStep].textContent;
+      var hasTable = checkForProtocolStepTable();
+      if (hasTable) {
         speakText +=
-              ("... This s tep contains a table, do you want to open it in table mode?");
+            ("... This s tep contains a table, do you want to open it in table mode?");
       }
     }
     speakSSML(speakText);
@@ -552,17 +551,17 @@ class ProtocolAPIService {
   /*======= REPEAT STEP IN PROTOCOL =============*/
   _performRepeatStep() async {
     String currentTTSLanguage = settingsService.getTTSLanguage();
-    if (experimentController.selectedStep < 0) {
+    if (experimentState.value.selectedStep < 0) {
       speakTTS(AppConstants.you_did_not_start_the_protocol[currentTTSLanguage]!
           .toString());
     }
-    var speakText = experimentController.protocolModel
-        .descriptions[experimentController.selectedStep].textContent;
+    var speakText = experimentState.value.protocolModel
+        .descriptions[experimentState.value.selectedStep].textContent;
     var hasTable = checkForProtocolStepTable();
-      if(hasTable){
-        speakText +=
-              ("... This s tep contains a table, do you want to open it in table mode?");
-      }
+    if (hasTable) {
+      speakText +=
+          ("... This s tep contains a table, do you want to open it in table mode?");
+    }
     speakSSML(speakText);
   }
 
@@ -573,12 +572,12 @@ class ProtocolAPIService {
 
   Future<String> _performMakeAStepNote() async {
     String currentTTSLanguage = settingsService.getTTSLanguage();
-    if (experimentController.selectedStep < 0 ||
-        !experimentController.protocolModel.hasCorrectProtocolStructure) {
+    if (experimentState.value.selectedStep < 0 ||
+        !experimentState.value.protocolModel.hasCorrectProtocolStructure) {
       return AppConstants.you_cant_make_a_step_note[currentTTSLanguage]
           .toString();
     }
-    experimentController.wasStepNote = true;
+    experimentState.value.wasStepNote = true;
     return AppConstants.what_is_your_step_note[currentTTSLanguage]!.toString();
   }
 
@@ -607,24 +606,24 @@ class ProtocolAPIService {
 
   void latchExperimentController(ExperimentController experimentController) {
     this.experimentController = experimentController;
+    this.experimentState = experimentController.experimentState;
     timelineService = getIt<TimelineService>();
     userStatsService = getIt<UserStatsService>();
     notesService = getIt<NotesService>();
   }
 
-  bool checkForProtocolStepTable(){
-  if(experimentController.protocolModel
-          .descriptions[experimentController.selectedStep].tableData != null){
-        if(experimentController.protocolModel
-          .descriptions[experimentController.selectedStep].tableData!.name.contains(
-            "Protocol Step Table"
-          )){  
-            return true;  
+  bool checkForProtocolStepTable() {
+    if (experimentState.value.protocolModel
+            .descriptions[experimentState.value.selectedStep].tableData !=
+        null) {
+      if (experimentState.value.protocolModel
+          .descriptions[experimentState.value.selectedStep].tableData!.name
+          .contains("Protocol Step Table")) {
+        return true;
+      }
     }
+    return false;
   }
-  return false;
-  }
-  
 
   /* Notifies Intent Recognizer to only accept _intent */
   void setIntentFilter(String _intent) {

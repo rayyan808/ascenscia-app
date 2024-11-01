@@ -1,4 +1,5 @@
 import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
+import 'package:ascenscia/app/modules/experiment/state/experiment_state.dart';
 import 'package:ascenscia/app/modules/table/controllers/table_controller.dart';
 import 'package:ascenscia/app/services/network_service.dart';
 import 'package:ascenscia/app/services/notes_service.dart';
@@ -20,6 +21,7 @@ class ActivityService {
   late UserStatsService userStatsService;
   late TimelineService timelineService;
   static const activityChannel = const MethodChannel('ascenscia.api/voice');
+  late RestorableExperimentState experimentState;
   late ExperimentController experimentController;
   late TableController tableController;
 
@@ -52,6 +54,7 @@ class ActivityService {
 
   void latchExperimentController(ExperimentController experimentController) {
     experimentController = experimentController;
+    experimentState = experimentController.experimentState;
     timelineService = getIt<TimelineService>();
     userStatsService = getIt<UserStatsService>();
     notesService = getIt<NotesService>();

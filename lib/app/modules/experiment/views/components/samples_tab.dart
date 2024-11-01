@@ -1,17 +1,12 @@
 import 'package:ascenscia/app/data/models/sample_model.dart';
-import 'package:ascenscia/app/data/models/state_model.dart';
 import 'package:ascenscia/app/modules/experiment/views/components/samples_card.dart';
 import 'package:ascenscia/app/widgets/advanced_transition.dart';
 import 'package:flutter/material.dart';
 
 class SamplesTab extends StatelessWidget {
   final List<SampleModel> samples;
-  final StateModel stateModel;
 
-  SamplesTab({
-    required this.samples,
-    required this.stateModel,
-  });
+  SamplesTab({required this.samples});
 
   @override
   Widget build(BuildContext context) {

@@ -3,6 +3,7 @@ import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/data/models/protocol_model.dart';
 import 'package:ascenscia/app/data/models/table_model.dart';
 import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
+import 'package:ascenscia/app/modules/experiment/state/experiment_state.dart';
 import 'package:ascenscia/app/modules/experiment/views/components/protocol_card.dart';
 import 'package:ascenscia/app/services/platform_service.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
@@ -51,6 +52,7 @@ class _ExperimentTabWithState extends State<ExperimentTab>
   late AnimationController animationController;
   late Animation<double> animation;
   late ExperimentController experimentController;
+  late RestorableExperimentState experimentState;
   RestorableDouble dragPosition = RestorableDouble(0);
   RestorableInt millis = RestorableInt(500);
 
@@ -66,14 +68,14 @@ class _ExperimentTabWithState extends State<ExperimentTab>
   @override
   void initState() {
     super.initState();
-    
-    animationController =
-        AnimationController(duration: const Duration(milliseconds: 200), vsync: this);
+
+    animationController = AnimationController(
+        duration: const Duration(milliseconds: 200), vsync: this);
     animationController.addListener(() {
       var isMultiView = setSide();
       setState(() {
         dragPosition.value = animation.value;
-        experimentController.isMultiView = isMultiView;
+        experimentState.value.isMultiView = isMultiView;
       });
     });
   }
@@ -88,6 +90,7 @@ class _ExperimentTabWithState extends State<ExperimentTab>
   Widget build(BuildContext context) {
     // Use Provider to obtain ExperimentController instance
     experimentController = Provider.of<ExperimentController>(context);
+    experimentState = Provider.of<RestorableExperimentState>(context);
     final angle = dragPosition.value / 180 * pi;
     final transform = Matrix4.identity()
       ..setEntry(3, 2, 0.001)
@@ -112,7 +115,8 @@ class _ExperimentTabWithState extends State<ExperimentTab>
           SizedBox(height: 120),
           Container(
             padding: EdgeInsets.all(5),
-            child: Icon(Icons.list, color: Theme.of(context).indicatorColor, size: 40),
+            child: Icon(Icons.list,
+                color: Theme.of(context).indicatorColor, size: 40),
           ),
           SizedBox(height: 20),
           Text(
@@ -139,11 +143,11 @@ class _ExperimentTabWithState extends State<ExperimentTab>
           setState(() {
             dragPosition.value -= details.delta.dx;
             dragPosition.value %= 360;
-            experimentController.isMultiView = setSide();
+            experimentState.value.isMultiView = setSide();
           });
         },
         onHorizontalDragEnd: (details) {
-          double end = experimentController.isMultiView
+          double end = experimentState.value.isMultiView
               ? (dragPosition.value > 180 ? 360 : 0)
               : 180;
           animation = Tween<double>(begin: dragPosition.value, end: end)
@@ -153,7 +157,7 @@ class _ExperimentTabWithState extends State<ExperimentTab>
         child: Transform(
           transform: transform,
           alignment: Alignment.center,
-          child: experimentController.isMultiView
+          child: experimentState.value.isMultiView
               ? _buildMultiViewContent(context)
               : _buildSingleViewContent(context),
         ),
@@ -169,7 +173,7 @@ class _ExperimentTabWithState extends State<ExperimentTab>
             padding: EdgeInsets.all(20),
             child: Column(
               children: [
-                experimentController.loadingState != LoadingState.noInternet
+                experimentState.value.loadingState != LoadingState.noInternet
                     ? _buildExperimentHeader(context)
                     : Container(),
                 Expanded(
@@ -197,7 +201,8 @@ class _ExperimentTabWithState extends State<ExperimentTab>
                             itemBuilder: (context, index) {
                               return ProtocolCard(
                                 isActive: index == widget.selectedProtocolStep,
-                                protocolStep: widget.protocol.descriptions[index],
+                                protocolStep:
+                                    widget.protocol.descriptions[index],
                                 index: index,
                                 experimentController: experimentController,
                                 settingsService: widget.settingsService,
@@ -214,7 +219,8 @@ class _ExperimentTabWithState extends State<ExperimentTab>
             ),
           ),
         ),
-        if (!experimentController.hasTables && !experimentController.hasCalculatedValues)
+        if (!experimentState.value.hasTables &&
+            !experimentState.value.hasCalculatedValues)
           SizedBox(height: 20),
       ],
     );
@@ -245,11 +251,13 @@ class _ExperimentTabWithState extends State<ExperimentTab>
                           alignment: AlignmentDirectional.bottomEnd,
                           children: [
                             Icon(Icons.swipe_left,
-                                color: UiConstants.primaryColor.withOpacity(0.2)),
+                                color:
+                                    UiConstants.primaryColor.withOpacity(0.2)),
                             widget.selectedProtocolStep >= 0
                                 ? Center(
                                     child: Column(
-                                      mainAxisAlignment: MainAxisAlignment.center,
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
                                       children: [
                                         Text(
                                           '${widget.protocol.descriptions[widget.selectedProtocolStep].textContent}',
@@ -258,14 +266,17 @@ class _ExperimentTabWithState extends State<ExperimentTab>
                                               .displayLarge!
                                               .copyWith(fontSize: 20),
                                         ),
-                                        widget.protocol.descriptions[widget.selectedProtocolStep]
-                                                    .tableData
-                                                     !=
+                                        widget
+                                                    .protocol
+                                                    .descriptions[widget
+                                                        .selectedProtocolStep]
+                                                    .tableData !=
                                                 null
-                                            ? _buildTable(
-                                                widget.protocol
-                                                    .descriptions[widget.selectedProtocolStep]
-                                                    .tableData!)
+                                            ? _buildTable(widget
+                                                .protocol
+                                                .descriptions[
+                                                    widget.selectedProtocolStep]
+                                                .tableData!)
                                             : Container()
                                       ],
                                     ),
@@ -351,7 +362,9 @@ class _ExperimentTabWithState extends State<ExperimentTab>
               child: Text(
                 _getTableStatusText(tableModel),
                 style: Theme.of(context).textTheme.displayLarge!.copyWith(
-                    fontSize: 12, fontWeight: FontWeight.bold, color: Colors.white),
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white),
               ),
             ),
           ),
@@ -371,11 +384,14 @@ class _ExperimentTabWithState extends State<ExperimentTab>
                   border: TableBorder.all(color: Colors.black),
                   headingRowColor: MaterialStateProperty.all(Colors.grey[100]),
                   dataRowColor: MaterialStateProperty.all(Colors.white),
-                  columns: headers.map((header) => DataColumn(label: Text(header))).toList(),
+                  columns: headers
+                      .map((header) => DataColumn(label: Text(header)))
+                      .toList(),
                   rows: rows
                       .map(
                         (row) => DataRow(
-                          cells: row.map((cell) => DataCell(Text(cell))).toList(),
+                          cells:
+                              row.map((cell) => DataCell(Text(cell))).toList(),
                         ),
                       )
                       .toList(),

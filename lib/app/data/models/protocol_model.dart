@@ -1,10 +1,10 @@
-
 import 'package:ascenscia/app/data/models/protocol_step_model.dart';
 
 class ProtocolModel {
   List<ProtocolStepModel> descriptions;
   String name;
-  dynamic containerID; // Identifier for LabFolder data element within entryID==expJournalID
+  dynamic
+      containerID; // Identifier for LabFolder data element within entryID==expJournalID
   dynamic expJournalID;
   dynamic id;
   int selectedProtocolStep;
@@ -49,4 +49,14 @@ class ProtocolModel {
       hasCorrectProtocolStructure: json['hasCorrectProtocolStructure'] ?? true,
     );
   }
+  /*static ProtocolModel fromJson(Map<String, dynamic> json) {
+    return ProtocolModel(
+      descriptions: List<ProtocolStepModel>.from(json['descriptions']),
+    )
+      ..name = json['name']
+      ..containerID = json['containerID']
+      ..expJournalID = json['expJournalID']
+      ..id = json['id']
+      ..selectedProtocolStep = json['selectedProtocolStep'];
+  }*/
 }

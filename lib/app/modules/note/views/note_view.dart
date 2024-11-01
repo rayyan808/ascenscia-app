@@ -17,8 +17,6 @@ import 'package:get/get.dart';
 class NoteView extends StatelessWidget {
   final SettingsService settingsService = getIt<SettingsService>();
   final NotesService notesService = getIt<NotesService>();
-  final ExperimentController experimentController =
-      Get.find<ExperimentController>();
   final NoteController noteController = NoteController();
   @override
   Widget build(BuildContext context) {
@@ -48,7 +46,8 @@ class NoteView extends StatelessWidget {
                           color: Theme.of(context).colorScheme.onBackground,
                         ), //BACK BUTTON
                         onPressed: () async {
-                          Navigator.pop(context);;
+                          Navigator.pop(context);
+                          ;
                         },
                       ),
                       actions: [],

@@ -6,6 +6,7 @@ import 'package:ascenscia/app/app_constants.dart';
 import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/data/models/note_model.dart';
 import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
+import 'package:ascenscia/app/modules/experiment/state/experiment_state.dart';
 import 'package:ascenscia/app/services/activity_service.dart';
 import 'package:ascenscia/app/services/elementa_service.dart';
 import 'package:ascenscia/app/services/network_service.dart';
@@ -24,6 +25,7 @@ class NotesService {
   NetworkService networkService = getIt<NetworkService>();
   TimelineService timelineService = getIt<TimelineService>();
   late ExperimentController experimentController;
+  late RestorableExperimentState experimentState;
   List<NoteModel> notes = [];
   StreamController<NoteModel> controller =
       StreamController<NoteModel>.broadcast();
@@ -74,6 +76,7 @@ class NotesService {
 
   void assignExperimentController(ExperimentController controller) {
     this.experimentController = controller;
+    this.experimentState = experimentController.experimentState;
   }
 
   Future<void> sendToElementa(filePath, transcript) async {
@@ -118,7 +121,7 @@ class NotesService {
     var result =
         await activityService.invokeMethod("transcribeNote", audioPath);
     debugPrint("Note Transcription Response.");
-    experimentController.untranscribedNotesCount--;
+    experimentState.value.untranscribedNotesCount--;
     var x = result as String;
     // CLEAN UP
     var stopNoteVariants = AppConstants.stopNoteVariants;
@@ -129,7 +132,7 @@ class NotesService {
     noteModel.transcriptState = NoteModelTranscriptState.done;
     //notesService.sendToElementa(noteModel.audioFile, noteModel.description);
     if (notes.last.transcriptState == NoteModelTranscriptState.done) {
-      experimentController.transcriptionState = LoadingState.done;
+      experimentState.value.transcriptionState = LoadingState.done;
     }
     transcribeCount++;
     experimentController.saveableQueryExecuted(true);
@@ -149,7 +152,7 @@ class NotesService {
   }
 
   Future<void> summarizeNotes() async {
-    experimentController.summarizingState = LoadingState.waiting;
+    experimentState.value.summarizingState = LoadingState.waiting;
     experimentController.update();
     var notedescriptions = "";
     for (var note in notes) {
@@ -179,7 +182,7 @@ class NotesService {
     } catch (e) {
       throw Exception("Failed to summarize");
     } finally {
-      experimentController.summarizingState = LoadingState.done;
+      experimentState.value.summarizingState = LoadingState.done;
       experimentController.saveableQueryExecuted(true);
       experimentController.update();
     }
@@ -214,7 +217,7 @@ class NotesService {
     List<NoteModel> deleteNotes =
         notes.where((note) => note.isMultiSelected).toList();
     deleteNotes.forEach((note) => deleteNote(note));
-    experimentController.selectingState = SelectingState.single;
+    experimentState.value.selectingState = SelectingState.single;
     experimentController.update();
   }
 

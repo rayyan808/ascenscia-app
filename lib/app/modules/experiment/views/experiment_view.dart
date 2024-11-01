@@ -4,6 +4,7 @@ import 'package:animated_bottom_navigation_bar/animated_bottom_navigation_bar.da
 import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/data/models/table_model.dart';
 import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
+import 'package:ascenscia/app/modules/experiment/state/experiment_state.dart';
 import 'package:ascenscia/app/modules/experiment/views/components/excel_preview_overlay.dart';
 import 'package:ascenscia/app/modules/experiment/views/components/experiment_tab.dart';
 import 'package:ascenscia/app/modules/experiment/views/components/notes_tab.dart';
@@ -47,7 +48,8 @@ class _ExperimentViewWithState extends State<ExperimentView>
   PlatformService platformService = getIt<PlatformService>();
   final settingsService = getIt<SettingsService>();
   late ExperimentController experimentController;
-
+  RestorableExperimentState experimentState =
+      RestorableExperimentState(ExperimentControllerState());
   RestorableInt _bottomNavIndex = RestorableInt(0);
   var iconsExperimentHeaders = [Icons.info];
   var iconList = [
@@ -84,22 +86,22 @@ class _ExperimentViewWithState extends State<ExperimentView>
   @override
   void restoreState(RestorationBucket? oldBucket, bool initialRestore) {
     registerForRestoration(_bottomNavIndex, 'bottomNavIndex');
+    registerForRestoration(experimentState, 'experiment_state');
   }
 
-   @override
+  @override
   void initState() {
     super.initState();
     //experimentController = ExperimentController(context); // Initialize once
   }
-  
 
   @override
   Widget build(BuildContext context) {
     // Use ChangeNotifierProvider to manage ExperimentController instance
     return ChangeNotifierProvider(
-      create: (_) => ExperimentController(context),
-      child: Consumer<ExperimentController>(
-        builder: (context, experimentController, _) {
+        create: (_) => ExperimentController(context, experimentState),
+        child: Consumer<ExperimentController>(
+            builder: (context, experimentController, _) {
           return PopScope(
               canPop: false,
               child: Builder(
@@ -145,7 +147,8 @@ class _ExperimentViewWithState extends State<ExperimentView>
                                         return ListTile(
                                           //leading: Icon(iconsExperimentHeaders[index]),
                                           title: Text(
-                                            experimentController.experimentName,
+                                            experimentState
+                                                .value.experimentName,
                                             style: Theme.of(context)
                                                 .textTheme
                                                 .displaySmall,
@@ -219,22 +222,23 @@ class _ExperimentViewWithState extends State<ExperimentView>
                                                   physics:
                                                       ClampingScrollPhysics(),
                                                   shrinkWrap: true,
-                                                  itemCount:
-                                                      experimentController
-                                                          .protocolNamesList
-                                                          .length,
+                                                  itemCount: experimentState
+                                                      .value
+                                                      .protocolNamesList
+                                                      .length,
                                                   itemBuilder:
                                                       (context, index) {
                                                     return ListTile(
                                                       title: Text(
-                                                        experimentController
+                                                        experimentState.value
                                                                 .protocolNamesList[
                                                             index],
                                                         style: Theme.of(context)
                                                             .textTheme
                                                             .displaySmall!
                                                             .copyWith(
-                                                              color: experimentController
+                                                              color: experimentState
+                                                                          .value
                                                                           .protocolIndex ==
                                                                       index
                                                                   ? Theme.of(
@@ -248,7 +252,8 @@ class _ExperimentViewWithState extends State<ExperimentView>
                                                             ),
                                                       ),
                                                       onTap: () {
-                                                        if (!experimentController
+                                                        if (!experimentState
+                                                            .value
                                                             .spinnerState) {
                                                           if (_bottomNavIndex
                                                                   .value !=
@@ -272,7 +277,7 @@ class _ExperimentViewWithState extends State<ExperimentView>
                                           );
                                         } else if (index == 1) {
                                           return Visibility(
-                                              visible: experimentController
+                                              visible: experimentState.value
                                                           .samples.length <
                                                       1
                                                   ? false
@@ -306,8 +311,8 @@ class _ExperimentViewWithState extends State<ExperimentView>
                                                                   .secondary,
                                                         )),
                                                 onTap: () {
-                                                  if (!experimentController
-                                                      .spinnerState) {
+                                                  if (!experimentState
+                                                      .value.spinnerState) {
                                                     _bottomNavIndex.value =
                                                         index;
                                                     experimentController
@@ -328,7 +333,7 @@ class _ExperimentViewWithState extends State<ExperimentView>
                                                     .colorScheme
                                                     .secondary,
                                             trailing: Visibility(
-                                                visible: experimentController
+                                                visible: experimentState.value
                                                             .untranscribedNotesBadge >
                                                         0
                                                     ? true
@@ -343,7 +348,7 @@ class _ExperimentViewWithState extends State<ExperimentView>
                                                         .circle, // Set badge border radius
                                                   ),
                                                   child: Text(
-                                                    experimentController
+                                                    experimentState.value
                                                         .untranscribedNotesBadge
                                                         .toString(), // Set badge text
                                                     style: Theme.of(context)
@@ -371,8 +376,8 @@ class _ExperimentViewWithState extends State<ExperimentView>
                                                     )),
                                             onTap: () {
                                               // Handle tap on item
-                                              if (!experimentController
-                                                  .spinnerState) {
+                                              if (!experimentState
+                                                  .value.spinnerState) {
                                                 _bottomNavIndex.value = index;
                                                 experimentController
                                                     .changeTab(index);
@@ -384,8 +389,8 @@ class _ExperimentViewWithState extends State<ExperimentView>
                                           );
                                         } else if (index == 4) {
                                           return Visibility(
-                                              visible: experimentController
-                                                  .hasCalculatedValues,
+                                              visible: experimentState
+                                                  .value.hasCalculatedValues,
                                               child: ListTile(
                                                 leading: Icon(iconList[index]),
                                                 iconColor: Theme.of(context)
@@ -398,13 +403,17 @@ class _ExperimentViewWithState extends State<ExperimentView>
                                                       .displaySmall,
                                                 ),
                                                 onTap: () {
-                                                  Navigator.pop(context); // Close the drawer
+                                                  Navigator.pop(
+                                                      context); // Close the drawer
                                                   showDialog(
                                                     context: context,
-                                                    builder: (BuildContext context) {
+                                                    builder:
+                                                        (BuildContext context) {
                                                       return WebViewer(
-                                                        experimentController: experimentController,
-                                                        settingsService: settingsService,
+                                                        experimentState:
+                                                            experimentState,
+                                                        settingsService:
+                                                            settingsService,
                                                       );
                                                     },
                                                   );
@@ -413,7 +422,7 @@ class _ExperimentViewWithState extends State<ExperimentView>
                                         } else if (index == 5) {
                                           return Visibility(
                                             visible:
-                                                experimentController.hasTables,
+                                                experimentState.value.hasTables,
                                             child: ExpansionTile(
                                               leading: Icon(
                                                 iconList[5],
@@ -462,15 +471,15 @@ class _ExperimentViewWithState extends State<ExperimentView>
                                               children: [
                                                 ListView.builder(
                                                     shrinkWrap: true,
-                                                    itemCount:
-                                                        experimentController
-                                                            .tablesNamesList
-                                                            .length,
+                                                    itemCount: experimentState
+                                                        .value
+                                                        .tablesNamesList
+                                                        .length,
                                                     itemBuilder:
                                                         (context, index) {
                                                       return ListTile(
                                                         title: Text(
-                                                          experimentController
+                                                          experimentState.value
                                                                   .tablesNamesList[
                                                               index],
                                                           style:
@@ -485,23 +494,41 @@ class _ExperimentViewWithState extends State<ExperimentView>
                                                                   ),
                                                         ),
                                                         onTap: () async {
-                                                          Navigator.pop(context); // Close the drawer
+                                                          Navigator.pop(
+                                                              context); // Close the drawer
 
-                                                          final confirmTableMode = await showDialog<bool>(
+                                                          final confirmTableMode =
+                                                              await showDialog<
+                                                                  bool>(
                                                             context: context,
-                                                            builder: (BuildContext context) {
+                                                            builder:
+                                                                (BuildContext
+                                                                    context) {
                                                               return ConfirmDialog(
-                                                                title: DialogTitle.areYouSureBeta,
-                                                                content: DialogMessage.tableMode,
+                                                                title: DialogTitle
+                                                                    .areYouSureBeta,
+                                                                content:
+                                                                    DialogMessage
+                                                                        .tableMode,
                                                               );
                                                             },
                                                           );
                                                           // Check if the user confirmed (true) or dialog was dismissed (null or false)
-                                                          if (confirmTableMode == true) {
+                                                          if (confirmTableMode ==
+                                                              true) {
                                                             // Get the table model and perform actions if confirmed
-                                                            TableModel tableModel = experimentController.getTableModel(index);
-                                                            await experimentController.openTable(tableModel, false, false);
-                                                            await platformService.stopProtocolMode();
+                                                            TableModel
+                                                                tableModel =
+                                                                experimentController
+                                                                    .getTableModel(
+                                                                        index);
+                                                            await experimentController
+                                                                .openTable(
+                                                                    tableModel,
+                                                                    false,
+                                                                    false);
+                                                            await platformService
+                                                                .stopProtocolMode();
                                                           }
                                                         },
                                                       );
@@ -512,8 +539,8 @@ class _ExperimentViewWithState extends State<ExperimentView>
                                         } else if (index == 6) {
                                           // EXCEL SECTIONS
                                           return Visibility(
-                                              visible: experimentController
-                                                  .hasCustomSections,
+                                              visible: experimentState
+                                                  .value.hasCustomSections,
                                               child: ListTile(
                                                 leading: Icon(iconList[index]),
                                                 iconColor: Theme.of(context)
@@ -529,15 +556,16 @@ class _ExperimentViewWithState extends State<ExperimentView>
                                                   // DO SOMETHING
                                                   Navigator.pop(context);
                                                   showDialog(
-                                                context: context,
-                                                builder: (BuildContext context) {
-                                                  return
-                                                      ExcelPreviewOverlay(
-                                                    experimentController:
-                                                        experimentController,
-                                                    settingsService:
-                                                        settingsService);
-                                                });
+                                                      context: context,
+                                                      builder: (BuildContext
+                                                          context) {
+                                                        return ExcelPreviewOverlay(
+                                                          settingsService:
+                                                              settingsService,
+                                                          experimentState:
+                                                              experimentState,
+                                                        );
+                                                      });
                                                 },
                                               ));
                                         } else {
@@ -566,8 +594,8 @@ class _ExperimentViewWithState extends State<ExperimentView>
                                                               .secondary,
                                                     )),
                                             onTap: () {
-                                              if (!experimentController
-                                                  .spinnerState) {
+                                              if (!experimentState
+                                                  .value.spinnerState) {
                                                 _bottomNavIndex.value = index;
                                                 experimentController
                                                     .changeTab(index);
@@ -624,7 +652,7 @@ class _ExperimentViewWithState extends State<ExperimentView>
                               ),
                             )),
                         floatingActionButton:
-                            experimentController.loadingState ==
+                            experimentState.value.loadingState ==
                                     LoadingState.noInternet
                                 ? Container()
                                 : _bottomNavIndex.value == 2
@@ -642,23 +670,23 @@ class _ExperimentViewWithState extends State<ExperimentView>
                             style: Theme.of(context).textTheme.displayMedium,
                           ),
                           actions: [
-                              IconButton(
-                                onPressed: () {
-                                  experimentController.screenLocked = true;
-                                  Wakelock.enable();
-                                  showDialog(
-                                    context: context,
-                                    barrierDismissible: false,
-                                    builder: (context) => LockedScreenOverlay(
-                                      experimentController: experimentController,
-                                    ),
-                                  );
-                                },
-                                icon: Icon(
-                                  Icons.lock,
-                                  color: Theme.of(context).colorScheme.primary,
-                                ),
+                            IconButton(
+                              onPressed: () {
+                                experimentState.value.screenLocked = true;
+                                Wakelock.enable();
+                                showDialog(
+                                  context: context,
+                                  barrierDismissible: false,
+                                  builder: (context) => LockedScreenOverlay(
+                                    experimentController: experimentController,
+                                  ),
+                                );
+                              },
+                              icon: Icon(
+                                Icons.lock,
+                                color: Theme.of(context).colorScheme.primary,
                               ),
+                            ),
                           ],
                         ),
                         body: Builder(
@@ -674,50 +702,52 @@ class _ExperimentViewWithState extends State<ExperimentView>
                                 Row(
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
-                                    experimentController.timerTime != 0
+                                    experimentState.value.timerTime != 0
                                         ? _timer(
                                             experimentController,
                                             "Timer 1",
-                                            experimentController.timerString,
+                                            experimentState.value.timerString,
                                             1,
-                                            experimentController
-                                                .timerOneExpanded)
+                                            experimentState
+                                                .value.timerOneExpanded)
                                         : Container(),
-                                    experimentController.timerTimeTwo != 0
+                                    experimentState.value.timerTimeTwo != 0
                                         ? _timer(
                                             experimentController,
                                             "Timer 2",
-                                            experimentController.timerStringTwo,
+                                            experimentState
+                                                .value.timerStringTwo,
                                             2,
-                                            experimentController
-                                                .timerTwoExpanded)
+                                            experimentState
+                                                .value.timerTwoExpanded)
                                         : Container(),
-                                    experimentController.timerTimeThree != 0
+                                    experimentState.value.timerTimeThree != 0
                                         ? _timer(
                                             experimentController,
                                             "Timer 3",
-                                            experimentController
-                                                .timerStringThree,
+                                            experimentState
+                                                .value.timerStringThree,
                                             3,
-                                            experimentController
-                                                .timerThreeExpanded)
+                                            experimentState
+                                                .value.timerThreeExpanded)
                                         : Container(),
                                   ],
                                 ),
                                 Expanded(
                                     child: AnimatedSwitcher(
                                   duration: Duration(milliseconds: 300),
-                                  child: _getChild(experimentController, context),
+                                  child:
+                                      _getChild(experimentController, context),
                                 )),
-                                experimentController.spinnerState
+                                experimentState.value.spinnerState
                                     ? Column(children: [
                                         Center(
                                             child: Text(
-                                                experimentController
-                                                        .speechActive
+                                                experimentState
+                                                        .value.speechActive
                                                     ? "Speaking.."
-                                                    : experimentController
-                                                            .stopButton
+                                                    : experimentState
+                                                            .value.stopButton
                                                         ? "Recording your note.."
                                                         : "Listening for commands..",
                                                 style: Theme.of(context)
@@ -731,14 +761,14 @@ class _ExperimentViewWithState extends State<ExperimentView>
                                               GestureDetector(
                                                   onLongPress: () => {
                                                         // LOGIC FOR CANCELING HERE
-                                                        if (experimentController
-                                                            .stopButton)
+                                                        if (experimentState
+                                                            .value.stopButton)
                                                           {
                                                             experimentController
                                                                 .onStopButtonTap()
                                                           }
-                                                        else if (experimentController
-                                                            .speechActive)
+                                                        else if (experimentState
+                                                            .value.speechActive)
                                                           {
                                                             experimentController
                                                                 .onStopTTSTap()
@@ -793,15 +823,15 @@ class _ExperimentViewWithState extends State<ExperimentView>
                               Theme.of(context).colorScheme.secondary,
                           onTap: () => {
                                 if (notesService.notes.length != 0 &&
-                                    experimentController.selectingState !=
+                                    experimentState.value.selectingState !=
                                         SelectingState.multi)
                                   {experimentController.sendToEln()}
                               }),
                   ],
-                  if (experimentController.currentAPI != "SciNote" ||
-                      experimentController.currentAPI == "SciNote" &&
-                          experimentController
-                                  .protocolModel.descriptions[0].textContent !=
+                  if (experimentState.value.currentAPI != "SciNote" ||
+                      experimentState.value.currentAPI == "SciNote" &&
+                          experimentState.value.protocolModel.descriptions[0]
+                                  .textContent !=
                               "NO PROTOCOL FOUND")
                     SpeedDialChild(
                         child: Icon(Icons.camera_alt),
@@ -861,7 +891,8 @@ class _ExperimentViewWithState extends State<ExperimentView>
         builder: (context) => Padding(
             padding: const EdgeInsets.only(bottom: 20.0),
             child: Visibility(
-              visible: experimentController.spinnerState == true ? false : true,
+              visible:
+                  experimentState.value.spinnerState == true ? false : true,
               child: _bottomNavIndex.value == 2
                   ? FloatingActionButton(
                       backgroundColor: Theme.of(context).colorScheme.surface,
@@ -869,7 +900,7 @@ class _ExperimentViewWithState extends State<ExperimentView>
                       child: Icon(
                         Icons.cloud_upload_outlined,
                         color: notesService.notes.length == 0 ||
-                                experimentController.selectingState ==
+                                experimentState.value.selectingState ==
                                     SelectingState.multi
                             ? Colors.grey
                             : Theme.of(context).colorScheme.secondary,
@@ -877,7 +908,7 @@ class _ExperimentViewWithState extends State<ExperimentView>
                       ),
                       onPressed: () {
                         if (notesService.notes.length == 0 ||
-                            experimentController.selectingState ==
+                            experimentState.value.selectingState ==
                                 SelectingState.multi) {
                           return null;
                         } else {
@@ -886,7 +917,7 @@ class _ExperimentViewWithState extends State<ExperimentView>
                       },
                       //params
                     )
-                  : experimentController.stopButton
+                  : experimentState.value.stopButton
                       ? FloatingActionButton(
                           elevation: 5,
                           onPressed: () {
@@ -901,7 +932,7 @@ class _ExperimentViewWithState extends State<ExperimentView>
                             size: 30,
                           ),
                         )
-                      : experimentController.spinnerState
+                      : experimentState.value.spinnerState
                           ? Stack(
                               alignment: Alignment.center,
                               children: <Widget>[
@@ -923,8 +954,8 @@ class _ExperimentViewWithState extends State<ExperimentView>
                                               : Lottie.asset(
                                                   'assets/lottie/speaking_wave.json'),
                                           onPressed: () {
-                                            if (experimentController
-                                                    .speechActive ==
+                                            if (experimentState
+                                                    .value.speechActive ==
                                                 true) {
                                               experimentController
                                                   .onStopTTSTap();
@@ -952,7 +983,7 @@ class _ExperimentViewWithState extends State<ExperimentView>
 
   _animatedNavBar(ExperimentController experimentController) {
     return Builder(
-      builder: (context) => experimentController.loadingState ==
+      builder: (context) => experimentState.value.loadingState ==
               LoadingState.noInternet
           ? Container(
               height: 5,
@@ -969,19 +1000,19 @@ class _ExperimentViewWithState extends State<ExperimentView>
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     index == 2 &&
-                            experimentController.untranscribedNotesBadge > 0
+                            experimentState.value.untranscribedNotesBadge > 0
                         ? badges.Badge(
                             showBadge:
-                                experimentController.untranscribedNotesBadge ==
+                                experimentState.value.untranscribedNotesBadge ==
                                         0
                                     ? false
                                     : true,
                             badgeContent: Text(
-                                experimentController.untranscribedNotesBadge ==
+                                experimentState.value.untranscribedNotesBadge ==
                                         0
                                     ? ""
-                                    : experimentController
-                                        .untranscribedNotesBadge
+                                    : experimentState
+                                        .value.untranscribedNotesBadge
                                         .toString(),
                                 style: const TextStyle(
                                     color: Colors.white, fontSize: 8)),
@@ -996,7 +1027,7 @@ class _ExperimentViewWithState extends State<ExperimentView>
                           )
                         : Container(),
                     index != 2 ||
-                            experimentController.untranscribedNotesBadge == 0
+                            experimentState.value.untranscribedNotesBadge == 0
                         ? Icon(
                             iconList[index],
                             size: 24,
@@ -1022,8 +1053,8 @@ class _ExperimentViewWithState extends State<ExperimentView>
               activeIndex: _bottomNavIndex.value,
               gapLocation: GapLocation.center,
               notchSmoothness: NotchSmoothness.defaultEdge,
-              onTap: !experimentController.stopButton &&
-                      !experimentController.spinnerState
+              onTap: !experimentState.value.stopButton &&
+                      !experimentState.value.spinnerState
                   ? (index) => {
                         (setState(() {
                           _bottomNavIndex.value = index;
@@ -1038,40 +1069,36 @@ class _ExperimentViewWithState extends State<ExperimentView>
   }
 
   _getChild(ExperimentController experimentController, BuildContext context) {
-    // print(experimentController.protocolModel);
-    if (experimentController.selectedIndex == 0)
+    // print(experimentState.value.protocolModel);
+    if (experimentState.value.selectedIndex == 0)
       return ExperimentTab(
         context: context,
-        api: experimentController.currentAPI,
-        emptyProtocol: experimentController.emptyProtocol,
-        experimentName: experimentController.experimentName,
+        api: experimentState.value.currentAPI,
+        emptyProtocol: experimentState.value.emptyProtocol,
+        experimentName: experimentState.value.experimentName,
         overrideWakeword: experimentController.onMicTap,
-        protocol: Platform.isAndroid
-            ? experimentController.androidState.protocol
-            : experimentController.protocolModel,
+        protocol: experimentState.value.protocolModel,
         getProtocols: experimentController
             .loadProtocol, //@TODO: confirm application still works after moving to state model
-        selectedProtocolStep: experimentController.selectedStep,
+        selectedProtocolStep: experimentState.value.selectedStep,
         settingsService: settingsService,
-        platformService: platformService, loadingState: experimentController.loadingState,
+        platformService: platformService,
+        loadingState: experimentState.value.loadingState,
       );
-    else if (experimentController.selectedIndex == 1) {
-      return SamplesTab(
-        samples: experimentController.samples,
-        stateModel: experimentController.androidState,
-      );
-    } else if (experimentController.selectedIndex == 2) {
+    else if (experimentState.value.selectedIndex == 1) {
+      return SamplesTab(samples: experimentState.value.samples);
+    } else if (experimentState.value.selectedIndex == 2) {
       return NotesTab(
         context: context,
         notes: notesService.notes,
         onTap: notesService.onNoteTap,
         onSendToEln: experimentController.sendToEln,
         onTranscribeAllNotes: notesService.transcribeAllNotes,
-        sendToElnState: experimentController.sendToElnState,
-        transcriptionState: experimentController.transcriptionState,
-        selectingState: experimentController.selectingState,
-        summarizingState: experimentController.summarizingState,
-        protocolizingState: experimentController.protocolizingState,
+        sendToElnState: experimentState.value.sendToElnState,
+        transcriptionState: experimentState.value.transcriptionState,
+        selectingState: experimentState.value.selectingState,
+        summarizingState: experimentState.value.summarizingState,
+        protocolizingState: experimentState.value.protocolizingState,
         cancelMultiSelect: experimentController.cancelMultiSelect,
         experimentController: experimentController,
         settingsService: settingsService,
@@ -1081,7 +1108,7 @@ class _ExperimentViewWithState extends State<ExperimentView>
     return TimelineTab(
       context: context,
       events: timelineService.events,
-      transcriptionState: experimentController.transcriptionState,
+      transcriptionState: experimentState.value.transcriptionState,
       experimentController: experimentController,
     );
   }
@@ -1118,8 +1145,8 @@ class _ExperimentViewWithState extends State<ExperimentView>
               children: [
                 GestureDetector(
                   onLongPress: () {
-                    if (!experimentController.speechActive &&
-                        !experimentController.spinnerState) {
+                    if (!experimentState.value.speechActive &&
+                        !experimentState.value.spinnerState) {
                       experimentController.setTimerExpansion(index);
                     }
                   },

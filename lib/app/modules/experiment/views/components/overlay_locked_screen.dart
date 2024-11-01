@@ -1,4 +1,5 @@
 import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
+import 'package:ascenscia/app/modules/experiment/state/experiment_state.dart';
 import 'package:ascenscia/app/ui_constants.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -18,7 +19,7 @@ class LockedScreenOverlay extends StatefulWidget {
 
 class _LockedScreenOverlayWithState extends State<LockedScreenOverlay> {
   late ExperimentController experimentController;
-
+  late RestorableExperimentState experimentState;
   @override
   void initState() {
     experimentController = widget.experimentController;
@@ -52,39 +53,42 @@ class _LockedScreenOverlayWithState extends State<LockedScreenOverlay> {
                               Row(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
-                                  experimentController.timerTime != 0
+                                  experimentState.value.timerTime != 0
                                       ? _timer(
                                           experimentController,
                                           "Timer 1",
-                                          experimentController.timerString,
+                                          experimentState.value.timerString,
                                           1,
-                                          experimentController.timerOneExpanded)
+                                          experimentState
+                                              .value.timerOneExpanded)
                                       : Container(),
-                                  experimentController.timerTimeTwo != 0
+                                  experimentState.value.timerTimeTwo != 0
                                       ? _timer(
                                           experimentController,
                                           "Timer 2",
-                                          experimentController.timerStringTwo,
+                                          experimentState.value.timerStringTwo,
                                           2,
-                                          experimentController.timerTwoExpanded)
+                                          experimentState
+                                              .value.timerTwoExpanded)
                                       : Container(),
-                                  experimentController.timerTimeThree != 0
+                                  experimentState.value.timerTimeThree != 0
                                       ? _timer(
                                           experimentController,
                                           "Timer 3",
-                                          experimentController.timerStringThree,
+                                          experimentState
+                                              .value.timerStringThree,
                                           3,
-                                          experimentController
-                                              .timerThreeExpanded)
+                                          experimentState
+                                              .value.timerThreeExpanded)
                                       : Container(),
                                 ],
                               ),
                               SizedBox(
                                 height: 20,
                               ),
-                              experimentController.selectedStep != -1
+                              experimentState.value.selectedStep != -1
                                   ? Text(
-                                      'Current step: ${experimentController.protocolModel.descriptions[experimentController.selectedStep].textContent}',
+                                      'Current step: ${experimentState.value.protocolModel.descriptions[experimentState.value.selectedStep].textContent}',
                                       style: Theme.of(context)
                                           .textTheme
                                           .displayLarge!
@@ -97,9 +101,10 @@ class _LockedScreenOverlayWithState extends State<LockedScreenOverlay> {
                               ),
                               SlideAction(
                                 onSubmit: () async {
-                                  experimentController.screenLocked = false;
+                                  experimentState.value.screenLocked = false;
                                   Wakelock.disable();
-                                  Navigator.pop(context);;
+                                  Navigator.pop(context);
+                                  ;
                                 },
                                 elevation: 0,
                                 textStyle: Theme.of(context)
@@ -146,8 +151,8 @@ class _LockedScreenOverlayWithState extends State<LockedScreenOverlay> {
               children: [
                 GestureDetector(
                   onLongPress: () {
-                    if (!experimentController.speechActive &&
-                        !experimentController.spinnerState) {
+                    if (!experimentState.value.speechActive &&
+                        !experimentState.value.spinnerState) {
                       experimentController.setTimerExpansion(index);
                     }
                   },

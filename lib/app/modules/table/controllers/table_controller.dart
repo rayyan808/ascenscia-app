@@ -2,6 +2,7 @@ import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/data/api/notebook_api.dart';
 import 'package:ascenscia/app/data/models/table_model.dart';
 import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
+import 'package:ascenscia/app/modules/experiment/state/experiment_state.dart';
 import 'package:ascenscia/app/modules/experiment/views/components/overlay_locked_screen_table.dart';
 import 'package:ascenscia/app/modules/table/controllers/helpers/table_settings.dart';
 import 'package:ascenscia/app/services/activity_service.dart';
@@ -28,7 +29,7 @@ class TableController {
   NetworkService networkService = getIt<NetworkService>();
   late BuildContext context;
   late ExperimentController experimentController;
-
+  late RestorableExperimentState experimentState;
   // Table
   int currentCell = 0;
   int numberOfRows = 0;
@@ -85,9 +86,11 @@ class TableController {
   // Sync
   TableModelServerState tableServerState = TableModelServerState.unsent;
 
-  TableController(BuildContext context, ExperimentController experimentController) {
+  TableController(
+      BuildContext context, ExperimentController experimentController) {
     this.context = context;
     experimentController = experimentController;
+    this.experimentState = experimentController.experimentState;
     flutterUIService.latchTableController(this);
     voiceService.latchTableController(this);
     tableService.latchTableController(this);
@@ -155,7 +158,11 @@ class TableController {
       currentCellStatus();
       if (screenLocked) {
         Wakelock.enable();
-        showDialog(context: context, builder: (context) =>  LockedScreenOverlayTable(tableController: this,));
+        showDialog(
+            context: context,
+            builder: (context) => LockedScreenOverlayTable(
+                  tableController: this,
+                ));
       }
       //update();
     }
@@ -172,7 +179,8 @@ class TableController {
   bool loadTable() {
     try {
       // Retrieve arguments from ModalRoute
-      final arguments = ModalRoute.of(context)!.settings.arguments as List<dynamic>?;
+      final arguments =
+          ModalRoute.of(context)!.settings.arguments as List<dynamic>?;
 
       _tableModel = arguments![0] ?? [];
       tableList =
@@ -197,15 +205,16 @@ class TableController {
       sendToElnState = LoadingState.waiting;
       //update();
       bool jobDone = await notebookAPI.sendTableToServer(
-          experimentController.experimentModel, _tableModel!);
+          experimentState.value.experimentModel, _tableModel!);
       if (jobDone == true) {
         tableServerState = TableModelServerState.editedSent;
         try {
-          experimentController
+          experimentState
+              .value
               .protocolModel
-              .descriptions[experimentController.selectedStep]
-              .tableData
-              !.serverState = tableServerState;
+              .descriptions[experimentState.value.selectedStep]
+              .tableData!
+              .serverState = tableServerState;
         } catch (e) {
           debugPrint("no table found");
         }
@@ -252,11 +261,12 @@ class TableController {
       tableMatrix = getTable(tableList);
       _tableModel!.setMatrix(tableMatrix);
       try {
-        experimentController
+        experimentState
+            .value
             .protocolModel
-            .descriptions[experimentController.selectedStep]
-            .tableData
-            !.matrix = getTable(tableList);
+            .descriptions[experimentState.value.selectedStep]
+            .tableData!
+            .matrix = getTable(tableList);
         //  experimentController.//update();
         //    debugPrint('SAVED');
       } catch (e) {

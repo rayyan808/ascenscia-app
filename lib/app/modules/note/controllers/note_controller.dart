@@ -27,7 +27,6 @@ class NoteController extends GetxController {
   SettingsService settingsService = getIt<SettingsService>();
   ElementaService elementaService = getIt<ElementaService>();
   TimelineService timelineService = getIt<TimelineService>();
-  ExperimentController experimentController = Get.find<ExperimentController>();
   NoteState noteState = NoteState.normal;
   NetworkService networkService = getIt<NetworkService>();
   NotificationService notificationService = getIt<NotificationService>();
@@ -77,24 +76,24 @@ class NoteController extends GetxController {
   }
 
   void deleteNote(BuildContext context) async {
-  var result = await showDialog<bool>(
-    context: context,
-    builder: (BuildContext context) {
-      return ConfirmDialog(
-        title: DialogTitle.areYouSure,
-        content: DialogMessage.deleteNote,
-        cancelAction: DialogActions.cancel,
-        proceedAction: DialogActions.delete,
-      );
-    },
-  );
-  if (result == true) {
-    notesService.deleteNote(note);
-    experimentController.saveableQueryExecuted(true);
-    update();
+    var result = await showDialog<bool>(
+      context: context,
+      builder: (BuildContext context) {
+        return ConfirmDialog(
+          title: DialogTitle.areYouSure,
+          content: DialogMessage.deleteNote,
+          cancelAction: DialogActions.cancel,
+          proceedAction: DialogActions.delete,
+        );
+      },
+    );
+    if (result == true) {
+      notesService.deleteNote(note);
+      experimentController.saveableQueryExecuted(true);
+      update();
+    }
+    Navigator.pop(context);
   }
-  Navigator.pop(context);
-}
 
   Future<bool> playNote() async {
     if (!note.isImage) {
@@ -167,8 +166,8 @@ class NoteController extends GetxController {
       var jsonResponse = json.decode(utf8.decode(response.bodyBytes));
       var translation = jsonResponse['translations'][0]['text'];
       if (translation == null) {
-        notificationService.notifyClientError(
-            context, "Error translating: Incorrect response from translation serivce");
+        notificationService.notifyClientError(context,
+            "Error translating: Incorrect response from translation serivce");
       } else {
         note.translation = "Translation : " + translation.toString();
         note.serverState = NoteModelServerState.editedNotSent;
@@ -219,7 +218,8 @@ class NoteController extends GetxController {
       experimentController.update();
       update();
       Navigator.pop(context);
-      notificationService.notifyClientSuccess(context, SnackBarMessage.noteProtocolized);
+      notificationService.notifyClientSuccess(
+          context, SnackBarMessage.noteProtocolized);
     }
   }
 
