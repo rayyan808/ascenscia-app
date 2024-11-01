@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:animated_bottom_navigation_bar/animated_bottom_navigation_bar.dart';
 import 'package:ascenscia/app/app_enum.dart';
+import 'package:ascenscia/app/data/models/note_model.dart';
 import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
 import 'package:ascenscia/app/modules/experiment/views/components/note_card.dart';
 import 'package:ascenscia/app/modules/note/controllers/note_controller.dart';
@@ -13,13 +14,24 @@ import 'package:ascenscia/main.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_speed_dial/flutter_speed_dial.dart';
 import 'package:get/get.dart';
+import 'package:provider/provider.dart';
 
 class NoteView extends StatelessWidget {
   final SettingsService settingsService = getIt<SettingsService>();
   final NotesService notesService = getIt<NotesService>();
-  final NoteController noteController = NoteController();
   @override
   Widget build(BuildContext context) {
+    final args =
+        ModalRoute.of(context)!.settings.arguments as Map<String, dynamic>;
+    NoteModel note = args['note'] as NoteModel;
+    ExperimentController experimentController =
+        args['experiment_controller'] as ExperimentController;
+    final NoteController noteController =
+        NoteController(context, note, experimentController);
+    return ChangeNotifierProvider(
+        create: (_) => noteController,
+        child: Consumer<ExperimentController>(
+            builder: (context, experimentController, _) {
     return PopScope(
       canPop: false,
       child: Builder(
@@ -169,8 +181,9 @@ class NoteView extends StatelessWidget {
                       ),
                     )),
               )),
-    );
-  }
+    );})
+      
+  
 
   // TODO: Remove unreferenced function ???
   _animatedNavBarNotes() {
@@ -326,3 +339,4 @@ class NoteView extends StatelessWidget {
       );
   }
 }
+

@@ -1091,7 +1091,7 @@ class _ExperimentViewWithState extends State<ExperimentView>
       return NotesTab(
         context: context,
         notes: notesService.notes,
-        onTap: notesService.onNoteTap,
+        onTap: experimentController.onNoteTap,
         onSendToEln: experimentController.sendToEln,
         onTranscribeAllNotes: notesService.transcribeAllNotes,
         sendToElnState: experimentState.value.sendToElnState,

@@ -208,10 +208,6 @@ class NotesService {
   }
 
   /*=================== VIEW LINKAGES ==============*/
-  void onNoteTap(NoteModel note) async {
-    // Navigator.restorablePushNamed(context, Routes.NOTE, arguments: note); NEEDS TO BE REFACTORED
-    experimentController.update();
-  }
 
   void deleteMultipleNotes() {
     List<NoteModel> deleteNotes =

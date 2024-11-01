@@ -888,4 +888,10 @@ class ExperimentController extends ChangeNotifier {
       builder: (BuildContext context) => ConfirmGoBack(),
     );
   }
+
+  void onNoteTap(NoteModel note) async {
+    Navigator.restorablePushNamed(context, Routes.NOTE,
+        arguments: {'note': note, 'experiment_controller': this});
+    notifyListeners();
+  }
 }

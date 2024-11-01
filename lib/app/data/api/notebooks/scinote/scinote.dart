@@ -521,7 +521,7 @@ class SciNote implements NotebookInterface {
 
     // GET ALL THE IMAGE NOTES, SEND THEM TO THE ATTACHEMENTS ENPOINT WITH THE PROTOCOL STEP ID
 
-    for (var note in photoNotes) {
+    /* for (var note in photoNotes) {
       var uploaded = await createImageNote(note, experimentModel);
       if (uploaded) {
         note.serverState = NoteModelServerState.sent;
@@ -529,7 +529,7 @@ class SciNote implements NotebookInterface {
         note.serverState = NoteModelServerState.failed;
         controller.add(note);
       }
-    }
+    }*/
 
     for (var note in textNotes) {
       if (note.isStepNote) {
@@ -641,6 +641,7 @@ class SciNote implements NotebookInterface {
     return statusCode == 201;
   }
 
+/*
   Future<bool> createImageNote(
       NoteModel note, ExperimentModel experimentModel) async {
     ExperimentController experimentController =
@@ -691,7 +692,7 @@ class SciNote implements NotebookInterface {
     }
     return statusCode == 201;
   }
-
+*/
   @override
   Future<void> setQueryParameters(Map<dynamic, String> params) async {
     if (params['team'] != null && params['team'] != currentTeam) {

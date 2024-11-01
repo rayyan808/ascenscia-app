@@ -335,8 +335,8 @@ class ElabJournal implements NotebookInterface {
               if (sampleResponse.data != null &&
                   sampleResponse.data['data'] != null &&
                   sampleResponse.data['data'].isNotEmpty) {
-                SampleModel sampleModel =
-                    SampleModel.fromJson(sampleResponse.data['data'][0]);
+                SampleModel sampleModel = SampleModel.fromElabJournalJSON(
+                    sampleResponse.data['data'][0]);
                 samples.add(sampleModel);
               }
             } catch (e) {

@@ -6,6 +6,7 @@ import 'package:ascenscia/app/app_constants.dart';
 import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/data/models/note_model.dart';
 import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
+import 'package:ascenscia/app/modules/experiment/state/experiment_state.dart';
 import 'package:ascenscia/app/services/elementa_service.dart';
 import 'package:ascenscia/app/services/network_service.dart';
 import 'package:ascenscia/app/services/notes_service.dart';
@@ -17,12 +18,11 @@ import 'package:ascenscia/app/widgets/confirm_dialog.dart';
 import 'package:ascenscia/main.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:get/get.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:sprintf/sprintf.dart';
 
-class NoteController extends GetxController {
+class NoteController extends ChangeNotifier {
   NotesService notesService = getIt<NotesService>();
   SettingsService settingsService = getIt<SettingsService>();
   ElementaService elementaService = getIt<ElementaService>();
@@ -40,24 +40,28 @@ class NoteController extends GetxController {
   bool showNotePlayControls = true;
   String? _documentsPath;
   String oldNoteDescription = "";
+  late ExperimentController experimentController;
+  late RestorableExperimentState experimentState;
   LoadingState loadingState = LoadingState.waiting;
   late BuildContext context;
-  @override
-  void onReady() {
-    AppConstants.audioChannel.setMethodCallHandler(audioPlayerCallback);
-    //@TODO: Add callback for error management
-    update();
-  }
 
-  @override
-  void onInit() async {
-    note = Get.arguments as NoteModel;
+  NoteController(BuildContext context, NoteModel _note,
+      ExperimentController _experimentController) {
+    AppConstants.audioChannel.setMethodCallHandler(audioPlayerCallback);
+    this.note = _note;
+    this.context = context;
+    this.experimentController = _experimentController;
+    this.experimentState = _experimentController.experimentState;
     if (note.isTextOnly == true) {
       showNotePlayControls = false;
-      update();
+      notifyListeners();
     }
     translationLanguage = settingsService.getTranslationLanguage();
     print(translationLanguage);
+    manageDirectory();
+  }
+
+  void manageDirectory() async {
     final Directory? directory = Platform.isAndroid
         ? await getExternalStorageDirectory()
         : await getApplicationDocumentsDirectory();
@@ -72,7 +76,6 @@ class NoteController extends GetxController {
       noteDuration = await AppConstants.audioChannel
           .invokeMethod("loadAudio", absolutePath.substring(1));
     }
-    super.onInit();
   }
 
   void deleteNote(BuildContext context) async {
@@ -90,7 +93,7 @@ class NoteController extends GetxController {
     if (result == true) {
       notesService.deleteNote(note);
       experimentController.saveableQueryExecuted(true);
-      update();
+      notifyListeners();
     }
     Navigator.pop(context);
   }
@@ -100,7 +103,7 @@ class NoteController extends GetxController {
       print("PLAYING NOTE @ ${note.audioFile}");
       notePlayState = NoteState.playing;
       AppConstants.audioChannel.invokeMethod("playAudio");
-      update();
+      notifyListeners();
       return true;
     }
     return false;
@@ -110,7 +113,7 @@ class NoteController extends GetxController {
     if (!note.isImage) {
       notePlayState = NoteState.paused;
       percentageProgress = 0.0;
-      update();
+      notifyListeners();
       AppConstants.audioChannel.invokeMethod("stopAudio");
     }
   }
@@ -118,7 +121,7 @@ class NoteController extends GetxController {
   Future<void> pauseNote() async {
     if (!note.isImage) {
       notePlayState = NoteState.paused;
-      update();
+      notifyListeners();
       AppConstants.audioChannel.invokeMethod("pauseAudio");
     }
   }
@@ -172,7 +175,7 @@ class NoteController extends GetxController {
         note.translation = "Translation : " + translation.toString();
         note.serverState = NoteModelServerState.editedNotSent;
         experimentController.saveableQueryExecuted(true);
-        update();
+        notifyListeners();
         elementaService.createEvent('translate_note', {});
       }
     } catch (e) {
@@ -182,10 +185,10 @@ class NoteController extends GetxController {
   }
 
   Future<void> protocolizeNote() async {
-    experimentController.protocolizingState = LoadingState.waiting;
+    experimentState.value.protocolizingState = LoadingState.waiting;
     experimentController.update();
     noteState = NoteState.loading;
-    update();
+    notifyListeners();
     var data = {
       "model": "gpt-4-turbo",
       "messages": [
@@ -213,10 +216,10 @@ class NoteController extends GetxController {
     } catch (e) {
       throw Exception("Failed to generate protocol");
     } finally {
-      experimentController.protocolizingState = LoadingState.done;
+      experimentState.value.protocolizingState = LoadingState.done;
       experimentController.saveableQueryExecuted(true);
-      experimentController.update();
-      update();
+      experimentController.notifyListeners();
+      notifyListeners();
       Navigator.pop(context);
       notificationService.notifyClientSuccess(
           context, SnackBarMessage.noteProtocolized);
@@ -238,7 +241,7 @@ class NoteController extends GetxController {
     oldNoteDescription = note.description;
     newNoteDescrption = note.description;
     noteState = NoteState.edit;
-    update();
+    notifyListeners();
     elementaService.createEvent('edit_note', {});
   }
 
@@ -252,14 +255,14 @@ class NoteController extends GetxController {
       case "noteTimestamp":
         noteCurrentPlayBackTime = methodCall.arguments;
         percentageProgress = noteCurrentPlayBackTime / noteDuration;
-        update();
+        notifyListeners();
         break;
       case "audioFinished":
         debugPrint('audio finshed');
         noteCurrentPlayBackTime = 0;
         percentageProgress = 0.0;
         notePlayState = NoteState.normal;
-        update();
+        notifyListeners();
         break;
       default:
         throw "Uncaught AudioPlayer MethodChannel method in flutter";
