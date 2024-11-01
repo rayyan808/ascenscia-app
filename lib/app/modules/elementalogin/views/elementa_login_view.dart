@@ -88,7 +88,10 @@ class _ElementaLoginViewWithState extends State<ElementaLoginView>
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return ListenableBuilder(
+        listenable: elementaLoginController,
+        builder: (BuildContext context, Widget? child) {
+          return GestureDetector(
       onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
       child: Scaffold(
         extendBodyBehindAppBar: true,
@@ -276,7 +279,7 @@ class _ElementaLoginViewWithState extends State<ElementaLoginView>
           ),
         ),
       ),
-    );
+    );});
   }
 
   Widget buildTextField({
