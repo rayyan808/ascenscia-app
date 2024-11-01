@@ -7,9 +7,10 @@ import 'package:flutter/material.dart';
 import '../controllers/help_controller.dart';
 
 class HelpView extends StatelessWidget {
-  final HelpController helpController = HelpController();
+
   @override
   Widget build(BuildContext context) {
+      HelpController helpController = HelpController(context);
     return Scaffold(
       appBar: MainAppBAar(
         title: Text(

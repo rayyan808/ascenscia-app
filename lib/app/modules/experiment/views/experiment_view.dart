@@ -598,7 +598,7 @@ class _ExperimentViewWithState extends State<ExperimentView>
                                     onTap: () {
                                       Navigator.restorablePushNamed(
                                           context, Routes.HELP,
-                                          arguments: HelpType.experiment);
+                                          arguments: "experiment");
                                     },
                                   ),
                                   ListTile(
