@@ -3,7 +3,6 @@ import 'package:ascenscia/app/routes/app_routes.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/main.dart';
 import 'package:flutter/cupertino.dart';
-import 'package:get/get.dart';
 
 class SplashController {
   Image? gif;
@@ -29,6 +28,7 @@ class SplashController {
   }
 
   void setDarkMode(bool darkMode) {
-    Get.changeTheme(!darkMode ? appMainTheme : appDarkTheme);
+    // Refactor
+    //Get.changeTheme(!darkMode ? appMainTheme : appDarkTheme);
   }
 }

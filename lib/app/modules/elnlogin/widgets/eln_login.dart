@@ -6,7 +6,6 @@ import 'package:ascenscia/app/routes/app_routes.dart';
 import 'package:ascenscia/app/ui_constants.dart';
 import 'package:ascenscia/app/widgets/main_app_bar.dart';
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 
 class ElnLogin extends StatefulWidget {
   const ElnLogin(
@@ -76,7 +75,6 @@ class _ElnLoginState extends State<ElnLogin> {
 
               Navigator.restorablePushNamedAndRemoveUntil(
                   context, Routes.ELN, (route) => false);
-              Get.delete<ElnLoginView>();
             },
           ),
           actions: [],
