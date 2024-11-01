@@ -66,7 +66,7 @@ class ProtocolAPIService {
         experimentState.value.selectedStep = methodCall.arguments;
         experimentController.saveableQueryExecuted(true);
         userStatsService.incrementProtocolStepsTaken();
-        experimentController.update();
+
         break;
     }
   }
@@ -424,7 +424,7 @@ class ProtocolAPIService {
   _performStartProtocol() async {
     experimentController.saveableQueryExecuted(true);
     experimentState.value.selectedStep = 0;
-    experimentController.update();
+
     if (experimentState.value.protocolModel.descriptions.isNotEmpty) {
       timelineService.protocolStarted();
       var speakText = experimentState.value.protocolModel
@@ -468,7 +468,7 @@ class ProtocolAPIService {
       if (experimentState.value.isMultiView == true) {
         experimentController.scrollToStep();
       }
-      experimentController.update();
+
       var speakText = experimentState.value.protocolModel
           .descriptions[experimentState.value.selectedStep].textContent;
       var hasTable = checkForProtocolStepTable();
@@ -491,7 +491,7 @@ class ProtocolAPIService {
     experimentController.saveableQueryExecuted(true);
     experimentState.value.selectedStep++;
     experimentController.userStatsService.incrementProtocolStepsTaken();
-    experimentController.update();
+
     if (experimentState.value.selectedStep >=
         experimentState.value.protocolModel.descriptions.length) {
       experimentState.value.selectedStep =
@@ -504,7 +504,7 @@ class ProtocolAPIService {
       if (experimentState.value.isMultiView == true) {
         experimentController.scrollToStep();
       }
-      experimentController.update();
+
       var speakText = experimentState.value.protocolModel
           .descriptions[experimentState.value.selectedStep].textContent;
       var hasTable = checkForProtocolStepTable();
@@ -536,7 +536,7 @@ class ProtocolAPIService {
       if (experimentState.value.isMultiView == true) {
         experimentController.scrollToStep();
       }
-      experimentController.update();
+
       speakText = experimentState.value.protocolModel
           .descriptions[experimentState.value.selectedStep].textContent;
       var hasTable = checkForProtocolStepTable();

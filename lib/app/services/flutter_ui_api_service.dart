@@ -46,7 +46,7 @@ class FlutterUIService {
       case "toggleSpinner":
         var toggleVal = methodCall.arguments as bool;
         experimentState.value.spinnerState = toggleVal;
-        experimentController.update();
+
         // tableController.spinnerState = toggleVal;
         // tableController.update();
         break;
@@ -58,25 +58,25 @@ class FlutterUIService {
       case "toggleStopButton":
         var toggleVal = methodCall.arguments as bool;
         experimentState.value.stopButton = toggleVal;
-        experimentController.update();
+
         break;
       case "updateTimer":
         experimentState.value.timerTime = methodCall.arguments as int;
         experimentState.value.timerString =
             formatMinutesSeconds(experimentState.value.timerTime);
-        experimentController.update();
+
         break;
       case "updateTimerTwo":
         experimentState.value.timerTimeTwo = methodCall.arguments as int;
         experimentState.value.timerStringTwo =
             formatMinutesSeconds(experimentState.value.timerTimeTwo);
-        experimentController.update();
+
         break;
       case "updateTimerThree":
         experimentState.value.timerTimeThree = methodCall.arguments as int;
         experimentState.value.timerStringThree =
             formatMinutesSeconds(experimentState.value.timerTimeThree);
-        experimentController.update();
+
         break;
     }
   }

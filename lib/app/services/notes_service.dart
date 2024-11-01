@@ -52,7 +52,6 @@ class NotesService {
     var index = notes.indexOf(note);
     if (index != -1) notes.removeAt(index);
     experimentController.saveableQueryExecuted(true);
-    experimentController.update();
   }
 
   bool checkIfAllNotesSent() {
@@ -136,7 +135,6 @@ class NotesService {
     }
     transcribeCount++;
     experimentController.saveableQueryExecuted(true);
-    experimentController.update();
   }
 
   Future<bool> checkIfNotesAreTranscribed() async {
@@ -153,7 +151,7 @@ class NotesService {
 
   Future<void> summarizeNotes() async {
     experimentState.value.summarizingState = LoadingState.waiting;
-    experimentController.update();
+
     var notedescriptions = "";
     for (var note in notes) {
       notedescriptions = notedescriptions + note.description;
@@ -184,7 +182,6 @@ class NotesService {
     } finally {
       experimentState.value.summarizingState = LoadingState.done;
       experimentController.saveableQueryExecuted(true);
-      experimentController.update();
     }
   }
 
@@ -214,7 +211,6 @@ class NotesService {
         notes.where((note) => note.isMultiSelected).toList();
     deleteNotes.forEach((note) => deleteNote(note));
     experimentState.value.selectingState = SelectingState.single;
-    experimentController.update();
   }
 
   double getTranscribingNotesProgress() {

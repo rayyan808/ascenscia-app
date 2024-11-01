@@ -16,7 +16,7 @@ extension ActivityHelper on ActivityService {
       case "toggleSpeechActive":
         var toggleVal = methodCall.arguments as bool;
         experimentState.value.speechActive = toggleVal;
-        experimentController.update();
+
         tableController.speechActive = toggleVal;
         // tableController.update();
         break;
@@ -42,7 +42,6 @@ extension ActivityHelper on ActivityService {
 
         note.transcriptState = NoteModelTranscriptState.waiting;
         notesService.addNote(note);
-        experimentController.update();
 
         if (settingsService.getAPI() == "SciNote") {
           note.protocolID = experimentState.value.protocolModel.id;
@@ -54,7 +53,7 @@ extension ActivityHelper on ActivityService {
         experimentState.value.untranscribedNotesBadge++;
         timelineService.noteComplete(note.stepNumber + 1);
         experimentState.value.wasStepNote = false;
-        experimentController.update();
+
         break;
 
       case "fallback":

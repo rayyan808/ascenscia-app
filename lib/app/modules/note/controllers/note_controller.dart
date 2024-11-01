@@ -217,7 +217,6 @@ class NoteController extends ChangeNotifier {
     } finally {
       experimentState.value.protocolizingState = LoadingState.done;
       experimentController.saveableQueryExecuted(true);
-      experimentController.notifyListeners();
       notifyListeners();
       Navigator.pop(context);
       notificationService.notifyClientSuccess(
