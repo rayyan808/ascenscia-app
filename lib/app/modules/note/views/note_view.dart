@@ -181,36 +181,9 @@ class NoteView extends StatelessWidget {
                       ),
                     )),
               )),
-    );})
+    );}));}
       
   
-
-  // TODO: Remove unreferenced function ???
-  _animatedNavBarNotes() {
-    BuildContext? context = Get.context;
-    return GetBuilder<NoteController>(
-      builder: (controller) => AnimatedBottomNavigationBar.builder(
-        splashColor: Theme.of(context!).colorScheme.background,
-        backgroundColor: Theme.of(context).colorScheme.surface,
-        tabBuilder: (int index, bool isActive) {
-          return Column(
-            mainAxisSize: MainAxisSize.min,
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Container(),
-              const SizedBox(height: 4),
-            ],
-          );
-        },
-        height: 50,
-        activeIndex: 0,
-        gapLocation: GapLocation.center,
-        notchSmoothness: NotchSmoothness.defaultEdge,
-        itemCount: 4, onTap: (int) {},
-        //other params
-      ),
-    );
-  }
 
   _fabSave(BuildContext context, NoteController controller) {
     return FloatingActionButton(
@@ -334,7 +307,7 @@ class NoteView extends StatelessWidget {
           onTap: (_) {},
           notesService: notesService,
           settingsService: settingsService,
-          experimentController: experimentController,
+          experimentController: controller.experimentController,
         )),
       );
   }
