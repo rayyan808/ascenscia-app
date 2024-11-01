@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/data/models/experiment_model.dart';
 import 'package:ascenscia/app/data/models/protocol_model.dart';
@@ -13,22 +15,35 @@ class RestorableExperimentState
 
   @override
   ExperimentControllerState createDefaultValue() {
-    return ExperimentControllerState(
-        new ExperimentModel(
-            studyID: "empty",
-            projectID: "empty",
-            experimentID: 0,
-            name: "empty"),
-        new ProtocolModel(descriptions: []));
+    return ExperimentControllerState();
   }
 
   @override
   ExperimentControllerState fromPrimitives(Object? data) {
-    return ExperimentControllerState.fromJson(data as Map<String, dynamic>);
+    print("fromPrimitives called");
+    if (data != null) {
+      final Map<String, dynamic> result = {};
+      print(jsonEncode(data));
+      if (data is Map<Object?, Object?>) {
+        data.forEach((key, value) {
+          print("$key $value");
+          if (key is String) {
+            result[key] = value;
+          }
+        });
+      }
+      return ExperimentControllerState.fromJson(jsonDecode(jsonEncode(data)));
+    } else {
+      print("DATA WAS NULL");
+      return ExperimentControllerState.fromJson({});
+    }
   }
 
   @override
   Object? toPrimitives() {
+    var obj = _experimentState.toJson();
+    print("toPrimitives called");
+    print(jsonEncode(obj));
     return _experimentState.toJson();
   }
 
@@ -65,9 +80,10 @@ class ExperimentControllerState {
   bool hasCalculatedValues = false;
   bool experimentUploaded = false;
   String originalProtocolUrl = "";
-  late ExperimentModel experimentModel;
+  ExperimentModel experimentModel = new ExperimentModel(
+      studyID: "empty", projectID: "empty", experimentID: 0, name: "empty");
   List<TableModel> tables = [];
-  late ProtocolModel protocolModel;
+  ProtocolModel protocolModel = new ProtocolModel(descriptions: []);
   List<SampleModel> samples = [];
   List<String> excelExpJournalID = [];
   List<String> protocolNamesList = [];
@@ -94,11 +110,6 @@ class ExperimentControllerState {
   bool stopButton = false;
   bool speechActive = false;
 
-  ExperimentControllerState(
-      ExperimentModel _experimentModel, ProtocolModel _protocolModel) {
-    this.experimentModel = _experimentModel;
-    this.protocolModel = _protocolModel;
-  }
   Map<String, dynamic> toJson() {
     return {
       'selectedIndex': selectedIndex,
@@ -140,58 +151,56 @@ class ExperimentControllerState {
       'loadingState': loadingState.index,
       'sendToElnState': sendToElnState.index,
       'transcriptionState': transcriptionState.index,
-      'summarizingState': summarizingState.index,
+      'summarizingState': summarizingState?.index ?? LoadingState.done,
       'selectingState': selectingState.index,
     };
   }
 
   static ExperimentControllerState fromJson(Map<String, dynamic> json) {
-    return ExperimentControllerState(
-        ExperimentModel.fromJson(json['experimentModel']),
-        ProtocolModel.fromJson(json['protocolModel']))
-      ..selectedIndex = json['selectedIndex']
-      ..selectedStep = json['selectedStep']
-      ..isMultiView = json['isMultiView']
-      ..wasStepNote = json['wasStepNote']
-      ..didModifyExperiment = json['didModifyExperiment']
-      ..notesAreTranscribed = json['notesAreTranscribed']
-      ..untranscribedNotesCount = json['untranscribedNotesCount']
-      ..untranscribedNotesBadge = json['untranscribedNotesBadge']
-      ..singleView = json['singleView']
-      ..timerTime = json['timerTime']
-      ..timerString = json['timerString']
-      ..experimentName = json['experimentName']
-      ..currentAPI = json['currentAPI']
-      ..protocolIndex = json['protocolIndex']
-      ..available = json['available']
-      ..hasTables = json['hasTables']
-      ..hasCustomSections = json['hasCustomSections']
-      ..emptyProtocol = json['emptyProtocol']
-      ..voiceModeActive = json['voiceModeActive']
-      ..hasCalculatedValues = json['hasCalculatedValues']
-      ..experimentUploaded = json['experimentUploaded']
-      ..originalProtocolUrl = json['originalProtocolUrl']
-      ..tables = (json['tables'] as List)
+    return ExperimentControllerState()
+      ..selectedIndex = json['selectedIndex'] ?? 0
+      ..selectedStep = json['selectedStep'] ?? -1
+      ..isMultiView = json['isMultiView'] ?? true
+      ..wasStepNote = json['wasStepNote'] ?? false
+      ..didModifyExperiment = json['didModifyExperiment'] ?? false
+      ..notesAreTranscribed = json['notesAreTranscribed'] ?? true
+      ..untranscribedNotesCount = json['untranscribedNotesCount'] ?? 0
+      ..untranscribedNotesBadge = json['untranscribedNotesBadge'] ?? 0
+      ..singleView = json['singleView'] ?? false
+      ..timerTime = json['timerTime'] ?? 0
+      ..timerString = json['timerString'] ?? ""
+      ..experimentName = json['experimentName'] ?? ""
+      ..currentAPI = json['currentAPI'] ?? ""
+      ..protocolIndex = json['protocolIndex'] ?? 0
+      ..available = json['available'] ?? false
+      ..hasTables = json['hasTables'] ?? false
+      ..hasCustomSections = json['hasCustomSections'] ?? false
+      ..emptyProtocol = json['emptyProtocol'] ?? false
+      ..voiceModeActive = json['voiceModeActive'] ?? false
+      ..hasCalculatedValues = json['hasCalculatedValues'] ?? false
+      ..experimentUploaded = json['experimentUploaded'] ?? false
+      ..originalProtocolUrl = json['originalProtocolUrl'] ?? ""
+      ..tables = (json['tables'] as List? ?? [])
           .map((table) => TableModel.fromJson(table))
           .toList()
-      ..samples = (json['samples'] as List)
+      ..samples = (json['samples'] as List? ?? [])
           .map((sample) => SampleModel.fromJSON(sample))
           .toList()
-      ..excelExpJournalID = List<String>.from(json['excelExpJournalID'])
-      ..protocolNamesList = List<String>.from(json['protocolNamesList'])
-      ..tablesNamesList = List<String>.from(json['tablesNamesList'])
-      ..currentStepID = json['currentStepID']
-      ..currentStepLabOperator = json['currentStepLabOperator']
-      ..currentSubStep = json['currentSubStep']
-      ..loadingState = LoadingState.values[json['loadingState']]
-      ..sendToElnState = LoadingState.values[json['sendToElnState']]
-      ..transcriptionState = LoadingState.values[json['transcriptionState']]
-      ..summarizingState = LoadingState.values[json['summarizingState']]
-      ..selectingState = SelectingState.values[json['selectingState']]
-      ..stopButton = json['stopButton']
-      ..speechActive = json['speechActive']
-      ..spinnerState = json['spinnerState']
-      ..screenLocked = json['screenLocked']
-      ..summarizingState = LoadingState.values[json['summarizingState']];
+      ..excelExpJournalID = List<String>.from(json['excelExpJournalID'] ?? [])
+      ..protocolNamesList = List<String>.from(json['protocolNamesList'] ?? [])
+      ..tablesNamesList = List<String>.from(json['tablesNamesList'] ?? [])
+      ..currentStepID = json['currentStepID'] ?? ""
+      ..currentStepLabOperator = json['currentStepLabOperator'] ?? ""
+      ..currentSubStep = json['currentSubStep'] ?? 0
+      ..loadingState = LoadingState.values[json['loadingState'] ?? 0]
+      ..sendToElnState = LoadingState.values[json['sendToElnState'] ?? 0]
+      ..transcriptionState =
+          LoadingState.values[json['transcriptionState'] ?? 0]
+      ..summarizingState = LoadingState.values[json['summarizingState'] ?? 0]
+      ..selectingState = SelectingState.values[json['selectingState'] ?? 0]
+      ..stopButton = json['stopButton'] ?? false
+      ..speechActive = json['speechActive'] ?? false
+      ..spinnerState = json['spinnerState'] ?? false
+      ..screenLocked = json['screenLocked'] ?? false;
   }
 }

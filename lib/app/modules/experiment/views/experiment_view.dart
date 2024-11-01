@@ -50,14 +50,8 @@ class _ExperimentViewWithState extends State<ExperimentView>
   PlatformService platformService = getIt<PlatformService>();
   final settingsService = getIt<SettingsService>();
   late ExperimentController experimentController;
-  RestorableExperimentState experimentState = RestorableExperimentState(
-      ExperimentControllerState(
-          new ExperimentModel(
-              studyID: "empty",
-              projectID: "empty",
-              experimentID: 0,
-              name: "empty"),
-          new ProtocolModel(descriptions: [])));
+  RestorableExperimentState experimentState =
+      RestorableExperimentState(ExperimentControllerState());
   RestorableInt _bottomNavIndex = RestorableInt(0);
   var iconsExperimentHeaders = [Icons.info];
   var iconList = [

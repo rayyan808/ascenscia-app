@@ -65,9 +65,13 @@ class MainActivity: FlutterActivity() {
     private fun unbindService() {
         if(voiceServiceBound) {
             logger.i(logTag, "UNBINDING SERVICE")
-            Intent(this, VoiceService::class.java).also { intent ->
+            try {
+                Intent(this, VoiceService::class.java).also { intent ->
 
-                unbindService(serviceConnection)
+                    unbindService(serviceConnection)
+                }
+            } catch (e: Throwable){
+                logger.e(logTag, "ERROR: Attempting to unbind a bounded service with voiceServiceBound!")
             }
         } else {
             logger.e(logTag, "ERROR: Attempting to unbind a bounded service")
