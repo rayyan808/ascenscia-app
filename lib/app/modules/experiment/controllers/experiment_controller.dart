@@ -79,6 +79,9 @@ class ExperimentController extends ChangeNotifier {
         ModalRoute.of(context)!.settings.arguments as Map<String, dynamic>;
     experimentState.value.experimentModel =
         ExperimentModel.fromJson(experimentData);
+    experimentState.addListener(() {
+      notifyListeners();
+    });
     print("IN EXPERIMENT");
     if (experimentState.value.experimentModel.protocols.isEmpty) {
       experimentState.value.loadingState = LoadingState.empty;

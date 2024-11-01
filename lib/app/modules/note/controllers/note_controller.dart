@@ -186,7 +186,6 @@ class NoteController extends ChangeNotifier {
 
   Future<void> protocolizeNote() async {
     experimentState.value.protocolizingState = LoadingState.waiting;
-    experimentController.update();
     noteState = NoteState.loading;
     notifyListeners();
     var data = {
