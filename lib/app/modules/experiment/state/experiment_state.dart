@@ -12,7 +12,15 @@ class RestorableExperimentState
   RestorableExperimentState(this._experimentState);
 
   @override
-  ExperimentControllerState createDefaultValue() => ExperimentControllerState();
+  ExperimentControllerState createDefaultValue() {
+    return ExperimentControllerState(
+        new ExperimentModel(
+            studyID: "empty",
+            projectID: "empty",
+            experimentID: 0,
+            name: "empty"),
+        new ProtocolModel(descriptions: []));
+  }
 
   @override
   ExperimentControllerState fromPrimitives(Object? data) {
@@ -85,6 +93,12 @@ class ExperimentControllerState {
   bool spinnerState = false;
   bool stopButton = false;
   bool speechActive = false;
+
+  ExperimentControllerState(
+      ExperimentModel _experimentModel, ProtocolModel _protocolModel) {
+    this.experimentModel = _experimentModel;
+    this.protocolModel = _protocolModel;
+  }
   Map<String, dynamic> toJson() {
     return {
       'selectedIndex': selectedIndex,
@@ -132,7 +146,9 @@ class ExperimentControllerState {
   }
 
   static ExperimentControllerState fromJson(Map<String, dynamic> json) {
-    return ExperimentControllerState()
+    return ExperimentControllerState(
+        ExperimentModel.fromJson(json['experimentModel']),
+        ProtocolModel.fromJson(json['protocolModel']))
       ..selectedIndex = json['selectedIndex']
       ..selectedStep = json['selectedStep']
       ..isMultiView = json['isMultiView']
@@ -158,8 +174,6 @@ class ExperimentControllerState {
       ..tables = (json['tables'] as List)
           .map((table) => TableModel.fromJson(table))
           .toList()
-      ..protocolModel = ProtocolModel.fromJson(json['protocolModel'])
-      ..experimentModel = ExperimentModel.fromJson(json['experimentModel'])
       ..samples = (json['samples'] as List)
           .map((sample) => SampleModel.fromJSON(sample))
           .toList()

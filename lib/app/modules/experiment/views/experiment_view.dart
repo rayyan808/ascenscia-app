@@ -2,6 +2,8 @@ import 'dart:io';
 
 import 'package:animated_bottom_navigation_bar/animated_bottom_navigation_bar.dart';
 import 'package:ascenscia/app/app_enum.dart';
+import 'package:ascenscia/app/data/models/experiment_model.dart';
+import 'package:ascenscia/app/data/models/protocol_model.dart';
 import 'package:ascenscia/app/data/models/table_model.dart';
 import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
 import 'package:ascenscia/app/modules/experiment/state/experiment_state.dart';
@@ -48,8 +50,14 @@ class _ExperimentViewWithState extends State<ExperimentView>
   PlatformService platformService = getIt<PlatformService>();
   final settingsService = getIt<SettingsService>();
   late ExperimentController experimentController;
-  RestorableExperimentState experimentState =
-      RestorableExperimentState(ExperimentControllerState());
+  RestorableExperimentState experimentState = RestorableExperimentState(
+      ExperimentControllerState(
+          new ExperimentModel(
+              studyID: "empty",
+              projectID: "empty",
+              experimentID: 0,
+              name: "empty"),
+          new ProtocolModel(descriptions: [])));
   RestorableInt _bottomNavIndex = RestorableInt(0);
   var iconsExperimentHeaders = [Icons.info];
   var iconList = [

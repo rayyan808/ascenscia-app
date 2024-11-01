@@ -90,7 +90,7 @@ class _ExperimentTabWithState extends State<ExperimentTab>
   Widget build(BuildContext context) {
     // Use Provider to obtain ExperimentController instance
     experimentController = Provider.of<ExperimentController>(context);
-    experimentState = Provider.of<RestorableExperimentState>(context);
+    experimentState = experimentController.experimentState;
     final angle = dragPosition.value / 180 * pi;
     final transform = Matrix4.identity()
       ..setEntry(3, 2, 0.001)
