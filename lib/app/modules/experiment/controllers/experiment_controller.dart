@@ -73,6 +73,10 @@ class ExperimentController extends ChangeNotifier {
       BuildContext context, RestorableExperimentState _experimentState) {
     this.context = context;
     this.experimentState = _experimentState;
+    notifyListeners();
+    print("CONTROLLER GOT: ");
+    debugPrint(jsonEncode(experimentState.value.toJson()), wrapWidth: 1024);
+
     experimentState.value.loadingState = LoadingState.waiting;
     notifyListeners();
     experimentState.addListener(() {

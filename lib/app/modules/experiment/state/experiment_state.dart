@@ -38,12 +38,12 @@ class RestorableExperimentState
     print("fromPrimitives called");
 
     if (data != null) {
-      print(jsonEncode(data));
-      final restoredState =
+      _experimentState =
           ExperimentControllerState.fromJson(jsonDecode(jsonEncode(data)));
-      _experimentState = restoredState;
       _attachListener();
-      return restoredState;
+      print("printing _experimentModel \n");
+      print(_experimentState.toJson().toString());
+      return _experimentState;
     } else {
       print("DATA WAS NULL");
       return createDefaultValue();
@@ -501,61 +501,60 @@ class ExperimentControllerState extends ChangeNotifier {
   }
 
   static ExperimentControllerState fromJson(Map<String, dynamic> json) {
+    print("fromJSON called with $json");
     return ExperimentControllerState()
-      ..wasStepNote = json['wasStepNote'] ?? false
-      ..screenLocked = json['screenLocked'] ?? false
-      ..didModifyExperiment = json['didModifyExperiment'] ?? false
-      ..notesAreTranscribed = json['notesAreTranscribed'] ?? true
-      ..untranscribedNotesCount = json['untranscribedNotesCount'] ?? 0
-      ..lastIntent = json['lastIntent'] ?? ""
-      ..intentFilter = json['intentFilter'] ?? ""
-      ..selectedIndex = json['selectedIndex'] ?? 0
-      ..selectedStep = json['selectedStep'] ?? -1
-      ..isMultiView = json['isMultiView'] ?? true
-      ..untranscribedNotesBadge = json['untranscribedNotesBadge'] ?? 0
-      ..singleView = json['singleView'] ?? false
-      ..timerTime = json['timerTime'] ?? 0
-      ..timerString = json['timerString'] ?? ""
-      ..experimentName = json['experimentName'] ?? ""
-      ..currentAPI = json['currentAPI'] ?? ""
-      ..protocolIndex = json['protocolIndex'] ?? 0
-      ..available = json['available'] ?? false
-      ..hasTables = json['hasTables'] ?? false
-      ..hasCustomSections = json['hasCustomSections'] ?? false
-      ..emptyProtocol = json['emptyProtocol'] ?? false
-      ..voiceModeActive = json['voiceModeActive'] ?? false
-      ..hasCalculatedValues = json['hasCalculatedValues'] ?? false
-      ..experimentUploaded = json['experimentUploaded'] ?? false
-      ..originalProtocolUrl = json['originalProtocolUrl'] ?? ""
-      ..tables = (json['tables'] as List? ?? [])
-          .map((e) => TableModel.fromJson(e))
+      ..wasStepNote = json['wasStepNote']!
+      ..screenLocked = json['screenLocked']!
+      ..didModifyExperiment = json['didModifyExperiment']!
+      ..notesAreTranscribed = json['notesAreTranscribed']!
+      ..untranscribedNotesCount = json['untranscribedNotesCount']!
+      ..lastIntent = json['lastIntent']!
+      ..intentFilter = json['intentFilter']!
+      ..selectedIndex = json['selectedIndex']!
+      ..selectedStep = json['selectedStep']!
+      ..isMultiView = json['isMultiView']!
+      ..untranscribedNotesBadge = json['untranscribedNotesBadge']!
+      ..singleView = json['singleView']!
+      ..timerTime = json['timerTime']!
+      ..timerString = json['timerString']!
+      ..experimentName = json['experimentName']!
+      ..currentAPI = json['currentAPI']!
+      ..protocolIndex = json['protocolIndex']!
+      ..available = json['available']!
+      ..hasTables = json['hasTables']!
+      ..hasCustomSections = json['hasCustomSections']!
+      ..emptyProtocol = json['emptyProtocol']!
+      ..voiceModeActive = json['voiceModeActive']!
+      ..hasCalculatedValues = json['hasCalculatedValues']!
+      ..experimentUploaded = json['experimentUploaded']!
+      ..originalProtocolUrl = json['originalProtocolUrl']!
+      ..tables = (json['tables'] as List<dynamic>)
+          .map((e) => TableModel.fromJson(e as Map<String, dynamic>))
           .toList()
-      ..samples = (json['samples'] as List? ?? [])
-          .map((e) => SampleModel.fromJSON(e))
+      ..samples = (json['samples'] as List<dynamic>)
+          .map((e) => SampleModel.fromJSON(e as Map<String, dynamic>))
           .toList()
-      ..excelExpJournalID = List<String>.from(json['excelExpJournalID'] ?? [])
-      ..protocolNamesList = List<String>.from(json['protocolNamesList'] ?? [])
-      ..tablesNamesList = List<String>.from(json['tablesNamesList'] ?? [])
-      ..currentStepID = json['currentStepID'] ?? ""
-      ..currentStepLabOperator = json['currentStepLabOperator'] ?? ""
-      ..currentSubStep = json['currentSubStep'] ?? 0
-      ..timerTimeTwo = json['timerTimeTwo'] ?? 0
-      ..timerTimeThree = json['timerTimeThree'] ?? 0
-      ..timerStringTwo = json['timerStringTwo'] ?? ""
-      ..timerStringThree = json['timerStringThree'] ?? ""
-      ..timerOneExpanded = json['timerOneExpanded'] ?? false
-      ..timerTwoExpanded = json['timerTwoExpanded'] ?? false
-      ..timerThreeExpanded = json['timerThreeExpanded'] ?? false
-      ..loadingState = LoadingState.values[json['loadingState'] ?? 0]
-      ..sendToElnState = LoadingState.values[json['sendToElnState'] ?? 0]
-      ..transcriptionState =
-          LoadingState.values[json['transcriptionState'] ?? 0]
-      ..summarizingState = LoadingState.values[json['summarizingState'] ?? 0]
-      ..selectingState = SelectingState.values[json['selectingState'] ?? 0]
-      ..protocolizingState =
-          LoadingState.values[json['protocolizingState'] ?? 0]
-      ..spinnerState = json['spinnerState'] ?? false
-      ..stopButton = json['stopButton'] ?? false
-      ..speechActive = json['speechActive'] ?? false;
+      ..excelExpJournalID = List<String>.from(json['excelExpJournalID']!)
+      ..protocolNamesList = List<String>.from(json['protocolNamesList']!)
+      ..tablesNamesList = List<String>.from(json['tablesNamesList']!)
+      ..currentStepID = json['currentStepID']!
+      ..currentStepLabOperator = json['currentStepLabOperator']!
+      ..currentSubStep = json['currentSubStep']!
+      ..timerTimeTwo = json['timerTimeTwo']!
+      ..timerTimeThree = json['timerTimeThree']!
+      ..timerStringTwo = json['timerStringTwo']!
+      ..timerStringThree = json['timerStringThree']!
+      ..timerOneExpanded = json['timerOneExpanded']!
+      ..timerTwoExpanded = json['timerTwoExpanded']!
+      ..timerThreeExpanded = json['timerThreeExpanded']!
+      ..loadingState = LoadingState.values[json['loadingState']!]
+      ..sendToElnState = LoadingState.values[json['sendToElnState']!]
+      ..transcriptionState = LoadingState.values[json['transcriptionState']!]
+      ..summarizingState = LoadingState.values[json['summarizingState']!]
+      ..selectingState = SelectingState.values[json['selectingState']!]
+      ..protocolizingState = LoadingState.values[json['protocolizingState']!]
+      ..spinnerState = json['spinnerState']!
+      ..stopButton = json['stopButton']!
+      ..speechActive = json['speechActive']!;
   }
 }

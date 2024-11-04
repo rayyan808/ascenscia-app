@@ -95,6 +95,7 @@ class _ExperimentViewWithState extends State<ExperimentView>
     registerForRestoration(isRestored, 'isRestored');
     if (isRestored.value) {
       print("Restoration of experiment");
+      experimentState.value = experimentState.value;
     } else {
       print("First run of experiment");
       final routeArgument = ModalRoute.of(context)!.settings.arguments;
@@ -105,6 +106,7 @@ class _ExperimentViewWithState extends State<ExperimentView>
       }
       isRestored.value = true;
     }
+    experimentController = ExperimentController(context, experimentState);
   }
 
   @override
@@ -116,8 +118,9 @@ class _ExperimentViewWithState extends State<ExperimentView>
   @override
   Widget build(BuildContext context) {
     // Use ChangeNotifierProvider to manage ExperimentController instance
-    return ChangeNotifierProvider(
-        create: (_) => ExperimentController(context, experimentState),
+    final experimentController = ExperimentController(context, experimentState);
+    return ChangeNotifierProvider.value(
+        value: experimentController,
         child: Consumer<ExperimentController>(
             builder: (context, experimentController, _) {
           return PopScope(
