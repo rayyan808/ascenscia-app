@@ -75,10 +75,6 @@ class ExperimentController extends ChangeNotifier {
     this.experimentState = _experimentState;
     experimentState.value.loadingState = LoadingState.waiting;
     notifyListeners();
-    final experimentData =
-        ModalRoute.of(context)!.settings.arguments as Map<String, dynamic>;
-    experimentState.value.experimentModel =
-        ExperimentModel.fromJson(experimentData);
     experimentState.addListener(() {
       notifyListeners();
     });

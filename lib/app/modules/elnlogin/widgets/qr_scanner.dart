@@ -18,7 +18,7 @@ class _QRScannerState extends State<QRScanner> {
   Barcode? barcode;
   bool loggedIn = false;
   bool loadingQR = false;
-  
+
   @override
   void dispose() {
     controller.dispose();
@@ -70,7 +70,7 @@ class _QRScannerState extends State<QRScanner> {
         if (barcodes[0].rawValue == null) {
           print("SOMETINGWONG");
 
-          Navigator.restorablePushNamedAndRemoveUntil(
+          Navigator.pushNamedAndRemoveUntil(
               context, Routes.ELEMENTALOGIN, (route) => false);
         } else {
           final String code = barcodes[0].rawValue!;

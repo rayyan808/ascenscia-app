@@ -422,22 +422,21 @@ class _SettingsTabWithState extends State<SettingsTab> {
           color: Theme.of(context).iconTheme.color,
         ),
         value: settingsService.agreementSigned(),
-          onChanged: (bool value) async {
-              var confirmSetAgreement = await showDialog<bool>(
-                context: context,
-                barrierDismissible: false,
-                builder: (context) => ConfirmDialog(
-                  title: DialogTitle.areYouSure,
-                  content: DialogMessage.acceptAgreement,
-                ),
-              );
+        onChanged: (bool value) async {
+          var confirmSetAgreement = await showDialog<bool>(
+            context: context,
+            barrierDismissible: false,
+            builder: (context) => ConfirmDialog(
+              title: DialogTitle.areYouSure,
+              content: DialogMessage.acceptAgreement,
+            ),
+          );
           if (confirmSetAgreement == true) {
             settingsService.setAgreementSigned(value);
             settingsService.saveSettings();
-            Navigator.restorablePushNamedAndRemoveUntil(
+            Navigator.pushNamedAndRemoveUntil(
                 context, Routes.SPLASH, (route) => false);
           }
-          ;
         },
         homeController: homeController,
       );

@@ -78,7 +78,8 @@ class ElnLoginController extends ChangeNotifier {
     loginEln(elnType.name, accessToken, rootURL, context);
   }
 
-  void loginEln(String eln, String token, String rootURL, BuildContext context) async {
+  void loginEln(
+      String eln, String token, String rootURL, BuildContext context) async {
     var auth = await notebookAPI.loadAPI(eln, rootURL, token);
     if (!auth) {
       loginFailed(eln, token, rootURL, context);
@@ -168,17 +169,21 @@ class ElnLoginController extends ChangeNotifier {
   }
 
   void loginSucceeded(BuildContext context) {
-    notificationService.notifyClientSuccess(context, SnackBarMessage.loginSucceeded);
-    Navigator.restorablePushNamedAndRemoveUntil(
-      context,
-      Routes.HOME,
-      (Route<dynamic> route) => false, // Remove all previous routes
-    );
+    notificationService.notifyClientSuccess(
+        context, SnackBarMessage.loginSucceeded);
+    Future.delayed(Duration.zero, () {
+      Navigator.pushNamedAndRemoveUntil(
+        context,
+        Routes.HOME,
+        (Route<dynamic> route) => false, // Remove all previous routes
+      );
+    });
     settingsService.saveCredentials();
     uriLinkStream.drain();
   }
 
-  void loginFailed(String eln, String accessToken, String rootURL, BuildContext context) {
+  void loginFailed(
+      String eln, String accessToken, String rootURL, BuildContext context) {
     print(
         "ELN: $eln failed with \n Token $accessToken \n and Root URL: \n $rootURL");
     notificationService.notifyClientError(context, SnackBarMessage.loginFailed);
@@ -186,7 +191,6 @@ class ElnLoginController extends ChangeNotifier {
     settingsService.setAPI("empty");
     settingsService.saveSettings();
 
-    Navigator.restorablePushNamedAndRemoveUntil(
-       context, Routes.ELN, (route) => false);
+    Navigator.pushNamedAndRemoveUntil(context, Routes.ELN, (route) => false);
   }
 }

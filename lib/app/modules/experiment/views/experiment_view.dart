@@ -99,6 +99,13 @@ class _ExperimentViewWithState extends State<ExperimentView>
 
   @override
   Widget build(BuildContext context) {
+    final routeArgument = ModalRoute.of(context)!.settings.arguments;
+    if (routeArgument != null) {
+      //This wasn't a restore
+      print("ROUTE ARGUMENT WASNT NULL");
+      experimentState.value.experimentModel =
+          ExperimentModel.fromJson(routeArgument as Map<String, dynamic>);
+    }
     // Use ChangeNotifierProvider to manage ExperimentController instance
     return ChangeNotifierProvider(
         create: (_) => ExperimentController(context, experimentState),

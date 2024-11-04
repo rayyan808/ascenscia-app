@@ -6,7 +6,7 @@ import 'package:flutter/widgets.dart';
 class AgreementController {
   SettingsService settingsService = getIt<SettingsService>();
   late BuildContext context;
-  
+
   AgreementController(BuildContext context) {
     this.context = context;
   }
@@ -14,7 +14,7 @@ class AgreementController {
   void agreed() async {
     settingsService.setAgreementSigned(true);
     settingsService.saveSettings();
-    Navigator.restorablePushNamedAndRemoveUntil(
+    Navigator.pushNamedAndRemoveUntil(
         context, Routes.ELEMENTALOGIN, (route) => false);
   }
 }

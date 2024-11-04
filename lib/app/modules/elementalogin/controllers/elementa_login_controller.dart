@@ -84,7 +84,8 @@ class ElementaLoginController extends ChangeNotifier {
         _loadingState = false;
         notifyListeners();
         print(e.toString());
-        notificationService.notifyClientError(context, "Security Token expired!");
+        notificationService.notifyClientError(
+            context, "Security Token expired!");
       }
     } else {
       _loadingState = false;
@@ -147,8 +148,8 @@ class ElementaLoginController extends ChangeNotifier {
       print(e.toString());
       switch (e.runtimeType) {
         case DioException:
-          notificationService
-              .notifyClientError(context, "${(e as DioException).response!.data!}");
+          notificationService.notifyClientError(
+              context, "${(e as DioException).response!.data!}");
           break;
         default:
           print(e.toString());
@@ -189,8 +190,7 @@ class ElementaLoginController extends ChangeNotifier {
   }
 
   void redirect() {
-    Navigator.restorablePushNamedAndRemoveUntil(
-        context, Routes.ELN, (route) => false);
+    Navigator.pushNamedAndRemoveUntil(context, Routes.ELN, (route) => false);
   }
 
   void resetPassword(String email, String organization, String url) async {

@@ -125,7 +125,8 @@ class HomeController extends ChangeNotifier {
       switch (status) {
         case InternetStatus.connected:
           if (loadingState == LoadingState.noInternet)
-            notificationService.notifyClientSuccess(context, "Internet connected!");
+            notificationService.notifyClientSuccess(
+                context, "Internet connected!");
           loadingState = LoadingState.done;
           break;
         case InternetStatus.disconnected:
@@ -147,27 +148,28 @@ class HomeController extends ChangeNotifier {
         bluetoothAvailable = true;
         break;
       case "DISCONNECTED":
-        notificationService.notifyClientNegative(context,"Bluetooth was switched off.");
+        notificationService.notifyClientNegative(
+            context, "Bluetooth was switched off.");
         setBluetoothToggle(false);
         break;
       case "CONNECTING":
-        notificationService.notifyClient(context,"BT Connecting..");
+        notificationService.notifyClient(context, "BT Connecting..");
         bluetoothAvailable = false; //Don't let user interact during connection
         break;
       case "ERROR":
-        notificationService.notifyClientError(context,"BT ERROR");
+        notificationService.notifyClientError(context, "BT ERROR");
         setBluetoothToggle(false);
         bluetoothAvailable = false;
         break;
       case "UNSUPPORTED":
-        notificationService
-            .notifyClientError(context,"Your OS does not support BT Recording");
+        notificationService.notifyClientError(
+            context, "Your OS does not support BT Recording");
         bluetoothAvailable = false;
         setBluetoothToggle(false);
         break;
       case "UNDISCOVERED":
-        notificationService
-            .notifyClientNegative(context,"No suitable BT Device found. Re-connect.");
+        notificationService.notifyClientNegative(
+            context, "No suitable BT Device found. Re-connect.");
         break;
     }
     notifyListeners();
@@ -254,22 +256,22 @@ class HomeController extends ChangeNotifier {
   void setVADSensitivity(int index) {
     switch (index) {
       case 2:
-        notificationService.notifyClient( context,"VAD set to very strict");
+        notificationService.notifyClient(context, "VAD set to very strict");
         settingsService.setVoiceSensitivity("veryAggressive");
         platformService.setVADAggressiveness("veryAggressive");
         break;
       case 3:
-        notificationService.notifyClient(context,"VAD set to strict");
+        notificationService.notifyClient(context, "VAD set to strict");
         settingsService.setVoiceSensitivity("aggressive");
         platformService.setVADAggressiveness("aggressive");
         break;
       case 4:
-        notificationService.notifyClient(context,"VAD set to sensitive");
+        notificationService.notifyClient(context, "VAD set to sensitive");
         settingsService.setVoiceSensitivity("lowBitRate");
         platformService.setVADAggressiveness("lowBitRate");
         break;
       case 5:
-        notificationService.notifyClient(context,"VAD set to very sensitive");
+        notificationService.notifyClient(context, "VAD set to very sensitive");
         settingsService.setVoiceSensitivity("quality");
         platformService.setVADAggressiveness("quality");
         break;
@@ -279,27 +281,30 @@ class HomeController extends ChangeNotifier {
   void setVADCutOff(int index) {
     switch (index) {
       case 2:
-        notificationService.notifyClient(context,"VAD cut off set to very slow");
+        notificationService.notifyClient(
+            context, "VAD cut off set to very slow");
         settingsService.setVoiceCutOffTime(index);
         platformService.setNoteCutoff(11);
         break;
       case 3:
-        notificationService.notifyClient(context,"VAD cut off is set to slow");
+        notificationService.notifyClient(context, "VAD cut off is set to slow");
         settingsService.setVoiceCutOffTime(index);
         platformService.setNoteCutoff(9);
         break;
       case 4:
-        notificationService.notifyClient(context,"VAD cut off is set to medium");
+        notificationService.notifyClient(
+            context, "VAD cut off is set to medium");
         settingsService.setVoiceCutOffTime(index);
         platformService.setNoteCutoff(7);
         break;
       case 5:
-        notificationService.notifyClient(context,"VAD cut off is set to fast");
+        notificationService.notifyClient(context, "VAD cut off is set to fast");
         settingsService.setVoiceCutOffTime(index);
         platformService.setNoteCutoff(5);
         break;
       case 6:
-        notificationService.notifyClient(context,"VAD cut off is set to very fast");
+        notificationService.notifyClient(
+            context, "VAD cut off is set to very fast");
         settingsService.setVoiceCutOffTime(index);
         platformService.setNoteCutoff(3);
         break;
@@ -309,28 +314,32 @@ class HomeController extends ChangeNotifier {
   void setVADReactivation(int index) {
     switch (index) {
       case 2:
-        notificationService.notifyClient(context,"VAD reactivation set to very slow");
+        notificationService.notifyClient(
+            context, "VAD reactivation set to very slow");
         settingsService.setVoiceReactivation(index);
         platformService.setGapLimit(7);
         break;
       case 3:
-        notificationService.notifyClient(context,"VAD reactivation is set to slow");
+        notificationService.notifyClient(
+            context, "VAD reactivation is set to slow");
         settingsService.setVoiceReactivation(index);
         platformService.setGapLimit(5);
         break;
       case 4:
-        notificationService.notifyClient(context,"VAD reactivation is set to medium");
+        notificationService.notifyClient(
+            context, "VAD reactivation is set to medium");
         settingsService.setVoiceReactivation(index);
         platformService.setGapLimit(3);
         break;
       case 5:
-        notificationService.notifyClient(context,"VAD reactivation is set to fast");
+        notificationService.notifyClient(
+            context, "VAD reactivation is set to fast");
         settingsService.setVoiceReactivation(index);
         platformService.setGapLimit(2);
         break;
       case 6:
-        notificationService
-            .notifyClient(context,"VAD reactivation is set to very fast");
+        notificationService.notifyClient(
+            context, "VAD reactivation is set to very fast");
         settingsService.setVoiceReactivation(index);
         platformService.setGapLimit(1);
         break;
@@ -340,23 +349,26 @@ class HomeController extends ChangeNotifier {
   void setVoiceSpeed(int index) {
     switch (index) {
       case 2:
-        notificationService.notifyClient(context,"Voice speed set to very slow");
+        notificationService.notifyClient(
+            context, "Voice speed set to very slow");
         settingsService.setVoiceSpeed("-30");
         break;
       case 3:
-        notificationService.notifyClient(context,"Voice speed is set to slow");
+        notificationService.notifyClient(context, "Voice speed is set to slow");
         settingsService.setVoiceSpeed("-15");
         break;
       case 4:
-        notificationService.notifyClient(context,"Voice speed is set to medium");
+        notificationService.notifyClient(
+            context, "Voice speed is set to medium");
         settingsService.setVoiceSpeed("+0");
         break;
       case 5:
-        notificationService.notifyClient(context,"Voice speed is set to fast");
+        notificationService.notifyClient(context, "Voice speed is set to fast");
         settingsService.setVoiceSpeed("+15");
         break;
       case 6:
-        notificationService.notifyClient(context,"Voice speed is set to very fast");
+        notificationService.notifyClient(
+            context, "Voice speed is set to very fast");
         settingsService.setVoiceSpeed("+30");
         break;
     }
@@ -397,7 +409,8 @@ class HomeController extends ChangeNotifier {
   void setTranslationLanguage(String encoding) {
     settingsService.setTranslationLanguage(encoding);
     settingsService.saveSettings();
-    notificationService.notifyClient(context,"Translation language set to ${encoding}");
+    notificationService.notifyClient(
+        context, "Translation language set to ${encoding}");
   }
 
   void setSelectedIndex(int index) {
@@ -539,7 +552,8 @@ class HomeController extends ChangeNotifier {
       experimentModel.addProtocols(protocols);
       loadingState = LoadingState.done;
       notifyListeners();
-      Navigator.restorablePushNamedAndRemoveUntil(
+      print("Routing to Experiments");
+      Navigator.pushNamedAndRemoveUntil(
           context, Routes.EXPERIMENT, (route) => false,
           arguments: experimentModel.toJson());
       return;
@@ -617,7 +631,6 @@ class HomeController extends ChangeNotifier {
 
   disposeAndRouteTo(String route) async {
     finalExperimentCollection = ExperimentCollection.fromExperimentList([]);
-    Navigator.restorablePushNamedAndRemoveUntil(
-        context, route, (route) => false);
+    Navigator.pushNamedAndRemoveUntil(context, route, (route) => false);
   }
 }

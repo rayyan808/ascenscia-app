@@ -51,37 +51,38 @@ class ElnController extends ChangeNotifier {
   Future<void> callAPILogin() async {
     var isTokenValid = settingsService.getAccessToken() != "empty";
     if (!isTokenValid) {
-      Navigator.restorablePushNamedAndRemoveUntil(
+      Navigator.pushNamedAndRemoveUntil(
           context, Routes.ELNLOGIN, (route) => false);
-    }
-    var rootUrl = settingsService.getSavedRootURL();
-    switch (selectedAPI) {
-      case "ElabJournal":
-        await loginElab(isTokenValid, rootUrl);
-        break;
-      case "RSpace":
-        await loginRSpace(isTokenValid, rootUrl);
-        break;
-      case "LabFolder":
-        await loginLabFolder(isTokenValid, rootUrl);
-        break;
-      case "LabOperator":
-        await loginLabOperator(isTokenValid, rootUrl);
-        break;
-      case "Biovia":
-        await loginBiovia(isTokenValid, rootUrl);
-        break;
-      case "ElabFTW":
-        await loginElabFTW(isTokenValid, rootUrl);
-        break;
-      case "SciNote":
-        await loginSciNote(isTokenValid, rootUrl);
-        break;
-      case "LabGuru":
-        await loginLabGuru(isTokenValid, rootUrl);
-        break;
-      default:
-        print("Logical error, callAPILogin with $selectedAPI");
+    } else {
+      var rootUrl = settingsService.getSavedRootURL();
+      switch (selectedAPI) {
+        case "ElabJournal":
+          await loginElab(isTokenValid, rootUrl);
+          break;
+        case "RSpace":
+          await loginRSpace(isTokenValid, rootUrl);
+          break;
+        case "LabFolder":
+          await loginLabFolder(isTokenValid, rootUrl);
+          break;
+        case "LabOperator":
+          await loginLabOperator(isTokenValid, rootUrl);
+          break;
+        case "Biovia":
+          await loginBiovia(isTokenValid, rootUrl);
+          break;
+        case "ElabFTW":
+          await loginElabFTW(isTokenValid, rootUrl);
+          break;
+        case "SciNote":
+          await loginSciNote(isTokenValid, rootUrl);
+          break;
+        case "LabGuru":
+          await loginLabGuru(isTokenValid, rootUrl);
+          break;
+        default:
+          print("Logical error, callAPILogin with $selectedAPI");
+      }
     }
   }
 
@@ -190,7 +191,7 @@ class ElnController extends ChangeNotifier {
   }
 
   void disposeAndTransfer() {
-    Navigator.restorablePushNamedAndRemoveUntil(
+    Navigator.pushNamedAndRemoveUntil(
       context,
       Routes.HOME,
       (Route<dynamic> route) => false, // Remove all previous routes
@@ -207,7 +208,7 @@ class ElnController extends ChangeNotifier {
     settingsService.saveCredentials();
     settingsService.saveSettings();
 
-    Navigator.restorablePushNamedAndRemoveUntil(
+    Navigator.pushNamedAndRemoveUntil(
         context, Routes.ELEMENTALOGIN, (route) => false);
   }
 }
