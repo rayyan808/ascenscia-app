@@ -37,7 +37,7 @@ class _NoteCardWithState extends State<NoteCard> with RestorationMixin {
   late NotesService notesService;
 
   @override
-  String? get restorationId => 'experiment_view';
+  String? get restorationId => 'note_card';
 
   @override
   void restoreState(RestorationBucket? oldBucket, bool initialRestore) {

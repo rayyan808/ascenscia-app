@@ -36,7 +36,7 @@ class _DropdownButtonFilterProjectsState
   late SettingsService settingsService;
 
   @override
-  String? get restorationId => 'home_view';
+  String? get restorationId => 'dropdown_button_projects';
 
   @override
   void restoreState(RestorationBucket? oldBucket, bool initialRestore) {

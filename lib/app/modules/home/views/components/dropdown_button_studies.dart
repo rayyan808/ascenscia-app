@@ -25,7 +25,7 @@ class _DropdownButtonFilterStudiesState
   RestorableString dropdownValue = RestorableString("");
 
   @override
-  String? get restorationId => 'home_view';
+  String? get restorationId => 'dropdown_button_studies';
 
   @override
   void restoreState(RestorationBucket? oldBucket, bool initialRestore) {
