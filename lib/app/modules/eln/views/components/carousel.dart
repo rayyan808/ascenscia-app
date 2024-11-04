@@ -42,67 +42,43 @@ class _CarouselWithIndicatorState extends State<Carousel>
   @override
   Widget build(BuildContext context) {
     return Expanded(
-      child: Column(
-          // padding: EdgeInsets.fromLTRB(40, 0, 40, 0),
-          children: [
-            DotsIndicator(
-              dotsCount: AppConstants.elnTitles.length,
-              position: activeIndex.value,
-            ),
-            SizedBox(
-              height: 20,
-            ),
-            Expanded(
-                child: settingsService.getAPI() == "empty"
-                    ? CarouselSlider.builder(
-                        options: CarouselOptions(
-                            height: 400,
-                            enlargeCenterPage: true,
-                            enlargeStrategy: CenterPageEnlargeStrategy.height,
-                            enableInfiniteScroll: false,
-                            onPageChanged: (index, reason) => {
-                                  (setState(() => {
-                                        activeIndex.value = index,
-                                        elnController.setSelectedAPI(UiConstants
-                                            .elnTiles.entries
-                                            .firstWhere((element) =>
-                                                element.value == index)
-                                            .key)
-                                      })),
-                                }),
-                        itemCount: AppConstants.elnTitles.length,
-                        itemBuilder:
-                            (BuildContext context, int index, int realIndex) {
-                          final connectionTitle = AppConstants.elnTitles[index];
-                          final connectionDescription =
-                              AppConstants.elnDescriptions[index];
-                          final connectionImage = AppConstants.elnImages[index];
-                          return buildImage(connectionTitle,
-                              connectionDescription, connectionImage, index, context);
-                        },
-                      )
-                    : CarouselSlider.builder(
-                        options: CarouselOptions(
-                          height: 400,
-                          enlargeCenterPage: true,
-                          enlargeStrategy: CenterPageEnlargeStrategy.height,
-                          enableInfiniteScroll: false,
-                        ),
-                        itemCount: 1,
-                        itemBuilder:
-                            (BuildContext context, int index, int realIndex) {
-                          final connectionTitle = AppConstants.elnTitles[
-                              UiConstants.elnTiles[settingsService.getAPI()]!];
-                          final connectionDescription = AppConstants
-                                  .elnDescriptions[
-                              UiConstants.elnTiles[settingsService.getAPI()]!];
-                          final connectionImage = AppConstants.elnImages[
-                              UiConstants.elnTiles[settingsService.getAPI()]!];
-                          return buildImage(connectionTitle,
-                              connectionDescription, connectionImage, index, context);
-                        },
-                      )),
-          ]),
+      child: Column(children: [
+        DotsIndicator(
+          dotsCount: AppConstants.elnTitles.length,
+          position: activeIndex.value,
+        ),
+        SizedBox(
+          height: 20,
+        ),
+        Expanded(
+            child: CarouselSlider.builder(
+          options: CarouselOptions(
+            onPageChanged: (index, reason) {
+              setState(() {
+                activeIndex.value = index;
+              });
+
+              elnController.setSelectedAPI(UiConstants.elnTiles.entries
+                  .firstWhere((element) => element.value == index)
+                  .key);
+            },
+            height: 400,
+            enlargeCenterPage: true,
+            enlargeStrategy: CenterPageEnlargeStrategy.height,
+            enableInfiniteScroll: false,
+          ),
+          itemCount: AppConstants.elnTitles.length,
+          itemBuilder: (BuildContext context, int index, int realIndex) {
+            activeIndex.value = index;
+            final connectionTitle = AppConstants.elnTitles[index];
+            final connectionDescription = AppConstants.elnDescriptions[index];
+            final connectionImage = AppConstants.elnImages[index];
+
+            return buildImage(connectionTitle, connectionDescription,
+                connectionImage, index, context);
+          },
+        )),
+      ]),
     );
   }
 }
@@ -138,8 +114,7 @@ Widget buildImage(String connectionTitle, String connectionDescription,
                   Text(
                     connectionDescription,
                     style: TextStyle(
-                        color: Theme.of(context).indicatorColor,
-                        fontSize: 14),
+                        color: Theme.of(context).indicatorColor, fontSize: 14),
                   ),
                   SizedBox(
                     height: 30,

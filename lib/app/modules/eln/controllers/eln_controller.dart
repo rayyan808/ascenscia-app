@@ -20,6 +20,7 @@ class ElnController extends ChangeNotifier {
   late BuildContext context;
   void setSelectedAPI(String chosen) {
     selectedAPI = chosen;
+    settingsService.setAPI(chosen);
   }
 
   ElnController(BuildContext context) {
