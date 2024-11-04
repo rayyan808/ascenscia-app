@@ -190,7 +190,8 @@ class ElementaLoginController extends ChangeNotifier {
   }
 
   void redirect() {
-    Navigator.pushNamedAndRemoveUntil(context, Routes.ELN, (route) => false);
+    Navigator.restorablePushNamedAndRemoveUntil(
+        context, Routes.ELN, (route) => false);
   }
 
   void resetPassword(String email, String organization, String url) async {

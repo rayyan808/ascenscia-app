@@ -171,13 +171,12 @@ class ElnLoginController extends ChangeNotifier {
   void loginSucceeded(BuildContext context) {
     notificationService.notifyClientSuccess(
         context, SnackBarMessage.loginSucceeded);
-    Future.delayed(Duration.zero, () {
-      Navigator.pushNamedAndRemoveUntil(
-        context,
-        Routes.HOME,
-        (Route<dynamic> route) => false, // Remove all previous routes
-      );
-    });
+
+    Navigator.restorablePushNamedAndRemoveUntil(
+      context,
+      Routes.HOME,
+      (Route<dynamic> route) => false, // Remove all previous routes
+    );
     settingsService.saveCredentials();
     uriLinkStream.drain();
   }
@@ -191,6 +190,7 @@ class ElnLoginController extends ChangeNotifier {
     settingsService.setAPI("empty");
     settingsService.saveSettings();
 
-    Navigator.pushNamedAndRemoveUntil(context, Routes.ELN, (route) => false);
+    Navigator.restorablePushNamedAndRemoveUntil(
+        context, Routes.ELN, (route) => false);
   }
 }

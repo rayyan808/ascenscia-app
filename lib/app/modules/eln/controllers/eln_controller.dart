@@ -52,7 +52,7 @@ class ElnController extends ChangeNotifier {
   Future<void> callAPILogin() async {
     var isTokenValid = settingsService.getAccessToken() != "empty";
     if (!isTokenValid) {
-      Navigator.pushNamedAndRemoveUntil(
+      Navigator.restorablePushNamedAndRemoveUntil(
           context, Routes.ELNLOGIN, (route) => false);
     } else {
       var rootUrl = settingsService.getSavedRootURL();
@@ -192,7 +192,7 @@ class ElnController extends ChangeNotifier {
   }
 
   void disposeAndTransfer() {
-    Navigator.pushNamedAndRemoveUntil(
+    Navigator.restorablePushNamedAndRemoveUntil(
       context,
       Routes.HOME,
       (Route<dynamic> route) => false, // Remove all previous routes
@@ -209,7 +209,7 @@ class ElnController extends ChangeNotifier {
     settingsService.saveCredentials();
     settingsService.saveSettings();
 
-    Navigator.pushNamedAndRemoveUntil(
+    Navigator.restorablePushNamedAndRemoveUntil(
         context, Routes.ELEMENTALOGIN, (route) => false);
   }
 }

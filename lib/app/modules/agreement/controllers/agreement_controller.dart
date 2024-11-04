@@ -14,7 +14,7 @@ class AgreementController {
   void agreed() async {
     settingsService.setAgreementSigned(true);
     settingsService.saveSettings();
-    Navigator.pushNamedAndRemoveUntil(
+    Navigator.restorablePushNamedAndRemoveUntil(
         context, Routes.ELEMENTALOGIN, (route) => false);
   }
 }

@@ -43,7 +43,7 @@ class _TableViewState extends State<TableView> {
           color: Theme.of(context).colorScheme.primary,
         ),
       );
-    } 
+    }
     return SafeArea(
       child: Scaffold(
         resizeToAvoidBottomInset: false,
@@ -53,7 +53,8 @@ class _TableViewState extends State<TableView> {
             style: Theme.of(context).textTheme.displayLarge,
           ),
           leading: IconButton(
-            icon: Icon(Icons.menu, color: Theme.of(context).colorScheme.secondary),
+            icon: Icon(Icons.menu,
+                color: Theme.of(context).colorScheme.secondary),
             onPressed: () => Scaffold.of(context).openDrawer(),
           ),
           actions: [
@@ -63,10 +64,12 @@ class _TableViewState extends State<TableView> {
                 Wakelock.enable();
                 showDialog(
                   context: context,
-                  builder: (_) => LockedScreenOverlayTable(tableController: tableController),
+                  builder: (_) => LockedScreenOverlayTable(
+                      tableController: tableController),
                 );
               },
-              icon: Icon(Icons.lock, color: Theme.of(context).colorScheme.primary),
+              icon: Icon(Icons.lock,
+                  color: Theme.of(context).colorScheme.primary),
             ),
           ],
         ),
@@ -91,8 +94,8 @@ class _TableViewState extends State<TableView> {
                 title: Text(
                   ButtonActions.back.toUpperCase(),
                   style: Theme.of(context).textTheme.displaySmall!.copyWith(
-                    color: Theme.of(context).colorScheme.secondary,
-                  ),
+                        color: Theme.of(context).colorScheme.secondary,
+                      ),
                 ),
                 onTap: () {
                   setState(() {
@@ -107,8 +110,8 @@ class _TableViewState extends State<TableView> {
                   title: Text(
                     'Save / Sync',
                     style: Theme.of(context).textTheme.displaySmall!.copyWith(
-                      color: Theme.of(context).colorScheme.secondary,
-                    ),
+                          color: Theme.of(context).colorScheme.secondary,
+                        ),
                   ),
                   onTap: () => tableController.syncTableWithELN(),
                 ),
@@ -120,10 +123,11 @@ class _TableViewState extends State<TableView> {
               title: Text(
                 'Help',
                 style: Theme.of(context).textTheme.displaySmall!.copyWith(
-                  color: Theme.of(context).colorScheme.secondary,
-                ),
+                      color: Theme.of(context).colorScheme.secondary,
+                    ),
               ),
-              onTap: () => Navigator.pushNamed(context, Routes.HELP, arguments: HelpType.table),
+              onTap: () => Navigator.restorablePushNamed(context, Routes.HELP,
+                  arguments: HelpType.table),
             ),
             ListTile(
               leading: Icon(Icons.exit_to_app),
@@ -131,8 +135,8 @@ class _TableViewState extends State<TableView> {
               title: Text(
                 ButtonActions.exit,
                 style: Theme.of(context).textTheme.displaySmall!.copyWith(
-                  color: Theme.of(context).colorScheme.secondary,
-                ),
+                      color: Theme.of(context).colorScheme.secondary,
+                    ),
               ),
               onTap: () async {
                 Navigator.pop(context);
@@ -168,7 +172,8 @@ class _TableViewState extends State<TableView> {
       case 1:
         return _buildDatatableTab(CellType.fillingCell, CellType.fillingCell);
       case 2:
-        return _buildDatatableTab(CellType.guidanceCells, CellType.guidanceCells);
+        return _buildDatatableTab(
+            CellType.guidanceCells, CellType.guidanceCells);
       case 3:
         return _buildLiveDatatable();
       default:
@@ -178,7 +183,9 @@ class _TableViewState extends State<TableView> {
 
   Widget _buildDatatableTab(CellType cellType, CellType longPressCellType) {
     return DatatableTab(
-      guidanceText: [Text("Select the cells that you would like to fill in with voice.")],
+      guidanceText: [
+        Text("Select the cells that you would like to fill in with voice.")
+      ],
       instructionText: [
         "Tap on a cell to select or deselect it",
         "Press and hold a cell to select all cells based the flow direction",
@@ -186,7 +193,8 @@ class _TableViewState extends State<TableView> {
       onBack: ElevatedButton(
         style: ElevatedButton.styleFrom(
           backgroundColor: Theme.of(context).colorScheme.shadow,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         ),
         onPressed: () => setState(() {
           tableController.clearCellSelection();
@@ -200,12 +208,14 @@ class _TableViewState extends State<TableView> {
       onProceed: ElevatedButton(
         style: ElevatedButton.styleFrom(
           backgroundColor: Theme.of(context).colorScheme.primary,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         ),
-        onPressed: (tableController.fillingCells.isNotEmpty || tableController.tableMode == TableMode.readMode)
+        onPressed: (tableController.fillingCells.isNotEmpty ||
+                tableController.tableMode == TableMode.readMode)
             ? () => setState(() {
-                tableController.navigateTabs(1);
-              })
+                  tableController.navigateTabs(1);
+                })
             : null,
         child: Text(
           ButtonActions.cont.toUpperCase(),
@@ -230,12 +240,14 @@ class _TableViewState extends State<TableView> {
     return DatatableTab(
       instructionText: ["Tap on a cell to select or deselect it"],
       guidanceText: [
-        Text("Current position:", style: Theme.of(context).textTheme.bodyMedium),
+        Text("Current position:",
+            style: Theme.of(context).textTheme.bodyMedium),
         tableController.currentCellStatus().isNotEmpty
             ? Wrap(
                 spacing: 2,
                 runSpacing: 4,
-                children: tableController.currentCellStatus()
+                children: tableController
+                    .currentCellStatus()
                     .map((item) => exampleCell(context, item))
                     .toList(),
               )
@@ -248,7 +260,10 @@ class _TableViewState extends State<TableView> {
                 ),
                 child: Text(
                   "Select a cell",
-                  style: Theme.of(context).textTheme.displaySmall!.copyWith(fontSize: 12, color: Colors.white),
+                  style: Theme.of(context)
+                      .textTheme
+                      .displaySmall!
+                      .copyWith(fontSize: 12, color: Colors.white),
                 ),
               ),
       ],
@@ -283,7 +298,10 @@ class _TableViewState extends State<TableView> {
                           : tableController.stopButton
                               ? "Recording your note.."
                               : "Listening for commands..",
-                      style: Theme.of(context).textTheme.displaySmall!.copyWith(fontSize: 12))),
+                      style: Theme.of(context)
+                          .textTheme
+                          .displaySmall!
+                          .copyWith(fontSize: 12))),
               GestureDetector(
                   onLongPress: () => {
                         // LOGIC FOR CANCELING HERE
@@ -302,11 +320,15 @@ class _TableViewState extends State<TableView> {
                           fit: BoxFit.fitWidth, frameRate: FrameRate.max))),
               Center(
                   child: Text("Tap and hold the wave to cancel",
-                      style: Theme.of(context).textTheme.displaySmall!.copyWith(fontSize: 10))),
+                      style: Theme.of(context)
+                          .textTheme
+                          .displaySmall!
+                          .copyWith(fontSize: 10))),
             ])
           : FloatingActionButton(
               backgroundColor: Theme.of(context).colorScheme.surface,
-              child: Icon(Icons.mic, color: Theme.of(context).colorScheme.secondary, size: 30),
+              child: Icon(Icons.mic,
+                  color: Theme.of(context).colorScheme.secondary, size: 30),
               onPressed: tableController.onMicTap,
             ),
     );
@@ -321,6 +343,10 @@ Widget exampleCell(BuildContext context, String text) {
       border: Border.all(color: Colors.black, width: 1.0),
       borderRadius: BorderRadius.circular(2.0),
     ),
-    child: Text(text, style: Theme.of(context).textTheme.displaySmall!.copyWith(fontSize: 16, color: Colors.white)),
+    child: Text(text,
+        style: Theme.of(context)
+            .textTheme
+            .displaySmall!
+            .copyWith(fontSize: 16, color: Colors.white)),
   );
 }

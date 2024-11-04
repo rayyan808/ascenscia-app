@@ -73,7 +73,7 @@ class _ElnLoginState extends State<ElnLogin> {
             onPressed: () async {
               elnLoginController.settingsService.setAPI("empty");
 
-              Navigator.pushNamedAndRemoveUntil(
+              Navigator.restorablePushNamedAndRemoveUntil(
                   context, Routes.ELN, (route) => false);
             },
           ),

@@ -115,7 +115,6 @@ class HomeController extends ChangeNotifier {
     super.onClose();
     await listener.cancel();
   }*/
-
   HomeController(BuildContext context) {
     this.context = context;
     currentAPI = settingsService.getAPI();
@@ -553,7 +552,7 @@ class HomeController extends ChangeNotifier {
       loadingState = LoadingState.done;
       notifyListeners();
       print("Routing to Experiments");
-      Navigator.pushNamedAndRemoveUntil(
+      Navigator.restorablePushNamedAndRemoveUntil(
           context, Routes.EXPERIMENT, (route) => false,
           arguments: experimentModel.toJson());
       return;
@@ -631,6 +630,7 @@ class HomeController extends ChangeNotifier {
 
   disposeAndRouteTo(String route) async {
     finalExperimentCollection = ExperimentCollection.fromExperimentList([]);
-    Navigator.pushNamedAndRemoveUntil(context, route, (route) => false);
+    Navigator.restorablePushNamedAndRemoveUntil(
+        context, route, (route) => false);
   }
 }

@@ -19,10 +19,10 @@ class SplashController {
   Future<void> setTimer(BuildContext context) async {
     await Future.delayed(Duration(seconds: 5));
     if (!settingsService.agreementSigned()) {
-      Navigator.pushNamedAndRemoveUntil(
+      Navigator.restorablePushNamedAndRemoveUntil(
           context, Routes.AGREEMENT, (route) => false);
     } else {
-      Navigator.pushNamedAndRemoveUntil(
+      Navigator.restorablePushNamedAndRemoveUntil(
           context, Routes.ELEMENTALOGIN, (route) => false);
     }
   }

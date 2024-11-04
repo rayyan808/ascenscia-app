@@ -27,7 +27,6 @@ class _HomeViewWithState extends State<HomeView> with RestorationMixin {
   RestorableInt currentIndex = RestorableInt(1);
   List drawerIcons = [Icons.science, Icons.settings, Icons.account_circle];
   List drawerTitles = ["Experiments", "Settings", "Profile"];
-
   @override
   String? get restorationId => 'home_view';
 
@@ -166,24 +165,25 @@ class _HomeViewWithState extends State<HomeView> with RestorationMixin {
                                           color: Theme.of(context)
                                               .colorScheme
                                               .secondary)),
-                                    onTap: () async {
-                                      var confirmLogout = await showDialog<bool>(
-                                        context: context,
-                                        builder: (BuildContext context) {
-                                          return ConfirmDialog(
-                                            title: DialogTitle.areYouSure,
-                                            content: DialogMessage.logoutEln,
-                                            cancelAction: DialogActions.cancel,
-                                            proceedAction: DialogActions.logout,
-                                          );
-                                        },
-                                      );
-                                      
-                                      if (confirmLogout == true) { // Check if the user confirmed
-                                        homeController.logoutFromELN();
-                                        homeController.disposeAndRouteTo(Routes.ELN);
-                                      }
-                                    },
+                              onTap: () async {
+                                var confirmLogout = await showDialog<bool>(
+                                  context: context,
+                                  builder: (BuildContext context) {
+                                    return ConfirmDialog(
+                                      title: DialogTitle.areYouSure,
+                                      content: DialogMessage.logoutEln,
+                                      cancelAction: DialogActions.cancel,
+                                      proceedAction: DialogActions.logout,
+                                    );
+                                  },
+                                );
+
+                                if (confirmLogout == true) {
+                                  // Check if the user confirmed
+                                  homeController.logoutFromELN();
+                                  homeController.disposeAndRouteTo(Routes.ELN);
+                                }
+                              },
                             ),
                             ListTile(
                               leading: Icon(
@@ -195,24 +195,25 @@ class _HomeViewWithState extends State<HomeView> with RestorationMixin {
                                       .textTheme
                                       .displaySmall!
                                       .copyWith(color: Colors.redAccent)),
-                                        onTap: () async {
-                                          var confirmLogout = await showDialog<bool>(
-                                            context: context,
-                                            builder: (BuildContext context) {
-                                              return ConfirmDialog(
-                                                title: DialogTitle.areYouSure,
-                                                content: DialogMessage.logoutEln,
-                                                cancelAction: DialogActions.cancel,
-                                                proceedAction: DialogActions.logout,
-                                              );
-                                            },
-                                          );
-                                          
-                                          if (confirmLogout == true) { // Check if the user confirmed
-                                            homeController.logoutFromELN();
-                                            homeController.disposeAndRouteTo(Routes.ELN);
-                                          }
-                                        },
+                              onTap: () async {
+                                var confirmLogout = await showDialog<bool>(
+                                  context: context,
+                                  builder: (BuildContext context) {
+                                    return ConfirmDialog(
+                                      title: DialogTitle.areYouSure,
+                                      content: DialogMessage.logoutEln,
+                                      cancelAction: DialogActions.cancel,
+                                      proceedAction: DialogActions.logout,
+                                    );
+                                  },
+                                );
+
+                                if (confirmLogout == true) {
+                                  // Check if the user confirmed
+                                  homeController.logoutFromELN();
+                                  homeController.disposeAndRouteTo(Routes.ELN);
+                                }
+                              },
                             ),
                             Divider(),
                             //SizedBox(height: 10)

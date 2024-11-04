@@ -26,6 +26,7 @@ import 'package:ascenscia/main.dart';
 import 'package:badges/badges.dart' as badges;
 import 'package:flutter/material.dart';
 import 'package:flutter_speed_dial/flutter_speed_dial.dart';
+import 'package:get_storage/get_storage.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:lottie/lottie.dart';
 import 'package:provider/provider.dart';
@@ -53,6 +54,8 @@ class _ExperimentViewWithState extends State<ExperimentView>
   RestorableExperimentState experimentState =
       RestorableExperimentState(ExperimentControllerState());
   RestorableInt _bottomNavIndex = RestorableInt(0);
+  final RestorableBool isRestored = RestorableBool(false);
+
   var iconsExperimentHeaders = [Icons.info];
   var iconList = [
     Icons.list,
@@ -89,6 +92,19 @@ class _ExperimentViewWithState extends State<ExperimentView>
   void restoreState(RestorationBucket? oldBucket, bool initialRestore) {
     registerForRestoration(_bottomNavIndex, 'bottomNavIndex');
     registerForRestoration(experimentState, 'experiment_state');
+    registerForRestoration(isRestored, 'isRestored');
+    if (isRestored.value) {
+      print("Restoration of experiment");
+    } else {
+      print("First run of experiment");
+      final routeArgument = ModalRoute.of(context)!.settings.arguments;
+      if (routeArgument != null) {
+        print("ROUTE ARGUMENT WASNT NULL");
+        experimentState.value.experimentModel =
+            ExperimentModel.fromJson(routeArgument as Map<String, dynamic>);
+      }
+      isRestored.value = true;
+    }
   }
 
   @override
@@ -99,13 +115,6 @@ class _ExperimentViewWithState extends State<ExperimentView>
 
   @override
   Widget build(BuildContext context) {
-    final routeArgument = ModalRoute.of(context)!.settings.arguments;
-    if (routeArgument != null) {
-      //This wasn't a restore
-      print("ROUTE ARGUMENT WASNT NULL");
-      experimentState.value.experimentModel =
-          ExperimentModel.fromJson(routeArgument as Map<String, dynamic>);
-    }
     // Use ChangeNotifierProvider to manage ExperimentController instance
     return ChangeNotifierProvider(
         create: (_) => ExperimentController(context, experimentState),

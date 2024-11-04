@@ -434,7 +434,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
           if (confirmSetAgreement == true) {
             settingsService.setAgreementSigned(value);
             settingsService.saveSettings();
-            Navigator.pushNamedAndRemoveUntil(
+            Navigator.restorablePushNamedAndRemoveUntil(
                 context, Routes.SPLASH, (route) => false);
           }
         },

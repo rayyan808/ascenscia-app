@@ -110,6 +110,7 @@ void main() async {
           title: "Application",
           color: appDarkTheme.colorScheme.background,
           themeMode: ThemeMode.light,
+          initialRoute: Routes.SPLASH,
           routes: {
             Routes.SPLASH: (context) => SplashView(),
             Routes.AGREEMENT: (context) => AgreementView(),
@@ -121,14 +122,6 @@ void main() async {
             Routes.NOTE: (context) => NoteView(),
             Routes.TABLE: (context) => TableView(),
             Routes.HELP: (context) => HelpView(),
-          },
-          onGenerateInitialRoutes: (String initialRouteName) {
-            return [
-              MaterialPageRoute(
-                settings: RouteSettings(name: Routes.SPLASH),
-                builder: (context) => SplashView(),
-              ),
-            ];
           },
           darkTheme: ThemeData.dark(),
           theme: appMainTheme,

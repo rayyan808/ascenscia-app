@@ -70,7 +70,7 @@ class _QRScannerState extends State<QRScanner> {
         if (barcodes[0].rawValue == null) {
           print("SOMETINGWONG");
 
-          Navigator.pushNamedAndRemoveUntil(
+          Navigator.restorablePushNamedAndRemoveUntil(
               context, Routes.ELEMENTALOGIN, (route) => false);
         } else {
           final String code = barcodes[0].rawValue!;
