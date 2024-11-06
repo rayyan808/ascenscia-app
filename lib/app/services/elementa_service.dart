@@ -36,7 +36,8 @@ class ElementaService {
       ));
 
   ElementaService() {
-    print("CONSTRUCTOR!");
+    initializeElementaConfig(settingsService.getElementaOrganization(),
+        settingsService.getElementaUrl());
     this
         ._dio
         .interceptors

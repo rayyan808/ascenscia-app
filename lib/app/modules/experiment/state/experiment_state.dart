@@ -513,6 +513,8 @@ class ExperimentControllerState extends ChangeNotifier {
       ..selectedIndex = json['selectedIndex']!
       ..selectedStep = json['selectedStep']!
       ..isMultiView = json['isMultiView']!
+      ..experimentModel = ExperimentModel.fromJson(json['experimentModel']!)
+      .._protocolModel = ProtocolModel.fromJson(json['protocolModel']!)
       ..untranscribedNotesBadge = json['untranscribedNotesBadge']!
       ..singleView = json['singleView']!
       ..timerTime = json['timerTime']!
