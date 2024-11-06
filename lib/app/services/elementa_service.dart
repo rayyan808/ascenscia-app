@@ -36,8 +36,6 @@ class ElementaService {
       ));
 
   ElementaService() {
-    initializeElementaConfig(settingsService.getElementaOrganization(),
-        settingsService.getElementaUrl());
     this
         ._dio
         .interceptors
@@ -118,6 +116,9 @@ class ElementaService {
         //leaf checker
         validateCertificate: (X509Certificate? cert, String host, int port) =>
             true);
+
+    initializeElementaConfig(settingsService.getElementaOrganization(),
+        settingsService.getElementaUrl());
   }
 
   Future<network.Response<dynamic>> _retry(
