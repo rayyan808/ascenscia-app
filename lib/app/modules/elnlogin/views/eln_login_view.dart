@@ -8,6 +8,7 @@ import 'package:ascenscia/app/modules/elnlogin/widgets/qr_scanner.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/app/ui_constants.dart';
 import 'package:ascenscia/main.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get_utils/src/extensions/string_extensions.dart';
 
@@ -88,7 +89,7 @@ class ElnLoginView extends StatelessWidget {
                         elnLoginController.token = value!.removeAllWhitespace;
                       }),
                 ],
-                dropdownItems: ['RSpace Community', 'RSpace Demos', 'Custom'],
+                dropdownItems: kDebugMode ? ['RSpace Community', 'RSpace Demos', 'Custom'] : ['RSpace Community', 'Custom'],
                 selectedDropdown: (value) {
                   switch (value) {
                     case 'RSpace Community':
