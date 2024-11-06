@@ -1002,93 +1002,6 @@ class _ExperimentViewWithState extends State<ExperimentView>
             )));
   }
 
-  _animatedNavBar(ExperimentController experimentController) {
-    return Builder(
-      builder: (context) => experimentState.value.loadingState ==
-              LoadingState.noInternet
-          ? Container(
-              height: 5,
-            )
-          : AnimatedBottomNavigationBar.builder(
-              backgroundColor: Theme.of(context).colorScheme.surface,
-              splashColor: Theme.of(context).colorScheme.background,
-              tabBuilder: (int index, bool isActive) {
-                final color = isActive
-                    ? Theme.of(context).colorScheme.primary
-                    : Theme.of(context).indicatorColor.withOpacity(0.5);
-                return Column(
-                  mainAxisSize: MainAxisSize.min,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    index == 2 &&
-                            experimentState.value.untranscribedNotesBadge > 0
-                        ? badges.Badge(
-                            showBadge:
-                                experimentState.value.untranscribedNotesBadge ==
-                                        0
-                                    ? false
-                                    : true,
-                            badgeContent: Text(
-                                experimentState.value.untranscribedNotesBadge ==
-                                        0
-                                    ? ""
-                                    : experimentState
-                                        .value.untranscribedNotesBadge
-                                        .toString(),
-                                style: const TextStyle(
-                                    color: Colors.white, fontSize: 8)),
-                            badgeAnimation: badges.BadgeAnimation.scale(
-                                animationDuration: Duration(milliseconds: 100)),
-                            child: Icon(
-                              iconList[index],
-                              size: 24,
-                              color: color,
-                            ),
-                            position: badges.BadgePosition.topEnd(),
-                          )
-                        : Container(),
-                    index != 2 ||
-                            experimentState.value.untranscribedNotesBadge == 0
-                        ? Icon(
-                            iconList[index],
-                            size: 24,
-                            color: color,
-                          )
-                        : Container(),
-                    const SizedBox(height: 4),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 8),
-                      child: Text(
-                        textList[index],
-                        maxLines: 1,
-                        style: GoogleFonts.openSans(
-                            color: color,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600),
-                      ),
-                    )
-                  ],
-                );
-              },
-              height: 70,
-              activeIndex: _bottomNavIndex.value,
-              gapLocation: GapLocation.center,
-              notchSmoothness: NotchSmoothness.defaultEdge,
-              onTap: !experimentState.value.stopButton &&
-                      !experimentState.value.spinnerState
-                  ? (index) => {
-                        (setState(() {
-                          _bottomNavIndex.value = index;
-                          experimentController.changeTab(index);
-                        }))
-                      }
-                  : (int) {},
-              itemCount: 4,
-              //other params
-            ),
-    );
-  }
-
   _getChild(ExperimentController experimentController, BuildContext context) {
     // print(experimentState.value.protocolModel);
     if (experimentState.value.selectedIndex == 0)
@@ -1133,30 +1046,6 @@ class _ExperimentViewWithState extends State<ExperimentView>
       experimentController: experimentController,
     );
   }
-
-  // _timer(String timerTitle, String timerTimeString, BuildContext context){
-  //   return Container(
-  //      padding: EdgeInsets.fromLTRB(10, 5, 10, 5),
-  //      margin: EdgeInsets.fromLTRB(5, 0, 5, 0),
-  //      alignment: Alignment.center,
-  //                           decoration: BoxDecoration(
-  //                              color: Theme.of(context).colorScheme.primary,
-  //                               borderRadius: BorderRadius.circular(10)),
-  //                           // width: 110,
-  //                           // height: 40,
-  //     child: Column(
-  //       children:
-  //         [
-  //           Container(child: Text(timerTitle, style: Theme.of(context).textTheme.bodyMedium!.copyWith(color: Colors.white),)),
-  //           Container( child:
-  //                                   Text(timerTimeString,
-  //                                       style: GoogleFonts.openSans(
-  //                                           color: Colors.white,
-  //                                           fontSize: 20,
-  //                                           fontWeight: FontWeight.w600)),
-  //                         )]),
-  //   );
-  // }
 
   _timer(ExperimentController experimentController, timerTitle,
       String timerTimeString, int index, bool _isExpanded) {
