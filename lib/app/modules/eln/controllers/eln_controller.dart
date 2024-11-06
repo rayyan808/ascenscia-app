@@ -45,11 +45,8 @@ class ElnController extends ChangeNotifier {
       print('User was signed into $previousAPI, Attempting re-login..');
       selectedAPI = previousAPI;
       bool? apiLogin = await callAPILogin();
-      if (apiLogin != null && apiLogin) {
-        return true;
-      } else {
-        return false;
-      }
+
+      return (apiLogin != null && apiLogin) ? true : false;
     } else {
       print('User was logged out, allowing ELN selection');
       return false;
@@ -94,11 +91,8 @@ class ElnController extends ChangeNotifier {
           "LabFolder",
           sprintf(LabFolderAPI.defaultURL, [organization]),
           settingsService.getAccessToken());
-      if (auth) {
-        return true;
-      } else {
-        return false;
-      }
+
+      return auth ? true : false;
     } else {
       return false;
     }
@@ -109,11 +103,8 @@ class ElnController extends ChangeNotifier {
       debugPrint("Attempting to verify previous access token..");
       var auth = await notebookAPI.loadAPI(
           "Biovia", rootUrl, settingsService.getAccessToken());
-      if (auth) {
-        return true;
-      } else {
-        return false;
-      }
+
+      return auth ? true : false;
     } else {
       return false;
     }
@@ -124,11 +115,8 @@ class ElnController extends ChangeNotifier {
       debugPrint("Attempting to verify previous access token..");
       var auth = await notebookAPI.loadAPI(
           "ElabFTW", rootUrl, settingsService.getAccessToken());
-      if (auth) {
-        return true;
-      } else {
-        return false;
-      }
+
+      return auth ? true : false;
     } else {
       return false;
     }
@@ -142,11 +130,8 @@ class ElnController extends ChangeNotifier {
           "LabOperator",
           sprintf(LabOperatorAPI.defaultURL, [organization]),
           settingsService.getAccessToken());
-      if (auth) {
-        return true;
-      } else {
-        return false;
-      }
+
+      return auth ? true : false;
     } else {
       return false;
     }
@@ -158,11 +143,7 @@ class ElnController extends ChangeNotifier {
       var auth = await notebookAPI.loadAPI(
           "SciNote", rootUrl, settingsService.getAccessToken());
 
-      if (auth) {
-        return true;
-      } else {
-        return false;
-      }
+      return auth ? true : false;
     } else {
       return false;
     }
@@ -173,11 +154,8 @@ class ElnController extends ChangeNotifier {
       debugPrint("Attempting to verify previous credentials..");
       bool auth = await notebookAPI.loadAPI(
           "ElabJournal", rootUrl, settingsService.getAccessToken());
-      if (auth) {
-        return true;
-      } else {
-        return false;
-      }
+
+      return auth ? true : false;
     } else {
       return false;
     }
@@ -188,11 +166,8 @@ class ElnController extends ChangeNotifier {
       print("Attempting to verify previous client ID and secret..");
       var auth = await notebookAPI.loadAPI(
           "LabGuru", rootUrl, settingsService.getAccessToken());
-      if (auth) {
-        return true;
-      } else {
-        return false;
-      }
+
+      return auth ? true : false;
     } else {
       return false;
     }
@@ -203,11 +178,8 @@ class ElnController extends ChangeNotifier {
     if (isTokenValid) {
       var auth = await notebookAPI.loadAPI(
           "RSpace", rootUrl, settingsService.getAccessToken());
-      if (auth) {
-        return true;
-      } else {
-        return false;
-      }
+
+      return auth ? true : false;
     } else {
       return false;
     }
