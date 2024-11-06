@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io' as io;
 
 import 'package:ascenscia/app/routes/app_routes.dart';
+import 'package:ascenscia/app/services/navigation_service.dart';
 import 'package:ascenscia/main.dart';
 import 'package:dio/dio.dart';
 import 'package:ascenscia/app/app_api_url.dart';
@@ -72,11 +73,13 @@ class ElementaLoginController extends ChangeNotifier {
         print("Response from verify Session: ${response.statusCode}");
         if (response.statusCode == 200) {
           //DIO Interceptor has injected the new tokens, we dont need to re-save
-          await loadConfig(null, null, savedUsername, savedOrganization,
-              savedUrl, onPremiseMode, onPremiseUrl);
-          redirect();
-          _loadingState = false;
-          notifyListeners();
+          bool? configLoaded = await loadConfig(null, null, savedUsername,
+              savedOrganization, savedUrl, onPremiseMode, onPremiseUrl);
+          if (configLoaded != null && configLoaded) {
+            redirect();
+            _loadingState = false;
+            notifyListeners();
+          }
         } else {
           throw "Expired Token";
         }
@@ -159,7 +162,7 @@ class ElementaLoginController extends ChangeNotifier {
     }
   }
 
-  Future<void> loadConfig(
+  Future<bool?> loadConfig(
       String? accessToken,
       String? refreshToken,
       String username,
@@ -179,6 +182,7 @@ class ElementaLoginController extends ChangeNotifier {
     elementaService.initializeElementaConfig(organization, url);
     try {
       elementaService.fillUserSchema(username, organization);
+      return true;
     } catch (e) {
       print("Failed to load User Schema. Redirecting to Login!");
       throw "Failed to load User Schema!";
@@ -191,7 +195,9 @@ class ElementaLoginController extends ChangeNotifier {
 
   void redirect() {
     Navigator.restorablePushNamedAndRemoveUntil(
-        context, Routes.ELN, (route) => false);
+        NavigationService.navigatorKey.currentContext!,
+        Routes.ELN,
+        (route) => false);
   }
 
   void resetPassword(String email, String organization, String url) async {

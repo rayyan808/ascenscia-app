@@ -90,10 +90,8 @@ class ElnView extends StatelessWidget {
                                                 borderRadius:
                                                     BorderRadius.circular(12))),
                                         onPressed: () async {
-                                          print('Press choose');
                                           bool? login = await elnController
                                               .callAPILogin();
-                                          print(login);
                                           if (login != null) {
                                             if (login == true) {
                                               Navigator
@@ -137,8 +135,6 @@ class ElnView extends StatelessWidget {
                                       SizedBox(
                                         height: 10,
                                       ),
-                                      //Text('${controller.untranscribedNotesCount}', textAlign: TextAlign.center,
-                                      //style: Theme.of(context).textTheme.displayLarge),
                                       Container(
                                         height: 250,
                                         width: 250,
