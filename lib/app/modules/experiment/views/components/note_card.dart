@@ -31,13 +31,15 @@ class NoteCard extends StatefulWidget {
 
 class _NoteCardWithState extends State<NoteCard> with RestorationMixin {
   RestorableBool _trancribingLoadingState = RestorableBool(false);
+  RestorableExperimentState experimentState =
+      RestorableExperimentState(ExperimentControllerState());
+
   late ExperimentController experimentController;
-  late RestorableExperimentState experimentState;
   late SettingsService settingsService;
   late NotesService notesService;
 
   @override
-  String? get restorationId => 'note_card';
+  String? get restorationId => 'note_card-${widget.note.id}';
 
   @override
   void restoreState(RestorationBucket? oldBucket, bool initialRestore) {
@@ -51,6 +53,7 @@ class _NoteCardWithState extends State<NoteCard> with RestorationMixin {
     experimentState = experimentController.experimentState;
     settingsService = widget.settingsService;
     notesService = widget.notesService;
+
     super.initState();
   }
 
@@ -65,7 +68,7 @@ class _NoteCardWithState extends State<NoteCard> with RestorationMixin {
             experimentController.multiSelectedNote(widget.note);
           } else {
             if (!widget.note.isImage) {
-              widget.onTap.call(widget.note);
+              widget.onTap(widget.note);
             }
           }
         },
@@ -121,8 +124,8 @@ class _NoteCardWithState extends State<NoteCard> with RestorationMixin {
                                                   ? "Note for step ${experimentState.value.currentStepLabOperator}.${experimentState.value.currentSubStep}"
                                                   : settingsService.getAPI() ==
                                                           "SciNote"
-                                                      ? "Note for step ${widget.note.stepNumber + 1} in ${experimentState.value.protocolNamesList[widget.note.protocolNumber]}"
-                                                      : "Note for step ${widget.note.stepNumber + 1}, ${experimentState.value.protocolNamesList[widget.note.protocolNumber]}",
+                                                      ? "Note for step ${widget.note.stepNumber + 1} in ${widget.note.protocolName}"
+                                                      : "Note for step ${widget.note.stepNumber + 1}, ${widget.note.protocolName}",
                                               style: Theme.of(context)
                                                   .textTheme
                                                   .displayLarge!

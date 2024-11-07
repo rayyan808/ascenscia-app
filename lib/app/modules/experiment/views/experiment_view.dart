@@ -1,9 +1,7 @@
 import 'dart:io';
 
-import 'package:animated_bottom_navigation_bar/animated_bottom_navigation_bar.dart';
 import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/data/models/experiment_model.dart';
-import 'package:ascenscia/app/data/models/protocol_model.dart';
 import 'package:ascenscia/app/data/models/table_model.dart';
 import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
 import 'package:ascenscia/app/modules/experiment/state/experiment_state.dart';
@@ -23,10 +21,8 @@ import 'package:ascenscia/app/ui_constants.dart';
 import 'package:ascenscia/app/widgets/confirm_dialog.dart';
 import 'package:ascenscia/app/widgets/experiment_app_bar.dart';
 import 'package:ascenscia/main.dart';
-import 'package:badges/badges.dart' as badges;
 import 'package:flutter/material.dart';
 import 'package:flutter_speed_dial/flutter_speed_dial.dart';
-import 'package:get_storage/get_storage.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:lottie/lottie.dart';
 import 'package:provider/provider.dart';
@@ -112,13 +108,11 @@ class _ExperimentViewWithState extends State<ExperimentView>
   @override
   void initState() {
     super.initState();
-    //experimentController = ExperimentController(context); // Initialize once
   }
 
   @override
   Widget build(BuildContext context) {
     // Use ChangeNotifierProvider to manage ExperimentController instance
-    final experimentController = ExperimentController(context, experimentState);
     return ChangeNotifierProvider.value(
         value: experimentController,
         child: Consumer<ExperimentController>(
