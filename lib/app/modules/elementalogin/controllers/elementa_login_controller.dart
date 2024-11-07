@@ -1,17 +1,17 @@
 import 'dart:convert';
 import 'dart:io' as io;
 
-import 'package:ascenscia/app/routes/app_routes.dart';
-import 'package:ascenscia/app/services/navigation_service.dart';
-import 'package:ascenscia/main.dart';
-import 'package:dio/dio.dart';
 import 'package:ascenscia/app/app_api_url.dart';
 import 'package:ascenscia/app/app_config.dart';
+import 'package:ascenscia/app/routes/app_routes.dart';
 import 'package:ascenscia/app/services/elementa_service.dart';
+import 'package:ascenscia/app/services/navigation_service.dart';
 import 'package:ascenscia/app/services/network_service.dart';
 import 'package:ascenscia/app/services/notification_service.dart';
 import 'package:ascenscia/app/services/platform_service.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
+import 'package:ascenscia/main.dart';
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get_utils/src/extensions/string_extensions.dart';
 
@@ -73,9 +73,10 @@ class ElementaLoginController extends ChangeNotifier {
         print("Response from verify Session: ${response.statusCode}");
         if (response.statusCode == 200) {
           //DIO Interceptor has injected the new tokens, we dont need to re-save
-          bool? configLoaded = await loadConfig(null, null, savedUsername,
+          bool configLoaded = await loadConfig(null, null, savedUsername,
               savedOrganization, savedUrl, onPremiseMode, onPremiseUrl);
-          if (configLoaded != null && configLoaded) {
+
+          if (configLoaded) {
             redirect();
             _loadingState = false;
             notifyListeners();
@@ -162,7 +163,7 @@ class ElementaLoginController extends ChangeNotifier {
     }
   }
 
-  Future<bool?> loadConfig(
+  Future<bool> loadConfig(
       String? accessToken,
       String? refreshToken,
       String username,
