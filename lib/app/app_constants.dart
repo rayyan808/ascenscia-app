@@ -241,6 +241,12 @@ class AppConstants {
     "de-DE": "Ungültige Protokollnummer",
     "fr-FR": "Numéro de protocole non valide"
   };
+  static final Map<String, String> maximum_timers_reached = {
+    "en-US": "Maximum number of timers reached",
+    "es-ES": "Número máximo de temporizadores alcanzado",
+    "de-DE": "Maximale Anzahl von Timern erreicht",
+    "fr-FR": "Nombre maximum de temporisations atteint",
+  };
 
   static final Map<String, String> no_samples = {
     "en-US": "I can't find samples for this experiment",

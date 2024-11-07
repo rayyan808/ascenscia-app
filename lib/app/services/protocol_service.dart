@@ -4,6 +4,7 @@ import 'package:ascenscia/app/app_config.dart';
 import 'package:ascenscia/app/app_constants.dart';
 import 'package:ascenscia/app/config/protocol_config.dart';
 import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
+import 'package:ascenscia/app/modules/experiment/controllers/timer_service.dart';
 import 'package:ascenscia/app/modules/experiment/state/experiment_state.dart';
 import 'package:ascenscia/app/services/network_service.dart';
 import 'package:ascenscia/app/services/notes_service.dart';
@@ -31,6 +32,8 @@ class ProtocolAPIService {
   static const methodChannel = const MethodChannel('ascenscia.api/protocol');
   late ExperimentController experimentController;
   late RestorableExperimentState experimentState;
+
+  late TimerController timerController;
   Future<T?> invokeMethod<T>(String method, [dynamic arguments]) {
     // activityChannel.invokeMap
     return methodChannel.invokeMethod(method, arguments);
@@ -318,15 +321,22 @@ class ProtocolAPIService {
           speakTTS(await _performMakeAStepNote());
           break;
         case "setTimer":
-          secondNumber != -1
-              ? timelineService.timerSet(
-                  "Timer set for $number minutes and $secondNumber seconds")
-              : timelineService.timerSet("Timer set for $number minutes");
-          methodChannel.invokeMethod(
-              "setTimer", {"number": number, "secondNumber": secondNumber});
+          var timerResult;
+          if (secondNumber != null && secondNumber != -1) {
+            timelineService.timerSet(
+                "Timer set for $number minutes and $secondNumber seconds");
+            timerResult = timerController.setTimer(number, secondNumber);
+          } else {
+            timelineService.timerSet("Timer set for $number minutes");
+            timerResult = timerController.setTimer(null, number!);
+          }
+          if (!timerResult) {
+            speakTTS(AppConstants
+                .maximum_timers_reached[settingsService.getTTSLanguage()]!);
+          }
           break;
         case "setTimerSeconds":
-          methodChannel.invokeMethod("setTimerSeconds", {"number": number});
+          timerController.setTimer(null, number!);
           break;
         case "timerUpdate":
           methodChannel.invokeMethod("timerUpdate");
@@ -610,6 +620,10 @@ class ProtocolAPIService {
     timelineService = getIt<TimelineService>();
     userStatsService = getIt<UserStatsService>();
     notesService = getIt<NotesService>();
+  }
+
+  void latchTimerController(TimerController _timerController) {
+    this.timerController = _timerController;
   }
 
   bool checkForProtocolStepTable() {

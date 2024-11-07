@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:async';
 import 'dart:convert';
 import 'dart:core';
 import 'dart:io' as io;
@@ -18,7 +17,6 @@ import 'package:ascenscia/app/data/models/timeline_event_model.dart';
 import 'package:ascenscia/app/modules/experiment/controllers/helpers/helper.dart';
 import 'package:ascenscia/app/modules/experiment/state/experiment_state.dart';
 import 'package:ascenscia/app/modules/experiment/state/timer_state.dart';
-import 'package:ascenscia/app/modules/experiment/views/components/confirm_eln.dart';
 import 'package:ascenscia/app/modules/experiment/views/components/confirm_go_back.dart';
 import 'package:ascenscia/app/modules/experiment/views/components/photo_note_overlay.dart';
 import 'package:ascenscia/app/routes/app_routes.dart';

@@ -31,9 +31,9 @@ class TimerModel {
     return data;
   }
 
-  startTimer(int timeInMS, bool minutes) {
-    this.speakInMinutes = minutes;
-    _timer = Timer.periodic(Duration(milliseconds: timeInMS), (timer) {
+  startTimer(int totalSeconds, bool _speakInMinutes) {
+    this.speakInMinutes = _speakInMinutes;
+    _timer = Timer.periodic(Duration(seconds: totalSeconds), (timer) {
       if (timeLeft > 0) {
         timeLeft--;
       } else {
@@ -47,10 +47,9 @@ class TimerModel {
   }
 
   String formatTime() {
-    final totalSeconds = (timeLeft / 1000).ceil();
-    final duration = Duration(seconds: totalSeconds);
+    final duration = Duration(seconds: timeLeft);
     final minutes = duration.inMinutes;
-    final seconds = totalSeconds % 60;
+    final seconds = duration.inSeconds;
 
     final minutesString = '$minutes'.padLeft(2, '0');
     final secondsString = '$seconds'.padLeft(2, '0');

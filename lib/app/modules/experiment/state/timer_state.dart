@@ -69,14 +69,23 @@ class RestorableTimerState extends RestorableValue<TimerState> {
 }
 
 class TimerState extends ChangeNotifier {
-  List<TimerModel> timers = [];
+  List<TimerModel> _timers = [];
+  List<TimerModel> get timers => _timers;
+
+  set timers(List<TimerModel> value) {
+    _timers = value;
+
+    print('timers has been updated in TimerState');
+    notifyListeners();
+  }
 
   Map<String, dynamic> toJson() {
+    print("Saving Timers...");
     return {'timers': timers.map((tableModel) => tableModel.toJson()).toList()};
   }
 
   static TimerState fromJson(Map<String, dynamic> json) {
-    print("fromJSON called with $json");
+    print("fromJSON called on TimerState with $json");
     return TimerState()
       ..timers = (json['timers'] as List<dynamic>)
           .map((e) => TimerModel.fromJSON(e as Map<String, dynamic>))

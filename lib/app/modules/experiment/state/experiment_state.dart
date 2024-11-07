@@ -15,14 +15,13 @@ class RestorableExperimentState
     _experimentState.addListener(_onExperimentStateChanged);
   }
   void _onExperimentStateChanged() {
-    print('Listener in RestorableExperimentState detected a change');
+    // print('Listener in RestorableExperimentState detected a change');
     notifyListeners();
     didUpdateValue(_experimentState); // This ensures didUpdateValue is called
   }
 
   void _attachListener() {
     _experimentState.addListener(_onExperimentStateChanged);
-    print('Listener attached to ExperimentControllerState');
   }
 
   @override
@@ -35,14 +34,10 @@ class RestorableExperimentState
 
   @override
   ExperimentControllerState fromPrimitives(Object? data) {
-    print("fromPrimitives called");
-
     if (data != null) {
       _experimentState =
           ExperimentControllerState.fromJson(jsonDecode(jsonEncode(data)));
       _attachListener();
-      print("printing _experimentModel \n");
-      print(_experimentState.toJson().toString());
       return _experimentState;
     } else {
       print("DATA WAS NULL");
@@ -73,9 +68,7 @@ class RestorableExperimentState
   }
 
   @override
-  void didUpdateValue(ExperimentControllerState? oldValue) {
-    print("DID UPDATE VALUE");
-  }
+  void didUpdateValue(ExperimentControllerState? oldValue) {}
 }
 
 class ExperimentControllerState extends ChangeNotifier {

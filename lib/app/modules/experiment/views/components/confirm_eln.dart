@@ -1,11 +1,10 @@
 import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
-import 'package:ascenscia/app/modules/experiment/controllers/timer_controller.dart';
+import 'package:ascenscia/app/modules/experiment/controllers/timer_service.dart';
 import 'package:ascenscia/app/services/elementa_service.dart';
 import 'package:ascenscia/app/services/notes_service.dart';
 import 'package:ascenscia/app/ui_constants.dart';
 import 'package:ascenscia/main.dart';
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 import 'package:lottie/lottie.dart';
 
 class ConfirmEln extends StatelessWidget {
@@ -15,7 +14,7 @@ class ConfirmEln extends StatelessWidget {
   final NotesService notesService = getIt<NotesService>();
 
   ConfirmEln(
-      {required this.experimentController, required this.timerController});
+      {required this.timerController, required this.experimentController});
 
   @override
   Widget build(BuildContext context) {

@@ -1,14 +1,12 @@
 import 'dart:io';
-
-import 'package:animated_bottom_navigation_bar/animated_bottom_navigation_bar.dart';
 import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/data/models/experiment_model.dart';
-import 'package:ascenscia/app/data/models/protocol_model.dart';
 import 'package:ascenscia/app/data/models/table_model.dart';
 import 'package:ascenscia/app/data/models/timer_model.dart';
 import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
-import 'package:ascenscia/app/modules/experiment/controllers/timer_controller.dart';
+import 'package:ascenscia/app/modules/experiment/controllers/timer_service.dart';
 import 'package:ascenscia/app/modules/experiment/state/experiment_state.dart';
+import 'package:ascenscia/app/modules/experiment/state/timer_state.dart';
 import 'package:ascenscia/app/modules/experiment/views/components/excel_preview_overlay.dart';
 import 'package:ascenscia/app/modules/experiment/views/components/experiment_tab.dart';
 import 'package:ascenscia/app/modules/experiment/views/components/notes_tab.dart';
@@ -25,10 +23,8 @@ import 'package:ascenscia/app/ui_constants.dart';
 import 'package:ascenscia/app/widgets/confirm_dialog.dart';
 import 'package:ascenscia/app/widgets/experiment_app_bar.dart';
 import 'package:ascenscia/main.dart';
-import 'package:badges/badges.dart' as badges;
 import 'package:flutter/material.dart';
 import 'package:flutter_speed_dial/flutter_speed_dial.dart';
-import 'package:get_storage/get_storage.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:lottie/lottie.dart';
 import 'package:provider/provider.dart';
@@ -52,9 +48,13 @@ class _ExperimentViewWithState extends State<ExperimentView>
   NotesService notesService = getIt<NotesService>();
   PlatformService platformService = getIt<PlatformService>();
   final settingsService = getIt<SettingsService>();
+
   late ExperimentController experimentController;
-  RestorableExperimentState experimentState =
+  late TimerController timerController;
+  final RestorableExperimentState experimentState =
       RestorableExperimentState(ExperimentControllerState());
+  final RestorableTimerState timerState = RestorableTimerState(TimerState());
+
   RestorableInt _bottomNavIndex = RestorableInt(0);
   final RestorableBool isRestored = RestorableBool(false);
 
@@ -94,6 +94,7 @@ class _ExperimentViewWithState extends State<ExperimentView>
   void restoreState(RestorationBucket? oldBucket, bool initialRestore) {
     registerForRestoration(_bottomNavIndex, 'bottomNavIndex');
     registerForRestoration(experimentState, 'experiment_state');
+    registerForRestoration(timerState, 'timer_state');
     registerForRestoration(isRestored, 'isRestored');
     if (isRestored.value) {
       print("Restoration of experiment");
@@ -121,7 +122,7 @@ class _ExperimentViewWithState extends State<ExperimentView>
   Widget build(BuildContext context) {
     // Use ChangeNotifierProvider to manage ExperimentController instance
     final experimentController = ExperimentController(context, experimentState);
-    final timerController = TimerController();
+
     return ChangeNotifierProvider.value(
         value: experimentController,
         child: Consumer<ExperimentController>(
@@ -733,7 +734,7 @@ class _ExperimentViewWithState extends State<ExperimentView>
                                       .timerState.value.timers
                                       .map<Widget>((timer) {
                                     return timer.timeLeft > 0
-                                        ? _timer(timerController, timer)
+                                        ? _timer(timer)
                                         : Container();
                                   }).toList(),
                                 ),
@@ -1030,68 +1031,64 @@ class _ExperimentViewWithState extends State<ExperimentView>
     );
   }
 
-  _timer(TimerController timerController, TimerModel timerModel) {
-    return ChangeNotifierProvider.value(
-        value: experimentController,
-        child:
-            Consumer<TimerController>(builder: (context, timerController, _) {
-          return Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              GestureDetector(
-                onLongPress: () {
-                  if (!experimentState.value.speechActive &&
-                      !experimentState.value.spinnerState) {
-                    timerController.setTimerExpansion(timerModel);
-                  }
-                },
-                child: AnimatedContainer(
-                  duration: Duration(milliseconds: 200),
-                  padding: EdgeInsets.fromLTRB(10, 5, 10, 5),
-                  margin: EdgeInsets.fromLTRB(0, 0, 5, 0),
-                  decoration: BoxDecoration(
-                      color: timerModel.expanded
-                          ? UiConstants.redAccent
-                          : Theme.of(context).colorScheme.primary,
-                      borderRadius: BorderRadius.circular(10)),
-                  child: Row(children: [
-                    timerModel.expanded
-                        ? GestureDetector(
-                            onTap: () => {
-                                  timerController.cancelTimer(timerModel),
-                                },
-                            child: Icon(
-                              Icons.cancel,
-                              color: Colors.white,
-                            ))
-                        : Container(),
-                    timerModel.expanded
-                        ? SizedBox(
-                            width: 5,
-                          )
-                        : Container(),
-                    Column(children: [
-                      Container(
-                          child: Text(
-                        timerModel.name,
-                        style: Theme.of(context)
-                            .textTheme
-                            .bodyMedium!
-                            .copyWith(color: Colors.white),
-                      )),
-                      Container(
-                        child: Text(timerModel.formatTime(),
-                            style: GoogleFonts.openSans(
+  _timer(TimerModel timerModel) {
+    return Builder(
+        builder: (controller) => Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                GestureDetector(
+                  onLongPress: () {
+                    if (!experimentState.value.speechActive &&
+                        !experimentState.value.spinnerState) {
+                      timerController.setTimerExpansion(timerModel);
+                    }
+                  },
+                  child: AnimatedContainer(
+                    duration: Duration(milliseconds: 200),
+                    padding: EdgeInsets.fromLTRB(10, 5, 10, 5),
+                    margin: EdgeInsets.fromLTRB(0, 0, 5, 0),
+                    decoration: BoxDecoration(
+                        color: timerModel.expanded
+                            ? UiConstants.redAccent
+                            : Theme.of(context).colorScheme.primary,
+                        borderRadius: BorderRadius.circular(10)),
+                    child: Row(children: [
+                      timerModel.expanded
+                          ? GestureDetector(
+                              onTap: () => {
+                                    timerController.cancelTimer(timerModel),
+                                  },
+                              child: Icon(
+                                Icons.cancel,
                                 color: Colors.white,
-                                fontSize: 20,
-                                fontWeight: FontWeight.w600)),
-                      )
+                              ))
+                          : Container(),
+                      timerModel.expanded
+                          ? SizedBox(
+                              width: 5,
+                            )
+                          : Container(),
+                      Column(children: [
+                        Container(
+                            child: Text(
+                          timerModel.name,
+                          style: Theme.of(context)
+                              .textTheme
+                              .bodyMedium!
+                              .copyWith(color: Colors.white),
+                        )),
+                        Container(
+                          child: Text(timerModel.formatTime(),
+                              style: GoogleFonts.openSans(
+                                  color: Colors.white,
+                                  fontSize: 20,
+                                  fontWeight: FontWeight.w600)),
+                        )
+                      ]),
                     ]),
-                  ]),
-                ),
-              )
-            ],
-          );
-        }));
+                  ),
+                )
+              ],
+            ));
   }
 }

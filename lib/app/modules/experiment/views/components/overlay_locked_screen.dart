@@ -1,8 +1,9 @@
 import 'package:ascenscia/app/data/models/timer_model.dart';
 import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
-import 'package:ascenscia/app/modules/experiment/controllers/timer_controller.dart';
+import 'package:ascenscia/app/modules/experiment/controllers/timer_service.dart';
 import 'package:ascenscia/app/modules/experiment/state/experiment_state.dart';
 import 'package:ascenscia/app/ui_constants.dart';
+import 'package:ascenscia/main.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:slide_to_act/slide_to_act.dart';
@@ -12,7 +13,7 @@ class LockedScreenOverlay extends StatefulWidget {
   final ExperimentController experimentController;
   final TimerController timerController;
   const LockedScreenOverlay(
-      {required this.experimentController, required this.timerController});
+      {required this.timerController, required this.experimentController});
 
   @override
   State<StatefulWidget> createState() {
@@ -61,7 +62,7 @@ class _LockedScreenOverlayWithState extends State<LockedScreenOverlay> {
                                     .timerState.value.timers
                                     .map<Widget>((timerModel) {
                                   return timerModel.timeLeft > 0
-                                      ? _timer(timerController, timerModel)
+                                      ? _timer(timerModel)
                                       : Container();
                                 }).toList(),
                               ),
@@ -125,7 +126,7 @@ class _LockedScreenOverlayWithState extends State<LockedScreenOverlay> {
             ));
   }
 
-  _timer(TimerController timerController, TimerModel timerModel) {
+  _timer(TimerModel timerModel) {
     return Builder(
         builder: (controller) => Row(
               mainAxisAlignment: MainAxisAlignment.center,
