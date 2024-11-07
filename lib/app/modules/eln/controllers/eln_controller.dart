@@ -44,16 +44,16 @@ class ElnController extends ChangeNotifier {
     if (previousAPI != "empty") {
       print('User was signed into $previousAPI, Attempting re-login..');
       selectedAPI = previousAPI;
-      bool? apiLogin = await callAPILogin();
+      bool apiLogin = await callAPILogin();
 
-      return (apiLogin != null && apiLogin) ? true : false;
+      return (apiLogin) ? true : false;
     } else {
       print('User was logged out, allowing ELN selection');
       return false;
     }
   }
 
-  Future<bool?> callAPILogin() async {
+  Future<bool> callAPILogin() async {
     var isTokenValid = settingsService.getAccessToken() != "empty";
     if (!isTokenValid) {
       return false;
@@ -78,7 +78,7 @@ class ElnController extends ChangeNotifier {
           return await loginLabGuru(isTokenValid, rootUrl);
         default:
           print("Logical error, callAPILogin with $selectedAPI");
-          return null;
+          return false;
       }
     }
   }
@@ -93,9 +93,8 @@ class ElnController extends ChangeNotifier {
           settingsService.getAccessToken());
 
       return auth ? true : false;
-    } else {
-      return false;
     }
+    return false;
   }
 
   Future<bool> loginBiovia(bool isTokenValid, String rootUrl) async {
@@ -105,9 +104,8 @@ class ElnController extends ChangeNotifier {
           "Biovia", rootUrl, settingsService.getAccessToken());
 
       return auth ? true : false;
-    } else {
-      return false;
     }
+    return false;
   }
 
   Future<bool> loginElabFTW(bool isTokenValid, String rootUrl) async {
@@ -117,9 +115,8 @@ class ElnController extends ChangeNotifier {
           "ElabFTW", rootUrl, settingsService.getAccessToken());
 
       return auth ? true : false;
-    } else {
-      return false;
     }
+    return false;
   }
 
   Future<bool> loginLabOperator(bool isTokenValid, String rootUrl) async {
@@ -132,9 +129,8 @@ class ElnController extends ChangeNotifier {
           settingsService.getAccessToken());
 
       return auth ? true : false;
-    } else {
-      return false;
     }
+    return false;
   }
 
   Future<bool> loginSciNote(bool isTokenValid, String rootUrl) async {
@@ -144,9 +140,8 @@ class ElnController extends ChangeNotifier {
           "SciNote", rootUrl, settingsService.getAccessToken());
 
       return auth ? true : false;
-    } else {
-      return false;
     }
+    return false;
   }
 
   Future<bool> loginElab(bool isTokenValid, String rootUrl) async {
@@ -156,9 +151,8 @@ class ElnController extends ChangeNotifier {
           "ElabJournal", rootUrl, settingsService.getAccessToken());
 
       return auth ? true : false;
-    } else {
-      return false;
     }
+    return false;
   }
 
   Future<bool> loginLabGuru(bool isTokenValid, String rootUrl) async {
@@ -168,9 +162,8 @@ class ElnController extends ChangeNotifier {
           "LabGuru", rootUrl, settingsService.getAccessToken());
 
       return auth ? true : false;
-    } else {
-      return false;
     }
+    return false;
   }
 
   /*============= RSPACE LOGIN ================= */
@@ -180,12 +173,12 @@ class ElnController extends ChangeNotifier {
           "RSpace", rootUrl, settingsService.getAccessToken());
 
       return auth ? true : false;
-    } else {
-      return false;
     }
+    return false;
   }
 
-  Future<bool> logOut() async {
+  bool logOut() {
+    print('logout');
     settingsService.setElnCredentials("empty", "empty", "empty");
     settingsService.unmakeAdmin();
     settingsService.setElementaToken("");
