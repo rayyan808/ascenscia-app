@@ -43,7 +43,7 @@ class ElnView extends StatelessWidget {
                                           ),
                                           onPressed: () async {
                                             bool logout =
-                                                await elnController.logOut();
+                                                elnController.logOut();
                                             if (logout) {
                                               Navigator
                                                   .restorablePushNamedAndRemoveUntil(
@@ -90,24 +90,21 @@ class ElnView extends StatelessWidget {
                                                 borderRadius:
                                                     BorderRadius.circular(12))),
                                         onPressed: () async {
-                                          bool? login = await elnController
+                                          bool login = await elnController
                                               .callAPILogin();
-                                          if (login != null) {
-                                            if (login == true) {
-                                              Navigator
-                                                  .restorablePushNamedAndRemoveUntil(
-                                                context,
-                                                Routes.HOME,
-                                                (Route<dynamic> route) =>
-                                                    false, // Remove all previous routes
-                                              );
-                                            } else {
-                                              Navigator
-                                                  .restorablePushNamedAndRemoveUntil(
-                                                      context,
-                                                      Routes.ELNLOGIN,
-                                                      (route) => false);
-                                            }
+                                          if (login) {
+                                            Navigator
+                                                .restorablePushNamedAndRemoveUntil(
+                                                    context,
+                                                    Routes.HOME,
+                                                    (Route<dynamic> route) =>
+                                                        false);
+                                          } else {
+                                            Navigator
+                                                .restorablePushNamedAndRemoveUntil(
+                                                    context,
+                                                    Routes.ELNLOGIN,
+                                                    (route) => false);
                                           }
                                         },
                                         child: Text(
