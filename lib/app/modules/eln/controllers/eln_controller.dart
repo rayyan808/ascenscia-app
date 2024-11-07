@@ -32,10 +32,9 @@ class ElnController extends ChangeNotifier {
         notifyListeners();
       } else {
         Navigator.restorablePushNamedAndRemoveUntil(
-          NavigationService.navigatorKey.currentContext!,
-          Routes.HOME,
-          (Route<dynamic> route) => false, // Remove all previous routes
-        );
+            NavigationService.navigatorKey.currentContext!,
+            Routes.HOME,
+            (Route<dynamic> route) => false);
       }
     });
   }
