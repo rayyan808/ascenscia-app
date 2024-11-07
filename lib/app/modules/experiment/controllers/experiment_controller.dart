@@ -11,15 +11,13 @@ import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/app_errors.dart';
 import 'package:ascenscia/app/data/api/notebook_api.dart';
 import 'package:ascenscia/app/data/api/notebooks/laboperator/constants.dart';
-import 'package:ascenscia/app/data/models/experiment_model.dart';
 import 'package:ascenscia/app/data/models/note_model.dart';
 import 'package:ascenscia/app/data/models/protocol_model.dart';
-import 'package:ascenscia/app/data/models/sample_model.dart';
-import 'package:ascenscia/app/data/models/state_model.dart';
 import 'package:ascenscia/app/data/models/table_model.dart';
 import 'package:ascenscia/app/data/models/timeline_event_model.dart';
 import 'package:ascenscia/app/modules/experiment/controllers/helpers/helper.dart';
 import 'package:ascenscia/app/modules/experiment/state/experiment_state.dart';
+import 'package:ascenscia/app/modules/experiment/state/timer_state.dart';
 import 'package:ascenscia/app/modules/experiment/views/components/confirm_eln.dart';
 import 'package:ascenscia/app/modules/experiment/views/components/confirm_go_back.dart';
 import 'package:ascenscia/app/modules/experiment/views/components/photo_note_overlay.dart';
@@ -67,6 +65,7 @@ class ExperimentController extends ChangeNotifier {
   late StreamSubscription<NoteModel> notesServiceStream;
 
   late RestorableExperimentState experimentState;
+  late RestorableTimerState timerState;
   late BuildContext context;
 
   ExperimentController(
@@ -482,7 +481,7 @@ class ExperimentController extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> willExitExperiment() async {
+  Future<bool> willExitExperiment() async {
     experimentState.value.loadingState = LoadingState.waiting;
     notifyListeners();
     elementaService.addTimelineToActivity(timelineService.events);
@@ -498,7 +497,6 @@ class ExperimentController extends ChangeNotifier {
       var result = await showConfirmGoBackDialog(context);
       if (result == true) {
         //Save & Exit
-        cancelAllTimers();
         await saveExperiment();
         platformService.stopProtocolMode();
         releaseExperimentResources();
@@ -507,25 +505,27 @@ class ExperimentController extends ChangeNotifier {
           Routes.HOME,
           (Route<dynamic> route) => false, // Remove all previous routes
         );
+        return true;
       } else if (result == false) {
         //Exit
-        cancelAllTimers();
         platformService.stopProtocolMode();
         releaseExperimentResources();
+
         Navigator.restorablePushNamedAndRemoveUntil(
           context,
           Routes.HOME,
           (Route<dynamic> route) => false, // Remove all previous routes
         );
+        return true;
       } else {
         //Cancel
         experimentState.value.loadingState = LoadingState.done;
         notifyListeners();
+        return false;
       }
       //@TODO:
     } else {
       //Exit
-      cancelAllTimers();
       platformService.stopProtocolMode();
       releaseExperimentResources();
       Navigator.restorablePushNamedAndRemoveUntil(
@@ -533,6 +533,7 @@ class ExperimentController extends ChangeNotifier {
         Routes.HOME,
         (Route<dynamic> route) => false, // Remove all previous routes
       );
+      return true;
     }
   }
 
@@ -598,12 +599,10 @@ class ExperimentController extends ChangeNotifier {
       await voiceAssistantSwitcher(true);
       experimentState.value.isMultiView = true;
       notifyListeners();
-      //willExitExperiment();
     } else if (experimentState.value.selectedIndex == 3) {
       await voiceAssistantSwitcher(false);
       experimentState.value.isMultiView = true;
       notifyListeners();
-      //willExitExperiment();
     }
   }
 
@@ -639,43 +638,6 @@ class ExperimentController extends ChangeNotifier {
         experimentState.value.loadingState = LoadingState.done;
         notifyListeners();
       }
-    }
-  }
-
-  void cancelTimer(int index) {
-    protocolAPIService
-        .invokeMethod("cancelTimer", {"index": index, "silentKill": false});
-    switch (index) {
-      case 1:
-        experimentState.value.timerOneExpanded = false;
-        break;
-      case 2:
-        experimentState.value.timerTwoExpanded = false;
-        break;
-      case 3:
-        experimentState.value.timerThreeExpanded = false;
-        break;
-      default:
-    }
-    notifyListeners();
-  }
-
-  void cancelAllTimers() {
-    debugPrint("CANCELLING ALL TIMERS..");
-    if (experimentState.value.timerTime != 0) {
-      experimentState.value.timerOneExpanded = false;
-      protocolAPIService
-          .invokeMethod("cancelTimer", {"index": 1, "silentKill": true});
-    }
-    if (experimentState.value.timerTimeTwo != 0) {
-      experimentState.value.timerOneExpanded = false;
-      protocolAPIService
-          .invokeMethod("cancelTimer", {"index": 2, "silentKill": true});
-    }
-    if (experimentState.value.timerTimeThree != 0) {
-      experimentState.value.timerOneExpanded = false;
-      protocolAPIService
-          .invokeMethod("cancelTimer", {"index": 3, "silentKill": true});
     }
   }
 
@@ -833,10 +795,11 @@ class ExperimentController extends ChangeNotifier {
         if (jobDone == true) {
           userStatsService.incrementTimeSaved(notesService.timeSaved);
           userStatsService.incrementPaperSaved(notesService.paperSaved);
-          settingsService.getAPI() == "LabOperator"
+          //@TODO: Inject tableController into confirmEln widget using context
+          /*   settingsService.getAPI() == "LabOperator"
               ? print('job done')
               : showDialog(
-                  context: context, builder: (context) => ConfirmEln());
+                  context: context, builder: (context) => ConfirmEln(this));*/
         } else {
           print("Failed to upload..");
         }

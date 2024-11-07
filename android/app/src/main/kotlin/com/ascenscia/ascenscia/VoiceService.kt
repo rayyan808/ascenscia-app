@@ -9,6 +9,8 @@ import android.media.ToneGenerator
 import android.net.Uri
 import android.net.wifi.WifiManager
 import android.os.*
+import android.provider.Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS
+import android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS
 import androidx.core.app.NotificationCompat
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.Observer
@@ -130,10 +132,12 @@ class VoiceService : Service(), Player.Listener {
         "There is no timer running", "No hay temporizador en marcha", "Es ist kein Timer aktiv", "Il n'y a pas de minuterie en marche",
     "Allright, staying here"
     )
-    private var nuetralPhrases: Set<String> = setOf("Timer 1 has ended", "Timer 2 has ended", "Timer 3 has ended", 
-    "Temporizador 1 ha terminado", "Temporizador 2 ha terminado", "Temporizador 3 ha terminado",
-     "Timer 1 ist abgelaufen",  "Timer 2 ist abgelaufen",  "Timer 3 ist abgelaufen",
-      "Minuterie 1 est terminée", "Minuterie 2 est terminée", "Minuterie 3 est terminée", )
+    private var nuetralPhrases: Set<String> = setOf(
+        "Timer 1 has ended", "Timer 2 has ended", "Timer 3 has ended",
+        "Temporizador 1 ha terminado", "Temporizador 2 ha terminado", "Temporizador 3 ha terminado",
+        "Timer 1 ist abgelaufen", "Timer 2 ist abgelaufen", "Timer 3 ist abgelaufen",
+        "Minuterie 1 est terminée", "Minuterie 2 est terminée", "Minuterie 3 est terminée",
+    )
     private var lastSpoken = ""
     private val logTag = javaClass.simpleName
     private var positiveBeep: MediaItem? = null
@@ -155,7 +159,7 @@ class VoiceService : Service(), Player.Listener {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         super.onStartCommand(intent, flags, startId)
         logger.i(logTag, "ONSTARTCOMMAND CALLED")
-        return START_NOT_STICKY
+        return START_STICKY
     }
 
     override fun onDestroy() {
@@ -511,6 +515,15 @@ class VoiceService : Service(), Player.Listener {
         val pm : PowerManager = getSystemService(Context.POWER_SERVICE) as PowerManager
         this.mWakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "elementa:wakelock")
         this.mWakeLock?.acquire(10*60*1000L)
+        val intent = Intent()
+        val packageName = packageName
+        if (pm.isIgnoringBatteryOptimizations(packageName)) {
+            intent.setAction(ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS);
+        } else {
+            intent.setAction(ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS);
+            intent.setData(Uri.parse("package:" + packageName));
+        }
+        startActivity(intent);
         wifiLock = (getSystemService(Context.WIFI_SERVICE) as WifiManager)
             .createWifiLock(WifiManager.WIFI_MODE_FULL_HIGH_PERF, "elementa:wifilock")
 
@@ -1341,7 +1354,15 @@ class VoiceService : Service(), Player.Listener {
 
          /*======================== TIMER CODE =========================*/
     private fun setTimer(number: Int, secondNumber: Int, timerNumber: Int, inSeconds: Boolean){
-            if (number != -1) {
+             val notification: Notification = NotificationCompat.Builder(
+                 this, CHANNEL_ID
+             )
+                 .setContentTitle("Ascenscia Service")
+                 .setContentText("Timer running")
+                 .setPriority(NotificationCompat.PRIORITY_HIGH) // Use high priority
+                 .build()
+             startForeground(1, notification);
+        if (number != -1) {
                 var timeInMs = 0;
                 if(inSeconds){
                     timeInMs = number!! * 1000

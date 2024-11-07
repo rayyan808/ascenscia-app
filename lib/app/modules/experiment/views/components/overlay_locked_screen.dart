@@ -1,4 +1,6 @@
+import 'package:ascenscia/app/data/models/timer_model.dart';
 import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
+import 'package:ascenscia/app/modules/experiment/controllers/timer_controller.dart';
 import 'package:ascenscia/app/modules/experiment/state/experiment_state.dart';
 import 'package:ascenscia/app/ui_constants.dart';
 import 'package:flutter/material.dart';
@@ -8,8 +10,9 @@ import 'package:wakelock/wakelock.dart';
 
 class LockedScreenOverlay extends StatefulWidget {
   final ExperimentController experimentController;
-
-  const LockedScreenOverlay({required this.experimentController});
+  final TimerController timerController;
+  const LockedScreenOverlay(
+      {required this.experimentController, required this.timerController});
 
   @override
   State<StatefulWidget> createState() {
@@ -19,10 +22,12 @@ class LockedScreenOverlay extends StatefulWidget {
 
 class _LockedScreenOverlayWithState extends State<LockedScreenOverlay> {
   late ExperimentController experimentController;
+  late TimerController timerController;
   late RestorableExperimentState experimentState;
   @override
   void initState() {
     experimentController = widget.experimentController;
+    timerController = widget.timerController;
     super.initState();
   }
 
@@ -52,36 +57,13 @@ class _LockedScreenOverlayWithState extends State<LockedScreenOverlay> {
                               ),
                               Row(
                                 mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  experimentState.value.timerTime != 0
-                                      ? _timer(
-                                          experimentController,
-                                          "Timer 1",
-                                          experimentState.value.timerString,
-                                          1,
-                                          experimentState
-                                              .value.timerOneExpanded)
-                                      : Container(),
-                                  experimentState.value.timerTimeTwo != 0
-                                      ? _timer(
-                                          experimentController,
-                                          "Timer 2",
-                                          experimentState.value.timerStringTwo,
-                                          2,
-                                          experimentState
-                                              .value.timerTwoExpanded)
-                                      : Container(),
-                                  experimentState.value.timerTimeThree != 0
-                                      ? _timer(
-                                          experimentController,
-                                          "Timer 3",
-                                          experimentState
-                                              .value.timerStringThree,
-                                          3,
-                                          experimentState
-                                              .value.timerThreeExpanded)
-                                      : Container(),
-                                ],
+                                children: timerController
+                                    .timerState.value.timers
+                                    .map<Widget>((timerModel) {
+                                  return timerModel.timeLeft > 0
+                                      ? _timer(timerController, timerModel)
+                                      : Container();
+                                }).toList(),
                               ),
                               SizedBox(
                                 height: 20,
@@ -143,8 +125,7 @@ class _LockedScreenOverlayWithState extends State<LockedScreenOverlay> {
             ));
   }
 
-  _timer(ExperimentController experimentController, String timerTitle,
-      String timerTimeString, int index, bool _isExpanded) {
+  _timer(TimerController timerController, TimerModel timerModel) {
     return Builder(
         builder: (controller) => Row(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -153,7 +134,7 @@ class _LockedScreenOverlayWithState extends State<LockedScreenOverlay> {
                   onLongPress: () {
                     if (!experimentState.value.speechActive &&
                         !experimentState.value.spinnerState) {
-                      experimentController.setTimerExpansion(index);
+                      timerController.setTimerExpansion(timerModel);
                     }
                   },
                   child: AnimatedContainer(
@@ -161,22 +142,22 @@ class _LockedScreenOverlayWithState extends State<LockedScreenOverlay> {
                     padding: EdgeInsets.fromLTRB(10, 5, 10, 5),
                     margin: EdgeInsets.fromLTRB(0, 0, 5, 0),
                     decoration: BoxDecoration(
-                        color: _isExpanded
+                        color: timerModel.expanded
                             ? UiConstants.redAccent
                             : Theme.of(context).colorScheme.primary,
                         borderRadius: BorderRadius.circular(10)),
                     child: Row(children: [
-                      _isExpanded
+                      timerModel.expanded
                           ? GestureDetector(
                               onTap: () => {
-                                    experimentController.cancelTimer(index),
+                                    timerController.cancelTimer(timerModel),
                                   },
                               child: Icon(
                                 Icons.cancel,
                                 color: Colors.white,
                               ))
                           : Container(),
-                      _isExpanded
+                      timerModel.expanded
                           ? SizedBox(
                               width: 5,
                             )
@@ -184,14 +165,14 @@ class _LockedScreenOverlayWithState extends State<LockedScreenOverlay> {
                       Column(children: [
                         Container(
                             child: Text(
-                          timerTitle,
+                          timerModel.name,
                           style: Theme.of(context)
                               .textTheme
                               .bodyMedium!
                               .copyWith(color: Colors.white),
                         )),
                         Container(
-                          child: Text(timerTimeString,
+                          child: Text(timerModel.formatTime(),
                               style: GoogleFonts.openSans(
                                   color: Colors.white,
                                   fontSize: 20,

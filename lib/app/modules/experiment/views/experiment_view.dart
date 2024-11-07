@@ -5,7 +5,9 @@ import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/data/models/experiment_model.dart';
 import 'package:ascenscia/app/data/models/protocol_model.dart';
 import 'package:ascenscia/app/data/models/table_model.dart';
+import 'package:ascenscia/app/data/models/timer_model.dart';
 import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
+import 'package:ascenscia/app/modules/experiment/controllers/timer_controller.dart';
 import 'package:ascenscia/app/modules/experiment/state/experiment_state.dart';
 import 'package:ascenscia/app/modules/experiment/views/components/excel_preview_overlay.dart';
 import 'package:ascenscia/app/modules/experiment/views/components/experiment_tab.dart';
@@ -119,6 +121,7 @@ class _ExperimentViewWithState extends State<ExperimentView>
   Widget build(BuildContext context) {
     // Use ChangeNotifierProvider to manage ExperimentController instance
     final experimentController = ExperimentController(context, experimentState);
+    final timerController = TimerController();
     return ChangeNotifierProvider.value(
         value: experimentController,
         child: Consumer<ExperimentController>(
@@ -662,10 +665,13 @@ class _ExperimentViewWithState extends State<ExperimentView>
                                                 color: Theme.of(context)
                                                     .colorScheme
                                                     .secondary)),
-                                    onTap: () {
-                                      Navigator.pop(
-                                          context); // Close the drawer
-                                      experimentController.willExitExperiment();
+                                    onTap: () async {
+                                      // Close the drawer
+                                      if (await experimentController
+                                          .willExitExperiment()) {
+                                        timerController.cancelAllTimers();
+                                        Navigator.pop(context);
+                                      }
                                     },
                                   ),
                                   Divider(),
@@ -700,6 +706,7 @@ class _ExperimentViewWithState extends State<ExperimentView>
                                   barrierDismissible: false,
                                   builder: (context) => LockedScreenOverlay(
                                     experimentController: experimentController,
+                                    timerController: timerController,
                                   ),
                                 );
                               },
@@ -722,37 +729,13 @@ class _ExperimentViewWithState extends State<ExperimentView>
                               child: Column(children: [
                                 Row(
                                   mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    experimentState.value.timerTime != 0
-                                        ? _timer(
-                                            experimentController,
-                                            "Timer 1",
-                                            experimentState.value.timerString,
-                                            1,
-                                            experimentState
-                                                .value.timerOneExpanded)
-                                        : Container(),
-                                    experimentState.value.timerTimeTwo != 0
-                                        ? _timer(
-                                            experimentController,
-                                            "Timer 2",
-                                            experimentState
-                                                .value.timerStringTwo,
-                                            2,
-                                            experimentState
-                                                .value.timerTwoExpanded)
-                                        : Container(),
-                                    experimentState.value.timerTimeThree != 0
-                                        ? _timer(
-                                            experimentController,
-                                            "Timer 3",
-                                            experimentState
-                                                .value.timerStringThree,
-                                            3,
-                                            experimentState
-                                                .value.timerThreeExpanded)
-                                        : Container(),
-                                  ],
+                                  children: timerController
+                                      .timerState.value.timers
+                                      .map<Widget>((timer) {
+                                    return timer.timeLeft > 0
+                                        ? _timer(timerController, timer)
+                                        : Container();
+                                  }).toList(),
                                 ),
                                 Expanded(
                                     child: AnimatedSwitcher(
@@ -1047,65 +1030,68 @@ class _ExperimentViewWithState extends State<ExperimentView>
     );
   }
 
-  _timer(ExperimentController experimentController, timerTitle,
-      String timerTimeString, int index, bool _isExpanded) {
-    return Builder(
-        builder: (context) => Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                GestureDetector(
-                  onLongPress: () {
-                    if (!experimentState.value.speechActive &&
-                        !experimentState.value.spinnerState) {
-                      experimentController.setTimerExpansion(index);
-                    }
-                  },
-                  child: AnimatedContainer(
-                    duration: Duration(milliseconds: 200),
-                    padding: EdgeInsets.fromLTRB(10, 5, 10, 5),
-                    margin: EdgeInsets.fromLTRB(0, 0, 5, 0),
-                    decoration: BoxDecoration(
-                        color: _isExpanded
-                            ? UiConstants.redAccent
-                            : Theme.of(context).colorScheme.primary,
-                        borderRadius: BorderRadius.circular(10)),
-                    child: Row(children: [
-                      _isExpanded
-                          ? GestureDetector(
-                              onTap: () => {
-                                    experimentController.cancelTimer(index),
-                                  },
-                              child: Icon(
-                                Icons.cancel,
+  _timer(TimerController timerController, TimerModel timerModel) {
+    return ChangeNotifierProvider.value(
+        value: experimentController,
+        child:
+            Consumer<TimerController>(builder: (context, timerController, _) {
+          return Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              GestureDetector(
+                onLongPress: () {
+                  if (!experimentState.value.speechActive &&
+                      !experimentState.value.spinnerState) {
+                    timerController.setTimerExpansion(timerModel);
+                  }
+                },
+                child: AnimatedContainer(
+                  duration: Duration(milliseconds: 200),
+                  padding: EdgeInsets.fromLTRB(10, 5, 10, 5),
+                  margin: EdgeInsets.fromLTRB(0, 0, 5, 0),
+                  decoration: BoxDecoration(
+                      color: timerModel.expanded
+                          ? UiConstants.redAccent
+                          : Theme.of(context).colorScheme.primary,
+                      borderRadius: BorderRadius.circular(10)),
+                  child: Row(children: [
+                    timerModel.expanded
+                        ? GestureDetector(
+                            onTap: () => {
+                                  timerController.cancelTimer(timerModel),
+                                },
+                            child: Icon(
+                              Icons.cancel,
+                              color: Colors.white,
+                            ))
+                        : Container(),
+                    timerModel.expanded
+                        ? SizedBox(
+                            width: 5,
+                          )
+                        : Container(),
+                    Column(children: [
+                      Container(
+                          child: Text(
+                        timerModel.name,
+                        style: Theme.of(context)
+                            .textTheme
+                            .bodyMedium!
+                            .copyWith(color: Colors.white),
+                      )),
+                      Container(
+                        child: Text(timerModel.formatTime(),
+                            style: GoogleFonts.openSans(
                                 color: Colors.white,
-                              ))
-                          : Container(),
-                      _isExpanded
-                          ? SizedBox(
-                              width: 5,
-                            )
-                          : Container(),
-                      Column(children: [
-                        Container(
-                            child: Text(
-                          timerTitle,
-                          style: Theme.of(context)
-                              .textTheme
-                              .bodyMedium!
-                              .copyWith(color: Colors.white),
-                        )),
-                        Container(
-                          child: Text(timerTimeString,
-                              style: GoogleFonts.openSans(
-                                  color: Colors.white,
-                                  fontSize: 20,
-                                  fontWeight: FontWeight.w600)),
-                        )
-                      ]),
+                                fontSize: 20,
+                                fontWeight: FontWeight.w600)),
+                      )
                     ]),
-                  ),
-                )
-              ],
-            ));
+                  ]),
+                ),
+              )
+            ],
+          );
+        }));
   }
 }

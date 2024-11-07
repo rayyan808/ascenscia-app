@@ -1,4 +1,5 @@
 import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
+import 'package:ascenscia/app/modules/experiment/controllers/timer_controller.dart';
 import 'package:ascenscia/app/services/elementa_service.dart';
 import 'package:ascenscia/app/services/notes_service.dart';
 import 'package:ascenscia/app/ui_constants.dart';
@@ -8,10 +9,13 @@ import 'package:get/get.dart';
 import 'package:lottie/lottie.dart';
 
 class ConfirmEln extends StatelessWidget {
-  final ExperimentController experimentController =
-      Get.find<ExperimentController>();
+  final ExperimentController experimentController;
+  final TimerController timerController;
   final ElementaService elementaService = getIt<ElementaService>();
   final NotesService notesService = getIt<NotesService>();
+
+  ConfirmEln(
+      {required this.experimentController, required this.timerController});
 
   @override
   Widget build(BuildContext context) {
@@ -209,9 +213,12 @@ class ConfirmEln extends StatelessWidget {
                                     backgroundColor:
                                         Theme.of(context).colorScheme.primary,
                                   ),
-                                  onPressed: () {
-                                    Navigator.pop(context);
-                                    experimentController.willExitExperiment();
+                                  onPressed: () async {
+                                    if (await experimentController
+                                        .willExitExperiment()) {
+                                      timerController.cancelAllTimers();
+                                      Navigator.pop(context);
+                                    }
                                   },
                                   child: Text(
                                     "Awesome".toUpperCase(),
