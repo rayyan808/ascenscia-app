@@ -7,13 +7,15 @@ import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/main.dart';
 import 'package:flutter/foundation.dart';
 import 'package:get/utils.dart';
+import 'package:get_storage/get_storage.dart';
 
 class TimerController extends ChangeNotifier {
   late RestorableTimerState timerState;
   SettingsService settingsService = getIt<SettingsService>();
   List<Timer> timers = [];
 
-  TimerController() {
+  TimerController(RestorableTimerState _state) {
+    this.timerState = _state;
     ProtocolAPIService protocolAPIService = getIt<ProtocolAPIService>();
     protocolAPIService.latchTimerController(this);
   }
@@ -56,6 +58,8 @@ class TimerController extends ChangeNotifier {
 
   bool setTimer(int? minutes, int seconds) {
     if (minutes != null) seconds += minutes * 60;
+    print("setTimer:");
+    print(timerState.value.timers);
     TimerModel? timerModel = timerState.value.timers
         .firstWhereOrNull((model) => model.timeLeft == 0);
     if (timerModel == null) {

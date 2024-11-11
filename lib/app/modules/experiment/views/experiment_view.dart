@@ -110,6 +110,7 @@ class _ExperimentViewWithState extends State<ExperimentView>
       isRestored.value = true;
     }
     experimentController = ExperimentController(context, experimentState);
+    timerController = TimerController(timerState);
   }
 
   @override
@@ -122,7 +123,7 @@ class _ExperimentViewWithState extends State<ExperimentView>
   Widget build(BuildContext context) {
     // Use ChangeNotifierProvider to manage ExperimentController instance
     final experimentController = ExperimentController(context, experimentState);
-
+    final timerController = TimerController(timerState);
     return ChangeNotifierProvider.value(
         value: experimentController,
         child: Consumer<ExperimentController>(

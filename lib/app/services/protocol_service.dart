@@ -322,18 +322,21 @@ class ProtocolAPIService {
           break;
         case "setTimer":
           var timerResult;
+          var outputString;
           if (secondNumber != null && secondNumber != -1) {
-            timelineService.timerSet(
-                "Timer set for $number minutes and $secondNumber seconds");
+            outputString =
+                "Timer set for $number minutes and $secondNumber seconds";
+            timelineService.timerSet(outputString);
             timerResult = timerController.setTimer(number, secondNumber);
           } else {
-            timelineService.timerSet("Timer set for $number minutes");
+            outputString = "Timer set for $number minutes";
+            timelineService.timerSet(outputString);
             timerResult = timerController.setTimer(null, number!);
           }
-          if (!timerResult) {
-            speakTTS(AppConstants
-                .maximum_timers_reached[settingsService.getTTSLanguage()]!);
-          }
+          timerResult
+              ? speakTTS(outputString)
+              : speakTTS(AppConstants
+                  .maximum_timers_reached[settingsService.getTTSLanguage()]!);
           break;
         case "setTimerSeconds":
           timerController.setTimer(null, number!);

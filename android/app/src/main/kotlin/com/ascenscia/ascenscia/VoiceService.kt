@@ -159,7 +159,7 @@ class VoiceService : Service(), Player.Listener {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         super.onStartCommand(intent, flags, startId)
         logger.i(logTag, "ONSTARTCOMMAND CALLED")
-        return START_STICKY
+        return START_NOT_STICKY
     }
 
     override fun onDestroy() {
@@ -515,15 +515,18 @@ class VoiceService : Service(), Player.Listener {
         val pm : PowerManager = getSystemService(Context.POWER_SERVICE) as PowerManager
         this.mWakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "elementa:wakelock")
         this.mWakeLock?.acquire(10*60*1000L)
-        val intent = Intent()
+   /*     val intent = Intent()
         val packageName = packageName
         if (pm.isIgnoringBatteryOptimizations(packageName)) {
+            logger.i(logTag, "ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS")
             intent.setAction(ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS);
         } else {
+
+            logger.i(logTag, "ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS")
             intent.setAction(ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS);
             intent.setData(Uri.parse("package:" + packageName));
         }
-        startActivity(intent);
+        startActivity(intent);*/
         wifiLock = (getSystemService(Context.WIFI_SERVICE) as WifiManager)
             .createWifiLock(WifiManager.WIFI_MODE_FULL_HIGH_PERF, "elementa:wifilock")
 

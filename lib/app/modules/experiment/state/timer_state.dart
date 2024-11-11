@@ -79,6 +79,12 @@ class TimerState extends ChangeNotifier {
     notifyListeners();
   }
 
+  TimerState() {
+    for (var i = 0; i < 3; i++) {
+      _timers.add(new TimerModel(
+          name: i.toString(), index: i, timeLeft: 0, expanded: false));
+    }
+  }
   Map<String, dynamic> toJson() {
     print("Saving Timers...");
     return {'timers': timers.map((tableModel) => tableModel.toJson()).toList()};
