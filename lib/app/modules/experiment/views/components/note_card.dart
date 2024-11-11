@@ -39,7 +39,7 @@ class _NoteCardWithState extends State<NoteCard> with RestorationMixin {
   late NotesService notesService;
 
   @override
-  String? get restorationId => 'note_card-${widget.note.id}';
+  String? get restorationId => 'note_card-${widget.note.hashCode}';
 
   @override
   void restoreState(RestorationBucket? oldBucket, bool initialRestore) {
