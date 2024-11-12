@@ -751,7 +751,6 @@ class ExperimentController extends ChangeNotifier {
   }
 
   void multiSelectedNote(NoteModel note) {
-    note.isMultiSelected = !note.isMultiSelected;
     experimentState.value.selectingState = SelectingState.multi;
     notifyListeners();
   }

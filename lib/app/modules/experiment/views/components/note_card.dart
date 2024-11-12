@@ -2,15 +2,12 @@ import 'dart:io';
 
 import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/data/models/note_model.dart';
-import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
-import 'package:ascenscia/app/modules/experiment/state/experiment_state.dart';
 import 'package:ascenscia/app/services/notes_service.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/app/ui_constants.dart';
 import 'package:flutter/material.dart';
 
 class NoteCard extends StatefulWidget {
-  final ExperimentController experimentController;
   final SettingsService settingsService;
   final NotesService notesService;
   late final NoteModel note;
@@ -19,7 +16,6 @@ class NoteCard extends StatefulWidget {
   NoteCard(
       {required this.note,
       required this.onTap,
-      required this.experimentController,
       required this.settingsService,
       required this.notesService});
 
@@ -31,10 +27,7 @@ class NoteCard extends StatefulWidget {
 
 class _NoteCardWithState extends State<NoteCard> with RestorationMixin {
   RestorableBool _trancribingLoadingState = RestorableBool(false);
-  RestorableExperimentState experimentState =
-      RestorableExperimentState(ExperimentControllerState());
 
-  late ExperimentController experimentController;
   late SettingsService settingsService;
   late NotesService notesService;
 
@@ -49,8 +42,6 @@ class _NoteCardWithState extends State<NoteCard> with RestorationMixin {
 
   @override
   void initState() {
-    experimentController = widget.experimentController;
-    experimentState = experimentController.experimentState;
     settingsService = widget.settingsService;
     notesService = widget.notesService;
 
@@ -61,11 +52,11 @@ class _NoteCardWithState extends State<NoteCard> with RestorationMixin {
   Widget build(BuildContext context) {
     return InkWell(
         onLongPress: () {
-          experimentController.multiSelectedNote(widget.note);
+          notesService.setMultiSelectedNote(widget.note);
         },
         onTap: () {
-          if (experimentState.value.selectingState == SelectingState.multi) {
-            experimentController.multiSelectedNote(widget.note);
+          if (notesService.getSelectingState() == SelectingState.multi) {
+            notesService.setMultiSelectedNote(widget.note);
           } else {
             if (!widget.note.isImage) {
               widget.onTap(widget.note);
@@ -121,7 +112,7 @@ class _NoteCardWithState extends State<NoteCard> with RestorationMixin {
                                             child: Text(
                                               settingsService.getAPI() ==
                                                       "LabOperator"
-                                                  ? "Note for step ${experimentState.value.currentStepLabOperator}.${experimentState.value.currentSubStep}"
+                                                  ? "Note for step ${notesService.experimentState.value.currentStepLabOperator}.${notesService.experimentState.value.currentSubStep}"
                                                   : settingsService.getAPI() ==
                                                           "SciNote"
                                                       ? "Note for step ${widget.note.stepNumber + 1} in ${widget.note.protocolName}"

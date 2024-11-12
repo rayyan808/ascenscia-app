@@ -20,18 +20,11 @@ class NoteView extends StatefulWidget {
   State<NoteView> createState() => _NoteViewState();
 }
 
-class _NoteViewState extends State<NoteView> with RestorationMixin {
+class _NoteViewState extends State<NoteView> {
   final SettingsService settingsService = getIt<SettingsService>();
   final NotesService notesService = getIt<NotesService>();
   late ExperimentController experimentController;
   late NoteController noteController;
-
-  RestorableExperimentState experimentState =
-      RestorableExperimentState(ExperimentControllerState());
-  final RestorableBool isRestored = RestorableBool(false);
-
-  @override
-  String? get restorationId => 'note_view';
 
   @override
   void initState() {
@@ -39,35 +32,15 @@ class _NoteViewState extends State<NoteView> with RestorationMixin {
   }
 
   @override
-  void restoreState(Object? oldBucket, bool initialRestore) {
-    registerForRestoration(experimentState, 'experiment_state');
-    registerForRestoration(isRestored, 'isRestored');
-
-    if (isRestored.value) {
-      print("Restoration of experiment");
-      experimentState.value = experimentState.value;
-    } else {
-      print("First run of experiment");
-      final routeArgument = ModalRoute.of(context)?.settings.arguments;
-      if (routeArgument != null) {
-        print("ROUTE ARGUMENT WASNT NULL");
-      }
-      isRestored.value = true;
-    }
+  Widget build(BuildContext context) {
     final args =
         ModalRoute.of(context)!.settings.arguments as Map<String, dynamic>;
     NoteModel note = NoteModel.fromJson(args['note']);
-    experimentController = ExperimentController(context, experimentState);
     noteController = NoteController(context, note, experimentController);
-  }
-
-  @override
-  Widget build(BuildContext context) {
     return MultiProvider(
         providers: [
-          ChangeNotifierProvider<ExperimentController>(
-              create: (_) => experimentController),
-          ChangeNotifierProvider<NoteController>(create: (_) => noteController),
+          ChangeNotifierProvider.value(value: experimentController),
+          ChangeNotifierProvider.value(value: noteController),
         ],
         child: Consumer2<ExperimentController, NoteController>(
             builder: (context, experimentController, noteController, _) {
@@ -341,7 +314,6 @@ class _NoteViewState extends State<NoteView> with RestorationMixin {
           onTap: (_) {},
           notesService: notesService,
           settingsService: settingsService,
-          experimentController: controller.experimentController,
         )),
       );
   }
