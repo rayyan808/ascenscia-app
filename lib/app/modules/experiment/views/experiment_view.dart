@@ -737,8 +737,13 @@ class _ExperimentViewWithState extends State<ExperimentView>
                                   children: timerController
                                       .timerState.value.timers
                                       .map<Widget>((timer) {
-                                    return timer.timeLeft < 0
-                                        ? _timer(timer)
+                                    return timer.timeLeft > 0
+                                        ? TimerCard(
+                                            timerModel: timer,
+                                            experimentController:
+                                                experimentController,
+                                            timmerController: timerController,
+                                          )
                                         : Container();
                                   }).toList(),
                                 ),
