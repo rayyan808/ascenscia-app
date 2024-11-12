@@ -3,6 +3,7 @@ import 'package:ascenscia/app/data/api/notebook_api.dart';
 import 'package:ascenscia/app/data/api/notebooks/labfolder/constants.dart';
 import 'package:ascenscia/app/data/api/notebooks/laboperator/constants.dart';
 import 'package:ascenscia/app/routes/app_routes.dart';
+import 'package:ascenscia/app/services/navigation_service.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/app/ui_constants.dart';
 import 'package:ascenscia/main.dart';
@@ -17,15 +18,12 @@ class ElnController extends ChangeNotifier {
   NotebookAPI notebookAPI = getIt<NotebookAPI>();
   SettingsService settingsService = getIt<SettingsService>();
   LoadingState loadingState = LoadingState.waiting;
-  late BuildContext context;
   void setSelectedAPI(String chosen) {
     selectedAPI = chosen;
     settingsService.setAPI(chosen);
   }
 
-  ElnController(BuildContext context) {
-    this.context = context;
-    selectedAPI = settingsService.getAPI();
+  ElnController() {
     isAPISaved(settingsService.getAPI()).then((signedIn) {
       if (!signedIn) {
         this.loadingState = LoadingState.done;
@@ -33,100 +31,94 @@ class ElnController extends ChangeNotifier {
         settingsService.setAPI(selectedAPI);
         notifyListeners();
       } else {
-        this.disposeAndTransfer();
+        Navigator.restorablePushNamedAndRemoveUntil(
+            NavigationService.navigatorKey.currentContext!,
+            Routes.HOME,
+            (Route<dynamic> route) => false);
       }
     });
   }
+
   Future<bool> isAPISaved(String previousAPI) async {
     if (previousAPI != "empty") {
       print('User was signed into $previousAPI, Attempting re-login..');
       selectedAPI = previousAPI;
-      await callAPILogin();
-      return true;
+      bool apiLogin = await callAPILogin();
+
+      return (apiLogin) ? true : false;
     } else {
       print('User was logged out, allowing ELN selection');
       return false;
     }
   }
 
-  Future<void> callAPILogin() async {
+  Future<bool> callAPILogin() async {
     var isTokenValid = settingsService.getAccessToken() != "empty";
     if (!isTokenValid) {
-      Navigator.restorablePushNamedAndRemoveUntil(
-          context, Routes.ELNLOGIN, (route) => false);
+      return false;
     } else {
       var rootUrl = settingsService.getSavedRootURL();
       switch (selectedAPI) {
         case "ElabJournal":
-          await loginElab(isTokenValid, rootUrl);
-          break;
+          return await loginElab(isTokenValid, rootUrl);
         case "RSpace":
-          await loginRSpace(isTokenValid, rootUrl);
-          break;
+          return await loginRSpace(isTokenValid, rootUrl);
         case "LabFolder":
-          await loginLabFolder(isTokenValid, rootUrl);
-          break;
+          return await loginLabFolder(isTokenValid, rootUrl);
         case "LabOperator":
-          await loginLabOperator(isTokenValid, rootUrl);
-          break;
+          return await loginLabOperator(isTokenValid, rootUrl);
         case "Biovia":
-          await loginBiovia(isTokenValid, rootUrl);
-          break;
+          return await loginBiovia(isTokenValid, rootUrl);
         case "ElabFTW":
-          await loginElabFTW(isTokenValid, rootUrl);
-          break;
+          return await loginElabFTW(isTokenValid, rootUrl);
         case "SciNote":
-          await loginSciNote(isTokenValid, rootUrl);
-          break;
+          return await loginSciNote(isTokenValid, rootUrl);
         case "LabGuru":
-          await loginLabGuru(isTokenValid, rootUrl);
-          break;
+          return await loginLabGuru(isTokenValid, rootUrl);
         default:
           print("Logical error, callAPILogin with $selectedAPI");
+          return false;
       }
     }
   }
 
-  Future<void> loginLabFolder(bool isTokenValid, String rootUrl) async {
+  Future<bool> loginLabFolder(bool isTokenValid, String rootUrl) async {
     if (isTokenValid) {
       debugPrint("Attempting to verify previous access token..");
       var organization = settingsService.getELNOrganization();
-      var auth = await notebookAPI.loadAPI(
+      bool auth = await notebookAPI.loadAPI(
           "LabFolder",
           sprintf(LabFolderAPI.defaultURL, [organization]),
           settingsService.getAccessToken());
-      if (auth) {
-        disposeAndTransfer();
-        return;
-      }
+
+      return auth ? true : false;
     }
+    return false;
   }
 
-  Future<void> loginBiovia(bool isTokenValid, String rootUrl) async {
+  Future<bool> loginBiovia(bool isTokenValid, String rootUrl) async {
     if (isTokenValid) {
       debugPrint("Attempting to verify previous access token..");
       var auth = await notebookAPI.loadAPI(
           "Biovia", rootUrl, settingsService.getAccessToken());
-      if (auth) {
-        disposeAndTransfer();
-        return;
-      }
+
+      return auth ? true : false;
     }
+    return false;
   }
 
-  Future<void> loginElabFTW(bool isTokenValid, String rootUrl) async {
+  Future<bool> loginElabFTW(bool isTokenValid, String rootUrl) async {
     if (isTokenValid) {
       debugPrint("Attempting to verify previous access token..");
       var auth = await notebookAPI.loadAPI(
           "ElabFTW", rootUrl, settingsService.getAccessToken());
-      if (auth) {
-        disposeAndTransfer();
-        return;
-      }
+
+      return auth ? true : false;
     }
+    return false;
   }
 
-  Future<void> loginLabOperator(bool isTokenValid, String rootUrl) async {
+  Future<bool> loginLabOperator(bool isTokenValid, String rootUrl) async {
     if (isTokenValid) {
       var organization = settingsService.getELNOrganization();
       print("READING STORAGE VALUE: $organization");
@@ -134,72 +126,58 @@ class ElnController extends ChangeNotifier {
           "LabOperator",
           sprintf(LabOperatorAPI.defaultURL, [organization]),
           settingsService.getAccessToken());
-      if (auth) {
-        disposeAndTransfer();
-        return;
-      }
+
+      return auth ? true : false;
     }
+    return false;
   }
 
-  Future<void> loginSciNote(bool isTokenValid, String rootUrl) async {
+  Future<bool> loginSciNote(bool isTokenValid, String rootUrl) async {
     if (isTokenValid) {
       print("Attempting to verify previous client ID and secret..");
       var auth = await notebookAPI.loadAPI(
           "SciNote", rootUrl, settingsService.getAccessToken());
 
-      if (auth) {
-        disposeAndTransfer();
-        return;
-      }
+      return auth ? true : false;
     }
+    return false;
   }
 
-  Future<void> loginElab(bool isTokenValid, String rootUrl) async {
+  Future<bool> loginElab(bool isTokenValid, String rootUrl) async {
     if (isTokenValid) {
       debugPrint("Attempting to verify previous credentials..");
-      var auth = await notebookAPI.loadAPI(
+      bool auth = await notebookAPI.loadAPI(
           "ElabJournal", rootUrl, settingsService.getAccessToken());
-      if (auth) {
-        disposeAndTransfer();
-        return;
-      }
+
+      return auth ? true : false;
     }
+    return false;
   }
 
-  Future<void> loginLabGuru(bool isTokenValid, String rootUrl) async {
+  Future<bool> loginLabGuru(bool isTokenValid, String rootUrl) async {
     if (isTokenValid) {
       print("Attempting to verify previous client ID and secret..");
       var auth = await notebookAPI.loadAPI(
           "LabGuru", rootUrl, settingsService.getAccessToken());
 
-      if (auth) {
-        disposeAndTransfer();
-        return;
-      }
+      return auth ? true : false;
     }
+    return false;
   }
 
   /*============= RSPACE LOGIN ================= */
-  Future<void> loginRSpace(bool isTokenValid, String rootUrl) async {
+  Future<bool> loginRSpace(bool isTokenValid, String rootUrl) async {
     if (isTokenValid) {
       var auth = await notebookAPI.loadAPI(
           "RSpace", rootUrl, settingsService.getAccessToken());
-      if (auth) {
-        disposeAndTransfer();
-        return;
-      }
+
+      return auth ? true : false;
     }
+    return false;
   }
 
-  void disposeAndTransfer() {
-    Navigator.restorablePushNamedAndRemoveUntil(
-      context,
-      Routes.HOME,
-      (Route<dynamic> route) => false, // Remove all previous routes
-    );
-  }
-
-  void logOut() async {
+  bool logOut() {
+    print('logout');
     settingsService.setElnCredentials("empty", "empty", "empty");
     settingsService.unmakeAdmin();
     settingsService.setElementaToken("");
@@ -209,7 +187,6 @@ class ElnController extends ChangeNotifier {
     settingsService.saveCredentials();
     settingsService.saveSettings();
 
-    Navigator.restorablePushNamedAndRemoveUntil(
-        context, Routes.ELEMENTALOGIN, (route) => false);
+    return true;
   }
 }

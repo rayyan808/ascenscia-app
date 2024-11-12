@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+
 import 'package:ascenscia/app/modules/experiment/controllers/timer_controller.dart';
 import 'package:ascenscia/app/modules/experiment/state/timer_state.dart';
 import 'package:ascenscia/app/routes/app_routes.dart';
@@ -9,28 +10,21 @@ import 'package:ascenscia/app/app_config.dart';
 import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/app_theme.dart';
 import 'package:ascenscia/app/data/api/notebook_api.dart';
-import 'package:ascenscia/app/modules/agreement/controllers/agreement_controller.dart';
 import 'package:ascenscia/app/modules/agreement/views/agreement_view.dart';
-import 'package:ascenscia/app/modules/elementalogin/controllers/elementa_login_controller.dart';
 import 'package:ascenscia/app/modules/elementalogin/views/elementa_login_view.dart';
-import 'package:ascenscia/app/modules/eln/controllers/eln_controller.dart';
 import 'package:ascenscia/app/modules/eln/views/eln_view.dart';
-import 'package:ascenscia/app/modules/elnlogin/controllers/eln_login_controller.dart';
 import 'package:ascenscia/app/modules/elnlogin/views/eln_login_view.dart';
-import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
 import 'package:ascenscia/app/modules/experiment/views/experiment_view.dart';
-import 'package:ascenscia/app/modules/help/controllers/help_controller.dart';
 import 'package:ascenscia/app/modules/help/views/help_view.dart';
-import 'package:ascenscia/app/modules/home/controllers/home_controller.dart';
 import 'package:ascenscia/app/modules/home/views/home_view.dart';
-import 'package:ascenscia/app/modules/note/controllers/note_controller.dart';
 import 'package:ascenscia/app/modules/note/views/note_view.dart';
-import 'package:ascenscia/app/modules/splash/controllers/splash_controller.dart';
 import 'package:ascenscia/app/modules/splash/views/splash_view.dart';
 import 'package:ascenscia/app/modules/table/views/table_view.dart';
+import 'package:ascenscia/app/routes/app_routes.dart';
 import 'package:ascenscia/app/services/activity_service.dart';
 import 'package:ascenscia/app/services/elementa_service.dart';
 import 'package:ascenscia/app/services/flutter_ui_api_service.dart';
+import 'package:ascenscia/app/services/navigation_service.dart';
 import 'package:ascenscia/app/services/network_service.dart';
 import 'package:ascenscia/app/services/notes_service.dart';
 import 'package:ascenscia/app/services/notification_service.dart';
@@ -38,6 +32,7 @@ import 'package:ascenscia/app/services/platform_service.dart';
 import 'package:ascenscia/app/services/protocol_service.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/app/services/table_service.dart';
+import 'package:ascenscia/app/services/timeline_service.dart';
 import 'package:ascenscia/app/services/user_stats_service.dart';
 import 'package:ascenscia/provider/theme_provider.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -47,8 +42,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
+import 'package:get_it/get_it.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:provider/provider.dart';
+
 import 'app/services/bluetooth_service.dart';
 import 'firebase_options.dart';
 
@@ -107,6 +104,7 @@ void main() async {
       RootRestorationScope(
         restorationId: 'root',
         child: MaterialApp(
+          navigatorKey: NavigationService.navigatorKey,
           restorationScopeId: 'main',
           debugShowCheckedModeBanner: false,
           title: "Application",
