@@ -2,22 +2,28 @@ import 'dart:io';
 
 import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/data/models/note_model.dart';
+import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
+import 'package:ascenscia/app/modules/note/views/note_view.dart';
 import 'package:ascenscia/app/services/notes_service.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/app/ui_constants.dart';
 import 'package:flutter/material.dart';
 
 class NoteCard extends StatefulWidget {
+  final bool isSingleNote;
+  final ExperimentController experimentController;
   final SettingsService settingsService;
   final NotesService notesService;
   late final NoteModel note;
   late final Function(NoteModel) onTap;
 
   NoteCard(
-      {required this.note,
+      {this.isSingleNote = true,
+      required this.note,
       required this.onTap,
       required this.settingsService,
-      required this.notesService});
+      required this.notesService,
+      required this.experimentController});
 
   @override
   State<StatefulWidget> createState() {
@@ -58,8 +64,18 @@ class _NoteCardWithState extends State<NoteCard> with RestorationMixin {
           if (notesService.getSelectingState() == SelectingState.multi) {
             notesService.setMultiSelectedNote(widget.note);
           } else {
-            if (!widget.note.isImage) {
-              widget.onTap(widget.note);
+            if (!widget.note.isImage && !widget.isSingleNote) {
+              Navigator.of(context).push(
+                MaterialPageRoute(
+                  fullscreenDialog: true,
+                  builder: ((context) {
+                    return NoteView(
+                      experimentController: widget.experimentController,
+                      noteModel: widget.note,
+                    );
+                  }),
+                ),
+              );
             }
           }
         },

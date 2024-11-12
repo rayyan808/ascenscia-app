@@ -1,9 +1,9 @@
 import 'dart:io';
+import 'dart:math';
 
 import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/data/models/note_model.dart';
 import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
-import 'package:ascenscia/app/modules/experiment/state/experiment_state.dart';
 import 'package:ascenscia/app/modules/experiment/views/components/note_card.dart';
 import 'package:ascenscia/app/modules/note/controllers/note_controller.dart';
 import 'package:ascenscia/app/services/notes_service.dart';
@@ -16,6 +16,15 @@ import 'package:flutter_speed_dial/flutter_speed_dial.dart';
 import 'package:provider/provider.dart';
 
 class NoteView extends StatefulWidget {
+  final NoteModel noteModel;
+  final ExperimentController experimentController;
+
+  const NoteView({
+    super.key,
+    required this.noteModel,
+    required this.experimentController,
+  });
+
   @override
   State<NoteView> createState() => _NoteViewState();
 }
@@ -24,26 +33,25 @@ class _NoteViewState extends State<NoteView> {
   final SettingsService settingsService = getIt<SettingsService>();
   final NotesService notesService = getIt<NotesService>();
   late ExperimentController experimentController;
+
   late NoteController noteController;
 
   @override
   void initState() {
+    experimentController = widget.experimentController;
+    noteController =
+        NoteController(context, widget.noteModel, widget.experimentController);
     super.initState();
   }
 
   @override
   Widget build(BuildContext context) {
-    final args =
-        ModalRoute.of(context)!.settings.arguments as Map<String, dynamic>;
-    NoteModel note = NoteModel.fromJson(args['note']);
-    noteController = NoteController(context, note, experimentController);
     return MultiProvider(
         providers: [
           ChangeNotifierProvider.value(value: experimentController),
           ChangeNotifierProvider.value(value: noteController),
         ],
-        child: Consumer2<ExperimentController, NoteController>(
-            builder: (context, experimentController, noteController, _) {
+        child: Consumer<NoteController>(builder: (context, noteController, _) {
           return PopScope(
             canPop: false,
             child: Builder(
@@ -55,10 +63,12 @@ class _NoteViewState extends State<NoteView> {
                     extendBody: true,
                     floatingActionButtonLocation:
                         FloatingActionButtonLocation.centerFloat,
-                    floatingActionButton:
-                        noteController.noteState != NoteState.edit
-                            ? _fab(context, noteController, settingsService)
-                            : _fabSave(context, noteController),
+                    floatingActionButton: Container(
+                      padding: EdgeInsets.only(bottom: 16),
+                      child: noteController.noteState != NoteState.edit
+                          ? _fab(context, noteController, settingsService)
+                          : _fabSave(context, noteController),
+                    ),
                     appBar: MainAppBAar(
                       title: Text(
                         'Note details',
@@ -310,6 +320,7 @@ class _NoteViewState extends State<NoteView> {
         height: 500,
         child: SingleChildScrollView(
             child: NoteCard(
+          experimentController: experimentController,
           note: controller.note,
           onTap: (_) {},
           notesService: notesService,

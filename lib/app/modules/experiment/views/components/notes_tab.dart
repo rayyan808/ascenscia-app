@@ -87,6 +87,7 @@ class NotesTab extends StatelessWidget {
           itemCount: notes.length,
           itemBuilder: (context, index) {
             return NoteCard(
+              isSingleNote: false,
               note: notes[index],
               onTap: onTap,
               experimentController: experimentController,
