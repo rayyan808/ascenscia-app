@@ -11,11 +11,11 @@ import 'package:get/utils.dart';
 class TimerController extends ChangeNotifier {
   late RestorableTimerState timerState;
   SettingsService settingsService = getIt<SettingsService>();
+  ProtocolAPIService protocolAPIService = getIt<ProtocolAPIService>();
   // List<Timer> timers = [];
 
   TimerController(RestorableTimerState _state) {
     this.timerState = _state;
-    ProtocolAPIService protocolAPIService = getIt<ProtocolAPIService>();
     protocolAPIService.latchTimerController(this);
   }
   void cancelAllTimers() {
@@ -56,8 +56,9 @@ class TimerController extends ChangeNotifier {
   }
 
   bool setTimer(int? minutes, int seconds) {
+    print("setTimer: $minutes $seconds");
     if (minutes != null) seconds += minutes * 60;
-    print("setTimer:");
+
     print(timerState.value.timers);
     TimerModel? timerModel = timerState.value.timers
         .firstWhereOrNull((model) => model.timeLeft == 0);
@@ -70,11 +71,16 @@ class TimerController extends ChangeNotifier {
 
   void _startTimer(TimerModel model, int totalSeconds, bool _speakInMinutes) {
     model.speakInMinutes = _speakInMinutes;
-    Timer.periodic(Duration(seconds: totalSeconds), (timer) {
+    model.timeLeft = totalSeconds;
+    print("Setting timer for $totalSeconds seconds");
+    var timer = Timer.periodic(Duration(seconds: 1), (timer) {
       if (model.timeLeft > 0) {
+        print("Timer ${model.name} time left ${model.timeLeft}");
         model.timeLeft--;
       } else {
+        model.timeLeft = 0;
         timer.cancel();
+        protocolAPIService.speakTTS("Timer ${model.name}} has ended");
       }
       notifyListeners();
     });

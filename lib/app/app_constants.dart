@@ -248,6 +248,20 @@ class AppConstants {
     "fr-FR": "Nombre maximum de temporisations atteint",
   };
 
+  static final Map<String, String> timer_cancelled = {
+    "en-US": "Timer %s cancelled",
+    "es-ES": "Temporizador %s cancelado",
+    "de-DE": "Timer %s abgebrochen",
+    "fr-FR": "Minuterie %s annulée"
+  };
+
+  static final Map<String, String> starting_timer = {
+    "en-US": "Starting timer for %s",
+    "es-ES": "Inicio del temporizador durante %s",
+    "de-DE": "Starten des Timers für %s",
+    "fr-FR": "Démarrage de la minuterie pour %s"
+  };
+
   static final Map<String, String> no_samples = {
     "en-US": "I can't find samples for this experiment",
     "es-ES": "No encuentro muestras para este experimento",

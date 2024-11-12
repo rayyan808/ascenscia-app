@@ -1,7 +1,5 @@
 import 'dart:async';
 
-import 'package:get/get.dart';
-
 class TimerModel {
   int index = 0;
   String name = "";
@@ -38,7 +36,7 @@ class TimerModel {
   String formatTime() {
     final duration = Duration(seconds: timeLeft);
     final minutes = duration.inMinutes;
-    final seconds = duration.inSeconds;
+    final seconds = duration.inSeconds % 60;
 
     final minutesString = '$minutes'.padLeft(2, '0');
     final secondsString = '$seconds'.padLeft(2, '0');

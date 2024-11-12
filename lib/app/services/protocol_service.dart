@@ -323,23 +323,28 @@ class ProtocolAPIService {
         case "setTimer":
           var timerResult;
           var outputString;
+          var currentLanguage = settingsService.getTTSLanguage();
           if (secondNumber != null && secondNumber != -1) {
-            outputString =
-                "Timer set for $number minutes and $secondNumber seconds";
+            outputString = "for $number minutes and $secondNumber seconds";
             timelineService.timerSet(outputString);
             timerResult = timerController.setTimer(number, secondNumber);
           } else {
-            outputString = "Timer set for $number minutes";
+            outputString = "for $number minutes";
             timelineService.timerSet(outputString);
-            timerResult = timerController.setTimer(null, number!);
+            timerResult = timerController.setTimer(number, 0);
           }
           timerResult
-              ? speakTTS(outputString)
-              : speakTTS(AppConstants
-                  .maximum_timers_reached[settingsService.getTTSLanguage()]!);
+              ? speakTTS(sprintf(AppConstants.starting_timer[currentLanguage]!,
+                  [outputString]))
+              : speakTTS(AppConstants.maximum_timers_reached[currentLanguage]!);
           break;
         case "setTimerSeconds":
-          timerController.setTimer(null, number!);
+          var currentLanguage = settingsService.getTTSLanguage();
+          var timerResult = timerController.setTimer(null, number!);
+          timerResult
+              ? speakTTS(sprintf(AppConstants.starting_timer[currentLanguage]!,
+                  ["$number seconds"]))
+              : speakTTS(AppConstants.maximum_timers_reached[currentLanguage]!);
           break;
         case "timerUpdate":
           methodChannel.invokeMethod("timerUpdate");
