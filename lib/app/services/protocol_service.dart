@@ -4,7 +4,7 @@ import 'package:ascenscia/app/app_config.dart';
 import 'package:ascenscia/app/app_constants.dart';
 import 'package:ascenscia/app/config/protocol_config.dart';
 import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
-import 'package:ascenscia/app/modules/experiment/controllers/timer_service.dart';
+import 'package:ascenscia/app/modules/experiment/controllers/timer_controller.dart';
 import 'package:ascenscia/app/modules/experiment/state/experiment_state.dart';
 import 'package:ascenscia/app/services/network_service.dart';
 import 'package:ascenscia/app/services/notes_service.dart';

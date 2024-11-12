@@ -4,7 +4,7 @@ import 'package:ascenscia/app/data/models/experiment_model.dart';
 import 'package:ascenscia/app/data/models/table_model.dart';
 import 'package:ascenscia/app/data/models/timer_model.dart';
 import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
-import 'package:ascenscia/app/modules/experiment/controllers/timer_service.dart';
+import 'package:ascenscia/app/modules/experiment/controllers/timer_controller.dart';
 import 'package:ascenscia/app/modules/experiment/state/experiment_state.dart';
 import 'package:ascenscia/app/modules/experiment/state/timer_state.dart';
 import 'package:ascenscia/app/modules/experiment/views/components/excel_preview_overlay.dart';
@@ -124,10 +124,13 @@ class _ExperimentViewWithState extends State<ExperimentView>
     // Use ChangeNotifierProvider to manage ExperimentController instance
     final experimentController = ExperimentController(context, experimentState);
     final timerController = TimerController(timerState);
-    return ChangeNotifierProvider.value(
-        value: experimentController,
-        child: Consumer<ExperimentController>(
-            builder: (context, experimentController, _) {
+    return MultiProvider(
+        providers: [
+          ChangeNotifierProvider.value(value: experimentController),
+          ChangeNotifierProvider.value(value: timerController),
+        ],
+        child: Consumer2<ExperimentController, TimerController>(
+            builder: (context, experimentController, timerController, _) {
           return PopScope(
               canPop: false,
               child: Builder(
@@ -734,7 +737,7 @@ class _ExperimentViewWithState extends State<ExperimentView>
                                   children: timerController
                                       .timerState.value.timers
                                       .map<Widget>((timer) {
-                                    return timer.timeLeft > 0
+                                    return timer.timeLeft < 0
                                         ? _timer(timer)
                                         : Container();
                                   }).toList(),
@@ -1034,7 +1037,7 @@ class _ExperimentViewWithState extends State<ExperimentView>
 
   _timer(TimerModel timerModel) {
     return Builder(
-        builder: (controller) => Row(
+        builder: (context) => Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 GestureDetector(

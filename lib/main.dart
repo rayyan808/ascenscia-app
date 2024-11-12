@@ -1,6 +1,6 @@
 import 'dart:async';
 import 'dart:io';
-import 'package:ascenscia/app/modules/experiment/controllers/timer_service.dart';
+import 'package:ascenscia/app/modules/experiment/controllers/timer_controller.dart';
 import 'package:ascenscia/app/modules/experiment/state/timer_state.dart';
 import 'package:ascenscia/app/routes/app_routes.dart';
 import 'package:ascenscia/app/services/timeline_service.dart';

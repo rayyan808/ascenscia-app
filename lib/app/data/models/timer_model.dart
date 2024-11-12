@@ -31,17 +31,6 @@ class TimerModel {
     return data;
   }
 
-  startTimer(int totalSeconds, bool _speakInMinutes) {
-    this.speakInMinutes = _speakInMinutes;
-    _timer = Timer.periodic(Duration(seconds: totalSeconds), (timer) {
-      if (timeLeft > 0) {
-        timeLeft--;
-      } else {
-        timer.cancel();
-      }
-    });
-  }
-
   stopTimer() {
     _timer?.cancel();
   }
