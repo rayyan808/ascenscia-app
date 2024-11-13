@@ -82,7 +82,9 @@ class TimerController extends ChangeNotifier {
 
   void restoreTimers() {
     timerState.value.timers.forEach((model) {
-      _startTimer(model, model.timeLeft, model.speakInMinutes);
+      if (model.timeLeft > 0) {
+        _startTimer(model, model.timeLeft, model.speakInMinutes);
+      }
     });
   }
 
