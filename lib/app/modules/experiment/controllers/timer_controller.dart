@@ -61,6 +61,7 @@ class TimerController extends ChangeNotifier {
     List<TimerModel> updatedModels = timerState.value.timers.map((model) {
       if (model == timerModel) {
         model.active = false;
+        model.expanded = false;
         model.timeLeft = 0;
       }
       return model;
