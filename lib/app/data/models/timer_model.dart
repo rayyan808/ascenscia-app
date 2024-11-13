@@ -30,6 +30,7 @@ class TimerModel {
   }
 
   stopTimer() {
+    timeLeft = 0;
     _timer?.cancel();
   }
 
