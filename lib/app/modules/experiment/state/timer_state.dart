@@ -15,7 +15,6 @@ class RestorableTimerState extends RestorableValue<TimerState> {
 
   void _attachListener() {
     _timerState.addListener(_onTimerChanged);
-    print('Listener attached to TimerState');
   }
 
   @override
@@ -28,7 +27,7 @@ class RestorableTimerState extends RestorableValue<TimerState> {
 
   @override
   TimerState fromPrimitives(Object? data) {
-    print("fromPrimitives called");
+    print("[Timer State] Loading Timers..");
 
     if (data != null) {
       _timerState = TimerState.fromJson(jsonDecode(jsonEncode(data)));
@@ -43,6 +42,7 @@ class RestorableTimerState extends RestorableValue<TimerState> {
 
   @override
   Object? toPrimitives() {
+    print("[Timer State] Storing Timers..");
     return _timerState.toJson();
   }
 
@@ -63,9 +63,7 @@ class RestorableTimerState extends RestorableValue<TimerState> {
   }
 
   @override
-  void didUpdateValue(TimerState? oldValue) {
-    print("DID UPDATE VALUE");
-  }
+  void didUpdateValue(TimerState? oldValue) {}
 }
 
 class TimerState extends ChangeNotifier {
@@ -73,10 +71,27 @@ class TimerState extends ChangeNotifier {
   List<TimerModel> get timers => _timers;
 
   set timers(List<TimerModel> value) {
+    _removeListeners();
     _timers = value;
 
-    print('timers has been updated in TimerState');
+    _attachListeners();
     notifyListeners();
+  }
+
+  void _onTimerModelChanged() {
+    notifyListeners();
+  }
+
+  void _attachListeners() {
+    for (var timer in _timers) {
+      timer.addListener(_onTimerModelChanged);
+    }
+  }
+
+  void _removeListeners() {
+    for (var timer in _timers) {
+      timer.removeListener(_onTimerModelChanged);
+    }
   }
 
   TimerState() {
@@ -84,14 +99,14 @@ class TimerState extends ChangeNotifier {
       _timers.add(new TimerModel(
           name: i.toString(), index: i, timeLeft: 0, expanded: false));
     }
+    _attachListeners();
   }
   Map<String, dynamic> toJson() {
-    print("Saving Timers...");
-    return {'timers': timers.map((tableModel) => tableModel.toJson()).toList()};
+    var mappedTimers = timers.map((tableModel) => tableModel.toJson()).toList();
+    return {'timers': mappedTimers};
   }
 
   static TimerState fromJson(Map<String, dynamic> json) {
-    print("fromJSON called on TimerState with $json");
     return TimerState()
       ..timers = (json['timers'] as List<dynamic>)
           .map((e) => TimerModel.fromJSON(e as Map<String, dynamic>))

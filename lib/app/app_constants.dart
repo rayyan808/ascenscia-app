@@ -187,12 +187,27 @@ class AppConstants {
     "de-DE": "Sie haben das Protokoll noch nicht gestartet.",
     "fr-FR": "Vous n'avez pas encore démarré le protocole."
   };
-  static final Map<String, String> your_timer_has_ended = {
-    "en-US": "Your timer has ended",
-    "es-ES": "Su temporizador ha terminado",
-    "de-DE": " Ihr Timer ist abgelaufen",
-    "fr-FR": "Votre minuterie est terminée"
+  static final Map<String, String> timer_update = {
+    "en-US": "Timer %s : There are %s minutes & %s seconds left",
+    "es-ES": "Timer %s : Quedan %s minutos & %s segundos",
+    "de-DE": "Timer %s : Es sind noch %s Minuten & %s Sekunden übrig",
+    "fr-FR": "Timer %s : Il reste %s minutes & %s secondes"
   };
+
+  static final Map<String, String> invalid_timer_number = {
+    "en-US": "Invalid timer number",
+    "es-ES": "Número de temporizador no válido",
+    "de-DE": "Ungültige timer nummer",
+    "fr-FR": "Numéro de minuterie non valide"
+  };
+
+  static final Map<String, String> stop_timer = {
+    "en-US": "Stopped your timer",
+    "es-ES": "Apagar el temporizador",
+    "de-DE": "Ich stoppe deinen Timer.",
+    "fr-FR": "Arrêt du minuteur"
+  };
+
   static final Map<String, String> invalid_step_number = {
     "en-US": "Invalid step number",
     "es-ES": "Número de paso no válido",

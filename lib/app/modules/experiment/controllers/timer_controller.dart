@@ -1,16 +1,18 @@
 import 'dart:async';
+import 'dart:convert';
 
+import 'package:ascenscia/app/app_constants.dart';
 import 'package:ascenscia/app/data/models/timer_model.dart';
 import 'package:ascenscia/app/modules/experiment/state/timer_state.dart';
 import 'package:ascenscia/app/services/protocol_service.dart';
-import 'package:ascenscia/app/services/settings_service.dart';
+
 import 'package:ascenscia/main.dart';
 import 'package:flutter/foundation.dart';
 import 'package:get/utils.dart';
+import 'package:sprintf/sprintf.dart';
 
 class TimerController extends ChangeNotifier {
   late RestorableTimerState timerState;
-  SettingsService settingsService = getIt<SettingsService>();
   ProtocolAPIService protocolAPIService = getIt<ProtocolAPIService>();
   // List<Timer> timers = [];
 
@@ -28,6 +30,15 @@ class TimerController extends ChangeNotifier {
     }).toList();
     timerState.value.timers = updatedModels;
     notifyListeners();
+  }
+
+  String getTimerUpdates(String currentTTSLanguage) {
+    String concat = "";
+    timerState.value.timers.forEach((model) {
+      concat += sprintf(AppConstants.timer_update[currentTTSLanguage]!,
+          [model.name, ...model.getMinutesAndSeconds()]);
+    });
+    return concat;
   }
 
   void setTimerExpansion(TimerModel timerModel) {
@@ -67,6 +78,12 @@ class TimerController extends ChangeNotifier {
     }
     _startTimer(timerModel, seconds, minutes != null);
     return true;
+  }
+
+  void restoreTimers() {
+    timerState.value.timers.forEach((model) {
+      _startTimer(model, model.timeLeft, model.speakInMinutes);
+    });
   }
 
   void _startTimer(TimerModel model, int totalSeconds, bool _speakInMinutes) {

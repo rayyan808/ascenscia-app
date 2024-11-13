@@ -16,7 +16,6 @@ import 'package:ascenscia/app/data/models/table_model.dart';
 import 'package:ascenscia/app/data/models/timeline_event_model.dart';
 import 'package:ascenscia/app/modules/experiment/controllers/helpers/helper.dart';
 import 'package:ascenscia/app/modules/experiment/state/experiment_state.dart';
-import 'package:ascenscia/app/modules/experiment/state/timer_state.dart';
 import 'package:ascenscia/app/modules/experiment/views/components/confirm_go_back.dart';
 import 'package:ascenscia/app/modules/experiment/views/components/photo_note_overlay.dart';
 import 'package:ascenscia/app/routes/app_routes.dart';
@@ -69,16 +68,12 @@ class ExperimentController extends ChangeNotifier {
       BuildContext context, RestorableExperimentState _experimentState) {
     this.context = context;
     this.experimentState = _experimentState;
-    notifyListeners();
-    print("CONTROLLER GOT: ");
-    debugPrint(jsonEncode(experimentState.value.toJson()), wrapWidth: 1024);
 
     experimentState.value.loadingState = LoadingState.waiting;
     notifyListeners();
     experimentState.addListener(() {
       notifyListeners();
     });
-    print("IN EXPERIMENT");
     if (experimentState.value.experimentModel.protocols.isEmpty) {
       experimentState.value.loadingState = LoadingState.empty;
       notifyListeners();
@@ -635,33 +630,6 @@ class ExperimentController extends ChangeNotifier {
         experimentState.value.loadingState = LoadingState.done;
         notifyListeners();
       }
-    }
-  }
-
-  void setTimerExpansion(int index) {
-    switch (index) {
-      case 1:
-        experimentState.value.timerOneExpanded =
-            !experimentState.value.timerOneExpanded;
-        experimentState.value.timerTwoExpanded = false;
-        experimentState.value.timerThreeExpanded = false;
-        notifyListeners();
-        break;
-      case 2:
-        experimentState.value.timerOneExpanded = false;
-        experimentState.value.timerTwoExpanded =
-            !experimentState.value.timerTwoExpanded;
-        experimentState.value.timerThreeExpanded = false;
-        notifyListeners();
-        break;
-      case 3:
-        experimentState.value.timerOneExpanded = false;
-        experimentState.value.timerTwoExpanded = false;
-        experimentState.value.timerThreeExpanded =
-            !experimentState.value.timerThreeExpanded;
-        notifyListeners();
-        break;
-      default:
     }
   }
 

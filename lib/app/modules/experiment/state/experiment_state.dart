@@ -40,14 +40,13 @@ class RestorableExperimentState
       _attachListener();
       return _experimentState;
     } else {
-      print("DATA WAS NULL");
+      print("[Experiment State] DATA WAS NULL");
       return createDefaultValue();
     }
   }
 
   @override
   Object? toPrimitives() {
-    var obj = _experimentState.toJson();
     return _experimentState.toJson();
   }
 
@@ -421,7 +420,6 @@ class ExperimentControllerState extends ChangeNotifier {
   }
 
   static ExperimentControllerState fromJson(Map<String, dynamic> json) {
-    print("fromJSON called with $json");
     return ExperimentControllerState()
       ..wasStepNote = json['wasStepNote']!
       ..screenLocked = json['screenLocked']!

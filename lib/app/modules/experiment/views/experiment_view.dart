@@ -113,6 +113,13 @@ class _ExperimentViewWithState extends State<ExperimentView>
     }
     experimentController = ExperimentController(context, experimentState);
     timerController = TimerController(timerState);
+    timerController.restoreTimers();
+  }
+
+  @override
+  void didUpdateWidget(covariant oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    timerState.value = timerState.value;
   }
 
   @override
@@ -123,9 +130,6 @@ class _ExperimentViewWithState extends State<ExperimentView>
 
   @override
   Widget build(BuildContext context) {
-    // Use ChangeNotifierProvider to manage ExperimentController instance
-    final experimentController = ExperimentController(context, experimentState);
-    final timerController = TimerController(timerState);
     return MultiProvider(
         providers: [
           ChangeNotifierProvider.value(value: experimentController),
