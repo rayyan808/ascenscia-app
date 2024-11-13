@@ -1,5 +1,7 @@
 import 'dart:math';
+
 import 'package:ascenscia/app/app_enum.dart';
+import 'package:ascenscia/app/data/models/experiment_model.dart';
 import 'package:ascenscia/app/data/models/protocol_model.dart';
 import 'package:ascenscia/app/data/models/table_model.dart';
 import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
@@ -22,10 +24,9 @@ class ExperimentTab extends StatefulWidget {
   final LoadingState loadingState;
   final Function() getProtocols;
   final Function() overrideWakeword;
-  final String experimentName;
+  final ExperimentModel experimentModel;
   final SettingsService settingsService;
   final PlatformService platformService;
-  final BuildContext context;
 
   ExperimentTab({
     required this.protocol,
@@ -35,10 +36,9 @@ class ExperimentTab extends StatefulWidget {
     required this.getProtocols,
     required this.emptyProtocol,
     required this.overrideWakeword,
-    required this.experimentName,
+    required this.experimentModel,
     required this.settingsService,
     required this.platformService,
-    required this.context,
   });
 
   @override
@@ -67,8 +67,6 @@ class _ExperimentTabWithState extends State<ExperimentTab>
 
   @override
   void initState() {
-    super.initState();
-
     animationController = AnimationController(
         duration: const Duration(milliseconds: 200), vsync: this);
     animationController.addListener(() {
@@ -78,6 +76,8 @@ class _ExperimentTabWithState extends State<ExperimentTab>
         experimentState.value.isMultiView = isMultiView;
       });
     });
+
+    super.initState();
   }
 
   @override
@@ -320,7 +320,7 @@ class _ExperimentTabWithState extends State<ExperimentTab>
         children: [
           Flexible(
             child: Text(
-              '${widget.experimentName} (${widget.protocol.name})',
+              '${widget.experimentModel.name} (${widget.protocol.name})',
               softWrap: true,
               style: GoogleFonts.openSans(
                 color: Colors.white,

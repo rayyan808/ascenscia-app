@@ -1000,10 +1000,9 @@ class _ExperimentViewWithState extends State<ExperimentView>
     // print(experimentState.value.protocolModel);
     if (experimentState.value.selectedIndex == 0)
       return ExperimentTab(
-        context: context,
         api: experimentState.value.currentAPI,
         emptyProtocol: experimentState.value.emptyProtocol,
-        experimentName: experimentState.value.experimentName,
+        experimentModel: experimentState.value.experimentModel,
         overrideWakeword: experimentController.onMicTap,
         protocol: experimentState.value.protocolModel,
         getProtocols: experimentController
