@@ -5,8 +5,8 @@ class TimerModel extends ChangeNotifier {
   int index;
   String name;
   bool _expanded;
+  bool active = false;
   int _timeLeft;
-  Timer? _timer;
   bool _speakInMinutes;
 
   TimerModel({
@@ -61,23 +61,6 @@ class TimerModel extends ChangeNotifier {
       'expanded': _expanded,
       'speakInMinutes': _speakInMinutes,
     };
-  }
-
-  void startTimer() {
-    _timer = Timer.periodic(Duration(seconds: 1), (timer) {
-      if (_timeLeft > 0) {
-        _timeLeft--;
-        notifyListeners();
-      } else {
-        stopTimer();
-      }
-    });
-  }
-
-  void stopTimer() {
-    _timeLeft = 0;
-    _timer?.cancel();
-    notifyListeners();
   }
 
   String formatTime() {

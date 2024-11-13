@@ -14,7 +14,8 @@ import 'package:sprintf/sprintf.dart';
 class TimerController extends ChangeNotifier {
   late RestorableTimerState timerState;
   ProtocolAPIService protocolAPIService = getIt<ProtocolAPIService>();
-  // List<Timer> timers = [];
+  late Timer singletonTimer;
+  bool singletonTimerActivated = false;
 
   TimerController(RestorableTimerState _state) {
     this.timerState = _state;
@@ -24,17 +25,19 @@ class TimerController extends ChangeNotifier {
     debugPrint("CANCELLING ALL TIMERS..");
     List<TimerModel> updatedModels = timerState.value.timers.map((_timer) {
       _timer.expanded = false;
+      _timer.active = false;
       _timer.timeLeft = 0;
-      _timer.stopTimer();
       return _timer;
     }).toList();
+    singletonTimerActivated = false;
+    singletonTimer.cancel();
     timerState.value.timers = updatedModels;
     notifyListeners();
   }
 
   String getTimerUpdates(String currentTTSLanguage) {
     String concat = "";
-    timerState.value.timers.forEach((model) {
+    timerState.value.timers.where((t) => t.active).forEach((model) {
       concat += sprintf(AppConstants.timer_update[currentTTSLanguage]!,
           [model.name, ...model.getMinutesAndSeconds()]);
     });
@@ -57,7 +60,8 @@ class TimerController extends ChangeNotifier {
   void cancelTimer(TimerModel timerModel) {
     List<TimerModel> updatedModels = timerState.value.timers.map((model) {
       if (model == timerModel) {
-        model.stopTimer();
+        model.active = false;
+        model.timeLeft = 0;
       }
       return model;
     }).toList();
@@ -88,20 +92,36 @@ class TimerController extends ChangeNotifier {
     });
   }
 
+  void activateSingletonTimer() {
+    singletonTimerActivated = true;
+    singletonTimer = Timer.periodic(Duration(seconds: 1), (timer) {
+      var activeTimers = timerState.value.timers.where((t) => t.active);
+      activeTimers.forEach((model) {
+        if (model.timeLeft > 0) {
+          model.timeLeft--;
+        } else {
+          model.timeLeft = 0;
+          model.active = false;
+          protocolAPIService.speakTTS("Timer ${model.name} has ended");
+        }
+
+        notifyListeners();
+      });
+      if (activeTimers.isEmpty) {
+        print("All timers inactive, disabling singleton timer");
+        singletonTimer.cancel();
+        singletonTimerActivated = false;
+      }
+    });
+  }
+
   void _startTimer(TimerModel model, int totalSeconds, bool _speakInMinutes) {
     model.speakInMinutes = _speakInMinutes;
     model.timeLeft = totalSeconds;
+    model.active = true;
     print("Setting timer for $totalSeconds seconds");
-    var timer = Timer.periodic(Duration(seconds: 1), (timer) {
-      if (model.timeLeft > 0) {
-        print("Timer ${model.name} time left ${model.timeLeft}");
-        model.timeLeft--;
-      } else {
-        model.timeLeft = 0;
-        timer.cancel();
-        protocolAPIService.speakTTS("Timer ${model.name} has ended");
-      }
-      notifyListeners();
-    });
+    if (!singletonTimerActivated) {
+      activateSingletonTimer();
+    }
   }
 }
