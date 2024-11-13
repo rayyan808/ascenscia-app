@@ -325,11 +325,11 @@ class ProtocolAPIService {
           var outputString;
           var currentLanguage = settingsService.getTTSLanguage();
           if (secondNumber != null && secondNumber != -1) {
-            outputString = "for $number minutes and $secondNumber seconds";
+            outputString = " $number minutes and $secondNumber seconds";
             timelineService.timerSet(outputString);
             timerResult = timerController.setTimer(number, secondNumber);
           } else {
-            outputString = "for $number minutes";
+            outputString = " $number minutes";
             timelineService.timerSet(outputString);
             timerResult = timerController.setTimer(number, 0);
           }
