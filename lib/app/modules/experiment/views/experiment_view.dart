@@ -100,6 +100,7 @@ class _ExperimentViewWithState extends State<ExperimentView>
     if (isRestored.value) {
       print("Restoration of experiment");
       experimentState.value = experimentState.value;
+      timerState.value = timerState.value;
     } else {
       print("First run of experiment");
       final routeArgument = ModalRoute.of(context)!.settings.arguments;
@@ -1078,7 +1079,7 @@ class _ExperimentViewWithState extends State<ExperimentView>
                       Column(children: [
                         Container(
                             child: Text(
-                          "Timer ${timerModel.index + 1}",
+                          "Timer ${timerModel.name}",
                           style: Theme.of(context)
                               .textTheme
                               .bodyMedium!

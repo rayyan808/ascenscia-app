@@ -80,7 +80,7 @@ class TimerState extends ChangeNotifier {
   }
 
   TimerState() {
-    for (var i = 0; i < 3; i++) {
+    for (var i = 1; i < 4; i++) {
       _timers.add(new TimerModel(
           name: i.toString(), index: i, timeLeft: 0, expanded: false));
     }
