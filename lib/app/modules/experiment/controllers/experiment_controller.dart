@@ -63,7 +63,6 @@ class ExperimentController extends ChangeNotifier {
   late StreamSubscription<NoteModel> notesServiceStream;
 
   late RestorableExperimentState experimentState;
-  late RestorableTimerState timerState;
   late BuildContext context;
 
   ExperimentController(
