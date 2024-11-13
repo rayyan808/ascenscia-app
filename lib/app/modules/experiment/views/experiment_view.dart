@@ -740,7 +740,7 @@ class _ExperimentViewWithState extends State<ExperimentView>
                                       .map<Widget>((timer) {
                                     print(
                                         "TIMER IN CHILDREN: ${timer.name} = ${timer.timeLeft}");
-                                    return timer.timeLeft >= 0
+                                    return timer.timeLeft > 0
                                         ? _timer(timer)
                                         : Container();
                                   }).toList(),
@@ -1078,7 +1078,7 @@ class _ExperimentViewWithState extends State<ExperimentView>
                       Column(children: [
                         Container(
                             child: Text(
-                          timerModel.name,
+                          "Timer ${timerModel.index + 1}",
                           style: Theme.of(context)
                               .textTheme
                               .bodyMedium!
