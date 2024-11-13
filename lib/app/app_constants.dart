@@ -127,7 +127,7 @@ class AppConstants {
     "assets/images/connection_logos/biovia_logo.png",
     "assets/images/connection_logos/elabftw-logo.png",
     "assets/images/connection_logos/scinote-logo.png",
-    // "assets/images/connection_logos/labguru.png",
+    "assets/images/connection_logos/labguru.png",
   ];
 
   static List<String> elnTitles = [
@@ -138,7 +138,7 @@ class AppConstants {
     "Notebook",
     "ElabFTW",
     "SciNote",
-    // "LabGuru"
+    "LabGuru"
   ];
   static Map<String, String> speakers = {
     "en-US": "en-US-JennyNeural",

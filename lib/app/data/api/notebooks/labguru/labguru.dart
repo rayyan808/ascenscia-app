@@ -14,7 +14,6 @@ import 'package:ascenscia/app/services/network_service.dart';
 import 'package:ascenscia/app/services/notes_service.dart';
 import 'package:ascenscia/app/services/notification_service.dart';
 import 'package:ascenscia/app/services/timeline_service.dart';
-import 'package:flutter/foundation.dart';
 import 'package:get/get.dart' hide FormData, MultipartFile;
 import 'package:html/parser.dart';
 import 'package:sprintf/sprintf.dart';
@@ -141,9 +140,16 @@ class LabGuru implements NotebookInterface {
       List<dynamic> stepsData = json.decode(jsonData);
 
       List<ProtocolStepModel> protocolSteps = stepsData.map((item) {
-        print(item);
         var document = parse(item['title']);
-        var text = document.body!.text ?? '';
+
+        // Timer
+        var timer = item['timer'];
+        var timerModel = ProtocolStepTimer(
+            hours: timer['hours'],
+            minutes: timer['minutes'],
+            seconds: timer['seconds']);
+
+        var text = document.body?.text ?? '';
 
         text
             .replaceAll("&amp;", "&")
@@ -153,7 +159,9 @@ class LabGuru implements NotebookInterface {
           text = result;
         }
 
-        return ProtocolStepModel(textContent: text);
+        // ProtocolStepModel
+        return ProtocolStepModel(
+            textContent: text, protocolStepTimer: timerModel);
       }).toList();
 
       if (protocolSteps.length == 0) {
@@ -212,9 +220,10 @@ class LabGuru implements NotebookInterface {
 
     var photoNotes = notes
         .where((n) => n.isImage && n.serverState != NoteModelServerState.sent);
-    var textNotes = notes
-        .where((n) => !n.isImage && n.serverState != NoteModelServerState.sent && n.serverState != NoteModelServerState.editedSent);
-
+    var textNotes = notes.where((n) =>
+        !n.isImage &&
+        n.serverState != NoteModelServerState.sent &&
+        n.serverState != NoteModelServerState.editedSent);
 
     for (var note in textNotes) {
       if (note.isStepNote) {
@@ -316,7 +325,8 @@ class LabGuru implements NotebookInterface {
     try {
       var response = await networkService
           .put(sprintf(rootURL + LabGuruAPI.elements, [elementId]), body: data);
-     if (response.statusCode != 200) {
+
+      if (response.statusCode != 200) {
         return false;
       } else {
         return true;

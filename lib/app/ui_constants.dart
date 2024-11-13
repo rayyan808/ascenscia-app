@@ -42,7 +42,7 @@ class UiConstants {
     "Biovia": 4,
     "ElabFTW": 5,
     "SciNote": 6,
-    // "LabGuru": 7,
+    "LabGuru": 7,
   };
   static final Map<int, String> languageEncodingsTranslation = {
     2: "EN",
@@ -838,7 +838,6 @@ class DialogMessage {
       "This is a beta functionality, so we are testing it out. If you have feedback or suggestions please contact us at  support@ascenscia.ai. \n\n You are about to go to move to Table mode, which means that you will leave Protocol mode, do you still want to proceed?";
   static final String exitTableMode =
       "You are about to go to exit Table mode, which means that you will go to Protocol mode, do you still want to proceed?";
-
 }
 
 class DialogActions {
@@ -965,8 +964,7 @@ final class ElnImages {
       "assets/images/connection_logos/elabftw-logo.png";
   static final String sciNote =
       "assets/images/connection_logos/scinote-logo.png";
-  static final String labGuru=
-      "assets/images/connection_logos/labguru.png";
+  static final String labGuru = "assets/images/connection_logos/labguru.png";
 }
 
 final class ElnHintText {
