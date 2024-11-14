@@ -177,7 +177,7 @@ class _LockedScreenOverlayWithState extends State<LockedScreenOverlay> {
                     children: [
                       Container(
                           child: Text(
-                        timerModel.name,
+                        "Timer ${timerModel.name}",
                         style: Theme.of(context)
                             .textTheme
                             .bodyMedium!
