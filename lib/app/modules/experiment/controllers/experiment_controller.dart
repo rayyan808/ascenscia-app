@@ -41,9 +41,7 @@ import 'package:sprintf/sprintf.dart';
 
 class ExperimentController extends ChangeNotifier {
   ActivityService voiceService = getIt<ActivityService>();
-
   ProtocolAPIService protocolAPIService = getIt<ProtocolAPIService>();
-
   UserStatsService userStatsService = getIt<UserStatsService>();
   PlatformService platformService = getIt<PlatformService>();
   NotesService notesService = getIt<NotesService>();
@@ -53,6 +51,7 @@ class ExperimentController extends ChangeNotifier {
   TimelineService timelineService = getIt<TimelineService>();
   ElementaService elementaService = getIt<ElementaService>();
   FlutterUIService flutterUIService = getIt<FlutterUIService>();
+
   LabOperatorInterceptor labOperatorInterceptor = new LabOperatorInterceptor();
   final ItemScrollController itemScrollController = ItemScrollController();
   NotebookAPI notebookAPI = getIt<NotebookAPI>();
@@ -63,12 +62,13 @@ class ExperimentController extends ChangeNotifier {
 
   late RestorableExperimentState experimentState;
   late BuildContext context;
+  bool isRestored = false;
 
-  ExperimentController(
-      BuildContext context, RestorableExperimentState _experimentState) {
+  ExperimentController(BuildContext context,
+      RestorableExperimentState _experimentState, bool _isRestored) {
     this.context = context;
     this.experimentState = _experimentState;
-
+    this.isRestored = _isRestored;
     experimentState.value.loadingState = LoadingState.waiting;
     notifyListeners();
     experimentState.addListener(() {
@@ -186,15 +186,18 @@ class ExperimentController extends ChangeNotifier {
         await loadProtocol(experimentState.value.protocolIndex));
     print("Voice mode turned on!");
     notificationService.notifyClientSuccess(context, "Voice mode turned on!");
-    await getTables();
 
-    if (settingsService.getAPI() == "ElabJournal") {
-      await getOriginalUrl();
-      await getCustomSections();
+    if (!isRestored) {
+      await getTables();
+
+      if (settingsService.getAPI() == "ElabJournal") {
+        await getOriginalUrl();
+        await getCustomSections();
+      }
+      createProtocolNamesList();
+      createTableNamesList();
+      loadExperiment();
     }
-    createProtocolNamesList();
-    createTableNamesList();
-    loadExperiment();
     // @TODO: Rayyan if you want to refactor this is where i places the code
     // When we open the experiment it should sync with the step active in laboperator, and then make a call to the backend to get the laboperator intents
     if (settingsService.getAPI() == "LabOperator") {

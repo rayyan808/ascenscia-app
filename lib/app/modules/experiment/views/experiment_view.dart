@@ -110,7 +110,8 @@ class _ExperimentViewWithState extends State<ExperimentView>
       }
       isRestored.value = true;
     }
-    experimentController = ExperimentController(context, experimentState);
+    experimentController =
+        ExperimentController(context, experimentState, isRestored.value);
     timerController = TimerController(timerState);
     timerController.restoreTimers();
   }
