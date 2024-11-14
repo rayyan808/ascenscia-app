@@ -94,15 +94,17 @@ class ElabFTW implements NotebookInterface {
 
   @override
   Future<ExperimentCollection> searchExperiments(String query) async {
-    try {
-      var response = await networkService.get(
-          sprintf(rootURL + ElabFTWAPI.experimentsSearch, [query]),
-          headers: {'Authorization': token});
+    var response = await networkService.get(
+        sprintf(rootURL + ElabFTWAPI.experimentsSearch, [query]),
+        headers: {'Authorization': token});
 
-      return ExperimentCollection.fromElabftwJson(response.data);
-    } on Exception catch (e) {
-      throw e;
+    if (response.statusCode == 401) {
+      return (await authenticate()
+          ? getExperiments()
+          : throw ELNSessionExpired());
     }
+
+    return ExperimentCollection.fromElabftwJson(response.data);
   }
 
   @override
