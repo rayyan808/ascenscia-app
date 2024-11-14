@@ -94,7 +94,15 @@ class ElabFTW implements NotebookInterface {
 
   @override
   Future<ExperimentCollection> searchExperiments(String query) async {
-    throw "UNIMPLEMENTED";
+    try {
+      var response = await networkService.get(
+          sprintf(rootURL + ElabFTWAPI.experimentsSearch, [query]),
+          headers: {'Authorization': token});
+
+      return ExperimentCollection.fromElabftwJson(response.data);
+    } catch (e) {
+      throw (e);
+    }
   }
 
   @override
