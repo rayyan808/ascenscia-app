@@ -100,8 +100,8 @@ class ElabFTW implements NotebookInterface {
           headers: {'Authorization': token});
 
       return ExperimentCollection.fromElabftwJson(response.data);
-    } catch (e) {
-      throw (e);
+    } on Exception catch (e) {
+      throw e;
     }
   }
 
