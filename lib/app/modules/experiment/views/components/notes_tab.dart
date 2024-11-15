@@ -17,7 +17,6 @@ class NotesTab extends StatelessWidget {
   final SettingsService settingsService;
   final BuildContext? context;
   final List<NoteModel> notes;
-  final Function(NoteModel) onTap;
   final Function() onSendToEln;
   final Function() onTranscribeAllNotes;
   final Function() cancelMultiSelect;
@@ -29,7 +28,6 @@ class NotesTab extends StatelessWidget {
 
   NotesTab(
       {required this.notes,
-      required this.onTap,
       required this.onSendToEln,
       required this.sendToElnState,
       required this.onTranscribeAllNotes,
@@ -89,7 +87,6 @@ class NotesTab extends StatelessWidget {
             return NoteCard(
               isSingleNote: false,
               note: notes[index],
-              onTap: onTap,
               experimentController: experimentController,
               settingsService: settingsService,
               notesService: notesService,

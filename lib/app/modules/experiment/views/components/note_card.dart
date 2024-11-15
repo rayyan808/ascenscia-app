@@ -10,20 +10,19 @@ import 'package:ascenscia/app/ui_constants.dart';
 import 'package:flutter/material.dart';
 
 class NoteCard extends StatefulWidget {
-  final bool isSingleNote;
   final ExperimentController experimentController;
   final SettingsService settingsService;
   final NotesService notesService;
   late final NoteModel note;
-  late final Function(NoteModel) onTap;
+  final bool isSingleNote;
 
-  NoteCard(
-      {this.isSingleNote = true,
-      required this.note,
-      required this.onTap,
-      required this.settingsService,
-      required this.notesService,
-      required this.experimentController});
+  NoteCard({
+    required this.note,
+    required this.settingsService,
+    required this.notesService,
+    required this.experimentController,
+    this.isSingleNote = true,
+  });
 
   @override
   State<StatefulWidget> createState() {

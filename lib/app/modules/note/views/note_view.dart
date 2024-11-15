@@ -1,5 +1,4 @@
 import 'dart:io';
-import 'dart:math';
 
 import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/data/models/note_model.dart';
@@ -322,7 +321,6 @@ class _NoteViewState extends State<NoteView> {
             child: NoteCard(
           experimentController: experimentController,
           note: controller.note,
-          onTap: (_) {},
           notesService: notesService,
           settingsService: settingsService,
         )),
