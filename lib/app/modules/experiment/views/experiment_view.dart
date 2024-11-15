@@ -113,7 +113,7 @@ class _ExperimentViewWithState extends State<ExperimentView>
     experimentController =
         ExperimentController(context, experimentState, isRestored.value);
     timerController = TimerController(timerState);
-    timerController.restoreTimers();
+    timerController.restoreTimers(settingsService.getTTSLanguage());
   }
 
   @override

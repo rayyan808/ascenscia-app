@@ -4,7 +4,6 @@ import 'package:flutter/widgets.dart';
 
 class RestorableTimerState extends RestorableValue<TimerState> {
   TimerState _timerState;
-
   RestorableTimerState(this._timerState) {
     _timerState.addListener(_onTimerChanged);
   }
@@ -70,6 +69,14 @@ class TimerState extends ChangeNotifier {
   List<TimerModel> _timers = [];
   List<TimerModel> get timers => _timers;
 
+  DateTime _timestamp = DateTime.timestamp();
+  DateTime get timestamp => _timestamp;
+
+  set timestamp(DateTime stamp) {
+    _timestamp = stamp;
+    notifyListeners();
+  }
+
   set timers(List<TimerModel> value) {
     _removeListeners();
     _timers = value;
@@ -102,12 +109,16 @@ class TimerState extends ChangeNotifier {
     _attachListeners();
   }
   Map<String, dynamic> toJson() {
-    var mappedTimers = timers.map((tableModel) => tableModel.toJson()).toList();
-    return {'timers': mappedTimers};
+    var mappedTimers = timers.map((timerModel) => timerModel.toJson()).toList();
+    return {
+      'timers': mappedTimers,
+      'timestamp': DateTime.timestamp().toIso8601String()
+    };
   }
 
   static TimerState fromJson(Map<String, dynamic> json) {
     return TimerState()
+      ..timestamp = DateTime.parse(json['timestamp'] as String)
       ..timers = (json['timers'] as List<dynamic>)
           .map((e) => TimerModel.fromJSON(e as Map<String, dynamic>))
           .toList();

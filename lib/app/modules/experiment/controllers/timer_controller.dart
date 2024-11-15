@@ -85,9 +85,19 @@ class TimerController extends ChangeNotifier {
     return true;
   }
 
-  void restoreTimers() {
-    timerState.value.timers.forEach((model) {
-      if (model.timeLeft > 0) {
+  void restoreTimers(String currentTTSLanguage) {
+    var currentTimestamp = DateTime.timestamp();
+    timerState.value.timers.where((m) => m.active).forEach((model) {
+      var timeDiff = model.timeLeft -
+          (currentTimestamp.difference(timerState.value.timestamp).inSeconds);
+      if (timeDiff <= 0) {
+        protocolAPIService
+            .speakTTS("Timer ${model.name} ended while app was in background.");
+        model.active = false;
+        model.expanded = false;
+        model.timeLeft = 0;
+      } else {
+        model.timeLeft = timeDiff;
         _startTimer(model, model.timeLeft, model.speakInMinutes);
       }
     });

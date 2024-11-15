@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'package:flutter/foundation.dart';
 
 class TimerModel extends ChangeNotifier {
@@ -48,6 +47,7 @@ class TimerModel extends ChangeNotifier {
 
   TimerModel.fromJSON(Map<String, dynamic> data)
       : name = data['name'],
+        active = data['active'],
         index = data['index'],
         _timeLeft = data['timeLeft'],
         _expanded = data['expanded'],
@@ -56,6 +56,7 @@ class TimerModel extends ChangeNotifier {
   Map<String, dynamic> toJson() {
     return {
       'name': name,
+      'active': active,
       'index': index,
       'timeLeft': _timeLeft,
       'expanded': _expanded,
