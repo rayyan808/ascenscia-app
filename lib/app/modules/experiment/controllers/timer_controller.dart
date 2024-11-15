@@ -22,7 +22,7 @@ class TimerController extends ChangeNotifier {
     protocolAPIService.latchTimerController(this);
   }
   void cancelAllTimers() {
-    debugPrint("CANCELLING ALL TIMERS..");
+    debugPrint("Cancelling all Timers..");
     List<TimerModel> updatedModels = timerState.value.timers.map((_timer) {
       _timer.expanded = false;
       _timer.active = false;
@@ -72,10 +72,9 @@ class TimerController extends ChangeNotifier {
   }
 
   bool setTimer(int? minutes, int seconds) {
-    print("setTimer: $minutes $seconds");
+    debugPrint("setTimer: $minutes $seconds");
     if (minutes != null) seconds += minutes * 60;
 
-    print(timerState.value.timers);
     TimerModel? timerModel = timerState.value.timers
         .firstWhereOrNull((model) => model.timeLeft == 0);
     if (timerModel == null) {
@@ -119,7 +118,7 @@ class TimerController extends ChangeNotifier {
         notifyListeners();
       });
       if (activeTimers.isEmpty) {
-        print("All timers inactive, disabling singleton timer");
+        debugPrint("All timers inactive, disabling singleton timer");
         singletonTimer.cancel();
         singletonTimerActivated = false;
       }

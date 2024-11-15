@@ -97,14 +97,14 @@ class _ExperimentViewWithState extends State<ExperimentView>
     registerForRestoration(timerState, 'timer_state');
     registerForRestoration(isRestored, 'isRestored');
     if (isRestored.value) {
-      print("Restoration of experiment");
+      debugPrint("Restoration of experiment");
       experimentState.value = experimentState.value;
       timerState.value = timerState.value;
     } else {
-      print("First run of experiment");
+      debugPrint("First run of experiment");
       final routeArgument = ModalRoute.of(context)!.settings.arguments;
       if (routeArgument != null) {
-        print("ROUTE ARGUMENT WASNT NULL");
+        debugPrint("Route argument provided");
         experimentState.value.experimentModel =
             ExperimentModel.fromJson(routeArgument as Map<String, dynamic>);
       }
@@ -737,23 +737,25 @@ class _ExperimentViewWithState extends State<ExperimentView>
                                     Theme.of(context).colorScheme.background),
                             child: SafeArea(
                               child: Column(children: [
-                                 Wrap(
-                                    alignment: WrapAlignment.center,
-                                    runSpacing: 8.0,
-                                    children: timerController.timerState.value.timers
-                                        .where((timer) => timer.timeLeft > 0)
-                                        .map((timer) => ConstrainedBox(
-                                                constraints: BoxConstraints(
-                                                  minWidth: 60,
-                                                  maxWidth: 120,
-                                                ),
-                                                child: IntrinsicWidth(
-                                                  child: _timer(timer),
-                                                ),
+                                Wrap(
+                                  alignment: WrapAlignment.center,
+                                  runSpacing: 8.0,
+                                  children:
+                                      timerController.timerState.value.timers
+                                          .where((timer) => timer.timeLeft > 0)
+                                          .map(
+                                            (timer) => ConstrainedBox(
+                                              constraints: BoxConstraints(
+                                                minWidth: 60,
+                                                maxWidth: 120,
                                               ),
-                                            )
-                                        .toList(),
-                                  ),
+                                              child: IntrinsicWidth(
+                                                child: _timer(timer),
+                                              ),
+                                            ),
+                                          )
+                                          .toList(),
+                                ),
                                 Expanded(
                                     child: AnimatedSwitcher(
                                   duration: Duration(milliseconds: 300),

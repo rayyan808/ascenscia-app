@@ -26,22 +26,18 @@ class RestorableTimerState extends RestorableValue<TimerState> {
 
   @override
   TimerState fromPrimitives(Object? data) {
-    print("[Timer State] Loading Timers..");
-
     if (data != null) {
       _timerState = TimerState.fromJson(jsonDecode(jsonEncode(data)));
       _attachListener();
-      print(_timerState.toJson().toString());
       return _timerState;
     } else {
-      print("DATA WAS NULL");
+      print("[Timer State] DATA WAS NULL");
       return createDefaultValue();
     }
   }
 
   @override
   Object? toPrimitives() {
-    print("[Timer State] Storing Timers..");
     return _timerState.toJson();
   }
 
