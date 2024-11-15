@@ -188,10 +188,10 @@ class AppConstants {
     "fr-FR": "Vous n'avez pas encore démarré le protocole."
   };
   static final Map<String, String> timer_update = {
-    "en-US": "Timer %s : There are %s minutes & %s seconds left",
-    "es-ES": "Timer %s : Quedan %s minutos & %s segundos",
-    "de-DE": "Timer %s : Es sind noch %s Minuten & %s Sekunden übrig",
-    "fr-FR": "Timer %s : Il reste %s minutes & %s secondes"
+    "en-US": "Timer %s : There are %s minutes & %s seconds left. ",
+    "es-ES": "Timer %s : Quedan %s minutos & %s segundos. ",
+    "de-DE": "Timer %s : Es sind noch %s Minuten & %s Sekunden übrig. ",
+    "fr-FR": "Timer %s : Il reste %s minutes & %s secondes. "
   };
 
   static final Map<String, String> invalid_timer_number = {
