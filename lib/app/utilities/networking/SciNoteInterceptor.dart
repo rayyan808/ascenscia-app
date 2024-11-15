@@ -28,7 +28,8 @@ class SciNoteInterceptor extends InterceptorsWrapper {
     this.rootURL = rootURL;
     _dio.interceptors.add(InterceptorsWrapper(onError: (error, handler) async {
       if (retry) {
-        handler.resolve(error.response!);
+        handler.resolve(
+            error.response ?? _createEmptyResponse(error.requestOptions));
         retry = false;
         return;
       }
@@ -68,7 +69,8 @@ class SciNoteInterceptor extends InterceptorsWrapper {
           if (error.response == null) {
             handler.resolve(new Response(requestOptions: RequestOptions()));
           } else {
-            handler.resolve(error.response!);
+            handler.resolve(
+                error.response ?? _createEmptyResponse(error.requestOptions));
           }
           return;
         }
@@ -76,7 +78,8 @@ class SciNoteInterceptor extends InterceptorsWrapper {
       if (error.response == null) {
         handler.resolve(new Response(requestOptions: RequestOptions()));
       } else {
-        handler.resolve(error.response!);
+        handler.resolve(
+            error.response ?? _createEmptyResponse(error.requestOptions));
       }
     }));
   }
@@ -191,5 +194,14 @@ class SciNoteInterceptor extends InterceptorsWrapper {
         throw Exception("There was a generic networking error $e");
       }
     }
+  }
+
+  Response _createEmptyResponse(RequestOptions requestOptions) {
+    return Response(
+      requestOptions: requestOptions,
+      statusCode:
+          500, // Indicate server error or define a status code as needed
+      data: {"message": "Unknown error occurred, no response available."},
+    );
   }
 }

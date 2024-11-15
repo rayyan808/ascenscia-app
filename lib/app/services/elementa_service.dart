@@ -82,7 +82,8 @@ class ElementaService {
             handler.resolve(
                 new network.Response(requestOptions: network.RequestOptions()));
           } else {
-            handler.resolve(error.response!);
+            handler.resolve(
+                error.response ?? _createEmptyResponse(error.requestOptions));
           }
           return;
         }
@@ -91,7 +92,8 @@ class ElementaService {
         handler.resolve(
             new network.Response(requestOptions: network.RequestOptions()));
       } else {
-        handler.resolve(error.response!);
+        handler.resolve(
+            error.response ?? _createEmptyResponse(error.requestOptions));
       }
     }));
     iniFirebase();
