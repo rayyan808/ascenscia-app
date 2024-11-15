@@ -18,7 +18,7 @@ class ElnLoginView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ElnController elnController = ElnController(context);
+    final ElnController elnController = ElnController();
     return PopScope(
       canPop: false,
       child: Builder(
@@ -38,7 +38,7 @@ class ElnLoginView extends StatelessWidget {
                   decoration: BoxDecoration(
                       color: Theme.of(context).colorScheme.background),
                   child: SafeArea(
-                    child: QRScanner(),
+                    child: QRScanner(elnLoginController),
                   ),
                 ),
               );

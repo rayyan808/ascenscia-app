@@ -18,6 +18,7 @@ import 'package:ascenscia/app/routes/app_routes.dart';
 import 'package:ascenscia/app/services/activity_service.dart';
 import 'package:ascenscia/app/services/elementa_service.dart';
 import 'package:ascenscia/app/services/flutter_ui_api_service.dart';
+import 'package:ascenscia/app/services/navigation_service.dart';
 import 'package:ascenscia/app/services/network_service.dart';
 import 'package:ascenscia/app/services/notes_service.dart';
 import 'package:ascenscia/app/services/notification_service.dart';
@@ -97,6 +98,7 @@ void main() async {
       RootRestorationScope(
         restorationId: 'root',
         child: MaterialApp(
+          navigatorKey: NavigationService.navigatorKey,
           restorationScopeId: 'main',
           debugShowCheckedModeBanner: false,
           title: "Application",
