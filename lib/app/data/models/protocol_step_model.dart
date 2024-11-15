@@ -11,11 +11,13 @@ class ProtocolStepModel {
       numberOfRows: 0,
       serverState: TableModelServerState.unsent);
   ProtocolStepTimer? protocolStepTimer;
+  TableModel? protocolStepTable;
   String action = "";
 
   ProtocolStepModel({
     required this.textContent,
     this.protocolStepTimer,
+    this.protocolStepTable,
   });
 
   Map<String, dynamic> toJson() {
@@ -26,10 +28,21 @@ class ProtocolStepModel {
   }
 }
 
+// Temporary use to get hours from LabGuru
 class ProtocolStepTimer {
-  String? hours;
-  String? minutes;
-  String? seconds;
+  int? hours;
+  int? minutes;
+  int? seconds;
 
   ProtocolStepTimer({this.hours, this.minutes, this.seconds});
+
+  int totalTime() {
+    return (hours ?? 0) + (minutes ?? 0) + (seconds ?? 0);
+  }
+
+  String formatTime() {
+    return '${hours.toString().padLeft(2, '0')}'
+        ':${minutes.toString().padLeft(2, '0')}'
+        ':${seconds.toString().padLeft(2, '0')}';
+  }
 }
