@@ -647,6 +647,7 @@ class ExperimentController extends ChangeNotifier {
     var timelineJson = timelineService.events.map((e) {
       return e.toJson();
     }).toList();
+
     await box.write("${AppConstants.expirementStorage}-$experimentReference", {
       "protocolStep": experimentState.value.selectedStep,
       "notes": notesJson,
@@ -684,7 +685,6 @@ class ExperimentController extends ChangeNotifier {
   }
 
   void multiSelectedNote(NoteModel note) {
-    note.isMultiSelected = !note.isMultiSelected;
     experimentState.value.selectingState = SelectingState.multi;
     notifyListeners();
   }
@@ -767,7 +767,8 @@ class ExperimentController extends ChangeNotifier {
           /*   settingsService.getAPI() == "LabOperator"
               ? print('job done')
               : showDialog(
-                  context: context, builder: (context) => ConfirmEln(this));*/
+                  context: context,
+                  builder: (context) => ConfirmEln(experimentController: this));
         } else {
           print("Failed to upload..");
         }
@@ -821,11 +822,5 @@ class ExperimentController extends ChangeNotifier {
       barrierDismissible: false, // Prevents dismissing by tapping outside
       builder: (BuildContext context) => ConfirmGoBack(),
     );
-  }
-
-  void onNoteTap(NoteModel note) async {
-    Navigator.restorablePushNamed(context, Routes.NOTE,
-        arguments: {'note': note, 'experiment_controller': this});
-    notifyListeners();
   }
 }

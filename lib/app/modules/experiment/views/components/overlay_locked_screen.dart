@@ -25,6 +25,7 @@ class _LockedScreenOverlayWithState extends State<LockedScreenOverlay> {
   late ExperimentController experimentController;
   late TimerController timerController;
   late RestorableExperimentState experimentState;
+
   @override
   void initState() {
     experimentController = widget.experimentController;

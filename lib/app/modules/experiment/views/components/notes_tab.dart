@@ -17,7 +17,6 @@ class NotesTab extends StatelessWidget {
   final SettingsService settingsService;
   final BuildContext? context;
   final List<NoteModel> notes;
-  final Function(NoteModel) onTap;
   final Function() onSendToEln;
   final Function() onTranscribeAllNotes;
   final Function() cancelMultiSelect;
@@ -29,7 +28,6 @@ class NotesTab extends StatelessWidget {
 
   NotesTab(
       {required this.notes,
-      required this.onTap,
       required this.onSendToEln,
       required this.sendToElnState,
       required this.onTranscribeAllNotes,
@@ -40,7 +38,8 @@ class NotesTab extends StatelessWidget {
       required this.cancelMultiSelect,
       required this.experimentController,
       required this.notesService,
-      required this.settingsService, this.context});
+      required this.settingsService,
+      this.context});
   @override
   Widget build(BuildContext context) {
     if (sendToElnState == LoadingState.waiting) {
@@ -86,8 +85,8 @@ class NotesTab extends StatelessWidget {
           itemCount: notes.length,
           itemBuilder: (context, index) {
             return NoteCard(
+              isSingleNote: false,
               note: notes[index],
-              onTap: onTap,
               experimentController: experimentController,
               settingsService: settingsService,
               notesService: notesService,
@@ -104,7 +103,7 @@ class NotesTab extends StatelessWidget {
             padding: EdgeInsets.all(5),
             child: Icon(
               Icons.notes_rounded,
-              color: Theme.of(context!).indicatorColor,
+              color: Theme.of(context).indicatorColor,
               size: 40,
             )),
         SizedBox(
@@ -112,7 +111,7 @@ class NotesTab extends StatelessWidget {
         ),
         Text(
           "No notes added yet.",
-          style: TextStyle(color: Theme.of(context!).indicatorColor),
+          style: TextStyle(color: Theme.of(context).indicatorColor),
         )
       ],
     );
@@ -123,7 +122,7 @@ class NotesTab extends StatelessWidget {
       return Row(children: [
         ElevatedButton(
           style: ElevatedButton.styleFrom(
-              backgroundColor: Theme.of(context!).indicatorColor,
+              backgroundColor: Theme.of(context).indicatorColor,
               shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12))),
           onPressed: () {
@@ -131,7 +130,7 @@ class NotesTab extends StatelessWidget {
           },
           child: Text(
             "Cancel".toUpperCase(),
-            style: Theme.of(context!)
+            style: Theme.of(context)
                 .textTheme
                 .labelLarge!
                 .copyWith(color: Colors.white),
@@ -141,33 +140,32 @@ class NotesTab extends StatelessWidget {
           width: 30,
         ),
         ElevatedButton(
-  style: ElevatedButton.styleFrom(
-    backgroundColor: UiConstants.redAccent,
-    shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(12),
-    ),
-  ),
-  onPressed: () async {
-    var confirmDelete = await showDialog<bool>(
-      context: context,
-      builder: (BuildContext context) {
-        return ConfirmDialog(
-          title: DialogTitle.areYouSure,
-          content: DialogMessage.deleteNote,
-          cancelAction: DialogActions.cancel,
-          proceedAction: DialogActions.delete,
-        );
-      },
-    );
+          style: ElevatedButton.styleFrom(
+            backgroundColor: UiConstants.redAccent,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
+          ),
+          onPressed: () async {
+            var confirmDelete = await showDialog<bool>(
+              context: context,
+              builder: (BuildContext context) {
+                return ConfirmDialog(
+                  title: DialogTitle.areYouSure,
+                  content: DialogMessage.deleteNote,
+                  cancelAction: DialogActions.cancel,
+                  proceedAction: DialogActions.delete,
+                );
+              },
+            );
 
-    if (confirmDelete == true) {
-      notesService.deleteMultipleNotes();
-    }
-  },
-
+            if (confirmDelete == true) {
+              notesService.deleteMultipleNotes();
+            }
+          },
           child: Text(
             "Delete".toUpperCase(),
-            style: Theme.of(context!).textTheme.labelLarge,
+            style: Theme.of(context).textTheme.labelLarge,
           ),
         ),
       ]);

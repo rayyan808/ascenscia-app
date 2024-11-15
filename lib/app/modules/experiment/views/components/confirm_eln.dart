@@ -9,7 +9,9 @@ import 'package:lottie/lottie.dart';
 
 class ConfirmEln extends StatelessWidget {
   final ExperimentController experimentController;
-  final TimerController timerController;
+
+  ConfirmEln({super.key, required this.experimentController});
+
   final ElementaService elementaService = getIt<ElementaService>();
   final NotesService notesService = getIt<NotesService>();
 
