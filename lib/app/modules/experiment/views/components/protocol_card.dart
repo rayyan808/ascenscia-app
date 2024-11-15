@@ -1,5 +1,6 @@
 import 'package:ascenscia/app/data/models/protocol_step_model.dart';
 import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
+import 'package:ascenscia/app/modules/experiment/views/components/protocol_card_timer.dart';
 import 'package:ascenscia/app/modules/experiment/views/components/protocol_card_table.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:flutter/material.dart';
@@ -70,7 +71,13 @@ class ProtocolCard extends StatelessWidget {
                   )
                 ],
               ),
-              protocolStep.tableData.numberOfColumns != 0
+              (protocolStep.protocolStepTimer != null && protocolStep.protocolStepTimer!.totalTime() > 0)
+                  ? ProtocolCardTimer(protocolStepTimer: protocolStep.protocolStepTimer!)
+                  : Container(),
+              (protocolStep.protocolStepTable != null)
+                  ? ProtocolCardTable(tableModel: protocolStep.protocolStepTable, isActive: isActive)
+                  : Container(),
+              (protocolStep.tableData != null && protocolStep.tableData?.numberOfColumns != 0)
                   ? ProtocolCardTable(tableModel: protocolStep.tableData, isActive: isActive)
                   : Container()
             ],
