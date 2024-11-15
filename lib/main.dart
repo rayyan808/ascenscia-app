@@ -111,7 +111,6 @@ void main() async {
             Routes.ELNLOGIN: (context) => ElnLoginView(),
             Routes.HOME: (context) => HomeView(),
             Routes.EXPERIMENT: (context) => ExperimentView(),
-            // Routes.NOTE: (context) => NoteView(),
             Routes.TABLE: (context) => TableView(),
             Routes.HELP: (context) => HelpView(),
           },
