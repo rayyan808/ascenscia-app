@@ -737,16 +737,23 @@ class _ExperimentViewWithState extends State<ExperimentView>
                                     Theme.of(context).colorScheme.background),
                             child: SafeArea(
                               child: Column(children: [
-                                Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: timerController
-                                      .timerState.value.timers
-                                      .map<Widget>((timer) {
-                                    return timer.timeLeft > 0
-                                        ? _timer(timer)
-                                        : Container();
-                                  }).toList(),
-                                ),
+                                 Wrap(
+                                    alignment: WrapAlignment.center,
+                                    runSpacing: 8.0,
+                                    children: timerController.timerState.value.timers
+                                        .where((timer) => timer.timeLeft > 0)
+                                        .map((timer) => ConstrainedBox(
+                                                constraints: BoxConstraints(
+                                                  minWidth: 60,
+                                                  maxWidth: 120,
+                                                ),
+                                                child: IntrinsicWidth(
+                                                  child: _timer(timer),
+                                                ),
+                                              ),
+                                            )
+                                        .toList(),
+                                  ),
                                 Expanded(
                                     child: AnimatedSwitcher(
                                   duration: Duration(milliseconds: 300),
