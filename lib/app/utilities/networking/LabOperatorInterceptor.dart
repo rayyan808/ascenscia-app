@@ -11,11 +11,11 @@ import 'package:flutter/foundation.dart';
 
 class LabOperatorInterceptor extends InterceptorsWrapper {
   Dio retryDio = Dio(BaseOptions(
-      connectTimeout: new Duration(seconds: 60),
-      receiveTimeout: new Duration(seconds: 60)));
+      connectTimeout: new Duration(seconds: 20),
+      receiveTimeout: new Duration(seconds: 20)));
   Dio _dio = Dio(BaseOptions(
-      connectTimeout: new Duration(seconds: 60),
-      receiveTimeout: new Duration(seconds: 60)));
+      connectTimeout: new Duration(seconds: 20),
+      receiveTimeout: new Duration(seconds: 20)));
   bool retry = false;
   SettingsService settingsService = getIt<SettingsService>();
 

@@ -13,11 +13,11 @@ import 'package:flutter/foundation.dart';
 class SciNoteInterceptor extends InterceptorsWrapper {
   NotebookAPI notebookAPI = getIt<NotebookAPI>();
   Dio retryDio = Dio(BaseOptions(
-      connectTimeout: new Duration(seconds: 60),
-      receiveTimeout: new Duration(seconds: 60)));
+      connectTimeout: new Duration(seconds: 20),
+      receiveTimeout: new Duration(seconds: 20)));
   Dio _dio = Dio(BaseOptions(
-      connectTimeout: new Duration(seconds: 60),
-      receiveTimeout: new Duration(seconds: 60)));
+      connectTimeout: new Duration(seconds: 20),
+      receiveTimeout: new Duration(seconds: 20)));
   bool retry = false;
   SettingsService settingsService = getIt<SettingsService>();
 

@@ -14,16 +14,16 @@ import 'package:ua_client_hints/ua_client_hints.dart';
 class NetworkService {
   SettingsService settingsService = getIt<SettingsService>();
   Dio? _dio = Dio(BaseOptions(
-      connectTimeout: new Duration(seconds: 60), // 60 seconds
-      receiveTimeout: new Duration(seconds: 60) // 60 seconds
+      connectTimeout: new Duration(seconds: 20), // 60 seconds
+      receiveTimeout: new Duration(seconds: 20) // 60 seconds
       ));
   void resetDIO() {
     _dio?.interceptors.clear();
     _dio?.close();
     _dio = null;
     _dio = new Dio(BaseOptions(
-        connectTimeout: new Duration(seconds: 60), // 60 seconds
-        receiveTimeout: new Duration(seconds: 60) // 60 seconds
+        connectTimeout: new Duration(seconds: 20), // 60 seconds
+        receiveTimeout: new Duration(seconds: 20) // 60 seconds
         ));
   }
 

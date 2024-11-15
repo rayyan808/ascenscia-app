@@ -27,12 +27,12 @@ class ElementaService {
   bool retry = false;
   var retryCounter = 0;
   network.Dio retryDio = network.Dio(network.BaseOptions(
-      connectTimeout: new Duration(seconds: 60), // 60 seconds
-      receiveTimeout: new Duration(seconds: 60) // 60 seconds
+      connectTimeout: new Duration(seconds: 20), // 60 seconds
+      receiveTimeout: new Duration(seconds: 20) // 60 seconds
       ));
   network.Dio _dio = network.Dio(network.BaseOptions(
-      connectTimeout: new Duration(seconds: 60), // 60 seconds
-      receiveTimeout: new Duration(seconds: 60) // 60 seconds
+      connectTimeout: new Duration(seconds: 20), // 60 seconds
+      receiveTimeout: new Duration(seconds: 20) // 60 seconds
       ));
 
   ElementaService() {
@@ -42,7 +42,8 @@ class ElementaService {
         .add(network.InterceptorsWrapper(onError: (error, handler) async {
       print(error.requestOptions.path);
       if (retry) {
-        handler.resolve(error.response!);
+        handler.resolve(
+            error.response ?? _createEmptyResponse(error.requestOptions));
         retry = false;
         return;
       }
@@ -325,4 +326,12 @@ class ElementaService {
     print("incrementing exp views from ${currentActivity!.experiment_views}");
     currentActivity!.experiment_views++;
   }
+}
+
+network.Response _createEmptyResponse(network.RequestOptions requestOptions) {
+  return network.Response(
+    requestOptions: requestOptions,
+    statusCode: 500, // Indicate server error or define a status code as needed
+    data: {"message": "Unknown error occurred, no response available."},
+  );
 }
