@@ -4,12 +4,13 @@ import 'package:ascenscia/app/services/notes_service.dart';
 import 'package:ascenscia/app/ui_constants.dart';
 import 'package:ascenscia/main.dart';
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 import 'package:lottie/lottie.dart';
 
 class ConfirmEln extends StatelessWidget {
-  final ExperimentController experimentController =
-      Get.find<ExperimentController>();
+  final ExperimentController experimentController;
+
+  ConfirmEln({super.key, required this.experimentController});
+
   final ElementaService elementaService = getIt<ElementaService>();
   final NotesService notesService = getIt<NotesService>();
 

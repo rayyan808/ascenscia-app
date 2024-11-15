@@ -73,6 +73,16 @@ class NotesService {
     experimentController.saveableQueryExecuted(true);
   }
 
+  void setMultiSelectedNote(NoteModel note) {
+    note.isMultiSelected = !note.isMultiSelected;
+    experimentController.multiSelectedNote(note);
+    experimentState.value.selectingState = SelectingState.multi;
+  }
+
+  SelectingState getSelectingState() {
+    return experimentState.value.selectingState;
+  }
+
   void assignExperimentController(ExperimentController controller) {
     this.experimentController = controller;
     this.experimentState = experimentController.experimentState;

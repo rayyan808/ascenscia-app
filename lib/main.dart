@@ -12,7 +12,6 @@ import 'package:ascenscia/app/modules/elnlogin/views/eln_login_view.dart';
 import 'package:ascenscia/app/modules/experiment/views/experiment_view.dart';
 import 'package:ascenscia/app/modules/help/views/help_view.dart';
 import 'package:ascenscia/app/modules/home/views/home_view.dart';
-import 'package:ascenscia/app/modules/note/views/note_view.dart';
 import 'package:ascenscia/app/modules/splash/views/splash_view.dart';
 import 'package:ascenscia/app/modules/table/views/table_view.dart';
 import 'package:ascenscia/app/routes/app_routes.dart';
@@ -114,7 +113,6 @@ void main() async {
             Routes.ELNLOGIN: (context) => ElnLoginView(),
             Routes.HOME: (context) => HomeView(),
             Routes.EXPERIMENT: (context) => ExperimentView(),
-            Routes.NOTE: (context) => NoteView(),
             Routes.TABLE: (context) => TableView(),
             Routes.HELP: (context) => HelpView(),
           },

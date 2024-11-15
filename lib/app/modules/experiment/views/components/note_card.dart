@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/data/models/note_model.dart';
 import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
-import 'package:ascenscia/app/modules/experiment/state/experiment_state.dart';
+import 'package:ascenscia/app/modules/note/views/note_view.dart';
 import 'package:ascenscia/app/services/notes_service.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/app/ui_constants.dart';
@@ -14,14 +14,15 @@ class NoteCard extends StatefulWidget {
   final SettingsService settingsService;
   final NotesService notesService;
   late final NoteModel note;
-  late final Function(NoteModel) onTap;
+  final bool isSingleNote;
 
-  NoteCard(
-      {required this.note,
-      required this.onTap,
-      required this.experimentController,
-      required this.settingsService,
-      required this.notesService});
+  NoteCard({
+    required this.note,
+    required this.settingsService,
+    required this.notesService,
+    required this.experimentController,
+    this.isSingleNote = true,
+  });
 
   @override
   State<StatefulWidget> createState() {
@@ -31,13 +32,12 @@ class NoteCard extends StatefulWidget {
 
 class _NoteCardWithState extends State<NoteCard> with RestorationMixin {
   RestorableBool _trancribingLoadingState = RestorableBool(false);
-  late ExperimentController experimentController;
-  late RestorableExperimentState experimentState;
+
   late SettingsService settingsService;
   late NotesService notesService;
 
   @override
-  String? get restorationId => 'note_card';
+  String? get restorationId => 'note_card-${widget.note.hashCode}';
 
   @override
   void restoreState(RestorationBucket? oldBucket, bool initialRestore) {
@@ -47,10 +47,9 @@ class _NoteCardWithState extends State<NoteCard> with RestorationMixin {
 
   @override
   void initState() {
-    experimentController = widget.experimentController;
-    experimentState = experimentController.experimentState;
     settingsService = widget.settingsService;
     notesService = widget.notesService;
+
     super.initState();
   }
 
@@ -58,14 +57,24 @@ class _NoteCardWithState extends State<NoteCard> with RestorationMixin {
   Widget build(BuildContext context) {
     return InkWell(
         onLongPress: () {
-          experimentController.multiSelectedNote(widget.note);
+          notesService.setMultiSelectedNote(widget.note);
         },
         onTap: () {
-          if (experimentState.value.selectingState == SelectingState.multi) {
-            experimentController.multiSelectedNote(widget.note);
+          if (notesService.getSelectingState() == SelectingState.multi) {
+            notesService.setMultiSelectedNote(widget.note);
           } else {
-            if (!widget.note.isImage) {
-              widget.onTap.call(widget.note);
+            if (!widget.note.isImage && !widget.isSingleNote) {
+              Navigator.of(context).push(
+                MaterialPageRoute(
+                  fullscreenDialog: true,
+                  builder: ((context) {
+                    return NoteView(
+                      experimentController: widget.experimentController,
+                      noteModel: widget.note,
+                    );
+                  }),
+                ),
+              );
             }
           }
         },
@@ -118,11 +127,11 @@ class _NoteCardWithState extends State<NoteCard> with RestorationMixin {
                                             child: Text(
                                               settingsService.getAPI() ==
                                                       "LabOperator"
-                                                  ? "Note for step ${experimentState.value.currentStepLabOperator}.${experimentState.value.currentSubStep}"
+                                                  ? "Note for step ${notesService.experimentState.value.currentStepLabOperator}.${notesService.experimentState.value.currentSubStep}"
                                                   : settingsService.getAPI() ==
                                                           "SciNote"
-                                                      ? "Note for step ${widget.note.stepNumber + 1} in ${experimentState.value.protocolNamesList[widget.note.protocolNumber]}"
-                                                      : "Note for step ${widget.note.stepNumber + 1}, ${experimentState.value.protocolNamesList[widget.note.protocolNumber]}",
+                                                      ? "Note for step ${widget.note.stepNumber + 1} in ${widget.note.protocolName}"
+                                                      : "Note for step ${widget.note.stepNumber + 1}, ${widget.note.protocolName}",
                                               style: Theme.of(context)
                                                   .textTheme
                                                   .displayLarge!

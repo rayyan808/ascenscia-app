@@ -20,9 +20,11 @@ class LockedScreenOverlay extends StatefulWidget {
 class _LockedScreenOverlayWithState extends State<LockedScreenOverlay> {
   late ExperimentController experimentController;
   late RestorableExperimentState experimentState;
+
   @override
   void initState() {
     experimentController = widget.experimentController;
+    experimentState = widget.experimentController.experimentState;
     super.initState();
   }
 
