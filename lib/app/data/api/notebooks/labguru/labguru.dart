@@ -115,6 +115,31 @@ class LabGuru implements NotebookInterface {
     return experimentCollection!;
   }
 
+  List<List<dynamic>> getMatrix(htmlContent) {
+    List<List<dynamic>> matrix = [];
+
+    final rowPattern = RegExp(r"<tr>(.*?)</tr>");
+    final cellPattern = RegExp(r"<td.*?>(.*?)</td>");
+
+    final rowMatches = rowPattern.allMatches(htmlContent);
+
+    for (final rowMatch in rowMatches) {
+      final rowContent = rowMatch.group(1)!;
+      final cellMatches = cellPattern.allMatches(rowContent);
+
+      List<dynamic> row = [];
+
+      for (final cellMatch in cellMatches) {
+        final cellValue = cellMatch.group(1)!.trim();
+        row.add(cellValue);
+      }
+
+      matrix.add(row);
+    }
+
+    return matrix;
+  }
+
   @override
   Future<List<ProtocolModel>> getProtocols(
       ExperimentModel experimentModel) async {
@@ -139,17 +164,27 @@ class LabGuru implements NotebookInterface {
       var jsonData = response.data[0]['data'];
       List<dynamic> stepsData = json.decode(jsonData);
 
-      List<ProtocolStepModel> protocolSteps = stepsData.map((item) {
-        var document = parse(item['title']);
+      List<ProtocolStepModel> protocolSteps = stepsData.map((data) {
+        var htmlContent = data['title'];
+        var timer = data['timer'];
 
-        // Timer
-        var timer = item['timer'];
+        List<List<dynamic>> matrix = getMatrix(htmlContent);
+        TableModel? tableModel;
+        if (matrix.isNotEmpty) {
+          tableModel = TableModel(
+              name: '',
+              isReadOnly: false,
+              matrix: matrix,
+              numberOfColumns: matrix.length,
+              numberOfRows: matrix[1].length,
+              serverState: TableModelServerState.unsent);
+        }
         var timerModel = ProtocolStepTimer(
-            hours: timer['hours'],
-            minutes: timer['minutes'],
-            seconds: timer['seconds']);
+            hours: int.tryParse(timer['hours']),
+            minutes: int.tryParse(timer['minutes']),
+            seconds: int.tryParse(timer['seconds']));
 
-        var text = document.body?.text ?? '';
+        var text = parse(htmlContent).body?.text ?? '';
 
         text
             .replaceAll("&amp;", "&")
@@ -161,7 +196,9 @@ class LabGuru implements NotebookInterface {
 
         // ProtocolStepModel
         return ProtocolStepModel(
-            textContent: text, protocolStepTimer: timerModel);
+            textContent: text,
+            protocolStepTimer: timerModel,
+            protocolStepTable: tableModel ?? null);
       }).toList();
 
       if (protocolSteps.length == 0) {
