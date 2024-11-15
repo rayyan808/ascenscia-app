@@ -4,6 +4,7 @@ import 'package:ascenscia/app/app_config.dart';
 import 'package:ascenscia/app/app_constants.dart';
 import 'package:ascenscia/app/config/protocol_config.dart';
 import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
+import 'package:ascenscia/app/modules/experiment/controllers/timer_controller.dart';
 import 'package:ascenscia/app/modules/experiment/state/experiment_state.dart';
 import 'package:ascenscia/app/services/network_service.dart';
 import 'package:ascenscia/app/services/notes_service.dart';
@@ -15,6 +16,7 @@ import 'package:ascenscia/app/services/user_stats_service.dart';
 import 'package:ascenscia/main.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:get/utils.dart';
 import 'dart:io' as io;
 
 import 'package:sprintf/sprintf.dart';
@@ -31,6 +33,8 @@ class ProtocolAPIService {
   static const methodChannel = const MethodChannel('ascenscia.api/protocol');
   late ExperimentController experimentController;
   late RestorableExperimentState experimentState;
+
+  late TimerController timerController;
   Future<T?> invokeMethod<T>(String method, [dynamic arguments]) {
     // activityChannel.invokeMap
     return methodChannel.invokeMethod(method, arguments);
@@ -220,7 +224,8 @@ class ProtocolAPIService {
 
   void handleIntentResponse(String intent, int? number, int? secondNumber,
       dynamic? customEntity) async {
-    String currentLanguage = settingsService.getVoiceInputLanguage();
+    String currentTTSLanguage = settingsService.getTTSLanguage();
+
     if (experimentState.value.intentFilter != "") {
       if (experimentState.value.intentFilter != intent) {
         methodChannel.invokeMethod("None");
@@ -245,12 +250,12 @@ class ProtocolAPIService {
             if (number != -1) {
               _performSwitchProtocol(number);
             } else {
-              speakTTS(
-                  protocolModeConfig.INVALID_SAMPLE_NUMBER[currentLanguage]!);
+              speakTTS(protocolModeConfig
+                  .INVALID_SAMPLE_NUMBER[currentTTSLanguage]!);
             }
           } else {
             speakTTS(
-                protocolModeConfig.INVALID_SAMPLE_NUMBER[currentLanguage]!);
+                protocolModeConfig.INVALID_SAMPLE_NUMBER[currentTTSLanguage]!);
           }
           break;
         case "help":
@@ -318,21 +323,46 @@ class ProtocolAPIService {
           speakTTS(await _performMakeAStepNote());
           break;
         case "setTimer":
-          secondNumber != -1
-              ? timelineService.timerSet(
-                  "Timer set for $number minutes and $secondNumber seconds")
-              : timelineService.timerSet("Timer set for $number minutes");
-          methodChannel.invokeMethod(
-              "setTimer", {"number": number, "secondNumber": secondNumber});
+          var timerResult;
+          var outputString;
+          if (secondNumber != null && secondNumber != -1) {
+            outputString = " $number minutes and $secondNumber seconds";
+            timelineService.timerSet(outputString);
+            timerResult = timerController.setTimer(number, secondNumber);
+          } else {
+            outputString = " $number minutes";
+            timelineService.timerSet(outputString);
+            timerResult = timerController.setTimer(number, 0);
+          }
+          timerResult
+              ? speakTTS(sprintf(
+                  AppConstants.starting_timer[currentTTSLanguage]!,
+                  [outputString]))
+              : speakTTS(
+                  AppConstants.maximum_timers_reached[currentTTSLanguage]!);
           break;
         case "setTimerSeconds":
-          methodChannel.invokeMethod("setTimerSeconds", {"number": number});
+          var timerResult = timerController.setTimer(null, number!);
+          timerResult
+              ? speakTTS(sprintf(
+                  AppConstants.starting_timer[currentTTSLanguage]!,
+                  ["$number seconds"]))
+              : speakTTS(
+                  AppConstants.maximum_timers_reached[currentTTSLanguage]!);
           break;
         case "timerUpdate":
-          methodChannel.invokeMethod("timerUpdate");
+          speakTTS(timerController.getTimerUpdates(currentTTSLanguage));
           break;
         case "stopTimer":
-          methodChannel.invokeMethod("stopTimer", {"number": number});
+          var model = timerController.timerState.value.timers
+              .firstWhereOrNull((m) => m.index == number);
+          if (model != null) {
+            speakTTS(sprintf(
+                AppConstants.timer_cancelled[currentTTSLanguage]!, [number]));
+            timerController.cancelTimer(model);
+          } else {
+            speakTTS(AppConstants.invalid_timer_number[currentTTSLanguage]!);
+          }
           break;
         case "None":
           methodChannel.invokeMethod("None");
@@ -610,6 +640,10 @@ class ProtocolAPIService {
     timelineService = getIt<TimelineService>();
     userStatsService = getIt<UserStatsService>();
     notesService = getIt<NotesService>();
+  }
+
+  void latchTimerController(TimerController _timerController) {
+    this.timerController = _timerController;
   }
 
   bool checkForProtocolStepTable() {

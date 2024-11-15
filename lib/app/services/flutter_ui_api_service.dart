@@ -60,38 +60,10 @@ class FlutterUIService {
         experimentState.value.stopButton = toggleVal;
 
         break;
-      case "updateTimer":
-        experimentState.value.timerTime = methodCall.arguments as int;
-        experimentState.value.timerString =
-            formatMinutesSeconds(experimentState.value.timerTime);
-
-        break;
-      case "updateTimerTwo":
-        experimentState.value.timerTimeTwo = methodCall.arguments as int;
-        experimentState.value.timerStringTwo =
-            formatMinutesSeconds(experimentState.value.timerTimeTwo);
-
-        break;
-      case "updateTimerThree":
-        experimentState.value.timerTimeThree = methodCall.arguments as int;
-        experimentState.value.timerStringThree =
-            formatMinutesSeconds(experimentState.value.timerTimeThree);
-
-        break;
     }
   }
 
   Future<T?> invokeMethod<T>(String method, [dynamic arguments]) {
     return methodChannel.invokeMethod(method, arguments);
-  }
-
-  String formatMinutesSeconds(int totalSeconds) {
-    final duration = Duration(seconds: totalSeconds);
-    final minutes = duration.inMinutes;
-    final seconds = totalSeconds % 60;
-
-    final minutesString = '$minutes'.padLeft(2, '0');
-    final secondsString = '$seconds'.padLeft(2, '0');
-    return '$minutesString:$secondsString';
   }
 }

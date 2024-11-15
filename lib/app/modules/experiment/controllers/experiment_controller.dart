@@ -16,7 +16,6 @@ import 'package:ascenscia/app/data/models/table_model.dart';
 import 'package:ascenscia/app/data/models/timeline_event_model.dart';
 import 'package:ascenscia/app/modules/experiment/controllers/helpers/helper.dart';
 import 'package:ascenscia/app/modules/experiment/state/experiment_state.dart';
-import 'package:ascenscia/app/modules/experiment/views/components/confirm_eln.dart';
 import 'package:ascenscia/app/modules/experiment/views/components/confirm_go_back.dart';
 import 'package:ascenscia/app/modules/experiment/views/components/photo_note_overlay.dart';
 import 'package:ascenscia/app/routes/app_routes.dart';
@@ -42,9 +41,7 @@ import 'package:sprintf/sprintf.dart';
 
 class ExperimentController extends ChangeNotifier {
   ActivityService voiceService = getIt<ActivityService>();
-
   ProtocolAPIService protocolAPIService = getIt<ProtocolAPIService>();
-
   UserStatsService userStatsService = getIt<UserStatsService>();
   PlatformService platformService = getIt<PlatformService>();
   NotesService notesService = getIt<NotesService>();
@@ -54,6 +51,7 @@ class ExperimentController extends ChangeNotifier {
   TimelineService timelineService = getIt<TimelineService>();
   ElementaService elementaService = getIt<ElementaService>();
   FlutterUIService flutterUIService = getIt<FlutterUIService>();
+
   LabOperatorInterceptor labOperatorInterceptor = new LabOperatorInterceptor();
   final ItemScrollController itemScrollController = ItemScrollController();
   NotebookAPI notebookAPI = getIt<NotebookAPI>();
@@ -64,21 +62,18 @@ class ExperimentController extends ChangeNotifier {
 
   late RestorableExperimentState experimentState;
   late BuildContext context;
+  bool isRestored = false;
 
-  ExperimentController(
-      BuildContext context, RestorableExperimentState _experimentState) {
+  ExperimentController(BuildContext context,
+      RestorableExperimentState _experimentState, bool _isRestored) {
     this.context = context;
     this.experimentState = _experimentState;
-    notifyListeners();
-    print("CONTROLLER GOT: ");
-    debugPrint(jsonEncode(experimentState.value.toJson()), wrapWidth: 1024);
-
+    this.isRestored = _isRestored;
     experimentState.value.loadingState = LoadingState.waiting;
     notifyListeners();
     experimentState.addListener(() {
       notifyListeners();
     });
-    print("IN EXPERIMENT");
     if (experimentState.value.experimentModel.protocols.isEmpty) {
       experimentState.value.loadingState = LoadingState.empty;
       notifyListeners();
@@ -191,15 +186,18 @@ class ExperimentController extends ChangeNotifier {
         await loadProtocol(experimentState.value.protocolIndex));
     print("Voice mode turned on!");
     notificationService.notifyClientSuccess(context, "Voice mode turned on!");
-    await getTables();
 
-    if (settingsService.getAPI() == "ElabJournal") {
-      await getOriginalUrl();
-      await getCustomSections();
+    if (!isRestored) {
+      await getTables();
+
+      if (settingsService.getAPI() == "ElabJournal") {
+        await getOriginalUrl();
+        await getCustomSections();
+      }
+      createProtocolNamesList();
+      createTableNamesList();
+      loadExperiment();
     }
-    createProtocolNamesList();
-    createTableNamesList();
-    loadExperiment();
     // @TODO: Rayyan if you want to refactor this is where i places the code
     // When we open the experiment it should sync with the step active in laboperator, and then make a call to the backend to get the laboperator intents
     if (settingsService.getAPI() == "LabOperator") {
@@ -478,7 +476,7 @@ class ExperimentController extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> willExitExperiment() async {
+  Future<bool> willExitExperiment() async {
     experimentState.value.loadingState = LoadingState.waiting;
     notifyListeners();
     elementaService.addTimelineToActivity(timelineService.events);
@@ -494,7 +492,6 @@ class ExperimentController extends ChangeNotifier {
       var result = await showConfirmGoBackDialog(context);
       if (result == true) {
         //Save & Exit
-        cancelAllTimers();
         await saveExperiment();
         platformService.stopProtocolMode();
         releaseExperimentResources();
@@ -503,25 +500,27 @@ class ExperimentController extends ChangeNotifier {
           Routes.HOME,
           (Route<dynamic> route) => false, // Remove all previous routes
         );
+        return true;
       } else if (result == false) {
         //Exit
-        cancelAllTimers();
         platformService.stopProtocolMode();
         releaseExperimentResources();
+
         Navigator.restorablePushNamedAndRemoveUntil(
           context,
           Routes.HOME,
           (Route<dynamic> route) => false, // Remove all previous routes
         );
+        return true;
       } else {
         //Cancel
         experimentState.value.loadingState = LoadingState.done;
         notifyListeners();
+        return false;
       }
       //@TODO:
     } else {
       //Exit
-      cancelAllTimers();
       platformService.stopProtocolMode();
       releaseExperimentResources();
       Navigator.restorablePushNamedAndRemoveUntil(
@@ -529,6 +528,7 @@ class ExperimentController extends ChangeNotifier {
         Routes.HOME,
         (Route<dynamic> route) => false, // Remove all previous routes
       );
+      return true;
     }
   }
 
@@ -594,12 +594,10 @@ class ExperimentController extends ChangeNotifier {
       await voiceAssistantSwitcher(true);
       experimentState.value.isMultiView = true;
       notifyListeners();
-      //willExitExperiment();
     } else if (experimentState.value.selectedIndex == 3) {
       await voiceAssistantSwitcher(false);
       experimentState.value.isMultiView = true;
       notifyListeners();
-      //willExitExperiment();
     }
   }
 
@@ -635,70 +633,6 @@ class ExperimentController extends ChangeNotifier {
         experimentState.value.loadingState = LoadingState.done;
         notifyListeners();
       }
-    }
-  }
-
-  void cancelTimer(int index) {
-    protocolAPIService
-        .invokeMethod("cancelTimer", {"index": index, "silentKill": false});
-    switch (index) {
-      case 1:
-        experimentState.value.timerOneExpanded = false;
-        break;
-      case 2:
-        experimentState.value.timerTwoExpanded = false;
-        break;
-      case 3:
-        experimentState.value.timerThreeExpanded = false;
-        break;
-      default:
-    }
-    notifyListeners();
-  }
-
-  void cancelAllTimers() {
-    debugPrint("CANCELLING ALL TIMERS..");
-    if (experimentState.value.timerTime != 0) {
-      experimentState.value.timerOneExpanded = false;
-      protocolAPIService
-          .invokeMethod("cancelTimer", {"index": 1, "silentKill": true});
-    }
-    if (experimentState.value.timerTimeTwo != 0) {
-      experimentState.value.timerOneExpanded = false;
-      protocolAPIService
-          .invokeMethod("cancelTimer", {"index": 2, "silentKill": true});
-    }
-    if (experimentState.value.timerTimeThree != 0) {
-      experimentState.value.timerOneExpanded = false;
-      protocolAPIService
-          .invokeMethod("cancelTimer", {"index": 3, "silentKill": true});
-    }
-  }
-
-  void setTimerExpansion(int index) {
-    switch (index) {
-      case 1:
-        experimentState.value.timerOneExpanded =
-            !experimentState.value.timerOneExpanded;
-        experimentState.value.timerTwoExpanded = false;
-        experimentState.value.timerThreeExpanded = false;
-        notifyListeners();
-        break;
-      case 2:
-        experimentState.value.timerOneExpanded = false;
-        experimentState.value.timerTwoExpanded =
-            !experimentState.value.timerTwoExpanded;
-        experimentState.value.timerThreeExpanded = false;
-        notifyListeners();
-        break;
-      case 3:
-        experimentState.value.timerOneExpanded = false;
-        experimentState.value.timerTwoExpanded = false;
-        experimentState.value.timerThreeExpanded =
-            !experimentState.value.timerThreeExpanded;
-        notifyListeners();
-        break;
-      default:
     }
   }
 
@@ -829,7 +763,8 @@ class ExperimentController extends ChangeNotifier {
         if (jobDone == true) {
           userStatsService.incrementTimeSaved(notesService.timeSaved);
           userStatsService.incrementPaperSaved(notesService.paperSaved);
-          settingsService.getAPI() == "LabOperator"
+          //@TODO: Inject tableController into confirmEln widget using context
+          /*   settingsService.getAPI() == "LabOperator"
               ? print('job done')
               : showDialog(
                   context: context,

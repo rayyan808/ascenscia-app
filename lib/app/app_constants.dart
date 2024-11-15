@@ -187,12 +187,27 @@ class AppConstants {
     "de-DE": "Sie haben das Protokoll noch nicht gestartet.",
     "fr-FR": "Vous n'avez pas encore démarré le protocole."
   };
-  static final Map<String, String> your_timer_has_ended = {
-    "en-US": "Your timer has ended",
-    "es-ES": "Su temporizador ha terminado",
-    "de-DE": " Ihr Timer ist abgelaufen",
-    "fr-FR": "Votre minuterie est terminée"
+  static final Map<String, String> timer_update = {
+    "en-US": "Timer %s : There are %s minutes & %s seconds left. ",
+    "es-ES": "Timer %s : Quedan %s minutos & %s segundos. ",
+    "de-DE": "Timer %s : Es sind noch %s Minuten & %s Sekunden übrig. ",
+    "fr-FR": "Timer %s : Il reste %s minutes & %s secondes. "
   };
+
+  static final Map<String, String> invalid_timer_number = {
+    "en-US": "Invalid timer number",
+    "es-ES": "Número de temporizador no válido",
+    "de-DE": "Ungültige timer nummer",
+    "fr-FR": "Numéro de minuterie non valide"
+  };
+
+  static final Map<String, String> stop_timer = {
+    "en-US": "Stopped your timer",
+    "es-ES": "Apagar el temporizador",
+    "de-DE": "Ich stoppe deinen Timer.",
+    "fr-FR": "Arrêt du minuteur"
+  };
+
   static final Map<String, String> invalid_step_number = {
     "en-US": "Invalid step number",
     "es-ES": "Número de paso no válido",
@@ -240,6 +255,26 @@ class AppConstants {
     "es-ES": "Número de protocolo no válido",
     "de-DE": "Ungültige Protokollnummer",
     "fr-FR": "Numéro de protocole non valide"
+  };
+  static final Map<String, String> maximum_timers_reached = {
+    "en-US": "Maximum number of timers reached",
+    "es-ES": "Número máximo de temporizadores alcanzado",
+    "de-DE": "Maximale Anzahl von Timern erreicht",
+    "fr-FR": "Nombre maximum de temporisations atteint",
+  };
+
+  static final Map<String, String> timer_cancelled = {
+    "en-US": "Timer %s cancelled",
+    "es-ES": "Temporizador %s cancelado",
+    "de-DE": "Timer %s abgebrochen",
+    "fr-FR": "Minuterie %s annulée"
+  };
+
+  static final Map<String, String> starting_timer = {
+    "en-US": "Starting timer for %s",
+    "es-ES": "Inicio del temporizador durante %s",
+    "de-DE": "Starten des Timers für %s",
+    "fr-FR": "Démarrage de la minuterie pour %s"
   };
 
   static final Map<String, String> no_samples = {

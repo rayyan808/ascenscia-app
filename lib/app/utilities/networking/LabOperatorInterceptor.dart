@@ -11,11 +11,11 @@ import 'package:flutter/foundation.dart';
 
 class LabOperatorInterceptor extends InterceptorsWrapper {
   Dio retryDio = Dio(BaseOptions(
-      connectTimeout: new Duration(seconds: 60),
-      receiveTimeout: new Duration(seconds: 60)));
+      connectTimeout: new Duration(seconds: 20),
+      receiveTimeout: new Duration(seconds: 20)));
   Dio _dio = Dio(BaseOptions(
-      connectTimeout: new Duration(seconds: 60),
-      receiveTimeout: new Duration(seconds: 60)));
+      connectTimeout: new Duration(seconds: 20),
+      receiveTimeout: new Duration(seconds: 20)));
   bool retry = false;
   SettingsService settingsService = getIt<SettingsService>();
 
@@ -26,7 +26,8 @@ class LabOperatorInterceptor extends InterceptorsWrapper {
     _dio.interceptors.add(InterceptorsWrapper(onError: (error, handler) async {
       print(error.requestOptions.path);
       if (retry) {
-        handler.resolve(error.response!);
+        handler.resolve(
+            error.response ?? _createEmptyResponse(error.requestOptions));
         retry = false;
         return;
       }
@@ -67,7 +68,8 @@ class LabOperatorInterceptor extends InterceptorsWrapper {
           if (error.response == null) {
             handler.resolve(new Response(requestOptions: RequestOptions()));
           } else {
-            handler.resolve(error.response!);
+            handler.resolve(
+                error.response ?? _createEmptyResponse(error.requestOptions));
           }
           return;
         }
@@ -75,7 +77,8 @@ class LabOperatorInterceptor extends InterceptorsWrapper {
       if (error.response == null) {
         handler.resolve(new Response(requestOptions: RequestOptions()));
       } else {
-        handler.resolve(error.response!);
+        handler.resolve(
+            error.response ?? _createEmptyResponse(error.requestOptions));
       }
     }));
   }
@@ -167,5 +170,14 @@ class LabOperatorInterceptor extends InterceptorsWrapper {
         throw Exception("There was a generic networking error $e");
       }
     }
+  }
+
+  Response _createEmptyResponse(RequestOptions requestOptions) {
+    return Response(
+      requestOptions: requestOptions,
+      statusCode:
+          500, // Indicate server error or define a status code as needed
+      data: {"message": "Unknown error occurred, no response available."},
+    );
   }
 }

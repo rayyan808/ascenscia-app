@@ -1,10 +1,12 @@
 import 'dart:io';
-
 import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/data/models/experiment_model.dart';
 import 'package:ascenscia/app/data/models/table_model.dart';
+import 'package:ascenscia/app/data/models/timer_model.dart';
 import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
+import 'package:ascenscia/app/modules/experiment/controllers/timer_controller.dart';
 import 'package:ascenscia/app/modules/experiment/state/experiment_state.dart';
+import 'package:ascenscia/app/modules/experiment/state/timer_state.dart';
 import 'package:ascenscia/app/modules/experiment/views/components/excel_preview_overlay.dart';
 import 'package:ascenscia/app/modules/experiment/views/components/experiment_tab.dart';
 import 'package:ascenscia/app/modules/experiment/views/components/notes_tab.dart';
@@ -46,9 +48,13 @@ class _ExperimentViewWithState extends State<ExperimentView>
   NotesService notesService = getIt<NotesService>();
   PlatformService platformService = getIt<PlatformService>();
   final settingsService = getIt<SettingsService>();
+
   late ExperimentController experimentController;
-  RestorableExperimentState experimentState =
+  late TimerController timerController;
+  final RestorableExperimentState experimentState =
       RestorableExperimentState(ExperimentControllerState());
+  final RestorableTimerState timerState = RestorableTimerState(TimerState());
+
   RestorableInt _bottomNavIndex = RestorableInt(0);
   final RestorableBool isRestored = RestorableBool(false);
 
@@ -88,21 +94,32 @@ class _ExperimentViewWithState extends State<ExperimentView>
   void restoreState(RestorationBucket? oldBucket, bool initialRestore) {
     registerForRestoration(_bottomNavIndex, 'bottomNavIndex');
     registerForRestoration(experimentState, 'experiment_state');
+    registerForRestoration(timerState, 'timer_state');
     registerForRestoration(isRestored, 'isRestored');
     if (isRestored.value) {
-      print("Restoration of experiment");
+      debugPrint("Restoration of experiment");
       experimentState.value = experimentState.value;
+      timerState.value = timerState.value;
     } else {
-      print("First run of experiment");
+      debugPrint("First run of experiment");
       final routeArgument = ModalRoute.of(context)!.settings.arguments;
       if (routeArgument != null) {
-        print("ROUTE ARGUMENT WASNT NULL");
+        debugPrint("Route argument provided");
         experimentState.value.experimentModel =
             ExperimentModel.fromJson(routeArgument as Map<String, dynamic>);
       }
       isRestored.value = true;
     }
-    experimentController = ExperimentController(context, experimentState);
+    experimentController =
+        ExperimentController(context, experimentState, isRestored.value);
+    timerController = TimerController(timerState);
+    timerController.restoreTimers(settingsService.getTTSLanguage());
+  }
+
+  @override
+  void didUpdateWidget(covariant oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    timerState.value = timerState.value;
   }
 
   @override
@@ -112,11 +129,13 @@ class _ExperimentViewWithState extends State<ExperimentView>
 
   @override
   Widget build(BuildContext context) {
-    // Use ChangeNotifierProvider to manage ExperimentController instance
-    return ChangeNotifierProvider.value(
-        value: experimentController,
-        child: Consumer<ExperimentController>(
-            builder: (context, experimentController, _) {
+    return MultiProvider(
+        providers: [
+          ChangeNotifierProvider.value(value: experimentController),
+          ChangeNotifierProvider.value(value: timerController),
+        ],
+        child: Consumer2<ExperimentController, TimerController>(
+            builder: (context, experimentController, timerController, _) {
           return PopScope(
               canPop: false,
               child: Builder(
@@ -656,10 +675,12 @@ class _ExperimentViewWithState extends State<ExperimentView>
                                                 color: Theme.of(context)
                                                     .colorScheme
                                                     .secondary)),
-                                    onTap: () {
-                                      Navigator.pop(
-                                          context); // Close the drawer
-                                      experimentController.willExitExperiment();
+                                    onTap: () async {
+                                      // Close the drawer
+                                      if (await experimentController
+                                          .willExitExperiment()) {
+                                        timerController.cancelAllTimers();
+                                      }
                                     },
                                   ),
                                   Divider(),
@@ -694,6 +715,7 @@ class _ExperimentViewWithState extends State<ExperimentView>
                                   barrierDismissible: false,
                                   builder: (context) => LockedScreenOverlay(
                                     experimentController: experimentController,
+                                    timerController: timerController,
                                   ),
                                 );
                               },
@@ -714,39 +736,24 @@ class _ExperimentViewWithState extends State<ExperimentView>
                                     Theme.of(context).colorScheme.background),
                             child: SafeArea(
                               child: Column(children: [
-                                Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    experimentState.value.timerTime != 0
-                                        ? _timer(
-                                            experimentController,
-                                            "Timer 1",
-                                            experimentState.value.timerString,
-                                            1,
-                                            experimentState
-                                                .value.timerOneExpanded)
-                                        : Container(),
-                                    experimentState.value.timerTimeTwo != 0
-                                        ? _timer(
-                                            experimentController,
-                                            "Timer 2",
-                                            experimentState
-                                                .value.timerStringTwo,
-                                            2,
-                                            experimentState
-                                                .value.timerTwoExpanded)
-                                        : Container(),
-                                    experimentState.value.timerTimeThree != 0
-                                        ? _timer(
-                                            experimentController,
-                                            "Timer 3",
-                                            experimentState
-                                                .value.timerStringThree,
-                                            3,
-                                            experimentState
-                                                .value.timerThreeExpanded)
-                                        : Container(),
-                                  ],
+                                Wrap(
+                                  alignment: WrapAlignment.center,
+                                  runSpacing: 8.0,
+                                  children:
+                                      timerController.timerState.value.timers
+                                          .where((timer) => timer.timeLeft > 0)
+                                          .map(
+                                            (timer) => ConstrainedBox(
+                                              constraints: BoxConstraints(
+                                                minWidth: 60,
+                                                maxWidth: 120,
+                                              ),
+                                              child: IntrinsicWidth(
+                                                child: _timer(timer),
+                                              ),
+                                            ),
+                                          )
+                                          .toList(),
                                 ),
                                 Expanded(
                                     child: AnimatedSwitcher(
@@ -1039,8 +1046,7 @@ class _ExperimentViewWithState extends State<ExperimentView>
     );
   }
 
-  _timer(ExperimentController experimentController, timerTitle,
-      String timerTimeString, int index, bool _isExpanded) {
+  _timer(TimerModel timerModel) {
     return Builder(
         builder: (context) => Row(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -1049,7 +1055,7 @@ class _ExperimentViewWithState extends State<ExperimentView>
                   onLongPress: () {
                     if (!experimentState.value.speechActive &&
                         !experimentState.value.spinnerState) {
-                      experimentController.setTimerExpansion(index);
+                      timerController.setTimerExpansion(timerModel);
                     }
                   },
                   child: AnimatedContainer(
@@ -1057,22 +1063,22 @@ class _ExperimentViewWithState extends State<ExperimentView>
                     padding: EdgeInsets.fromLTRB(10, 5, 10, 5),
                     margin: EdgeInsets.fromLTRB(0, 0, 5, 0),
                     decoration: BoxDecoration(
-                        color: _isExpanded
+                        color: timerModel.expanded
                             ? UiConstants.redAccent
                             : Theme.of(context).colorScheme.primary,
                         borderRadius: BorderRadius.circular(10)),
                     child: Row(children: [
-                      _isExpanded
+                      timerModel.expanded
                           ? GestureDetector(
                               onTap: () => {
-                                    experimentController.cancelTimer(index),
+                                    timerController.cancelTimer(timerModel),
                                   },
                               child: Icon(
                                 Icons.cancel,
                                 color: Colors.white,
                               ))
                           : Container(),
-                      _isExpanded
+                      timerModel.expanded
                           ? SizedBox(
                               width: 5,
                             )
@@ -1080,14 +1086,14 @@ class _ExperimentViewWithState extends State<ExperimentView>
                       Column(children: [
                         Container(
                             child: Text(
-                          timerTitle,
+                          "Timer ${timerModel.name}",
                           style: Theme.of(context)
                               .textTheme
                               .bodyMedium!
                               .copyWith(color: Colors.white),
                         )),
                         Container(
-                          child: Text(timerTimeString,
+                          child: Text(timerModel.formatTime(),
                               style: GoogleFonts.openSans(
                                   color: Colors.white,
                                   fontSize: 20,
