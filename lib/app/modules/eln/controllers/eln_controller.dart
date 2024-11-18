@@ -45,7 +45,7 @@ class ElnController extends ChangeNotifier {
       selectedAPI = previousAPI;
       bool apiLogin = await callAPILogin();
 
-      return (apiLogin) ? true : false;
+      return apiLogin;
     } else {
       print('User was logged out, allowing ELN selection');
       return false;
