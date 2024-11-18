@@ -10,6 +10,7 @@ class ElementaApi {
   static final String requestPassword = "api/auth/requestReset";
   static final String audioSocket = "audio/";
   static final String uploadActivity = "api/activities/upload";
+  static final String uploadDeviceInfo = "api/app/deviceInfo";
   static final String getUserByUsername =
       "api/users/%s/username/%s"; //organization//username
 }

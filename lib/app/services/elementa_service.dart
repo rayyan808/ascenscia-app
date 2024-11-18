@@ -15,6 +15,7 @@ import 'package:dio/io.dart';
 import 'package:firebase_analytics/firebase_analytics.dart';
 import 'package:flutter/foundation.dart';
 import 'package:sprintf/sprintf.dart';
+import 'package:device_info_plus/device_info_plus.dart';
 
 class ElementaService {
   SettingsService settingsService = getIt<SettingsService>();
@@ -23,7 +24,7 @@ class ElementaService {
   String? elementaURL;
   String? elementaToken;
   String? organization;
-  UserSchema? user;
+  late UserSchema currentUser;
   bool retry = false;
   var retryCounter = 0;
   network.Dio retryDio = network.Dio(network.BaseOptions(
@@ -249,8 +250,8 @@ class ElementaService {
           [organization, username]);
       var res = await _dio.get(queryUrl);
       print(res);
-      var user = UserSchema.fromJson(res.data!);
-      this.currentActivity!.user_id = user.id;
+      currentUser = UserSchema.fromJson(res.data!);
+      this.currentActivity!.user_id = currentUser.id;
     } catch (e) {
       print("caught here");
       print(e.toString());
@@ -270,6 +271,48 @@ class ElementaService {
         //  timestamp: DateTime.parse(e.timeStamp),
         type: e.eventType,
         timestamp: e.timeStamp);
+  }
+
+  Future<network.Response> uploadDeviceInfo() async {
+    debugPrint("[Elementa Service] Uploading Device Info...");
+    _dio.options.headers.addAll({
+      "Authorization": 'Bearer ' + settingsService.getElementaToken(),
+      "Accept": "application/json",
+      "Content-Type": 'application/json',
+      "Access-Control-Allow-Origin": '*',
+    });
+
+    final DeviceInfoPlugin deviceInfo = DeviceInfoPlugin();
+    Map<String, String> body = {
+      "user_id": currentUser.id,
+      "organization": currentUser.organization
+    };
+    if (Platform.isAndroid) {
+      final AndroidDeviceInfo androidInfo = await deviceInfo.androidInfo;
+      body.addAll({
+        'deviceName': androidInfo.brand,
+        'device': androidInfo.device + androidInfo.model,
+        'manufacturer': androidInfo.manufacturer,
+        'version': androidInfo.version.release,
+        'eln': settingsService.getAPI()
+      });
+    } else if (Platform.isIOS) {
+      final IosDeviceInfo iosInfo = await deviceInfo.iosInfo;
+      body.addAll({
+        'deviceName': iosInfo.name ?? "unavailable",
+        'device': iosInfo.model ?? "unavailable",
+        'manufacturer': iosInfo.identifierForVendor ?? "unavailable",
+        'version': iosInfo.systemVersion ?? "unavailable",
+        'eln': settingsService.getAPI()
+      });
+    }
+
+    var res = await _dio.post(elementaURL! + ElementaApi.uploadActivity,
+        data: body, queryParameters: null);
+
+    print(
+        "[Upload Device Info] Elementa API responsed with code: ${res.statusCode}");
+    return res;
   }
 
   Future<network.Response> uploadActivity() async {
