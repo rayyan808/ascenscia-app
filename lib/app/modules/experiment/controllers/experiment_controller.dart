@@ -15,7 +15,10 @@ import 'package:ascenscia/app/data/models/protocol_model.dart';
 import 'package:ascenscia/app/data/models/table_model.dart';
 import 'package:ascenscia/app/data/models/timeline_event_model.dart';
 import 'package:ascenscia/app/modules/experiment/controllers/helpers/helper.dart';
+import 'package:ascenscia/app/modules/experiment/controllers/timer_controller.dart';
 import 'package:ascenscia/app/modules/experiment/state/experiment_state.dart';
+import 'package:ascenscia/app/modules/experiment/state/timer_state.dart';
+import 'package:ascenscia/app/modules/experiment/views/components/confirm_eln.dart';
 import 'package:ascenscia/app/modules/experiment/views/components/confirm_go_back.dart';
 import 'package:ascenscia/app/modules/experiment/views/components/photo_note_overlay.dart';
 import 'package:ascenscia/app/routes/app_routes.dart';
@@ -764,7 +767,7 @@ class ExperimentController extends ChangeNotifier {
           userStatsService.incrementTimeSaved(notesService.timeSaved);
           userStatsService.incrementPaperSaved(notesService.paperSaved);
           //@TODO: Inject tableController into confirmEln widget using context
-          /*   settingsService.getAPI() == "LabOperator"
+           settingsService.getAPI() == "LabOperator"
               ? print('job done')
               : showDialog(
                   context: context,
