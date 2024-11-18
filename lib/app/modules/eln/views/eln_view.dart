@@ -2,6 +2,7 @@ import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/modules/eln/controllers/eln_controller.dart';
 import 'package:ascenscia/app/modules/eln/views/components/carousel.dart';
 import 'package:ascenscia/app/routes/app_routes.dart';
+import 'package:ascenscia/app/services/elementa_service.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/app/ui_constants.dart';
 import 'package:ascenscia/main.dart';
@@ -10,7 +11,7 @@ import 'package:lottie/lottie.dart';
 
 class ElnView extends StatelessWidget {
   final SettingsService settingsService = getIt<SettingsService>();
-
+  final ElementaService elementaService = getIt<ElementaService>();
   @override
   Widget build(BuildContext context) {
     ElnController elnController = ElnController();
@@ -93,6 +94,7 @@ class ElnView extends StatelessWidget {
                                           bool login = await elnController
                                               .callAPILogin();
                                           if (login) {
+                                            elementaService.uploadDeviceInfo();
                                             Navigator
                                                 .restorablePushNamedAndRemoveUntil(
                                                     context,
