@@ -173,7 +173,7 @@ void setupServiceLocator() {
   getIt.registerLazySingleton<BluetoothService>(() => BluetoothService());
   getIt.registerLazySingleton<NotebookAPI>(() => NotebookAPI());
   getIt.registerLazySingleton<TimelineService>(() => TimelineService());
-  getIt.registerLazySingleton<NotesService>(() => NotesService());
+  getIt.registerLazySingleton<ActivityService>(() => ActivityService());
 
   // Permanent singletons
 
@@ -182,7 +182,7 @@ void setupServiceLocator() {
   getIt.registerSingleton<ElementaService>(ElementaService());
   getIt.registerSingleton<PlatformService>(PlatformService());
   getIt.registerSingleton<FlutterUIService>(FlutterUIService());
-  getIt.registerSingleton<ActivityService>(ActivityService());
+  getIt.registerSingleton<NotesService>(NotesService());
 
   // Singleton (non-permanent)
   getIt.registerSingleton<ProtocolAPIService>(ProtocolAPIService());

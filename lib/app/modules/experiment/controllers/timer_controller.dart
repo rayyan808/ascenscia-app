@@ -30,7 +30,11 @@ class TimerController extends ChangeNotifier {
       return _timer;
     }).toList();
     singletonTimerActivated = false;
-    singletonTimer.cancel();
+    try {
+      singletonTimer.cancel();
+    } catch (e) {
+      debugPrint("Singleton Timer was never initialized, no need to kill");
+    }
     timerState.value.timers = updatedModels;
     notifyListeners();
   }

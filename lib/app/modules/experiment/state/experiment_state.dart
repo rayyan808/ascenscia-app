@@ -101,8 +101,6 @@ class ExperimentControllerState extends ChangeNotifier {
   ProtocolModel _protocolModel = new ProtocolModel(descriptions: []);
   List<SampleModel> _samples = [];
   List<String> _excelExpJournalID = [];
-  List<String> _protocolNamesList = [];
-  List<String> _tablesNamesList = [];
   String _currentStepID = "";
   String _currentStepLabOperator = "";
   int _currentSubStep = 0;
@@ -288,18 +286,6 @@ class ExperimentControllerState extends ChangeNotifier {
     notifyListeners();
   }
 
-  List<String> get protocolNamesList => _protocolNamesList;
-  set protocolNamesList(List<String> value) {
-    _protocolNamesList = value;
-    notifyListeners();
-  }
-
-  List<String> get tablesNamesList => _tablesNamesList;
-  set tablesNamesList(List<String> value) {
-    _tablesNamesList = value;
-    notifyListeners();
-  }
-
   String get currentStepID => _currentStepID;
   set currentStepID(String value) {
     _currentStepID = value;
@@ -402,8 +388,6 @@ class ExperimentControllerState extends ChangeNotifier {
       'protocolModel': protocolModel.toJson(),
       'samples': samples.map((sample) => sample.toJson()).toList(),
       'excelExpJournalID': excelExpJournalID,
-      'protocolNamesList': protocolNamesList,
-      'tablesNamesList': tablesNamesList,
       'currentStepID': currentStepID,
       'currentStepLabOperator': currentStepLabOperator,
       'currentSubStep': currentSubStep,
@@ -453,8 +437,6 @@ class ExperimentControllerState extends ChangeNotifier {
           .map((e) => SampleModel.fromJSON(e as Map<String, dynamic>))
           .toList()
       ..excelExpJournalID = List<String>.from(json['excelExpJournalID']!)
-      ..protocolNamesList = List<String>.from(json['protocolNamesList']!)
-      ..tablesNamesList = List<String>.from(json['tablesNamesList']!)
       ..currentStepID = json['currentStepID']!
       ..currentStepLabOperator = json['currentStepLabOperator']!
       ..currentSubStep = json['currentSubStep']!
