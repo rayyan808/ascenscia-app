@@ -15,13 +15,14 @@ class RestorableExperimentState
     _experimentState.addListener(_onExperimentStateChanged);
   }
   void _onExperimentStateChanged() {
-    // print('Listener in RestorableExperimentState detected a change');
+    print('Listener in RestorableExperimentState detected a change');
     notifyListeners();
     didUpdateValue(_experimentState); // This ensures didUpdateValue is called
   }
 
   void _attachListener() {
     _experimentState.addListener(_onExperimentStateChanged);
+    print('Listener attached to ExperimentControllerState');
   }
 
   @override
@@ -34,19 +35,24 @@ class RestorableExperimentState
 
   @override
   ExperimentControllerState fromPrimitives(Object? data) {
+    print("fromPrimitives called");
+
     if (data != null) {
       _experimentState =
           ExperimentControllerState.fromJson(jsonDecode(jsonEncode(data)));
       _attachListener();
+      print("printing _experimentModel \n");
+      print(_experimentState.toJson().toString());
       return _experimentState;
     } else {
-      print("[Experiment State] DATA WAS NULL");
+      print("DATA WAS NULL");
       return createDefaultValue();
     }
   }
 
   @override
   Object? toPrimitives() {
+    var obj = _experimentState.toJson();
     return _experimentState.toJson();
   }
 
@@ -67,7 +73,9 @@ class RestorableExperimentState
   }
 
   @override
-  void didUpdateValue(ExperimentControllerState? oldValue) {}
+  void didUpdateValue(ExperimentControllerState? oldValue) {
+    print("DID UPDATE VALUE");
+  }
 }
 
 class ExperimentControllerState extends ChangeNotifier {
@@ -84,6 +92,8 @@ class ExperimentControllerState extends ChangeNotifier {
   bool _isMultiView = true;
   int _untranscribedNotesBadge = 0;
   bool _singleView = false;
+  int _timerTime = 0;
+  String _timerString = "";
   String _experimentName = "";
   String _currentAPI = "";
   int _protocolIndex = 0;
@@ -106,6 +116,14 @@ class ExperimentControllerState extends ChangeNotifier {
   String _currentStepID = "";
   String _currentStepLabOperator = "";
   int _currentSubStep = 0;
+  int _timerTimeTwo = 0;
+  int _timerTimeThree = 0;
+  String _timerStringTwo = "";
+  String _timerStringThree = "";
+
+  bool _timerOneExpanded = false;
+  bool _timerTwoExpanded = false;
+  bool _timerThreeExpanded = false;
 
   LoadingState _loadingState = LoadingState.waiting;
   LoadingState _sendToElnState = LoadingState.done;
@@ -187,6 +205,18 @@ class ExperimentControllerState extends ChangeNotifier {
   bool get singleView => _singleView;
   set singleView(bool value) {
     _singleView = value;
+    notifyListeners();
+  }
+
+  int get timerTime => _timerTime;
+  set timerTime(int value) {
+    _timerTime = value;
+    notifyListeners();
+  }
+
+  String get timerString => _timerString;
+  set timerString(String value) {
+    _timerString = value;
     notifyListeners();
   }
 
@@ -318,6 +348,48 @@ class ExperimentControllerState extends ChangeNotifier {
     notifyListeners();
   }
 
+  int get timerTimeTwo => _timerTimeTwo;
+  set timerTimeTwo(int value) {
+    _timerTimeTwo = value;
+    notifyListeners();
+  }
+
+  int get timerTimeThree => _timerTimeThree;
+  set timerTimeThree(int value) {
+    _timerTimeThree = value;
+    notifyListeners();
+  }
+
+  String get timerStringTwo => _timerStringTwo;
+  set timerStringTwo(String value) {
+    _timerStringTwo = value;
+    notifyListeners();
+  }
+
+  String get timerStringThree => _timerStringThree;
+  set timerStringThree(String value) {
+    _timerStringThree = value;
+    notifyListeners();
+  }
+
+  bool get timerOneExpanded => _timerOneExpanded;
+  set timerOneExpanded(bool value) {
+    _timerOneExpanded = value;
+    notifyListeners();
+  }
+
+  bool get timerTwoExpanded => _timerTwoExpanded;
+  set timerTwoExpanded(bool value) {
+    _timerTwoExpanded = value;
+    notifyListeners();
+  }
+
+  bool get timerThreeExpanded => _timerThreeExpanded;
+  set timerThreeExpanded(bool value) {
+    _timerThreeExpanded = value;
+    notifyListeners();
+  }
+
   LoadingState get loadingState => _loadingState;
   set loadingState(LoadingState value) {
     _loadingState = value;
@@ -386,6 +458,8 @@ class ExperimentControllerState extends ChangeNotifier {
       'isMultiView': isMultiView,
       'untranscribedNotesBadge': untranscribedNotesBadge,
       'singleView': singleView,
+      'timerTime': timerTime,
+      'timerString': timerString,
       'experimentName': experimentName,
       'currentAPI': currentAPI,
       'protocolIndex': protocolIndex,
@@ -407,6 +481,13 @@ class ExperimentControllerState extends ChangeNotifier {
       'currentStepID': currentStepID,
       'currentStepLabOperator': currentStepLabOperator,
       'currentSubStep': currentSubStep,
+      'timerTimeTwo': timerTimeTwo,
+      'timerTimeThree': timerTimeThree,
+      'timerStringTwo': timerStringTwo,
+      'timerStringThree': timerStringThree,
+      'timerOneExpanded': timerOneExpanded,
+      'timerTwoExpanded': timerTwoExpanded,
+      'timerThreeExpanded': timerThreeExpanded,
       'loadingState': loadingState.index,
       'sendToElnState': sendToElnState.index,
       'transcriptionState': transcriptionState.index,
@@ -420,6 +501,7 @@ class ExperimentControllerState extends ChangeNotifier {
   }
 
   static ExperimentControllerState fromJson(Map<String, dynamic> json) {
+    print("fromJSON called with $json");
     return ExperimentControllerState()
       ..wasStepNote = json['wasStepNote']!
       ..screenLocked = json['screenLocked']!
@@ -435,6 +517,8 @@ class ExperimentControllerState extends ChangeNotifier {
       .._protocolModel = ProtocolModel.fromJson(json['protocolModel']!)
       ..untranscribedNotesBadge = json['untranscribedNotesBadge']!
       ..singleView = json['singleView']!
+      ..timerTime = json['timerTime']!
+      ..timerString = json['timerString']!
       ..experimentName = json['experimentName']!
       ..currentAPI = json['currentAPI']!
       ..protocolIndex = json['protocolIndex']!
@@ -458,6 +542,13 @@ class ExperimentControllerState extends ChangeNotifier {
       ..currentStepID = json['currentStepID']!
       ..currentStepLabOperator = json['currentStepLabOperator']!
       ..currentSubStep = json['currentSubStep']!
+      ..timerTimeTwo = json['timerTimeTwo']!
+      ..timerTimeThree = json['timerTimeThree']!
+      ..timerStringTwo = json['timerStringTwo']!
+      ..timerStringThree = json['timerStringThree']!
+      ..timerOneExpanded = json['timerOneExpanded']!
+      ..timerTwoExpanded = json['timerTwoExpanded']!
+      ..timerThreeExpanded = json['timerThreeExpanded']!
       ..loadingState = LoadingState.values[json['loadingState']!]
       ..sendToElnState = LoadingState.values[json['sendToElnState']!]
       ..transcriptionState = LoadingState.values[json['transcriptionState']!]
