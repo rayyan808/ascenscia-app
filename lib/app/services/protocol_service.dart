@@ -381,15 +381,15 @@ class ProtocolAPIService {
 
   void _performSwitchProtocol(int index) async {
     index = index - 1; // FOR ZERO INDEXING
-    if (experimentState.value.protocolNamesList.length <= 1) {
+    var protocols = experimentState.value.experimentModel.protocols;
+    if (protocols.length <= 1) {
       speakTTS(AppConstants
           .there_are_no_other_protocols[settingsService.getTTSLanguage()]!
           .toString());
       return;
     }
-    if (index > -1 && index <= experimentState.value.protocolNamesList.length) {
-      speakTTS(
-          "Switching to ${experimentState.value.protocolNamesList[index]}");
+    if (index > -1 && index <= protocols.length) {
+      speakTTS("Switching to ${protocols[index]}");
       experimentController.switchProtocols(index);
     } else {
       speakTTS(AppConstants

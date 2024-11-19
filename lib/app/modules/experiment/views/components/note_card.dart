@@ -7,19 +7,19 @@ import 'package:ascenscia/app/modules/note/views/note_view.dart';
 import 'package:ascenscia/app/services/notes_service.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/app/ui_constants.dart';
+import 'package:ascenscia/main.dart';
 import 'package:flutter/material.dart';
 
 class NoteCard extends StatefulWidget {
   final ExperimentController experimentController;
   final SettingsService settingsService;
-  final NotesService notesService;
+  final NotesService notesService = getIt<NotesService>();
   late final NoteModel note;
   final bool isSingleNote;
 
   NoteCard({
     required this.note,
     required this.settingsService,
-    required this.notesService,
     required this.experimentController,
     this.isSingleNote = true,
   });
@@ -34,7 +34,7 @@ class _NoteCardWithState extends State<NoteCard> with RestorationMixin {
   RestorableBool _trancribingLoadingState = RestorableBool(false);
 
   late SettingsService settingsService;
-  late NotesService notesService;
+  NotesService notesService = getIt<NotesService>();
 
   @override
   String? get restorationId => 'note_card-${widget.note.hashCode}';
@@ -47,10 +47,8 @@ class _NoteCardWithState extends State<NoteCard> with RestorationMixin {
 
   @override
   void initState() {
-    settingsService = widget.settingsService;
-    notesService = widget.notesService;
-
     super.initState();
+    settingsService = widget.settingsService;
   }
 
   @override
