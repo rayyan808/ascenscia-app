@@ -768,7 +768,7 @@ class ExperimentController extends ChangeNotifier {
               ? print('job done')
               : showDialog(
                   context: context,
-                  builder: (context) => ConfirmEln(experimentController: this));
+                  builder: (context) => ConfirmEln(experimentController: this));*/
         } else {
           print("Failed to upload..");
         }

@@ -1,5 +1,4 @@
 import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
-import 'package:ascenscia/app/modules/experiment/controllers/timer_controller.dart';
 import 'package:ascenscia/app/services/elementa_service.dart';
 import 'package:ascenscia/app/services/notes_service.dart';
 import 'package:ascenscia/app/ui_constants.dart';
@@ -14,9 +13,6 @@ class ConfirmEln extends StatelessWidget {
 
   final ElementaService elementaService = getIt<ElementaService>();
   final NotesService notesService = getIt<NotesService>();
-
-  ConfirmEln(
-      {required this.timerController, required this.experimentController});
 
   @override
   Widget build(BuildContext context) {
@@ -217,7 +213,7 @@ class ConfirmEln extends StatelessWidget {
                                   onPressed: () async {
                                     if (await experimentController
                                         .willExitExperiment()) {
-                                      timerController.cancelAllTimers();
+                                      //timerController.cancelAllTimers();
                                       Navigator.pop(context);
                                     }
                                   },
