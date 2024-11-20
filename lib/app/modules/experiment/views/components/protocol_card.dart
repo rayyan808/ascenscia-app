@@ -1,5 +1,6 @@
 import 'package:ascenscia/app/data/models/protocol_step_model.dart';
 import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
+import 'package:ascenscia/app/modules/experiment/views/components/protocol_card_step_note.dart';
 import 'package:ascenscia/app/modules/experiment/views/components/protocol_card_timer.dart';
 import 'package:ascenscia/app/modules/experiment/views/components/protocol_card_table.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
@@ -71,14 +72,19 @@ class ProtocolCard extends StatelessWidget {
                   )
                 ],
               ),
-              (protocolStep.protocolStepTimer != null && protocolStep.protocolStepTimer!.totalTime() > 0)
-                  ? ProtocolCardTimer(protocolStepTimer: protocolStep.protocolStepTimer!)
+              (protocolStep.protocolStepTimer != null &&
+                      protocolStep.protocolStepTimer!.timeLeft > 0)
+                  ? ProtocolCardTimer(
+                      protocolStepTimer: protocolStep.protocolStepTimer!)
                   : Container(),
-              (protocolStep.protocolStepTable != null)
-                  ? ProtocolCardTable(tableModel: protocolStep.protocolStepTable, isActive: isActive)
+              (protocolStep.tableData.numberOfColumns != 0)
+                  ? ProtocolCardTable(
+                      tableModel: protocolStep.tableData, isActive: isActive)
                   : Container(),
-              (protocolStep.tableData != null && protocolStep.tableData?.numberOfColumns != 0)
-                  ? ProtocolCardTable(tableModel: protocolStep.tableData, isActive: isActive)
+              (protocolStep.protocolStepNotes != null &&
+                      protocolStep.protocolStepNotes!.isNotEmpty)
+                  ? ProtocolCardStepNotes(
+                      protocolStepNotes: protocolStep.protocolStepNotes!)
                   : Container()
             ],
           ),
