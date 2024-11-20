@@ -3,6 +3,7 @@ import 'package:ascenscia/app/data/models/table_model.dart';
 
 class ProtocolStepModel {
   String textContent = "";
+  List<String>? protocolStepNotes;
   TableModel tableData = TableModel(
       name: '',
       isReadOnly: false,
@@ -11,13 +12,12 @@ class ProtocolStepModel {
       numberOfRows: 0,
       serverState: TableModelServerState.unsent);
   ProtocolStepTimer? protocolStepTimer;
-  TableModel? protocolStepTable;
   String action = "";
 
   ProtocolStepModel({
     required this.textContent,
     this.protocolStepTimer,
-    this.protocolStepTable,
+    this.protocolStepNotes
   });
 
   Map<String, dynamic> toJson() {
@@ -28,21 +28,32 @@ class ProtocolStepModel {
   }
 }
 
-// Temporary use to get hours from LabGuru
+// TODO: remove as this is temporary use to get hours from LabGuru before syncing & updating the TimerModel from Rayyan
 class ProtocolStepTimer {
-  int? hours;
-  int? minutes;
-  int? seconds;
+  int timeLeft;
 
-  ProtocolStepTimer({this.hours, this.minutes, this.seconds});
+  ProtocolStepTimer({this.timeLeft = 0});
 
-  int totalTime() {
-    return (hours ?? 0) + (minutes ?? 0) + (seconds ?? 0);
+  int convertToTimeleft(int hours, int minutes, int seconds) {
+    return (hours * 3600) + (minutes * 60) + (seconds);
+  }
+
+  List<int> getTimeComponents() {
+    final duration = Duration(seconds: timeLeft);
+    final hours = duration.inHours;
+    final minutes = duration.inMinutes % 3600 % 60;
+    final seconds = duration.inSeconds % 60;
+
+    return [hours, minutes, seconds];
   }
 
   String formatTime() {
-    return '${hours.toString().padLeft(2, '0')}'
-        ':${minutes.toString().padLeft(2, '0')}'
-        ':${seconds.toString().padLeft(2, '0')}';
+    final timeComponents = getTimeComponents();
+
+    return '${timeComponents[0].toString().padLeft(2, '0')}'
+        ':${timeComponents[1].toString().padLeft(2, '0')}'
+        ':${timeComponents[2].toString().padLeft(2, '0')}';
   }
 }
+
+
