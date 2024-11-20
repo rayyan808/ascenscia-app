@@ -9,6 +9,7 @@ import 'package:ascenscia/app/data/models/experiment_collection.dart';
 import 'package:ascenscia/app/data/models/note_model.dart';
 import 'package:ascenscia/app/data/models/protocol_step_model.dart';
 import 'package:ascenscia/app/data/models/table_model.dart';
+import 'package:ascenscia/app/modules/experiment/views/components/protocol_card_step_note.dart';
 import 'package:ascenscia/app/services/elementa_service.dart';
 import 'package:ascenscia/app/services/network_service.dart';
 import 'package:ascenscia/app/services/notes_service.dart';
@@ -165,29 +166,42 @@ class LabGuru implements NotebookInterface {
       List<dynamic> stepsData = json.decode(jsonData);
 
       List<ProtocolStepModel> protocolSteps = stepsData.map((data) {
+        ProtocolStepModel protocolStep = ProtocolStepModel(
+          textContent: "",
+        );
+
         String htmlContent = data['title'];
         var timer = data['timer'];
 
         List<List<dynamic>> matrix = getMatrix(htmlContent);
-        TableModel? tableModel;
         if (matrix.isNotEmpty) {
-          tableModel = TableModel(
-              name: '',
+        // TODO: create function to create TableModel 
+          protocolStep.tableData = new TableModel(
+              name: "Protocol step table",
               isReadOnly: false,
               matrix: matrix,
-              numberOfColumns: matrix.length,
-              numberOfRows: matrix[1].length,
+              numberOfColumns: matrix[0].length,
+              numberOfRows: matrix.length,
               serverState: TableModelServerState.unsent);
         }
 
-        ProtocolStepTimer timerModel = ProtocolStepTimer(
-            hours: int.tryParse(timer['hours']),
-            minutes: int.tryParse(timer['minutes']),
-            seconds: int.tryParse(timer['seconds']));
+        List<String> protocolCardStepNotes = [];
 
+        // TODO: Create specific function for creating ProtocolStepTimer
+        ProtocolStepTimer timerModel = ProtocolStepTimer();
+        int hours = int.tryParse(timer['hours']) ?? 0;
+        int minutes = int.tryParse(timer['minutes']) ?? 0;
+        int seconds = int.tryParse(timer['seconds']) ?? 0;
+
+        int timeLeft = timerModel.convertToTimeleft(hours, minutes, seconds);
+        timerModel.timeLeft = timeLeft;
+
+
+        // Removing obsolete table text
         RegExp tableExp = RegExp(r'<table.*?<\/table>');
-
         htmlContent = htmlContent.replaceAll(tableExp, '');
+
+
         var text = parse(htmlContent).body?.text ?? '';
 
         text
@@ -195,14 +209,20 @@ class LabGuru implements NotebookInterface {
             .replaceAll(RegExp(r'<[^>]*>|&[^;]+;'), '');
         if (text.contains("Ascenscia step")) {
           String result = text.substring(0, text.indexOf('Ascenscia'));
+
+          // Add step note text to protocolCardStepNotes TODO: Create function
+          var testList = result.split('Ascenscia');
+          protocolCardStepNotes = testList;
+          protocolCardStepNotes.removeAt(0);
+
+
           text = result;
         }
-
-        // ProtocolStepModel
-        return ProtocolStepModel(
-            textContent: text,
-            protocolStepTimer: timerModel,
-            protocolStepTable: tableModel ?? null);
+        
+        protocolStep.textContent = text;
+        protocolStep.protocolStepTimer = timerModel;
+        protocolStep.protocolStepNotes = protocolCardStepNotes;
+        return protocolStep;
       }).toList();
 
       if (protocolSteps.length == 0) {
