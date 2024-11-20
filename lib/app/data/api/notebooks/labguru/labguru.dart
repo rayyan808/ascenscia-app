@@ -165,7 +165,7 @@ class LabGuru implements NotebookInterface {
       List<dynamic> stepsData = json.decode(jsonData);
 
       List<ProtocolStepModel> protocolSteps = stepsData.map((data) {
-        var htmlContent = data['title'];
+        String htmlContent = data['title'];
         var timer = data['timer'];
 
         List<List<dynamic>> matrix = getMatrix(htmlContent);
@@ -179,11 +179,15 @@ class LabGuru implements NotebookInterface {
               numberOfRows: matrix[1].length,
               serverState: TableModelServerState.unsent);
         }
-        var timerModel = ProtocolStepTimer(
+
+        ProtocolStepTimer timerModel = ProtocolStepTimer(
             hours: int.tryParse(timer['hours']),
             minutes: int.tryParse(timer['minutes']),
             seconds: int.tryParse(timer['seconds']));
 
+        RegExp tableExp = RegExp(r'<table.*?<\/table>');
+
+        htmlContent = htmlContent.replaceAll(tableExp, '');
         var text = parse(htmlContent).body?.text ?? '';
 
         text
