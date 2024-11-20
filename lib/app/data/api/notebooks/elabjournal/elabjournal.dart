@@ -190,6 +190,7 @@ class ElabJournal implements NotebookInterface {
         v['studyID'] = studyRegister[v[
             'studyID']]; //Assign the study ID's name from register ///getGroupName(v['studyID']);
         ExperimentModel m = ExperimentModel.fromJson(v);
+        if (groupRegister[m.groupID] == null) throw ELNSessionExpired();
         m.groupName = groupRegister[m.groupID]!;
         experimentList.add(m);
       }

@@ -553,7 +553,7 @@ class _ExperimentViewWithState extends State<ExperimentView>
                                                                     tableModel,
                                                                     false,
                                                                     false);
-                                                            await platformService
+                                                            await experimentController
                                                                 .stopProtocolMode();
                                                           }
                                                         },

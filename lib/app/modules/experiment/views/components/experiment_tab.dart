@@ -374,7 +374,7 @@ class _ExperimentTabWithState extends State<ExperimentTab>
           child: GestureDetector(
             onLongPress: () async {
               await experimentController.openTable(tableModel, true, false);
-              await widget.platformService.stopProtocolMode();
+              await experimentController.stopProtocolMode();
             },
             child: Container(
               constraints: BoxConstraints(maxHeight: 200),

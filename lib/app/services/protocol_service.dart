@@ -406,7 +406,7 @@ class ProtocolAPIService {
                 .descriptions[experimentState.value.selectedStep].tableData!,
             true,
             experimentState.value.screenLocked);
-        await platformService.stopProtocolMode();
+        await experimentController.stopProtocolMode();
       }
     } else {
       speakTTS("Allright, staying here");

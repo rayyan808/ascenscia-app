@@ -107,7 +107,7 @@ class ExperimentController extends ChangeNotifier {
           notificationService.notifyClientError(
               context, "Internet failed. Auto-saving progress!");
           saveExperiment();
-          platformService.stopProtocolMode();
+          await stopProtocolMode();
           notifyListeners();
           if (experimentState.value.selectedIndex == 0 ||
               experimentState.value.selectedIndex == 1) {
@@ -202,7 +202,6 @@ class ExperimentController extends ChangeNotifier {
   }
 
   openTable(TableModel tableModel, bool autoLoad, bool lockedScreen) async {
-    await platformService.stopProtocolMode();
     Navigator.restorablePushNamed(context, Routes.TABLE,
         arguments: [tableModel, autoLoad, lockedScreen]);
   }
@@ -470,8 +469,8 @@ class ExperimentController extends ChangeNotifier {
     }
   }
 
-  bool _exitExperiment() {
-    platformService.stopProtocolMode();
+  Future<bool> _exitExperiment() async {
+    await stopProtocolMode();
     releaseExperimentResources();
     onClose();
     Navigator.restorablePushNamedAndRemoveUntil(
@@ -557,16 +556,14 @@ class ExperimentController extends ChangeNotifier {
   }
 
   Future<void> startProtocolMode() async {
-    if (!experimentState.value.voiceModeActive) {
-      debugPrint("Starting Voice Assistant..");
-      experimentState.value.loadingState = LoadingState.waiting;
+    debugPrint("Starting Voice Assistant..");
+    experimentState.value.loadingState = LoadingState.waiting;
 
-      setupLanguageValues();
-      await platformService.startProtocolMode(settingsService.getLuisAppID());
-      notificationService.notifyClientSuccess(context, "Voice mode turned on!");
-      experimentState.value.voiceModeActive = true;
-      experimentState.value.loadingState = LoadingState.done;
-    }
+    setupLanguageValues();
+    await platformService.startProtocolMode(settingsService.getLuisAppID());
+    notificationService.notifyClientSuccess(context, "Voice mode turned on!");
+    experimentState.value.voiceModeActive = true;
+    experimentState.value.loadingState = LoadingState.done;
   }
 
   Future<void> stopProtocolMode() async {
