@@ -146,24 +146,22 @@ class VoiceService : Service(), Player.Listener {
 
     override fun onDestroy() {
         super.onDestroy()
+        channelsInitialized = true
         isRunning = false
         instance = null
         logger.i(logTag, "ACCESSABILITY SERVICE ONDESTROY() CALLED")
         speechActive.removeObserver(speechActive_Observer)
+
         audioPath.removeObserver(audioPath_Observer)
         NoteState.makingNote.removeObserver(makingNote_Observer)
         recorded.removeObserver(noteRecorded_Observer)
-        stopForeground(true)
+        stopForeground(STOP_FOREGROUND_REMOVE)
 
     }
 
     override fun onBind(p0: Intent?): IBinder {
         logger.i(logTag, "ON BIND CALLED")
         return mBinder 
-    }
-
-    private fun startForegroundService(){
-            logger.i(logTag, "[Voice Service] Starting Foreground Service..")
     }
 
     fun stopVoiceAssisant(){
@@ -264,15 +262,24 @@ class VoiceService : Service(), Player.Listener {
                 overrideIntent()
             }
     }
-
+    var channelsInitialized : Boolean = false
     fun initializeMethodChannels(voiceChannel: MethodChannel, protocolChannel: MethodChannel, tableChannel: MethodChannel, uiChannel: MethodChannel){
-        protocolChannel.setMethodCallHandler { call, result -> protocolChannelHandler(call, result) }
-        tableChannel.setMethodCallHandler { call, result -> tableChannelHandler(call, result) }
-        voiceChannel.setMethodCallHandler { call, result -> voiceChannelHandler(call, result) }
+        if (channelsInitialized) {
+            logger.i(logTag, "Method channels already initialized. Erasing memory first..")
+            protocolChannel.setMethodCallHandler(null)
+            tableChannel.setMethodCallHandler(null)
+            voiceChannel.setMethodCallHandler(null)
+        }
+
+        protocolChannel.setMethodCallHandler { call, result -> this.protocolChannelHandler(call, result) }
+        tableChannel.setMethodCallHandler { call, result -> this.tableChannelHandler(call, result) }
+        voiceChannel.setMethodCallHandler { call, result -> this.voiceChannelHandler(call, result) }
+
         this.protocolChannel = protocolChannel
         this.tableChannel = tableChannel
         this.voiceChannel = voiceChannel
         this.uiChannel = uiChannel
+        channelsInitialized = true
         startObservers()
     }
 
@@ -1077,7 +1084,6 @@ class VoiceService : Service(), Player.Listener {
             }
             else if(this.playBleep == PipelineState.recordAudio){
 
-                makeANote()
                 logger.i(logTag, "${this.playBleep}")
                 if(NoteState.makingNote.value!!){
                     val randomName = (System.currentTimeMillis() / 1000).toString()
