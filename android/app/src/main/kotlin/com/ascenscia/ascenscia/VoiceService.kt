@@ -49,6 +49,11 @@ class VoiceService : Service(), Player.Listener {
             get() =// Return this instance of MyService so clients can call public methods
                 this@VoiceService
     }
+    companion object {
+        var instance: VoiceService? = null
+        var isRunning = false
+    }
+
 
     private var bluetoothManager: BluetoothManager? = null
     private val mBinder: IBinder = MyBinder()
@@ -140,12 +145,15 @@ class VoiceService : Service(), Player.Listener {
     }
 
     override fun onDestroy() {
+        super.onDestroy()
+        isRunning = false
+        instance = null
         logger.i(logTag, "ACCESSABILITY SERVICE ONDESTROY() CALLED")
         speechActive.removeObserver(speechActive_Observer)
         audioPath.removeObserver(audioPath_Observer)
         NoteState.makingNote.removeObserver(makingNote_Observer)
         recorded.removeObserver(noteRecorded_Observer)
-        super.onDestroy()
+        stopForeground(true)
 
     }
 
@@ -164,12 +172,15 @@ class VoiceService : Service(), Player.Listener {
             logger.i(logTag, "[Voice Service] Stopping Foreground Service & Removing accessability")
             releaseAzure()
             microphoneStream?.close()
+            microphoneStream = null
             noteManager?.stop()
             noteManager = null
             audioEngine?.release()
-            this.stopForeground(STOP_FOREGROUND_REMOVE) //Remove ourselves from the notification bar
-            //this.disableSelf()
-            this.stopSelf() //Remove ourselves from the RAM
+            audioEngine = null
+            stopForeground(STOP_FOREGROUND_REMOVE) //Remove ourselves from the notification bar
+
+            stopSelf()
+            isRunning = false//Remove ourselves from the RAM
        // }
     }
     override fun onRebind(intent: Intent?) {
@@ -180,8 +191,7 @@ class VoiceService : Service(), Player.Listener {
 
     override fun onUnbind(intent: Intent?): Boolean {
         logger.i(logTag, "ONUNBIND CALLED")
-        stopVoiceAssisant()
-        return super.onUnbind(intent)
+        return true
     }
 
     private fun refreshMicrophoneStream(){
@@ -383,15 +393,18 @@ class VoiceService : Service(), Player.Listener {
         }
     }
     fun setupAudioChain(bluetoothManager: BluetoothManager){
-        this.audioEngine = AudioEngine(applicationContext, bluetoothManager)
+        this.audioEngine = AudioEngine.instance
+        this.audioEngine?.setup(applicationContext, bluetoothManager)
         microphoneStream = MicrophoneStream.instance
         microphoneStream?.initMic(audioEngine?.setupMicrophoneInput())
 
-        noteManager = NoteManager()
+        noteManager = NoteManager.INSTANCE
         noteManager!!.onCreate(this.applicationContext, microphoneStream!!)
     }
     override fun onCreate() {
         super.onCreate()
+        isRunning = true
+        instance = this
         firebaseAnalytics = Firebase.analytics
         incorrectClosure = false
         dir = applicationContext.getExternalFilesDir(null)
@@ -504,10 +517,7 @@ class VoiceService : Service(), Player.Listener {
     /* Recieve notifications when system wishes to pause*/
     fun startPipeline(result: MethodChannel.Result, luisAppID: String, audioCallback: () -> Unit, synthesisCallback: () -> Unit, intentCallback: ((SpeechRecognitionEventArgs) -> Unit)) {
         logger.i(logTag, "Loading Azure Resources..")
-        if(pipelineState) {
-            result.success(true)
-            return
-        }
+
         try {
             playBleep = PipelineState.listenForWakeword
 
@@ -535,6 +545,7 @@ class VoiceService : Service(), Player.Listener {
         }
         result.success(true)
     }
+
     fun stopPipeline(): Boolean {
         logger.i(logTag, "[Voice Service] Stopping Pipeline...")
         pipelineState = false
@@ -619,7 +630,7 @@ class VoiceService : Service(), Player.Listener {
         } else {
             currentNote.stepNumber = -1
         }
-        updateNotesUI() //@TODO: Check if resetting currentNote values is necessary
+        updateNotesUI()
     }
 
     /*==================================  WAKEWORD HANDLER   ======================================*/
@@ -656,38 +667,23 @@ class VoiceService : Service(), Player.Listener {
             logTag,
             "Wakeword was cancelled. ${event.reason} ${event.errorDetails} ${event.errorCode}"
         )
-            isWakewordActive = false
-        when(event.errorCode) {
-            CancellationErrorCode.ServiceTimeout -> { logger.i(logTag, "[${Thread.currentThread().name}] Playback finished.") }
-            CancellationErrorCode.NoError -> TODO()
-            CancellationErrorCode.AuthenticationFailure -> TODO()
-            CancellationErrorCode.BadRequest -> TODO()
-            CancellationErrorCode.TooManyRequests -> TODO()
-            CancellationErrorCode.Forbidden -> TODO()
-            CancellationErrorCode.ConnectionFailure -> TODO()
-            CancellationErrorCode.ServiceError -> TODO()
-            CancellationErrorCode.ServiceUnavailable -> TODO()
-            CancellationErrorCode.RuntimeError -> TODO()
-            CancellationErrorCode.ServiceRedirectTemporary -> TODO()
-            CancellationErrorCode.ServiceRedirectPermanent -> TODO()
-            CancellationErrorCode.EmbeddedModelError -> TODO()
-            null -> TODO()
-        }
+        isWakewordActive = false
+        logger.i(logTag, "[${Thread.currentThread().name}] Cancellation Error code: ${event.errorCode}")
             //Unless we attempted a shutdown or overrided the wakeword, attempt to restart
-            when {
-                incorrectClosure -> {
-                    keywordRecognizer?.close()
+        when {
+            incorrectClosure -> {
+                keywordRecognizer?.close()
 
-                }
-                wakewordOverride -> {
-                    //User switched screen off after override
-                    listeningForIntents = true
-                    verifyMicrophoneStream()
-                }
-                else -> {
-                    verifyMicrophoneStream()
-                }
             }
+            wakewordOverride -> {
+                //User switched screen off after override
+                listeningForIntents = true
+                verifyMicrophoneStream()
+            }
+            else -> {
+                verifyMicrophoneStream()
+            }
+        }
     }
 
     /*============================== WAV-TO-TEXT ============================*/
@@ -899,23 +895,7 @@ class VoiceService : Service(), Player.Listener {
         logger.i(logTag, "Intent Recognizer was cancelled. ${e.errorCode} ${e.errorDetails}")
         if(incorrectClosure) {
             intentRecognizer?.close()
-        } else {
-            when(e.errorCode) {
-                CancellationErrorCode.ServiceTimeout -> { logger.i(logTag, "[${Thread.currentThread().name}] Playback finished.") }
-                CancellationErrorCode.NoError -> TODO()
-                CancellationErrorCode.AuthenticationFailure -> TODO()
-                CancellationErrorCode.BadRequest -> TODO()
-                CancellationErrorCode.TooManyRequests -> TODO()
-                CancellationErrorCode.Forbidden -> TODO()
-                CancellationErrorCode.ConnectionFailure -> TODO()
-                CancellationErrorCode.ServiceError -> TODO()
-                CancellationErrorCode.ServiceUnavailable -> TODO()
-                CancellationErrorCode.RuntimeError -> TODO()
-                CancellationErrorCode.ServiceRedirectTemporary -> TODO()
-                CancellationErrorCode.ServiceRedirectPermanent -> TODO()
-                CancellationErrorCode.EmbeddedModelError -> TODO()
-                null -> TODO()
-            }
+            overrideIntent()
         }
     }
     fun handleIntentSpeechRecognized_ProtocolMode(event: SpeechRecognitionEventArgs){
@@ -1004,20 +984,6 @@ class VoiceService : Service(), Player.Listener {
                     runOnUiThread {
                         uiChannel.invokeMethod("toggleSpinner", value)
                     }
-                }
-            } catch (e: FlutterException) {
-                logger.e(logTag, e.toString())
-            }
-        } else {
-            pendingSpinnerUpdateValue = value
-        }
-    }
-
-    private fun updateSpinnerTableUI(value: Boolean) {
-        if(attachedToUI) {
-            try {
-                runOnUiThread {
-                    uiChannel.invokeMethod("toggleSpinnerTable", value)
                 }
             } catch (e: FlutterException) {
                 logger.e(logTag, e.toString())

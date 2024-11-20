@@ -11,16 +11,25 @@ import android.media.MediaPlayer
 import android.net.Uri
 import kotlin.concurrent.fixedRateTimer
 
-class AudioEngine(applicationContext: Context, bluetoothManager: BluetoothManager) {
+class AudioEngine() {
     private var logTag = "Audio Engine"
     /*==================== PLAYBACK FUNCTIONS ===================*/
     private var mediaPlayer: MediaPlayer? = MediaPlayer()
-    private var bluetoothManager : BluetoothManager? = bluetoothManager
-    private val applicationContext: Context? = applicationContext;
+    private var bluetoothManager : BluetoothManager? = null
+    private var applicationContext: Context? = null
     private var audioAttributes : AudioAttributes = AudioAttributes.Builder()
         .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
         .setUsage(AudioAttributes.USAGE_MEDIA)
         .build()
+    companion object {
+        val instance: AudioEngine by lazy(mode = LazyThreadSafetyMode.SYNCHRONIZED) {
+            AudioEngine()
+        }
+    }
+    fun setup(applicationContext: Context, bluetoothManager: BluetoothManager){
+        this.applicationContext = applicationContext
+        this.bluetoothManager = bluetoothManager
+    }
     private var audioFocusListener =
         OnAudioFocusChangeListener { focusChange: Int ->
             when (focusChange) {

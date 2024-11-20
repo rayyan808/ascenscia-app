@@ -9,6 +9,7 @@ import android.net.Uri
 import android.os.Bundle
 import android.os.IBinder
 import android.provider.Settings
+import android.speech.tts.Voice
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -18,10 +19,11 @@ import pub.devrel.easypermissions.EasyPermissions
 class MainActivity: FlutterActivity() {
 
     /*============== SERVICE MANAGEMENT ======*/
-    var voiceService : VoiceService? = null
+    var voiceService : VoiceService? = VoiceService.instance
     var voiceServiceBound : Boolean = false
     var voiceAssisantActivated : Boolean = false
-    private lateinit var serviceSetupResult : MethodChannel.Result;
+    var rebinding: Boolean = false
+    private var serviceSetupResult : MethodChannel.Result? = null
     private val logTag = javaClass.simpleName
     private val permissionManager : PermissionManager = PermissionManager(this.context, this)
     private var bluetoothManager : BluetoothManager = BluetoothManager(this.context)
@@ -45,8 +47,6 @@ class MainActivity: FlutterActivity() {
     private fun bindService() {
         if(!voiceServiceBound) {
             logger.i(logTag, "BINDING SERVICE..")
-          //  Intent(this, VoiceService::class.java).also { intent ->
-                //this.bindService(intent, serviceConnection, BIND_AUTO_CREATE)//0 = BIND_AUTO_CREATE
                 applicationContext.bindService(
                     Intent(
                         applicationContext,
@@ -55,54 +55,53 @@ class MainActivity: FlutterActivity() {
                 )
          //   }
         } else {
-            logger.e(logTag, "INFO: Service is already binded, skipping..")
-            serviceSetupResult.success(true)
+            logger.i(logTag, "Voice Service is Bound, initializing only..")
+            initializeService()
         }
     }
 
     /**
      * Used to unbind and stop our service class
      */
-    private fun unbindService() {
-        if(voiceServiceBound) {
-            logger.i(logTag, "UNBINDING SERVICE")
+    private fun safeUnbindService() {
+        if (voiceServiceBound) {
             try {
-                Intent(this, VoiceService::class.java).also { intent ->
-
-                    unbindService(serviceConnection)
-                }
-            } catch (e: Throwable){
-                logger.e(logTag, "ERROR: Attempting to unbind a bounded service with voiceServiceBound!")
+                unbindService(serviceConnection)
+                voiceServiceBound = false
+                logger.i(logTag, "Service unbound successfully.")
+            } catch (e: IllegalArgumentException) {
+                logger.e(logTag, "Service not registered: ${e.message}")
             }
         } else {
-            logger.e(logTag, "ERROR: Attempting to unbind a bounded service")
+            logger.e(logTag, "Attempted to unbind a service that was not bound.")
         }
     }
-    private fun latchOntoService(){
-
+    private fun initializeService(){
+        voiceService = VoiceService.instance
+        voiceService!!.initializeMethodChannels(
+            voiceChannel,
+            protocolChannel,
+            tableChannel,
+            uiChannel
+        )
+        voiceService!!.setupAudioChain(bluetoothManager)
+        voiceService!!.toggleUIAttachement(true)
+        logger.i(logTag, "Android Voice Service started!")
+        serviceSetupResult?.success(true)
     }
     private val serviceConnection = object : ServiceConnection {
         override fun onServiceConnected(className: ComponentName, iBinder: IBinder) {
             logger.i(logTag, "ServiceConnection: connected to service.")
             // We've bound to VoiceService, cast the IBinder and get MyBinder instance
+            voiceServiceBound = true
             val binder = iBinder as VoiceService.MyBinder
             voiceService = binder.service;
-            voiceServiceBound = true
-            if(voiceService != null) {
-                logger.i(logTag, "Android Voice Service started!")
-                voiceServiceBound = true
-                serviceSetupResult.success(true)
-                voiceService!!.initializeMethodChannels(voiceChannel, protocolChannel, tableChannel, uiChannel)
-                voiceService!!.setupAudioChain(bluetoothManager)
-            } else {
-                logger.i(logTag, "Android Voice Service startup failure!")
-                voiceServiceBound = false //Zombie instance was still running and we couldn't latch
-                serviceSetupResult.error("N-S","Service was null (Couldn't bind properly)","");
-            }
+            initializeService()
         }
 
         override fun onServiceDisconnected(arg0: ComponentName) {
             logger.i(logTag, "ServiceConnection: disconnected from service.")
+            VoiceService.isRunning = false
             voiceServiceBound = false
             voiceAssisantActivated = false
         }
@@ -163,10 +162,11 @@ class MainActivity: FlutterActivity() {
     }
 
     private fun stopService(){
-        if(voiceAssisantActivated) {
+        if(VoiceService.isRunning) {
             logger.i(logTag, "[MAIN ACTIVITY] STOPPING SERVICE...")
             val serviceIntent = Intent(applicationContext, VoiceService::class.java)
             application.stopService(serviceIntent)
+
         }
     }
 
@@ -174,7 +174,7 @@ class MainActivity: FlutterActivity() {
     override fun onResume() {
         super.onResume()
         //voiceService?.awaitingMicrophoneStreamReboot = false
-        if(voiceServiceBound) {
+        if(voiceService != null) {
             voiceService!!.toggleUIAttachement(true)
         } else {
            logger.i(logTag, "[MAIN ACTIVITY] onResume() called")
@@ -183,22 +183,38 @@ class MainActivity: FlutterActivity() {
 
     override fun onPause() {
         super.onPause()
-        if(voiceServiceBound){
+        if(voiceServiceBound && voiceService != null){
             voiceService!!.toggleUIAttachement(false)
             logger.i(logTag, "User entering background mode..")
             voiceService!!.awaitingMicrophoneStreamReboot = true
         }
     }
-    override fun onDestroy() {
-        unregisterReceiver(bluetoothManager)
-        if(voiceServiceBound) {
-            voiceService!!.stopVoiceAssisant();
-            voiceAssisantActivated = false
-            stopService()
-            unbindService()
-            logger.i(logTag, "[MAIN ACTIVITY] onDestroy() called. Destroyed Voice Service Accessability")
+    private fun shutdownService(){
+        voiceService?.let {
+            if (VoiceService.isRunning) {
+                it.stopVoiceAssisant()
+                logger.i(logTag, "Voice service stopped from activity.")
+            }
         }
+    }
+    override fun onStop() {
+        super.onStop()
+        safeUnbindService()
+    }
+    override fun onStart(){
+        super.onStart()
+        if (VoiceService.isRunning && !voiceServiceBound) {
+            logger.i(logTag, "Service is running but not bound; binding now.")
+            bindService()
+        } else if (!VoiceService.isRunning) {
+            logger.e(logTag, "Service is not running; cannot bind.")
+        }
+    }
+    override fun onDestroy() {
         super.onDestroy()
+        unregisterReceiver(bluetoothManager)
+        safeUnbindService()
+        shutdownService()
     }
 
 
@@ -210,11 +226,11 @@ class MainActivity: FlutterActivity() {
     }
     private fun navigateToAccessability(){
         runOnUiThread {
-            startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS));
+            startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
         }
     }
 
-    fun isServiceRunning(serviceClass: Class<*>): Boolean {
+    private fun isServiceRunning(serviceClass: Class<*>): Boolean {
         val activityManager = getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
         for (service in activityManager.getRunningServices(Int.MAX_VALUE)) {
             if (serviceClass.name == service.service.className) {
@@ -230,10 +246,10 @@ class MainActivity: FlutterActivity() {
             // Note: this method is invoked on the main thread.
                 call, result ->
             if(call.method == "startService"){
-                serviceSetupResult = result;
-                voiceAssisantActivated = true
-                if(isServiceRunning(VoiceService::class.java)){
+                serviceSetupResult = result
+                if(VoiceService.isRunning && !voiceServiceBound){
                     logger.e(logTag, "[MAIN ACTIVITY] Reinitializing Ghost Service")
+                    rebinding = true
                     bindService()
                 } else {
                     try {
@@ -317,7 +333,7 @@ class MainActivity: FlutterActivity() {
             } else if(call.method == "stopService") {
                 voiceAssisantActivated = false
                 stopService()
-                unbindService()
+                safeUnbindService()
             } else {
                 logger.i(logTag, "Method not implemented")
                 result.notImplemented()
