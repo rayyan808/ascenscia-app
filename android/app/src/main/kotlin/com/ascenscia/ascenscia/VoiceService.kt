@@ -185,7 +185,9 @@ class VoiceService : Service(), Player.Listener {
         } else {
             logger.i(logTag, "Previous recorder is now invalid, recreating microphone")
             microphoneStream?.close()
+            microphoneStream = null
             audioEngine?.setupMicrophoneInput()
+            microphoneStream = MicrophoneStream.instance
             microphoneStream?.initMic(audioEngine?.setupMicrophoneInput())
             microphoneStream?.start()
         }
