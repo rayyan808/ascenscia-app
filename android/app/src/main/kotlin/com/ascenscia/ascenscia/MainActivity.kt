@@ -207,6 +207,7 @@ class MainActivity: FlutterActivity() {
     }
     override fun onDestroy() {
         unregisterReceiver(bluetoothManager)
+        voiceService?.stopVoiceAssisant()
        // safeUnbindService()
        // shutdownService()
         super.onDestroy()

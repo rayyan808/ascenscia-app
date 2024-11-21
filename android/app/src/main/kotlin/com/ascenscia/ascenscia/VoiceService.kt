@@ -179,6 +179,7 @@ class VoiceService : Service(), Player.Listener {
     }
 
     private fun verifyMicrophoneStream() {
+        logCurrentContext()
         if(awaitingMicrophoneStreamReboot){
             logger.i(logTag, "Previous recorder was on UI Thread, Re-creating for background mode")
             refreshMicrophoneStream()
@@ -186,7 +187,6 @@ class VoiceService : Service(), Player.Listener {
             logger.i(logTag, "Previous recorder is now invalid, recreating microphone")
             microphoneStream?.close()
             microphoneStream = null
-            audioEngine?.setupMicrophoneInput()
             microphoneStream = MicrophoneStream.instance
             microphoneStream?.initMic(audioEngine?.setupMicrophoneInput())
             microphoneStream?.start()
@@ -361,6 +361,8 @@ class VoiceService : Service(), Player.Listener {
             val file = File(path)
             result.success(file.delete())
         } else if (call.method == "overrideWakeword") {
+            logger.i(logTag, "FLUTTER INVOKED OVERRIDE WAKEWORD")
+            logCurrentContext()
             wakewordOverride = true
             keywordRecognizer?.stopRecognitionAsync()
             keywordActivated()
@@ -495,6 +497,7 @@ class VoiceService : Service(), Player.Listener {
         }
         try {
             logger.i(logTag, "Starting Pipeline from Flutter")
+            logCurrentContext()
             playBleep = PipelineState.listenForWakeword
 
             synthesisCompletedEventHandler = synthesisCallback
@@ -525,7 +528,8 @@ class VoiceService : Service(), Player.Listener {
     fun stopPipeline(): Boolean {
         logger.i(logTag, "[Voice Service] Stopping Pipeline...")
         pipelineState = false
-        return releaseAzure()
+        stopVoiceAssisant()
+        return true
     }
 
     fun triggerPipeline(){
@@ -684,9 +688,16 @@ class VoiceService : Service(), Player.Listener {
             synthesizer?.SpeakSsmlAsync(ssml)
 
     }
-    
-        /*============================== TEXT-TO-SPEECH PROTOCOL ===========================*/
+    fun logCurrentContext() {
+        val currentThreadName = Thread.currentThread().name
+        val currentClassName = this::class.java.simpleName
+        logger.i("ContextLog", "Current class: $currentClassName, Current thread: $currentThreadName")
+    }
+
+    /*============================== TEXT-TO-SPEECH PROTOCOL ===========================*/
         private fun speakText(s: String) {
+            logger.i(logTag, "REQUESTINF AUDIO FOCUS")
+            logCurrentContext()
             audioEngine?.requestAudioFocus()
 
             toggleSpeechActive(true)
@@ -826,6 +837,7 @@ class VoiceService : Service(), Player.Listener {
     /*==================== INTENT RECOGNITION ===============================*/
     private fun handleIntentCancelled(e: SpeechRecognitionCanceledEventArgs){
         logger.i(logTag, "Intent Recognizer was cancelled. ${e.errorCode} ${e.errorDetails}")
+        logCurrentContext()
         noIntentFound()
         if(incorrectClosure) {
             intentRecognizer?.close()
