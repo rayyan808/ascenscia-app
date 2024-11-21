@@ -365,6 +365,8 @@ class VoiceService : Service(), Player.Listener {
             logCurrentContext()
             wakewordOverride = true
             keywordRecognizer?.stopRecognitionAsync()
+            keywordRecognizer?.close()
+            keywordRecognizer = null
             keywordActivated()
         } else if (call.method == "stopNote") {
             logger.i(logTag, "[Voice Service] Stopping Note..")
