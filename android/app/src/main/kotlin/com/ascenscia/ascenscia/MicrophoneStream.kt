@@ -35,7 +35,6 @@ class MicrophoneStream : PullAudioInputStreamCallback() {
             val r = ret.toInt()
             if (r == ERROR_BAD_VALUE || r == ERROR_DEAD_OBJECT || r == ERROR_INVALID_OPERATION) {
                 logger.i(logTag, "READ RETURNED BAD VALUE ERROR $r")
-                //microphoneReady.postValue(false)
             }
             return r
         } catch (e: Error){

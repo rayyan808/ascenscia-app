@@ -198,8 +198,8 @@ class MainActivity: FlutterActivity() {
         }
     }
     override fun onStop() {
-        super.onStop()
         safeUnbindService()
+        super.onStop()
     }
     override fun onStart(){
         super.onStart()
@@ -211,18 +211,16 @@ class MainActivity: FlutterActivity() {
         }
     }
     override fun onDestroy() {
-        super.onDestroy()
         unregisterReceiver(bluetoothManager)
         safeUnbindService()
         shutdownService()
+        super.onDestroy()
     }
 
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         logger.i(logTag, "[MAIN ACTIVITY] onCreate() called")
-        NoteState.makingNote.postValue(false)
-        logger.i(logTag, "Creating and Instantiating Bluetooth Manager..")
     }
     private fun navigateToAccessability(){
         runOnUiThread {

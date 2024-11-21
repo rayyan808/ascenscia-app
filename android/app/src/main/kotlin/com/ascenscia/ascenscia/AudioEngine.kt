@@ -38,7 +38,7 @@ class AudioEngine() {
                 }
                 AudioManager.AUDIOFOCUS_GAIN -> {
                     logger.i(logTag, "[Audio Engine] Gained Audio Focus")
-                    configureAudioPlayback()
+                    routeAudio()
                 }
                 AudioManager.AUDIOFOCUS_LOSS -> {
                     releaseAudioFocus()
@@ -61,9 +61,7 @@ class AudioEngine() {
             audioManager?.isSpeakerphoneOn = true
         }
     }
-    private fun configureAudioPlayback(){
-        routeAudio()
-    }
+
     fun requestAudioFocus(){
         var audioManager = applicationContext?.getSystemService(AUDIO_SERVICE) as AudioManager?
         audioManager?.requestAudioFocus(audioFocusRequest)
@@ -211,13 +209,11 @@ class AudioEngine() {
         if (inputDevices != null) {
             if (inputDevices.isNotEmpty()) {
                 val activeDevice = btInputDevice ?: inputDevices[0]
-                logAudioDeviceInfo(activeDevice)
 
                 if (btInputDevice != null) {
                     logger.i(logTag, "Bluetooth input device detected: ${btInputDevice.productName}")
                     return btInputDevice
                 } else if (usbHeadsetInput != null){
-                    logAudioDeviceInfo(usbHeadsetInput) // Log the details of the input device
                     logger.i(logTag, "Using USB Headset Microphone for input.")
                     return usbHeadsetInput
                 }else {
