@@ -18,6 +18,7 @@ import com.google.firebase.ktx.Firebase
 import com.microsoft.cognitiveservices.speech.*
 import com.microsoft.cognitiveservices.speech.audio.AudioConfig
 import com.microsoft.cognitiveservices.speech.intent.*
+import com.microsoft.cognitiveservices.speech.util.EventHandler
 import io.flutter.plugin.common.FlutterException
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
@@ -180,6 +181,7 @@ class VoiceService : Service(), Player.Listener {
 
     private fun verifyMicrophoneStream() {
         logCurrentContext()
+        logger.i(logTag, "Dumping and rebuilding pipeline")
         if(awaitingMicrophoneStreamReboot){
             logger.i(logTag, "Previous recorder was on UI Thread, Re-creating for background mode")
             refreshMicrophoneStream()
@@ -362,11 +364,10 @@ class VoiceService : Service(), Player.Listener {
             result.success(file.delete())
         } else if (call.method == "overrideWakeword") {
             logger.i(logTag, "FLUTTER INVOKED OVERRIDE WAKEWORD")
+
+            releaseKeywordRecognizer()
             logCurrentContext()
             wakewordOverride = true
-            keywordRecognizer?.stopRecognitionAsync()
-            keywordRecognizer?.close()
-            keywordRecognizer = null
             keywordActivated()
         } else if (call.method == "stopNote") {
             logger.i(logTag, "[Voice Service] Stopping Note..")
@@ -445,14 +446,22 @@ class VoiceService : Service(), Player.Listener {
         wakewordModel = KeywordRecognitionModel.fromFile(copyAssetToCacheAndGetFilePath(CURRENT_WAKEWORD)!!.path)
         keywordRecognizer = KeywordRecognizer(audioConfiguration)
 
-        keywordRecognizer!!.recognized.addEventListener { _, _ -> this.keywordActivated() }
-        keywordRecognizer!!.canceled.addEventListener { _, e -> this.wakewordCancelled(e) }
+        keywordRecognizer!!.recognized.addEventListener(keywordRecognizedEventListener)
+        keywordRecognizer!!.canceled.addEventListener(keywordCancelledEventListener)
     }
+    private val keywordRecognizedEventListener = EventHandler { _: Any?, _: KeywordRecognitionEventArgs ->
+        this.keywordActivated()
+    }
+
+    private val keywordCancelledEventListener = EventHandler { _: Any?, e: SpeechRecognitionCanceledEventArgs ->
+        this.wakewordCancelled(e)
+    }
+
     private fun initializeIntentRecognizer(){
         speechRecognitionConfig?.speechRecognitionLanguage = CURRENT_LANGUAGE
         intentRecognizer = SpeechRecognizer(speechRecognitionConfig!!, audioConfiguration)
-        intentRecognizer!!.recognized.addEventListener { _, e -> intentCallback!!(e)}
-        intentRecognizer!!.canceled.addEventListener { _, e -> handleIntentCancelled(e) }
+        intentRecognizer!!.recognized.addEventListener(recognizedEventListener)
+        intentRecognizer!!.canceled.addEventListener(canceledEventListener)
 
         luisAppID = if(labOperatorMode){
             "b2c76734-0400-4dba-a53f-a4268d3c97bb"
@@ -460,19 +469,13 @@ class VoiceService : Service(), Player.Listener {
             LANGUAGE_APPIDS[CURRENT_LANGUAGE]!!
         }
     }
-    private fun notificationToDisplayServiceInfor(): Notification {
-        createNotificationChannel()
-        val notificationIntent = Intent(this, MainActivity::class.java)
-        val pendingIntent = PendingIntent.getActivity(
-            this,
-            0, notificationIntent, PendingIntent.FLAG_IMMUTABLE
-        )
-        return NotificationCompat.Builder(this, CHANNEL_ID)
-            .setContentTitle("Ascenscia Voice Service")
-            .setContentText("Interact with your experiments")
-            .setSmallIcon(R.mipmap.ic_launcher)
-            .setContentIntent(pendingIntent)
-            .build()
+
+    private val recognizedEventListener = EventHandler { _: Any?, e: SpeechRecognitionEventArgs ->
+        intentCallback?.invoke(e)
+    }
+
+    private val canceledEventListener = EventHandler { _: Any?, e: SpeechRecognitionCanceledEventArgs ->
+        handleIntentCancelled(e)
     }
 
     private val CHANNEL_ID = "VoiceServiceChannel"
@@ -580,8 +583,10 @@ class VoiceService : Service(), Player.Listener {
         try {
             keywordRecognizer?.stopRecognitionAsync()
             keywordRecognizer?.close()
+            keywordRecognizer = null
             intentRecognizer?.stopContinuousRecognitionAsync()
             intentRecognizer?.close()
+            intentRecognizer = null
             synthesizer?.close()
             microphoneStream?.close();
             microphoneStream = null
@@ -595,7 +600,11 @@ class VoiceService : Service(), Player.Listener {
         }
         return true
     }
-
+    private fun releaseKeywordRecognizer(){
+        keywordRecognizer?.stopRecognitionAsync()
+        keywordRecognizer?.close()
+        keywordRecognizer = null
+    }
     private fun keywordActivated() {
             isWakewordActive = false
             updateSpinnerUI(true)
@@ -613,8 +622,7 @@ class VoiceService : Service(), Player.Listener {
             //Unless we attempted a shutdown or overrided the wakeword, attempt to restart
         when {
             incorrectClosure -> {
-                keywordRecognizer?.close()
-
+                releaseKeywordRecognizer()
             }
             wakewordOverride -> {
                 //User switched screen off after override
@@ -841,9 +849,14 @@ class VoiceService : Service(), Player.Listener {
         logger.i(logTag, "Intent Recognizer was cancelled. ${e.errorCode} ${e.errorDetails}")
         logCurrentContext()
         noIntentFound()
-        if(incorrectClosure) {
-            intentRecognizer?.close()
-        }
+    }
+    private fun releaseIntentRecognizer(){
+        logger.e(logTag, "Stopping Recognition")
+        intentRecognizer?.stopContinuousRecognitionAsync()
+        logger.e(logTag, "Closing Recognition")
+        intentRecognizer?.close()
+        logger.e(logTag, "Nullifying Recognition")
+        intentRecognizer = null
     }
     fun handleIntentSpeechRecognized_ProtocolMode(event: SpeechRecognitionEventArgs){
         val result = event.result
@@ -999,9 +1012,11 @@ class VoiceService : Service(), Player.Listener {
         if(this.playBleep == PipelineState.listenForWakeword) {
             listeningForIntents = false
             logger.i(logTag, "${this.playBleep}")
+            releaseIntentRecognizer()
             verifyMicrophoneStream()
         } else if(this.playBleep == PipelineState.listenForIntent) {
             listeningForIntents = true
+            releaseKeywordRecognizer()
             verifyMicrophoneStream()
         } else if(this.playBleep == PipelineState.recordSpeech) {
             recordShortSpeech()
