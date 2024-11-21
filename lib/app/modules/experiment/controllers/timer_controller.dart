@@ -45,7 +45,7 @@ class TimerController extends ChangeNotifier {
       concat += sprintf(AppConstants.timer_update[currentTTSLanguage]!,
           [model.name, ...model.getMinutesAndSeconds()]);
     });
-    return concat;
+    return concat != "" ? concat : "There are no timers running";
   }
 
   void setTimerExpansion(TimerModel timerModel) {
