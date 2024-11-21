@@ -54,10 +54,10 @@ class MainActivity: FlutterActivity() {
                         VoiceService::class.java
                     ), serviceConnection, BIND_AUTO_CREATE
                 )
-         //   }
+            voiceServiceBound = true
         } else {
             logger.i(logTag, "Voice Service is Bound, initializing only..")
-            initializeService()
+          //  initializeService()
         }
     }
 
@@ -93,7 +93,6 @@ class MainActivity: FlutterActivity() {
         override fun onServiceConnected(className: ComponentName, iBinder: IBinder) {
             logger.i(logTag, "ServiceConnection: connected to service.")
             // We've bound to VoiceService, cast the IBinder and get MyBinder instance
-            voiceServiceBound = true
             val binder = iBinder as VoiceService.MyBinder
             voiceService = binder.service;
             initializeService()
@@ -149,7 +148,7 @@ class MainActivity: FlutterActivity() {
             notifyClient("Some permissions are not accepted")
         }
     }
-    private fun startService(){
+   /* private fun startService(){
         if(!voiceAssisantActivated) {
             logger.i(logTag, "Starting service...")
             val serviceIntent = Intent(applicationContext, VoiceService::class.java)
@@ -159,16 +158,16 @@ class MainActivity: FlutterActivity() {
             }
             voiceAssisantActivated = true
         }
-    }
+    }*/
 
-    private fun stopService(){
+   /* private fun stopService(){
         if(VoiceService.isRunning) {
             logger.i(logTag, "[MAIN ACTIVITY] STOPPING SERVICE...")
             val serviceIntent = Intent(applicationContext, VoiceService::class.java)
             application.stopService(serviceIntent)
 
         }
-    }
+    }*/
 
 
     override fun onResume() {
@@ -198,23 +197,18 @@ class MainActivity: FlutterActivity() {
         }
     }
     override fun onStop() {
+        logger.i(logTag, "[Main Activity] Unbinding to Service for onStop")
+
         safeUnbindService()
         super.onStop()
     }
     override fun onStart(){
         super.onStart()
-        if (VoiceService.isRunning && !voiceServiceBound) {
-            logger.i(logTag, "Service is running but not bound; binding now.")
-            bindService()
-        } else if (!VoiceService.isRunning) {
-            logger.e(logTag, "Service is not running; cannot bind.")
-        }
     }
     override fun onDestroy() {
         unregisterReceiver(bluetoothManager)
-        voiceService!!.onDestroy()
-        safeUnbindService()
-        shutdownService()
+       // safeUnbindService()
+       // shutdownService()
         super.onDestroy()
     }
 
@@ -246,8 +240,9 @@ class MainActivity: FlutterActivity() {
                 call, result ->
             if(call.method == "startService"){
                 serviceSetupResult = result
+
+                logger.e(logTag, "[MAIN ACTIVITY] Binding with service")
                 if(isRestore){
-                    logger.e(logTag, "[MAIN ACTIVITY] Binding with previous service")
                     bindService()
                 } else {
                     try {
@@ -259,7 +254,7 @@ class MainActivity: FlutterActivity() {
                             )
                         )
                         permissionManager.checkBluetoothPermissions() //Check Bluetooth Perms before launching service
-                        startService()
+                        //startService()
                         bindService()
                     } catch (e: Throwable){
                         logger.e(logTag, e.toString())
@@ -330,8 +325,8 @@ class MainActivity: FlutterActivity() {
                 result.success(res)
             } else if(call.method == "stopService") {
                 voiceAssisantActivated = false
-                stopService()
                 safeUnbindService()
+              //  stopService()
             } else {
                 logger.i(logTag, "Method not implemented")
                 result.notImplemented()

@@ -122,13 +122,6 @@ class VoiceService : Service(), Player.Listener {
     /*===================== BEEP TONES ==================*/
     private var positiveTone: ToneGenerator = ToneGenerator(AudioManager.STREAM_ALARM, 50)
     private var negativeTone: ToneGenerator = ToneGenerator(AudioManager.STREAM_ALARM, 50)
-    var startId : Int = 99999999
-    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        super.onStartCommand(intent, flags, startId)
-        logger.i(logTag, "ONSTARTCOMMAND CALLED with startId $startId")
-        this.startId = startId
-        return START_NOT_STICKY
-    }
 
     override fun onDestroy() {
         channelsInitialized = true
@@ -141,7 +134,7 @@ class VoiceService : Service(), Player.Listener {
     }
 
     override fun onBind(p0: Intent?): IBinder {
-        logger.i(logTag, "ON BIND CALLED")
+        logger.i(logTag, "[Voice Service] Service has been bound for the first time.")
         return mBinder 
     }
     private fun toggleSpeechActive(value: Boolean){
@@ -161,17 +154,16 @@ class VoiceService : Service(), Player.Listener {
             audioEngine = null
             logger.i(logTag, "[Voice Service] Stopping Foreground Service")
             stopForeground(STOP_FOREGROUND_REMOVE)
-            logger.i(logTag, "Stopping Voice Service with startId $startId")
-            stopSelf(startId)
+            stopSelf()
     }
     override fun onRebind(intent: Intent?) {
         super.onRebind(intent)
-        logger.i(logTag, "[VOICE SERVICE] Voice Service is now RE-BINDED to MainActivity")
+        logger.i(logTag, "[Voice Service] Service has been rebounded.")
     }
 
 
     override fun onUnbind(intent: Intent?): Boolean {
-        logger.i(logTag, "ONUNBIND CALLED")
+        logger.i(logTag, "ONUNBIND CALLED. Returning true so we can recieve onRebind callback next time")
         return true
     }
 
@@ -493,9 +485,14 @@ class VoiceService : Service(), Player.Listener {
     private var pipelineState = false
     /* Recieve notifications when system wishes to pause*/
     fun startPipeline(result: MethodChannel.Result, luisAppID: String, audioCallback: () -> Unit, synthesisCallback: () -> Unit, intentCallback: ((SpeechRecognitionEventArgs) -> Unit)) {
-        logger.i(logTag, "Loading Azure Resources..")
 
+        if(pipelineState) {
+            logger.e(logTag, "Flutter tried to start an active pipeline!")
+            result.success(false)
+            return
+        }
         try {
+            logger.i(logTag, "Starting Pipeline from Flutter")
             playBleep = PipelineState.listenForWakeword
 
             synthesisCompletedEventHandler = synthesisCallback
