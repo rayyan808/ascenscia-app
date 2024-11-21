@@ -524,7 +524,7 @@ class ExperimentController extends ChangeNotifier {
     experimentState.value.selectedIndex = index;
     notifyListeners();
     if (experimentState.value.selectedIndex == 0) {
-      await voiceAssistantSwitcher(true);
+      await startProtocolMode();
       //@TODO: Add callback/result.succcess callbacks for confirmation + Throw
     } else if (experimentState.value.selectedIndex == 2) {
       experimentState.value.isMultiView = true;
@@ -533,7 +533,7 @@ class ExperimentController extends ChangeNotifier {
       notesService.untranscribedNotesAmount =
           experimentState.value.untranscribedNotesBadge;
       experimentState.value.untranscribedNotesBadge = 0;
-      await voiceAssistantSwitcher(false);
+      await stopProtocolMode();
       experimentState.value.notesAreTranscribed =
           await notesService.checkIfNotesAreTranscribed();
       if (experimentState.value.notesAreTranscribed == false) {
@@ -545,11 +545,11 @@ class ExperimentController extends ChangeNotifier {
       }
       //@TODO: Add callback/result.succcess callbacks for confirmation + Throw
     } else if (experimentState.value.selectedIndex == 1) {
-      await voiceAssistantSwitcher(true);
+      await startProtocolMode();
       experimentState.value.isMultiView = true;
       notifyListeners();
     } else if (experimentState.value.selectedIndex == 3) {
-      await voiceAssistantSwitcher(false);
+      await stopProtocolMode();
       experimentState.value.isMultiView = true;
       notifyListeners();
     }
