@@ -1,6 +1,5 @@
 package com.ascenscia.ascenscia
 
-/*=========== MAIN DEPS ========*/
 import android.app.*
 import android.content.Context
 import android.content.Intent
@@ -9,13 +8,7 @@ import android.media.ToneGenerator
 import android.net.Uri
 import android.net.wifi.WifiManager
 import android.os.*
-import android.provider.Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS
-import android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS
 import androidx.core.app.NotificationCompat
-import androidx.lifecycle.MutableLiveData
-import androidx.lifecycle.Observer
-import com.ascenscia.ascenscia.NoteState.audioPath
-import com.ascenscia.ascenscia.NoteState.recorded
 import com.google.android.exoplayer2.MediaItem
 import com.google.android.exoplayer2.PlaybackException
 import com.google.android.exoplayer2.Player
@@ -54,19 +47,11 @@ class VoiceService : Service(), Player.Listener {
         var isRunning = false
     }
 
-
-    private var bluetoothManager: BluetoothManager? = null
     private val mBinder: IBinder = MyBinder()
 
     private var synthesisCompletedEventHandler : (() -> Unit)? = null
     private var beepAudioFinishedPlaying : (() -> Unit)? = null
     private var intentCallback : ((SpeechRecognitionEventArgs) -> Unit)? = null
-    /*================== LIVE DATA OBSERVERS ==============*/
-    private lateinit var microphoneObserver : Observer<Boolean>
-    private lateinit var speechActive_Observer : Observer<Boolean>
-    private lateinit var noteRecorded_Observer : Observer<Boolean>
-    private lateinit var audioPath_Observer : Observer<String?>
-    private lateinit var makingNote_Observer : Observer<Boolean?>
     /*============ OBJECTS AND SYSTEM MANAGERS ===========*/
     private var currentNote: NoteObject = NoteObject()
     private var experimentObject: ExperimentObject = ExperimentObject()
@@ -98,12 +83,9 @@ class VoiceService : Service(), Player.Listener {
     /*================= GOOGLE ===================== */
     private lateinit var firebaseAnalytics: FirebaseAnalytics
     /*=============== ELEMENTA =======================*/
-    private var intentFilter : String? = null
     private var catchWakeword : Boolean = false
     var awaitingMicrophoneStreamReboot : Boolean = false
     private var noteManager : NoteManager? = null
-    private var makingNote = false
-    private var speechActive : MutableLiveData<Boolean> = MutableLiveData(false)
     private var labOperatorMode : Boolean = false
     private var noProtocolMode : Boolean = false
     private var intentOverride : Boolean = false
@@ -145,17 +127,13 @@ class VoiceService : Service(), Player.Listener {
     }
 
     override fun onDestroy() {
-        super.onDestroy()
         channelsInitialized = true
         isRunning = false
         instance = null
         logger.i(logTag, "ACCESSABILITY SERVICE ONDESTROY() CALLED")
-        speechActive.removeObserver(speechActive_Observer)
-
-        audioPath.removeObserver(audioPath_Observer)
-        NoteState.makingNote.removeObserver(makingNote_Observer)
-        recorded.removeObserver(noteRecorded_Observer)
+        stopVoiceAssisant()
         stopForeground(STOP_FOREGROUND_REMOVE)
+        super.onDestroy()
 
     }
 
@@ -163,10 +141,16 @@ class VoiceService : Service(), Player.Listener {
         logger.i(logTag, "ON BIND CALLED")
         return mBinder 
     }
-
+    private fun toggleSpeechActive(value: Boolean){
+        runOnUiThread{
+            voiceChannel.invokeMethod("toggleSpeechActive", value)
+        }
+    }
     fun stopVoiceAssisant(){
        // if(isServiceActive) {
            // isServiceActive = false
+
+            isRunning = false
             logger.i(logTag, "[Voice Service] Stopping Foreground Service & Removing accessability")
             releaseAzure()
             microphoneStream?.close()
@@ -177,8 +161,7 @@ class VoiceService : Service(), Player.Listener {
             audioEngine = null
             stopForeground(STOP_FOREGROUND_REMOVE) //Remove ourselves from the notification bar
 
-            stopSelf()
-            isRunning = false//Remove ourselves from the RAM
+            stopSelf()//Remove ourselves from the RAM
        // }
     }
     override fun onRebind(intent: Intent?) {
@@ -280,7 +263,6 @@ class VoiceService : Service(), Player.Listener {
         this.voiceChannel = voiceChannel
         this.uiChannel = uiChannel
         channelsInitialized = true
-        startObservers()
     }
 
     fun voiceChannelHandler(call: MethodCall, result: MethodChannel.Result) {
@@ -406,6 +388,7 @@ class VoiceService : Service(), Player.Listener {
         microphoneStream?.initMic(audioEngine?.setupMicrophoneInput())
 
         noteManager = NoteManager.INSTANCE
+        noteManager?.assignCompletionCallback(this::noteCompletionCallback)
         noteManager!!.onCreate(this.applicationContext, microphoneStream!!)
     }
     override fun onCreate() {
@@ -520,7 +503,6 @@ class VoiceService : Service(), Player.Listener {
     }
     /*=============== MAIN SERVICE COMPONENTS =============*/
     private var pipelineState = false
-    /*==================== OBSERVER PATTERN   ================================*/
     /* Recieve notifications when system wishes to pause*/
     fun startPipeline(result: MethodChannel.Result, luisAppID: String, audioCallback: () -> Unit, synthesisCallback: () -> Unit, intentCallback: ((SpeechRecognitionEventArgs) -> Unit)) {
         logger.i(logTag, "Loading Azure Resources..")
@@ -578,57 +560,16 @@ class VoiceService : Service(), Player.Listener {
             }
         }
     }
-    /*===================== OBSERVER PATTERNS ===========================*/
-
-    private fun startObservers() {
-        /*============== THREAD COMMUNICATION OBSERVERS ================*/
-         microphoneObserver = Observer<Boolean> { newMicState ->
-            run {
-                if (newMicState) {
-                    //MicrophoneStream object is ready, attach new Recognizers
-                    refreshAudioSetup()
-
-                    
-                }
-            }
-        }
-        /*============== NOTE RECORDED TO BUFFER ===========*/
-         noteRecorded_Observer = Observer<Boolean> { noteRecorded ->
-            if (noteRecorded == true) {
-                playBleep = PipelineState.listenForWakeword
-
-                speakText(YOUR_NOTE_HAS_BEEN_SAVED[CURRENT_TTS_LANGUAGE]!!)
-                recorded.postValue(false)
-                updateStopButtonUI(false)
-            }
-        }
-        recorded.observeForever(noteRecorded_Observer)
-        /*============== NOTE AUDIO SAVED ===============*/
-         audioPath_Observer = Observer<String?> { newAudioPath ->
-            if (newAudioPath is String) {
-                currentNote.audioFile = newAudioPath
-                addNote()
-               // getTextFromWav(newAudioPath)
-            } else {
-                logger.i(logTag, "Note Observer received non-string value")
-            }
-        }
-        audioPath.observeForever(audioPath_Observer)
-         makingNote_Observer =  Observer<Boolean?> { new ->
-            makingNote = new
-             if(new){ this.playBleep = PipelineState.recordAudio }
-        }
-        NoteState.makingNote.observeForever(makingNote_Observer)
-         speechActive_Observer = Observer<Boolean> {
-            talking ->
-             voiceChannel.invokeMethod("toggleSpeechActive", talking)
-        }
-        speechActive.observeForever(speechActive_Observer)
+    /*============== NOTE AUDIO SAVED ===============*/
+    fun noteCompletionCallback(newAudioPath: String) {
+        currentNote.audioFile = newAudioPath
+        playBleep = PipelineState.listenForWakeword
+        updateStopButtonUI(false)
+        speakText(YOUR_NOTE_HAS_BEEN_SAVED[CURRENT_TTS_LANGUAGE]!!)
+        addNote()
     }
-
     /* Once the note object has been constructed with audio file path, it can be added to the notes stream (UI or Background Object) */
     private fun addNote() {
-            NoteState.makingNote.postValue(false)
             experimentObject.didModifyExperiment = true
             currentNote.timeStamp = LocalDateTime.now().toString()
         if(currentNote.isStepNote) {
@@ -734,7 +675,7 @@ class VoiceService : Service(), Player.Listener {
                 </voice>
             </speak>
             """
-        speechActive.postValue(true)
+        toggleSpeechActive(true)
         currentSpeech = s
         speechSynthesisConfig?.speechSynthesisLanguage = CURRENT_TTS_LANGUAGE
         speechSynthesisConfig?.speechSynthesisVoiceName = SSML_SPEAKER
@@ -761,8 +702,8 @@ class VoiceService : Service(), Player.Listener {
         private fun speakText(s: String) {
             audioEngine?.requestAudioFocus()
 
-        speechActive.postValue(true)
-        currentSpeech = s
+            toggleSpeechActive(true)
+            currentSpeech = s
             speechSynthesisConfig?.speechSynthesisLanguage = CURRENT_TTS_LANGUAGE
             speechSynthesisConfig?.speechSynthesisVoiceName = TTS_SPEAKER
             synthesizer = SpeechSynthesizer(speechSynthesisConfig)
@@ -778,14 +719,14 @@ class VoiceService : Service(), Player.Listener {
     private var currentSpeech = ""
     fun synthesisCompletedEventHandler_ProtocolMode() {
         lastSpoken = currentSpeech
-        logger.i(logTag, lastSpoken)
         logger.i(logTag, this.playBleep.toString())
         synthesizer?.close()
       //  audioEngine?.releaseAudioFocus()
-        speechActive.postValue(false)
+        toggleSpeechActive(false)
         //synthesizer?.StopSpeakingAsync()
+        logger.i(logTag, "COMPARING..");
         when {
-            makeANotePhrases.any{ keyword -> lastSpoken.contains(keyword, ignoreCase = true) } -> {
+            makeANotePhrases.contains(lastSpoken) -> {
 
                 logger.i(logTag, "Last spoke was a Note Query..Calling MakeAnNote()");
                 makeANote()
@@ -841,7 +782,7 @@ class VoiceService : Service(), Player.Listener {
         logger.i(logTag, this.playBleep.toString())
         synthesizer?.close()
     //    audioEngine?.releaseAudioFocus()
-        speechActive.postValue(false)
+        toggleSpeechActive(false)
         //synthesizer?.StopSpeakingAsync()
         when {
             questionPhrases.any{ keyword -> lastSpoken.contains(keyword, ignoreCase = true) } -> {
@@ -893,9 +834,7 @@ class VoiceService : Service(), Player.Listener {
     /* Manually finish the Note taking process
     * @TODO: Link the function with an appropiate user input */
     private fun manuallyStopNote() {
-        if (NoteState.makingNote.value == true) {
-            requestStopNote.postValue(true)
-        }
+        noteManager?.requestStopNote()
     }
     /*==================== INTENT RECOGNITION ===============================*/
     private fun handleIntentCancelled(e: SpeechRecognitionCanceledEventArgs){
@@ -939,7 +878,6 @@ class VoiceService : Service(), Player.Listener {
         playBleep(false)
     }
     private fun playBleep(positive: Boolean){
-       // audioEngine?.requestAudioFocus()
         if(positive){
             positiveTone.startTone(ToneGenerator.TONE_CDMA_ALERT_CALL_GUARD, 200)
         } else {
@@ -1002,7 +940,7 @@ class VoiceService : Service(), Player.Listener {
 
     /* Start Note Making lifecycle via Intent Trigger */
     private fun makeANote(){
-        NoteState.makingNote.postValue(true)
+
         currentNote = NoteObject()
         currentNote.isStepNote = false
         currentNote.stepNumber = -1
@@ -1083,13 +1021,10 @@ class VoiceService : Service(), Player.Listener {
                 verifyMicrophoneStream()
             }
             else if(this.playBleep == PipelineState.recordAudio){
-
                 logger.i(logTag, "${this.playBleep}")
-                if(NoteState.makingNote.value!!){
-                    val randomName = (System.currentTimeMillis() / 1000).toString()
-                    //@TODO: confirm getApplicationContext usage when app is closed
-                    noteManager!!.start("${applicationContext.getExternalFilesDir(null)?.absolutePath}${File.separator}recording_${randomName}")
-                }
+                val randomName = (System.currentTimeMillis() / 1000).toString()
+                //@TODO: confirm getApplicationContext usage when app is closed
+                noteManager!!.start("${applicationContext.getExternalFilesDir(null)?.absolutePath}${File.separator}recording_${randomName}")
             } else {
                 logger.e(logTag, "[PROTOCOL MODE] Invalid Pipeline State inside beepFinishedPlaying $playBleep")
             }
