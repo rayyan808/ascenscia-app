@@ -29,6 +29,7 @@ import org.json.JSONTokener
 import java.io.File
 import java.io.FileOutputStream
 import java.io.InputStream
+import java.lang.reflect.Method
 import java.net.URI
 import java.time.LocalDateTime
 import java.util.*
@@ -43,7 +44,9 @@ class VoiceService : Service(), Player.Listener {
                 this@VoiceService
     }
     companion object {
+        @Volatile
         var instance: VoiceService? = null
+            private set
         var isRunning = false
     }
 
@@ -119,10 +122,11 @@ class VoiceService : Service(), Player.Listener {
     /*===================== BEEP TONES ==================*/
     private var positiveTone: ToneGenerator = ToneGenerator(AudioManager.STREAM_ALARM, 50)
     private var negativeTone: ToneGenerator = ToneGenerator(AudioManager.STREAM_ALARM, 50)
-
+    var startId : Int = 99999999
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         super.onStartCommand(intent, flags, startId)
-        logger.i(logTag, "ONSTARTCOMMAND CALLED")
+        logger.i(logTag, "ONSTARTCOMMAND CALLED with startId $startId")
+        this.startId = startId
         return START_NOT_STICKY
     }
 
@@ -132,7 +136,6 @@ class VoiceService : Service(), Player.Listener {
         instance = null
         logger.i(logTag, "ACCESSABILITY SERVICE ONDESTROY() CALLED")
         stopVoiceAssisant()
-        stopForeground(STOP_FOREGROUND_REMOVE)
         super.onDestroy()
 
     }
@@ -147,11 +150,8 @@ class VoiceService : Service(), Player.Listener {
         }
     }
     fun stopVoiceAssisant(){
-       // if(isServiceActive) {
-           // isServiceActive = false
-
             isRunning = false
-            logger.i(logTag, "[Voice Service] Stopping Foreground Service & Removing accessability")
+            pipelineState = false
             releaseAzure()
             microphoneStream?.close()
             microphoneStream = null
@@ -159,10 +159,10 @@ class VoiceService : Service(), Player.Listener {
             noteManager = null
             audioEngine?.release()
             audioEngine = null
-            stopForeground(STOP_FOREGROUND_REMOVE) //Remove ourselves from the notification bar
-
-            stopSelf()//Remove ourselves from the RAM
-       // }
+            logger.i(logTag, "[Voice Service] Stopping Foreground Service")
+            stopForeground(STOP_FOREGROUND_REMOVE)
+            logger.i(logTag, "Stopping Voice Service with startId $startId")
+            stopSelf(startId)
     }
     override fun onRebind(intent: Intent?) {
         super.onRebind(intent)
@@ -381,52 +381,40 @@ class VoiceService : Service(), Player.Listener {
             result.notImplemented()
         }
     }
-    fun setupAudioChain(bluetoothManager: BluetoothManager){
+    fun setupAudioChain(bluetoothManager: BluetoothManager, audioChannel: MethodChannel){
         this.audioEngine = AudioEngine.instance
-        this.audioEngine?.setup(applicationContext, bluetoothManager)
+        this.audioEngine?.setup(applicationContext, bluetoothManager, audioChannel)
         microphoneStream = MicrophoneStream.instance
         microphoneStream?.initMic(audioEngine?.setupMicrophoneInput())
-
+        audioChannel.setMethodCallHandler(null)
         noteManager = NoteManager.INSTANCE
         noteManager?.assignCompletionCallback(this::noteCompletionCallback)
         noteManager!!.onCreate(this.applicationContext, microphoneStream!!)
     }
     override fun onCreate() {
         super.onCreate()
-        isRunning = true
-        instance = this
-        firebaseAnalytics = Firebase.analytics
-        incorrectClosure = false
-        dir = applicationContext.getExternalFilesDir(null)
+        if(!isRunning){
+            isRunning = true
+            instance = this
+            firebaseAnalytics = Firebase.analytics
+            incorrectClosure = false
+            dir = applicationContext.getExternalFilesDir(null)
+            val pm : PowerManager = getSystemService(Context.POWER_SERVICE) as PowerManager
+            this.mWakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "elementa:wakelock")
+            this.mWakeLock?.acquire(10*60*1000L)
 
-        //audioConfiguration?.impl.
-        val pm : PowerManager = getSystemService(Context.POWER_SERVICE) as PowerManager
-        this.mWakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "elementa:wakelock")
-        this.mWakeLock?.acquire(10*60*1000L)
-   /*     val intent = Intent()
-        val packageName = packageName
-        if (pm.isIgnoringBatteryOptimizations(packageName)) {
-            logger.i(logTag, "ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS")
-            intent.setAction(ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS);
-        } else {
+            wifiLock = (getSystemService(Context.WIFI_SERVICE) as WifiManager)
+                .createWifiLock(WifiManager.WIFI_MODE_FULL_HIGH_PERF, "elementa:wifilock")
 
-            logger.i(logTag, "ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS")
-            intent.setAction(ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS);
-            intent.setData(Uri.parse("package:" + packageName));
+            wifiLock?.acquire()
+            val first = Uri.parse("asset:///positive-beep.wav")
+            val second = Uri.parse("asset:///negative-beep.wav")
+            positiveBeep = MediaItem.fromUri(first)
+            negativeBeep = MediaItem.fromUri(second)
+
+            logger.i(logTag, "SERVICE CREATED")
         }
-        startActivity(intent);*/
-        wifiLock = (getSystemService(Context.WIFI_SERVICE) as WifiManager)
-            .createWifiLock(WifiManager.WIFI_MODE_FULL_HIGH_PERF, "elementa:wifilock")
 
-        wifiLock?.acquire()
-        /*============ MAIN INITILIAZATION ===============*/
-        
-        val first = Uri.parse("asset:///positive-beep.wav")
-        val second = Uri.parse("asset:///negative-beep.wav")
-        positiveBeep = MediaItem.fromUri(first)
-        negativeBeep = MediaItem.fromUri(second)
-
-        logger.i(logTag, "SERVICE CREATED")
     }
     fun toggleUIAttachement(bool : Boolean){
         attachedToUI = bool
@@ -839,9 +827,9 @@ class VoiceService : Service(), Player.Listener {
     /*==================== INTENT RECOGNITION ===============================*/
     private fun handleIntentCancelled(e: SpeechRecognitionCanceledEventArgs){
         logger.i(logTag, "Intent Recognizer was cancelled. ${e.errorCode} ${e.errorDetails}")
+        noIntentFound()
         if(incorrectClosure) {
             intentRecognizer?.close()
-            overrideIntent()
         }
     }
     fun handleIntentSpeechRecognized_ProtocolMode(event: SpeechRecognitionEventArgs){

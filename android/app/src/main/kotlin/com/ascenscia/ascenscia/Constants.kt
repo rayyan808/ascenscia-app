@@ -21,13 +21,12 @@ const val VOICE_CHANNEL = "ascenscia.api/voice"
 const val UI_CHANNEL = "ascenscia.api/UI"
 const val PROTOCOL_CHANNEL = "ascenscia.api/protocol"
 const val TABLE_CHANNEL = "ascenscia.api/table"
-const val EXOPLAYER_CHANNEL = "ascenscia.api/audio"
+const val AUDIO_CHANNEL = "ascenscia.api/audio"
 const val BLUETOOTH_CHANNEL = "ascenscia.api/bluetooth"
 const val PLATFORM_CHANNEL = "ascenscia.api/platform"
 
 
 lateinit var bluetoothChannel : MethodChannel
-lateinit var audioChannel: MethodChannel
 /*============================================================*/
 var experimentJSON : JSONObject? = null
 var attachedToUI : Boolean = true

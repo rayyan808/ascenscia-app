@@ -9,6 +9,7 @@ import android.media.AudioManager
 import android.media.AudioManager.OnAudioFocusChangeListener
 import android.media.MediaPlayer
 import android.net.Uri
+import io.flutter.plugin.common.MethodChannel
 import kotlin.concurrent.fixedRateTimer
 
 class AudioEngine() {
@@ -17,6 +18,7 @@ class AudioEngine() {
     private var mediaPlayer: MediaPlayer? = MediaPlayer()
     private var bluetoothManager : BluetoothManager? = null
     private var applicationContext: Context? = null
+    private var audioChannel: MethodChannel? = null
     private var audioAttributes : AudioAttributes = AudioAttributes.Builder()
         .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
         .setUsage(AudioAttributes.USAGE_MEDIA)
@@ -26,9 +28,32 @@ class AudioEngine() {
             AudioEngine()
         }
     }
-    fun setup(applicationContext: Context, bluetoothManager: BluetoothManager){
+    fun setup(applicationContext: Context, bluetoothManager: BluetoothManager, audioChannel: MethodChannel){
         this.applicationContext = applicationContext
         this.bluetoothManager = bluetoothManager
+        audioChannel.setMethodCallHandler(null)
+        audioChannel.setMethodCallHandler { call, result ->
+            if(call.method == "loadAudio"){
+                logger.i(logTag, "LOADING AUDIO..")
+                val uri = Uri.parse(call.arguments as String)
+                result.success(loadAudio(uri))
+            } else if (call.method == "playAudio") { //Possible States => STOPPED, PLAYING, PAUSED
+                playAudio()
+            } else if(call.method == "pauseAudio"){
+                pauseAudio()
+            } else if(call.method == "stopAudio"){
+                stopAudio()
+            }
+        }
+        this.audioChannel = audioChannel
+        mediaPlayer?.setOnCompletionListener {
+            logger.i(logTag, "[Audio Engine] Audio completion.")
+            audioChannel.invokeMethod("audioFinished", null)
+
+        }
+        mediaPlayer?.setOnPreparedListener {
+            logger.i(logTag, "[Audio Engine[ Audio prepared.")
+        }
     }
     private var audioFocusListener =
         OnAudioFocusChangeListener { focusChange: Int ->
@@ -111,33 +136,11 @@ class AudioEngine() {
         var audioManager = applicationContext?.getSystemService(AUDIO_SERVICE) as AudioManager?
         audioManager?.abandonAudioFocusRequest(audioFocusRequest)
     }
-    init {
-        audioChannel.setMethodCallHandler { call, result ->
-            if(call.method == "loadAudio"){
-                logger.i(logTag, "LOADING AUDIO..")
-                val uri = Uri.parse(call.arguments as String)
-                result.success(loadAudio(uri))
-            } else if (call.method == "playAudio") { //Possible States => STOPPED, PLAYING, PAUSED
-                playAudio()
-            } else if(call.method == "pauseAudio"){
-                pauseAudio()
-            } else if(call.method == "stopAudio"){
-                stopAudio()
-            }
-        }
-        mediaPlayer?.setOnCompletionListener {
-            logger.i(logTag, "[Audio Engine] Audio completion.")
-            audioChannel.invokeMethod("audioFinished", null)
-
-        }
-        mediaPlayer?.setOnPreparedListener {
-            logger.i(logTag, "[Audio Engine[ Audio prepared.")
-        }
-    }
 
     fun release(){
         mediaPlayer?.release()
         mediaPlayer = null
+        audioChannel?.setMethodCallHandler(null)
     }
     private fun playAudio(){
         routeAudio()
@@ -173,7 +176,7 @@ class AudioEngine() {
         val pos = mediaPlayer?.currentPosition //duration in milliseconds
         if(pos != null) {
             runOnUiThread {
-                audioChannel.invokeMethod("noteTimestamp", pos)
+                audioChannel?.invokeMethod("noteTimestamp", pos)
             }
         }
     }

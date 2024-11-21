@@ -22,13 +22,14 @@ class MainActivity: FlutterActivity() {
     var voiceService : VoiceService? = VoiceService.instance
     var voiceServiceBound : Boolean = false
     var voiceAssisantActivated : Boolean = false
-    var rebinding: Boolean = false
+    var isRestore: Boolean = false
     private var serviceSetupResult : MethodChannel.Result? = null
     private val logTag = javaClass.simpleName
     private val permissionManager : PermissionManager = PermissionManager(this.context, this)
     private var bluetoothManager : BluetoothManager = BluetoothManager(this.context)
     /*====================== METHOD CHANNELS =========================*/
     lateinit var voiceChannel: MethodChannel
+    lateinit var audioChannel: MethodChannel
     lateinit var uiChannel: MethodChannel
     lateinit var protocolChannel: MethodChannel
     lateinit var tableChannel: MethodChannel
@@ -77,14 +78,13 @@ class MainActivity: FlutterActivity() {
         }
     }
     private fun initializeService(){
-        voiceService = VoiceService.instance
         voiceService!!.initializeMethodChannels(
             voiceChannel,
             protocolChannel,
             tableChannel,
             uiChannel
         )
-        voiceService!!.setupAudioChain(bluetoothManager)
+        voiceService!!.setupAudioChain(bluetoothManager, audioChannel)
         voiceService!!.toggleUIAttachement(true)
         logger.i(logTag, "Android Voice Service started!")
         serviceSetupResult?.success(true)
@@ -137,7 +137,7 @@ class MainActivity: FlutterActivity() {
         bluetoothChannel =
             MethodChannel(flutterEngine.dartExecutor.binaryMessenger, BLUETOOTH_CHANNEL)
         audioChannel =
-            MethodChannel(flutterEngine.dartExecutor.binaryMessenger, EXOPLAYER_CHANNEL)
+            MethodChannel(flutterEngine.dartExecutor.binaryMessenger, AUDIO_CHANNEL)
 
         logger.i(logTag, "Flutter Engine Configured")
         startObservers()
@@ -212,6 +212,7 @@ class MainActivity: FlutterActivity() {
     }
     override fun onDestroy() {
         unregisterReceiver(bluetoothManager)
+        voiceService!!.onDestroy()
         safeUnbindService()
         shutdownService()
         super.onDestroy()
@@ -245,9 +246,8 @@ class MainActivity: FlutterActivity() {
                 call, result ->
             if(call.method == "startService"){
                 serviceSetupResult = result
-                if(VoiceService.isRunning && !voiceServiceBound){
-                    logger.e(logTag, "[MAIN ACTIVITY] Reinitializing Ghost Service")
-                    rebinding = true
+                if(isRestore){
+                    logger.e(logTag, "[MAIN ACTIVITY] Binding with previous service")
                     bindService()
                 } else {
                     try {
@@ -343,6 +343,18 @@ class MainActivity: FlutterActivity() {
         bluetoothFilters.addAction(BluetoothHeadset.ACTION_AUDIO_STATE_CHANGED)
         bluetoothFilters.addAction(BluetoothDevice.ACTION_ACL_CONNECTED)
         registerReceiver(bluetoothManager, bluetoothFilters)
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+
+        isRestore = true
+        outState.putBoolean("isRestore", isRestore)
+    }
+
+    override fun onRestoreInstanceState(savedInstanceState: Bundle) {
+        super.onRestoreInstanceState(savedInstanceState)
+        isRestore = savedInstanceState.getBoolean("isRestore")
     }
 
 }
