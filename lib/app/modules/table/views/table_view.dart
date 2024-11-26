@@ -1,5 +1,4 @@
 import 'package:ascenscia/app/app_enum.dart';
-import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
 import 'package:ascenscia/app/modules/experiment/views/components/overlay_locked_screen_table.dart';
 import 'package:ascenscia/app/modules/home/controllers/home_controller.dart';
 import 'package:ascenscia/app/modules/table/controllers/table_controller.dart';
@@ -14,6 +13,7 @@ import 'package:ascenscia/app/widgets/confirm_dialog.dart';
 import 'package:ascenscia/app/widgets/main_app_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:lottie/lottie.dart';
+import 'package:provider/provider.dart';
 import 'package:wakelock/wakelock.dart';
 
 class TableView extends StatefulWidget {
@@ -26,17 +26,19 @@ class TableView extends StatefulWidget {
 class _TableViewState extends State<TableView> {
   late final HomeController homeController;
   late final TableController tableController;
-  late final ExperimentController experimentController;
 
   @override
   void initState() {
     super.initState();
     homeController = HomeController(context);
-    tableController = TableController(context, experimentController);
+    tableController = TableController(context);
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) {return
+    ChangeNotifierProvider.value(
+      value: tableController,
+      child: Consumer<TableController>(builder: (context, tableController, _) {
     if (tableController.sendToElnState == LoadingState.waiting) {
       return Center(
         child: CircularProgressIndicator(
@@ -77,7 +79,7 @@ class _TableViewState extends State<TableView> {
         body: _getChild(tableController),
       ),
     );
-  }
+  }));}
 
   Widget _buildDrawer() {
     return Drawer(

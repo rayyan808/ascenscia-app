@@ -2,6 +2,7 @@ import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/modules/table/controllers/table_controller.dart';
 import 'package:ascenscia/app/ui_constants.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 class SelectionDatatable extends StatefulWidget {
   final TableController tableController;
@@ -36,6 +37,10 @@ class _SelectionDatatableState extends State<SelectionDatatable> {
 
   @override
   Widget build(BuildContext context) {
+    return
+    ChangeNotifierProvider.value(
+      value: tableController,
+      child: Consumer<TableController>(builder: (context, tableController, _) {
     return DataTable(
         horizontalMargin: 0,
         headingRowHeight: 0,
@@ -73,7 +78,7 @@ class _SelectionDatatableState extends State<SelectionDatatable> {
                   );
                 }).toList()))
             .toList());
-  }
+}));}
 
   Color checkColors(CellType? cellType, int index) {
     return tableController.fillingCells.contains(index)

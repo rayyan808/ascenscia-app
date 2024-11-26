@@ -18,7 +18,7 @@ import 'package:flutter/material.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:wakelock/wakelock.dart';
 
-class TableController {
+class TableController extends ChangeNotifier  {
   PlatformService platformService = getIt<PlatformService>();
   SettingsService settingsService = getIt<SettingsService>();
   TableService tableService = getIt<TableService>();
@@ -28,7 +28,7 @@ class TableController {
   NotificationService notificationService = getIt<NotificationService>();
   NetworkService networkService = getIt<NetworkService>();
   late BuildContext context;
-  late ExperimentController experimentController;
+  // late ExperimentController experimentController;
   late RestorableExperimentState experimentState;
   // Table
   int currentCell = 0;
@@ -87,14 +87,12 @@ class TableController {
   TableModelServerState tableServerState = TableModelServerState.unsent;
 
   TableController(
-      BuildContext context, ExperimentController experimentController) {
+      BuildContext context) {
     this.context = context;
-    experimentController = experimentController;
-    this.experimentState = experimentController.experimentState;
     flutterUIService.latchTableController(this);
     voiceService.latchTableController(this);
     tableService.latchTableController(this);
-    //update();
+    notifyListeners();
 
     tabsTitle(selectedIndex);
 
@@ -164,7 +162,7 @@ class TableController {
                   tableController: this,
                 ));
       }
-      //update();
+      notifyListeners();
     }
   }
 
@@ -203,7 +201,7 @@ class TableController {
     try {
       saveTable();
       sendToElnState = LoadingState.waiting;
-      //update();
+      notifyListeners();
       bool jobDone = await notebookAPI.sendTableToServer(
           experimentState.value.experimentModel, _tableModel!);
       if (jobDone == true) {
@@ -228,17 +226,17 @@ class TableController {
       notificationService.notifyClientError(context, 'Failed to upload: $e');
     } finally {
       sendToElnState = LoadingState.done;
-      //update();
+      notifyListeners();
     }
     return true;
   }
 
   void exitTableMode() async {
     spinnerState = false;
-    var stoppedTable = await platformService.stopTableMode();
-    if (stoppedTable) {
-      await experimentController.startProtocolMode();
-    }
+    await platformService.stopTableMode();
+    // if (stoppedTable) {
+    //   await experimentController.startProtocolMode();
+    // }
     Navigator.pop(context);
     if (screenLocked) {
       screenLocked = false;
@@ -272,7 +270,7 @@ class TableController {
         print(e);
       }
     }
-    //update();
+    notifyListeners();
   }
 
   // Tabs navigation
@@ -284,7 +282,7 @@ class TableController {
       startTableMode();
     }
     tabsTitle(selectedIndex);
-    //update();
+    notifyListeners();
   }
 
   void startTableMode() async {
@@ -360,7 +358,7 @@ class TableController {
   void setTableHasBeenChanged() {
     _tableModel!.serverState = TableModelServerState.editedNotSent;
     tableServerState = TableModelServerState.editedNotSent;
-    //update();
+    notifyListeners();
   }
 
   // Skip X Cells
@@ -401,7 +399,7 @@ class TableController {
     (fillingCellsCheck(selectCell) || guidanceCellsCheck(selectCell))
         ? currentCell = selectCell
         : debugPrint('Row/column is not available, refocusing on current cell');
-    //update();
+    notifyListeners();
   }
 
   List<int> getColumnIndices(List<dynamic> table, int columnCount, int target) {
@@ -598,7 +596,7 @@ class TableController {
     _tableModel!.changedCells.add(currentCell);
     setTableHasBeenChanged();
     saveTable();
-    //update();
+    notifyListeners();
     return true;
   }
 
@@ -848,24 +846,24 @@ class TableController {
   // Voice recogniction
   void onMicTap() {
     spinnerState = true;
-    //update();
+    notifyListeners();
     voiceService.invokeMethod("overrideWakeword", null); // Add to service
   }
 
   void onStopButtonTap() {
     stopButton = false;
-    //update();
+    notifyListeners();
     voiceService.invokeMethod("stopNote", null); // Add to service
   }
 
   void onStopTTSTap() {
     voiceService.invokeMethod("stopTTS", null); // Add to service
-    //update();
+    notifyListeners();
   }
 
   void manuallyStopIntentRecognizer() {
     spinnerState = false;
-    //update();
+    notifyListeners();
     voiceService.invokeMethod("stopASR", null); // Add to service
   }
 }
