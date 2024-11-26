@@ -55,7 +55,11 @@ class _NoteCardWithState extends State<NoteCard> with RestorationMixin {
   Widget build(BuildContext context) {
     return InkWell(
         onLongPress: () {
-          notesService.setMultiSelectedNote(widget.note);
+          if (notesService.getSelectingState() == SelectingState.multi) {
+             widget.experimentController.cancelMultiSelect();
+          } else{
+            notesService.setMultiSelectedNote(widget.note);
+          }
         },
         onTap: () {
           if (notesService.getSelectingState() == SelectingState.multi) {
