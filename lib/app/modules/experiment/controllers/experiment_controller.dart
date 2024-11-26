@@ -203,7 +203,7 @@ class ExperimentController extends ChangeNotifier {
 
   openTable(TableModel tableModel, bool autoLoad, bool lockedScreen) async {
     Navigator.restorablePushNamed(context, Routes.TABLE,
-        arguments: [tableModel, autoLoad, lockedScreen]);
+        arguments: [tableModel.toJson(), autoLoad, lockedScreen]);
   }
 
   getSamples() async {
