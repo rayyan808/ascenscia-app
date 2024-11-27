@@ -1007,11 +1007,9 @@ class VoiceService : Service(), Player.Listener {
         if(this.playBleep == PipelineState.listenForWakeword) {
             listeningForIntents = false
             logger.i(logTag, "${this.playBleep}")
-            releaseIntentRecognizer()
             verifyMicrophoneStream()
         } else if(this.playBleep == PipelineState.listenForIntent) {
             listeningForIntents = true
-            releaseKeywordRecognizer()
             verifyMicrophoneStream()
         } else if(this.playBleep == PipelineState.recordSpeech) {
             recordShortSpeech()
