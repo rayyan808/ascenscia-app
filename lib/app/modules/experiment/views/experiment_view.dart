@@ -184,7 +184,7 @@ class _ExperimentViewWithState extends State<ExperimentView>
                                           //leading: Icon(iconsExperimentHeaders[index]),
                                           title: Text(
                                             experimentState
-                                                .value.experimentName,
+                                                .value.experimentModel.name,
                                             style: Theme.of(context)
                                                 .textTheme
                                                 .displaySmall,
@@ -640,7 +640,7 @@ class _ExperimentViewWithState extends State<ExperimentView>
                                     leading: Icon(Icons.help),
                                     iconColor:
                                         Theme.of(context).colorScheme.secondary,
-                                    title: Text('Help',
+                                    title: Text('Help - Voice Commands',
                                         style: Theme.of(context)
                                             .textTheme
                                             .displaySmall!

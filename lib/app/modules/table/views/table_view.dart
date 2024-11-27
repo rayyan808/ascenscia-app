@@ -123,7 +123,7 @@ class _TableViewState extends State<TableView> {
               leading: Icon(Icons.help),
               iconColor: Theme.of(context).colorScheme.secondary,
               title: Text(
-                'Help',
+                'Help - Voice commands',
                 style: Theme.of(context).textTheme.displaySmall!.copyWith(
                       color: Theme.of(context).colorScheme.secondary,
                     ),
