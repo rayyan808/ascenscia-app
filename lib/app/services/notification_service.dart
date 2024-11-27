@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 class NotificationService {
   // Method to show a generic message notification
   void notifyClient(BuildContext context, String message) {
-    _showSnackBar(context, message, Colors.blue);
+    _showSnackBar(context, message, Theme.of(context).colorScheme.primary);
   }
 
   // Method to show an error notification
@@ -14,24 +14,65 @@ class NotificationService {
 
   // Method to show a success notification
   void notifyClientSuccess(BuildContext context, String message) {
-    _showSnackBar(context, message, Colors.green);
+    _showSnackBar(context, message, Color.fromARGB(255, 5, 130, 9));
   }
 
   // Method to show a warning notification
   void notifyClientNegative(BuildContext context, String message) {
-    _showSnackBar(context, message, Colors.orange);
+    _showSnackBar(context, message, Theme.of(context).colorScheme.primary);
   }
 
   // Private helper to display SnackBar with custom color
-  void _showSnackBar(BuildContext context, String message, Color backgroundColor) {
-    final snackBar = SnackBar(
-      content: Text(message, style: TextStyle(color: Colors.white)),
-      duration: Duration(seconds: 2),
-      backgroundColor: backgroundColor,
-      behavior: SnackBarBehavior.floating,
-      margin: EdgeInsets.all(10),
+  void _showSnackBar(
+      BuildContext context, String message, Color backgroundColor) {
+    late OverlayEntry overlayEntry;
+    final overlay = Overlay.of(context);
+
+    overlayEntry = OverlayEntry(
+      builder: (context) => Positioned(
+        top: 10,
+        left: 10,
+        right: 10,
+        child: SafeArea(
+          child: Material(
+            child: AnimatedContainer(
+              duration: Duration(milliseconds: 300),
+              decoration: BoxDecoration(
+                  color: backgroundColor,
+                  borderRadius: BorderRadius.circular(10.0)),
+              padding:
+                  const EdgeInsets.symmetric(horizontal: 8.0, vertical: 8.0),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Flexible(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 8.0, vertical: 8.0),
+                      child: Text(
+                        message,
+                        style: TextStyle(color: Colors.white, fontSize: 16.0),
+                        softWrap: true,
+                      ),
+                    ),
+                  ),
+                  IconButton(
+                    icon: Icon(Icons.close, color: Colors.white),
+                    onPressed: () => overlayEntry.remove(),
+                  )
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
     );
-    ScaffoldMessenger.of(context).showSnackBar(snackBar);
+
+    overlay.insert(overlayEntry);
+
+    Future.delayed(const Duration(seconds: 3), () {
+      overlayEntry.remove();
+    });
   }
 
   // Method to play local audio
