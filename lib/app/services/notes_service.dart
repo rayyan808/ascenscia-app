@@ -72,8 +72,8 @@ class NotesService extends ChangeNotifier {
     }
     userStatsService.incrementNotesTaken();
     notes.add(noteModel);
+    experimentController.saveableQueryExecuted(true);
     notifyListeners();
-    experimentController.update();
   }
 
   void setMultiSelectedNote(NoteModel note) {
