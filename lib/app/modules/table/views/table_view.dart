@@ -1,4 +1,5 @@
 import 'package:ascenscia/app/app_enum.dart';
+import 'package:ascenscia/app/data/models/table_model.dart';
 import 'package:ascenscia/app/modules/experiment/views/components/overlay_locked_screen_table.dart';
 import 'package:ascenscia/app/modules/home/controllers/home_controller.dart';
 import 'package:ascenscia/app/modules/table/controllers/table_controller.dart';
@@ -23,63 +24,87 @@ class TableView extends StatefulWidget {
   State<TableView> createState() => _TableViewState();
 }
 
-class _TableViewState extends State<TableView> {
+class _TableViewState extends State<TableView> with RestorationMixin {
   late final HomeController homeController;
   late final TableController tableController;
+  late TableModel tableModel;
+
+  @override
+  // TODO: implement restorationId
+  String? get restorationId => 'table_view';
+
+  @override
+  void restoreState(RestorationBucket? oldBucket, bool initialRestore) {
+    // TODO: implement restoreState
+
+    // registerForRestoration(_tableModel, 'tableModel');
+
+    final routeArgument =
+        ModalRoute.of(context)?.settings.arguments as List<dynamic>?;
+    ;
+    if (routeArgument != null) {
+      tableModel = TableModel.fromJson(routeArgument[0]);
+    }
+  }
 
   @override
   void initState() {
     super.initState();
+    // homeController = HomeController(context);
+    // tableController = TableController(context);
     homeController = HomeController(context);
     tableController = TableController(context);
   }
 
+
   @override
-  Widget build(BuildContext context) {return
-    ChangeNotifierProvider.value(
-      value: tableController,
-      child: Consumer<TableController>(builder: (context, tableController, _) {
-    if (tableController.sendToElnState == LoadingState.waiting) {
-      return Center(
-        child: CircularProgressIndicator(
-          color: Theme.of(context).colorScheme.primary,
-        ),
-      );
-    }
-    return SafeArea(
-      child: Scaffold(
-        resizeToAvoidBottomInset: false,
-        appBar: MainAppBAar(
-          title: Text(
-            tableController.title,
-            style: Theme.of(context).textTheme.displayLarge,
-          ),
-          leading: IconButton(
-            icon: Icon(Icons.menu,
-                color: Theme.of(context).colorScheme.secondary),
-            onPressed: () => Scaffold.of(context).openDrawer(),
-          ),
-          actions: [
-            IconButton(
-              onPressed: () {
-                tableController.screenLocked = true;
-                Wakelock.enable();
-                showDialog(
-                  context: context,
-                  builder: (_) => LockedScreenOverlayTable(
-                      tableController: tableController),
-                );
-              },
-              icon: Icon(Icons.lock,
-                  color: Theme.of(context).colorScheme.primary),
+  Widget build(BuildContext context) {
+    return ChangeNotifierProvider.value(
+        value: tableController,
+        child:
+            Consumer<TableController>(builder: (context, tableController, _) {
+          if (tableController.sendToElnState == LoadingState.waiting) {
+            return Center(
+              child: CircularProgressIndicator(
+                color: Theme.of(context).colorScheme.primary,
+              ),
+            );
+          }
+          return SafeArea(
+            child: Scaffold(
+              resizeToAvoidBottomInset: false,
+              appBar: MainAppBAar(
+                title: Text(
+                  tableController.title,
+                  style: Theme.of(context).textTheme.displayLarge,
+                ),
+                leading: IconButton(
+                  icon: Icon(Icons.menu,
+                      color: Theme.of(context).colorScheme.secondary),
+                  onPressed: () => Scaffold.of(context).openDrawer(),
+                ),
+                actions: [
+                  IconButton(
+                    onPressed: () {
+                      tableController.screenLocked = true;
+                      Wakelock.enable();
+                      showDialog(
+                        context: context,
+                        builder: (_) => LockedScreenOverlayTable(
+                            tableController: tableController),
+                      );
+                    },
+                    icon: Icon(Icons.lock,
+                        color: Theme.of(context).colorScheme.primary),
+                  ),
+                ],
+              ),
+              drawer: _buildDrawer(),
+              body: _getChild(tableController),
             ),
-          ],
-        ),
-        drawer: _buildDrawer(),
-        body: _getChild(tableController),
-      ),
-    );
-  }));}
+          );
+        }));
+  }
 
   Widget _buildDrawer() {
     return Drawer(
@@ -225,6 +250,7 @@ class _TableViewState extends State<TableView> {
         ),
       ),
       datatable: SelectionDatatable(
+        tableModel: tableModel,
         cellType: cellType,
         onTap: (index) => setState(() {
           tableController.handleTap(index, cellType);
