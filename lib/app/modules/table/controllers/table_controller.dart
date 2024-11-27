@@ -18,7 +18,7 @@ import 'package:flutter/material.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:wakelock/wakelock.dart';
 
-class TableController extends ChangeNotifier  {
+class TableController extends ChangeNotifier {
   PlatformService platformService = getIt<PlatformService>();
   SettingsService settingsService = getIt<SettingsService>();
   TableService tableService = getIt<TableService>();
@@ -86,8 +86,7 @@ class TableController extends ChangeNotifier  {
   // Sync
   TableModelServerState tableServerState = TableModelServerState.unsent;
 
-  TableController(
-      BuildContext context) {
+  TableController(BuildContext context) {
     this.context = context;
     flutterUIService.latchTableController(this);
     voiceService.latchTableController(this);
@@ -179,17 +178,21 @@ class TableController extends ChangeNotifier  {
       // Retrieve arguments from ModalRoute
       final arguments =
           ModalRoute.of(context)!.settings.arguments as List<dynamic>?;
+      if (arguments != null) {
+        _tableModel = TableModel.fromJson(arguments[0]);
 
-      _tableModel = arguments![0] ?? [];
-      tableList =
-          _tableModel?.matrix.expand((element) => element).toList() ?? [];
-      tableMatrix = _tableModel?.matrix ?? [];
-      autoLoadTable = arguments[1] ?? false;
-      screenLocked = arguments[2] ?? false;
-      numberOfColumns = _tableModel?.numberOfColumns ?? 0;
-      numberOfRows = _tableModel?.numberOfRows ?? 0;
-      _tableModel!.changedCells = [];
-      return true;
+        tableList =
+            _tableModel?.matrix.expand((element) => element).toList() ?? [];
+        tableMatrix = _tableModel?.matrix ?? [];
+        autoLoadTable = arguments[1] ?? false;
+        screenLocked = arguments[2] ?? false;
+        numberOfColumns = _tableModel?.numberOfColumns ?? 0;
+        numberOfRows = _tableModel?.numberOfRows ?? 0;
+        _tableModel!.changedCells = [];
+        return true;
+      } else {
+        return false;
+      }
     } catch (e) {
       debugPrint("ERROR LOADING TABLE IN TABLE MODE" +
           e.toString()); // TODO MAKE A WARNING
