@@ -31,11 +31,19 @@ class _TableViewState extends State<TableView> {
   void initState() {
     super.initState();
     homeController = HomeController(context);
-    tableController = TableController(context);
   }
 
   @override
-  Widget build(BuildContext context) {return
+  void didChangeDependencies() {
+    tableController = TableController(context);
+    super.didChangeDependencies();
+  }
+
+
+
+  @override
+  Widget build(BuildContext context) {
+    return
     ChangeNotifierProvider.value(
       value: tableController,
       child: Consumer<TableController>(builder: (context, tableController, _) {
