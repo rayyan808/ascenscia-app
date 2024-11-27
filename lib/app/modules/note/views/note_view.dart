@@ -51,7 +51,7 @@ class _NoteViewState extends State<NoteView> {
           ChangeNotifierProvider.value(value: noteController),
           ChangeNotifierProvider.value(value: notesService),
         ],
-        child: Consumer<NotesService>(builder: (context, notesService, _) {
+        child: Consumer<NoteController>(builder: (context, notesService, _) {
           return PopScope(
             canPop: false,
             child: Builder(
