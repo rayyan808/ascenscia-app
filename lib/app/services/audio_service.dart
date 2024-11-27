@@ -69,10 +69,13 @@ class AudioService {
       int audioDuration =
           await audioChannel.invokeMethod("loadAudio", absolutePath);
       currentAudio.state = PlaybackState.loaded;
+      currentAudio.percentageProgress = 0;
       currentAudio.duration = audioDuration;
       return audioDuration;
     } else {
-      throw "Attempted to load audio while audio is still playing";
+      print("[Audio Service] Deallocating previous media..");
+      stopAssignedAudio();
+      return assignAudioForPlayback(absolutePath);
     }
   }
 

@@ -79,7 +79,6 @@ class NoteController extends ChangeNotifier {
 
   void handleAudioEvents() {
     percentageProgress = audioService.currentAudio.percentageProgress;
-    print("Percentage Progress: $percentageProgress");
     notifyListeners();
   }
 
