@@ -184,6 +184,12 @@ class MainActivity: FlutterActivity() {
         safeUnbindService()
         super.onStop()
     }
+
+    override fun onStart() {
+       // registerReceiver(bluetoothManager)
+        audioEngine.setup(context, bluetoothManager, audioChannel);
+        super.onStart()
+    }
     override fun onDestroy() {
         unregisterReceiver(bluetoothManager)
         voiceService?.stopVoiceAssisant()

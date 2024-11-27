@@ -59,7 +59,10 @@ class NoteManager {
     private var microphoneStream : MicrophoneStream? = null
 
     fun start(name: String): Int {
-        if (isRecord) return -1
+        if (isRecord){
+            logger.e(logTag, "Attempted to Start Audio Recorder while already Recording!")
+            return -1
+        }
 
         WAVPath = "$name.wav"
         PCMPath = "$name.pcm"

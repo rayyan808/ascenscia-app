@@ -1033,7 +1033,7 @@ class VoiceService : Service(), Player.Listener {
                 verifyMicrophoneStream()
             }
             else if(this.playBleep == PipelineState.recordAudio){
-                logger.i(logTag, "${this.playBleep}")
+                logger.i(logTag, "Starting Audio Record Manager...")
                 val randomName = (System.currentTimeMillis() / 1000).toString()
                 //@TODO: confirm getApplicationContext usage when app is closed
                 noteManager!!.start("${applicationContext.getExternalFilesDir(null)?.absolutePath}${File.separator}recording_${randomName}")

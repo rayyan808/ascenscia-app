@@ -15,7 +15,7 @@ import kotlin.concurrent.fixedRateTimer
 class AudioEngine {
     private var logTag = "Audio Engine"
     /*==================== PLAYBACK FUNCTIONS ===================*/
-    private var mediaPlayer: MediaPlayer? = MediaPlayer()
+    private var mediaPlayer: MediaPlayer? = null;
     private var bluetoothManager : BluetoothManager? = null
     private var applicationContext: Context? = null
     private var audioChannel: MethodChannel? = null
@@ -31,6 +31,7 @@ class AudioEngine {
     fun setup(_applicationContext: Context, _bluetoothManager: BluetoothManager, _audioChannel: MethodChannel){
         this.applicationContext = _applicationContext
         this.bluetoothManager = _bluetoothManager
+        this.mediaPlayer = MediaPlayer()
         _audioChannel.setMethodCallHandler { call, result ->
             when (call.method) {
                 "loadAudio" -> {
