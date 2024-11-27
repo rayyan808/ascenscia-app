@@ -18,7 +18,7 @@ import 'package:flutter/material.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:wakelock/wakelock.dart';
 
-class TableController extends ChangeNotifier  {
+class TableController extends ChangeNotifier {
   PlatformService platformService = getIt<PlatformService>();
   SettingsService settingsService = getIt<SettingsService>();
   TableService tableService = getIt<TableService>();
@@ -86,8 +86,7 @@ class TableController extends ChangeNotifier  {
   // Sync
   TableModelServerState tableServerState = TableModelServerState.unsent;
 
-  TableController(
-      BuildContext context) {
+  TableController(BuildContext context) {
     this.context = context;
     flutterUIService.latchTableController(this);
     voiceService.latchTableController(this);
@@ -98,71 +97,71 @@ class TableController extends ChangeNotifier  {
 
     loadSettings();
     if (loadTable()) {
-      selectedIndex = 0;
-      focusNodes = List.generate(
-          tableMatrix.length * tableMatrix.first.length, (i) => FocusNode());
-      controllers = List.generate(tableMatrix.length * tableMatrix.first.length,
-          (i) => TextEditingController());
+      // selectedIndex = 0;
+      // focusNodes = List.generate(
+      //     tableMatrix.length * tableMatrix.first.length, (i) => FocusNode());
+      // controllers = List.generate(tableMatrix.length * tableMatrix.first.length,
+      //     (i) => TextEditingController());
 
-      if (autoLoadTable) {
-        debugPrint("AUTOLOAD TABLE");
+      // if (autoLoadTable) {
+      //   debugPrint("AUTOLOAD TABLE");
 
-        // SET DIRECTION AND MODE
-        tableDirection = TableDirection.topToBottom;
-        tableMode = TableMode.fillingMode;
+      //   // SET DIRECTION AND MODE
+      //   tableDirection = TableDirection.topToBottom;
+      //   tableMode = TableMode.fillingMode;
 
-        // Find all cells containing '{changeData}' using `where`
-        List<int> foundIndices = tableList
-            .asMap()
-            .entries
-            .where((entry) => entry.value.contains('{changeData}'))
-            .map((entry) => entry.key)
-            .toList();
+      //   // Find all cells containing '{changeData}' using `where`
+      //   List<int> foundIndices = tableList
+      //       .asMap()
+      //       .entries
+      //       .where((entry) => entry.value.contains('{changeData}'))
+      //       .map((entry) => entry.key)
+      //       .toList();
 
-        List<int> foundGuidanceIndices = tableList
-            .asMap()
-            .entries
-            .where((entry) => !entry.value.contains('{changeData}'))
-            .map((entry) => entry.key)
-            .toList();
+      //   List<int> foundGuidanceIndices = tableList
+      //       .asMap()
+      //       .entries
+      //       .where((entry) => !entry.value.contains('{changeData}'))
+      //       .map((entry) => entry.key)
+      //       .toList();
 
-        if (foundIndices.isNotEmpty) {
-          debugPrint('Filling cells specified, loading in FillingMode');
+      //   if (foundIndices.isNotEmpty) {
+      //     debugPrint('Filling cells specified, loading in FillingMode');
 
-          // Handle all cells that have '{changeData}'
-          foundIndices.forEach((index) {
-            handleLongPress(index, -1, CellType.fillingCell);
-          });
+      //     // Handle all cells that have '{changeData}'
+      //     foundIndices.forEach((index) {
+      //       handleLongPress(index, -1, CellType.fillingCell);
+      //     });
 
-          // Handle guidance cells (those without '{changeData}')
-          selectCells(CellType.guidanceCells, foundGuidanceIndices);
-          currentCell = fillingCells[1];
-        } else {
-          debugPrint(
-              'No filling cells specified, loading with all guidance cells');
-          tableMode = TableMode.readMode;
-          setShowColumnGuidanceCells(false);
+      //     // Handle guidance cells (those without '{changeData}')
+      //     selectCells(CellType.guidanceCells, foundGuidanceIndices);
+      //     currentCell = fillingCells[1];
+      //   } else {
+      //     debugPrint(
+      //         'No filling cells specified, loading with all guidance cells');
+      //     tableMode = TableMode.readMode;
+      //     setShowColumnGuidanceCells(false);
 
-          // Since no filling cells were found, all cells are guidance cells
-          List<int> allCells =
-              List<int>.generate(tableList.length, (index) => index);
-          selectCells(CellType.guidanceCells, allCells);
-        }
+      //     // Since no filling cells were found, all cells are guidance cells
+      //     List<int> allCells =
+      //         List<int>.generate(tableList.length, (index) => index);
+      //     selectCells(CellType.guidanceCells, allCells);
+      //   }
 
-        // SET MODE
-        navigateTabs(3);
-        tableService.speakTTS("First row" + currentCellStatus().toString());
-      }
-      currentCellStatus();
-      if (screenLocked) {
-        Wakelock.enable();
-        showDialog(
-            context: context,
-            builder: (context) => LockedScreenOverlayTable(
-                  tableController: this,
-                ));
-      }
-      notifyListeners();
+      //   // SET MODE
+      //   navigateTabs(3);
+      //   tableService.speakTTS("First row" + currentCellStatus().toString());
+      // }
+      // currentCellStatus();
+      // if (screenLocked) {
+      //   Wakelock.enable();
+      //   showDialog(
+      //       context: context,
+      //       builder: (context) => LockedScreenOverlayTable(
+      //             tableController: this,
+      //           ));
+      // }
+      // notifyListeners();
     }
   }
 
@@ -177,18 +176,19 @@ class TableController extends ChangeNotifier  {
   bool loadTable() {
     try {
       // Retrieve arguments from ModalRoute
-      final arguments =
-          ModalRoute.of(context)!.settings.arguments as List<dynamic>?;
 
-      _tableModel = arguments![0] ?? [];
-      tableList =
-          _tableModel?.matrix.expand((element) => element).toList() ?? [];
-      tableMatrix = _tableModel?.matrix ?? [];
-      autoLoadTable = arguments[1] ?? false;
-      screenLocked = arguments[2] ?? false;
-      numberOfColumns = _tableModel?.numberOfColumns ?? 0;
-      numberOfRows = _tableModel?.numberOfRows ?? 0;
-      _tableModel!.changedCells = [];
+      // final arguments =
+      //     ModalRoute.of(context)?.settings.arguments as List<dynamic>?;
+
+      // _tableModel = arguments![0] ?? [];
+      // tableList =
+      //     _tableModel?.matrix.expand((element) => element).toList() ?? [];
+      // tableMatrix = _tableModel?.matrix ?? [];
+      // autoLoadTable = arguments[1] ?? false;
+      // screenLocked = arguments[2] ?? false;
+      // numberOfColumns = _tableModel?.numberOfColumns ?? 0;
+      // numberOfRows = _tableModel?.numberOfRows ?? 0;
+      // _tableModel!.changedCells = [];
       return true;
     } catch (e) {
       debugPrint("ERROR LOADING TABLE IN TABLE MODE" +
