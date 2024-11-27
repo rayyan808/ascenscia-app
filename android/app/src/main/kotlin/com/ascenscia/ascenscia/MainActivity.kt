@@ -57,7 +57,7 @@ class MainActivity: FlutterActivity() {
             voiceServiceBound = true
         } else {
             logger.i(logTag, "Voice Service is Bound, initializing only..")
-          //  initializeService()
+            serviceSetupResult?.success(true);
         }
     }
 
