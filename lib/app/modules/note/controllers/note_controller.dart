@@ -83,6 +83,12 @@ class NoteController extends ChangeNotifier {
     notifyListeners();
   }
 
+  @override
+  void dispose() {
+    audioService.removeListener(handleAudioEvents);
+    super.dispose();
+  }
+
   void deleteNote(BuildContext context) async {
     var result = await showDialog<bool>(
       context: context,
