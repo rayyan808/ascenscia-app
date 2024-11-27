@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 
 enum LoadingState { done, waiting, error, empty, noInternet, paused }
 
-enum NoteState { normal, edit, playing, paused, loading }
+enum NoteState { normal, edit, loading }
+
+enum PlaybackState { playing, paused, stopped, loaded, finished, error, ready }
 
 enum qrState { open, closed }
 

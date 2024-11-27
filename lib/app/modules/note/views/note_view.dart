@@ -111,7 +111,7 @@ class _NoteViewState extends State<NoteView> {
                                         children: [
                                           !noteController.note.isImage
                                               ? noteController.notePlayState ==
-                                                      NoteState.playing
+                                                      PlaybackState.playing
                                                   ? FloatingActionButton(
                                                       onPressed: noteController
                                                           .pauseNote,

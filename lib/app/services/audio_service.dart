@@ -1,7 +1,7 @@
+import 'package:ascenscia/app/app_enum.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-enum PlaybackState { playing, paused, stopped, loaded, finished, error, ready }
 
 class AudioFile extends ChangeNotifier {
   int _currentPlaybackTime = 0;
@@ -56,7 +56,8 @@ class AudioService {
         break;
       case "audioFinished":
         debugPrint('audio finshed');
-        currentAudio._state = PlaybackState.finished;
+        currentAudio.currentPlaybackTime = 0;
+        currentAudio.state = PlaybackState.ready;
         break;
       default:
         throw "Uncaught AudioPlayer MethodChannel method in flutter";
@@ -69,7 +70,7 @@ class AudioService {
       int audioDuration =
           await audioChannel.invokeMethod("loadAudio", absolutePath);
       currentAudio.state = PlaybackState.loaded;
-      currentAudio.percentageProgress = 0;
+      currentAudio.currentPlaybackTime = 0;
       currentAudio.duration = audioDuration;
       return audioDuration;
     } else {
@@ -85,6 +86,7 @@ class AudioService {
   }
 
   Future<void> stopAssignedAudio() async {
+    currentAudio.currentPlaybackTime = 0;
     currentAudio.state = PlaybackState.stopped;
     audioChannel.invokeMethod("stopAudio");
   }

@@ -29,7 +29,7 @@ class NoteController extends ChangeNotifier {
   NoteState noteState = NoteState.normal;
   NetworkService networkService = getIt<NetworkService>();
   NotificationService notificationService = getIt<NotificationService>();
-  NoteState notePlayState = NoteState.normal;
+  PlaybackState notePlayState =  PlaybackState.ready;
   late NoteModel note;
   String newNoteDescrption = "";
   int noteDuration = 0;
@@ -79,6 +79,7 @@ class NoteController extends ChangeNotifier {
 
   void handleAudioEvents() {
     percentageProgress = audioService.currentAudio.percentageProgress;
+    notePlayState = audioService.currentAudio.state;
     notifyListeners();
   }
 
@@ -111,7 +112,7 @@ class NoteController extends ChangeNotifier {
   Future<bool> playNote() async {
     if (!note.isImage) {
       print("PLAYING NOTE @ ${note.audioFile}");
-      notePlayState = NoteState.playing;
+      notePlayState = PlaybackState.playing;
       audioService.playAssignedAudio();
       return true;
     }
@@ -120,14 +121,16 @@ class NoteController extends ChangeNotifier {
 
   Future<void> stopNote() async {
     if (!note.isImage) {
-      notePlayState = NoteState.paused;
+      notePlayState = PlaybackState.stopped;
+      percentageProgress = 0.0;
       audioService.stopAssignedAudio();
+      notifyListeners();
     }
   }
 
   Future<void> pauseNote() async {
     if (!note.isImage) {
-      notePlayState = NoteState.paused;
+      notePlayState = PlaybackState.paused;
       audioService.pauseAssignedAudio();
     }
   }
