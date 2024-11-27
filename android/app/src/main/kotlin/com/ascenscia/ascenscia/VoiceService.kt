@@ -151,8 +151,6 @@ class VoiceService : Service(), Player.Listener {
             microphoneStream = null
             noteManager?.stop()
             noteManager = null
-            audioEngine?.release()
-            audioEngine = null
             logger.i(logTag, "[Voice Service] Stopping Foreground Service")
             stopForeground(STOP_FOREGROUND_REMOVE)
             stopSelf()
@@ -380,12 +378,10 @@ class VoiceService : Service(), Player.Listener {
             result.notImplemented()
         }
     }
-    fun setupAudioChain(bluetoothManager: BluetoothManager, audioChannel: MethodChannel){
+    fun setupAudioChain(){
         this.audioEngine = AudioEngine.instance
-        this.audioEngine?.setup(applicationContext, bluetoothManager, audioChannel)
         microphoneStream = MicrophoneStream.instance
         microphoneStream?.initMic(audioEngine?.setupMicrophoneInput())
-        audioChannel.setMethodCallHandler(null)
         noteManager = NoteManager.INSTANCE
         noteManager?.assignCompletionCallback(this::noteCompletionCallback)
         noteManager!!.onCreate(this.applicationContext, microphoneStream!!)

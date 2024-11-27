@@ -12,7 +12,7 @@ import android.net.Uri
 import io.flutter.plugin.common.MethodChannel
 import kotlin.concurrent.fixedRateTimer
 
-class AudioEngine() {
+class AudioEngine {
     private var logTag = "Audio Engine"
     /*==================== PLAYBACK FUNCTIONS ===================*/
     private var mediaPlayer: MediaPlayer? = MediaPlayer()
@@ -28,27 +28,31 @@ class AudioEngine() {
             AudioEngine()
         }
     }
-    fun setup(applicationContext: Context, bluetoothManager: BluetoothManager, audioChannel: MethodChannel){
-        this.applicationContext = applicationContext
-        this.bluetoothManager = bluetoothManager
-        audioChannel.setMethodCallHandler(null)
-        audioChannel.setMethodCallHandler { call, result ->
-            if(call.method == "loadAudio"){
-                logger.i(logTag, "LOADING AUDIO..")
-                val uri = Uri.parse(call.arguments as String)
-                result.success(loadAudio(uri))
-            } else if (call.method == "playAudio") { //Possible States => STOPPED, PLAYING, PAUSED
-                playAudio()
-            } else if(call.method == "pauseAudio"){
-                pauseAudio()
-            } else if(call.method == "stopAudio"){
-                stopAudio()
+    fun setup(_applicationContext: Context, _bluetoothManager: BluetoothManager, _audioChannel: MethodChannel){
+        this.applicationContext = _applicationContext
+        this.bluetoothManager = _bluetoothManager
+        _audioChannel.setMethodCallHandler { call, result ->
+            when (call.method) {
+                "loadAudio" -> {
+                    logger.i(logTag, "LOADING AUDIO..")
+                    val uri = Uri.parse(call.arguments as String)
+                    result.success(loadAudio(uri))
+                }
+                "playAudio" -> { //Possible States => STOPPED, PLAYING, PAUSED
+                    playAudio()
+                }
+                "pauseAudio" -> {
+                    pauseAudio()
+                }
+                "stopAudio" -> {
+                    stopAudio()
+                }
             }
         }
-        this.audioChannel = audioChannel
+        this.audioChannel = _audioChannel
         mediaPlayer?.setOnCompletionListener {
             logger.i(logTag, "[Audio Engine] Audio completion.")
-            audioChannel.invokeMethod("audioFinished", null)
+            this.audioChannel!!.invokeMethod("audioFinished", null)
 
         }
         mediaPlayer?.setOnPreparedListener {
@@ -88,7 +92,7 @@ class AudioEngine() {
     }
 
     fun requestAudioFocus(){
-        var audioManager = applicationContext?.getSystemService(AUDIO_SERVICE) as AudioManager?
+        val audioManager = applicationContext?.getSystemService(AUDIO_SERVICE) as AudioManager?
         audioManager?.requestAudioFocus(audioFocusRequest)
         routeAudio()
     }
@@ -131,9 +135,9 @@ class AudioEngine() {
         }
     }
 
-    fun releaseAudioFocus(){
+    private fun releaseAudioFocus(){
         logger.i(logTag, "[Audio Engine] Releasing Audio Focus")
-        var audioManager = applicationContext?.getSystemService(AUDIO_SERVICE) as AudioManager?
+        val audioManager = applicationContext?.getSystemService(AUDIO_SERVICE) as AudioManager?
         audioManager?.abandonAudioFocusRequest(audioFocusRequest)
     }
 
@@ -191,7 +195,7 @@ class AudioEngine() {
         logger.i(logTag, "Device isSink: ${device.isSink}")      // Whether it's an output device
     }
 
-    fun getDeviceTypeString(deviceType: Int): String {
+    private fun getDeviceTypeString(deviceType: Int): String {
         return when (deviceType) {
             AudioDeviceInfo.TYPE_BUILTIN_MIC -> "Built-in Microphone"
             AudioDeviceInfo.TYPE_BLUETOOTH_SCO -> "Bluetooth SCO Microphone"

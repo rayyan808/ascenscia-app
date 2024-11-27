@@ -20,6 +20,7 @@ class MainActivity: FlutterActivity() {
 
     /*============== SERVICE MANAGEMENT ======*/
     var voiceService : VoiceService? = VoiceService.instance
+    private var audioEngine : AudioEngine = AudioEngine.instance
     var voiceServiceBound : Boolean = false
     var voiceAssisantActivated : Boolean = false
     var isRestore: Boolean = false
@@ -84,7 +85,9 @@ class MainActivity: FlutterActivity() {
             tableChannel,
             uiChannel
         )
-        voiceService!!.setupAudioChain(bluetoothManager, audioChannel)
+        var audioEngine = AudioEngine.instance
+        audioEngine?.setup(applicationContext, bluetoothManager, audioChannel);
+        voiceService!!.setupAudioChain()
         voiceService!!.toggleUIAttachement(true)
         logger.i(logTag, "Android Voice Service started!")
         serviceSetupResult?.success(true)
@@ -148,27 +151,6 @@ class MainActivity: FlutterActivity() {
             notifyClient("Some permissions are not accepted")
         }
     }
-   /* private fun startService(){
-        if(!voiceAssisantActivated) {
-            logger.i(logTag, "Starting service...")
-            val serviceIntent = Intent(applicationContext, VoiceService::class.java)
-            serviceIntent.putExtra("inputExtra", "A message to Voice Service")
-            runOnUiThread {
-                applicationContext.startForegroundService(serviceIntent)
-            }
-            voiceAssisantActivated = true
-        }
-    }*/
-
-   /* private fun stopService(){
-        if(VoiceService.isRunning) {
-            logger.i(logTag, "[MAIN ACTIVITY] STOPPING SERVICE...")
-            val serviceIntent = Intent(applicationContext, VoiceService::class.java)
-            application.stopService(serviceIntent)
-
-        }
-    }*/
-
 
     override fun onResume() {
         super.onResume()
@@ -202,14 +184,10 @@ class MainActivity: FlutterActivity() {
         safeUnbindService()
         super.onStop()
     }
-    override fun onStart(){
-        super.onStart()
-    }
     override fun onDestroy() {
         unregisterReceiver(bluetoothManager)
         voiceService?.stopVoiceAssisant()
-       // safeUnbindService()
-       // shutdownService()
+        audioEngine.release()
         super.onDestroy()
     }
 
@@ -217,21 +195,6 @@ class MainActivity: FlutterActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         logger.i(logTag, "[MAIN ACTIVITY] onCreate() called")
-    }
-    private fun navigateToAccessability(){
-        runOnUiThread {
-            startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
-        }
-    }
-
-    private fun isServiceRunning(serviceClass: Class<*>): Boolean {
-        val activityManager = getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
-        for (service in activityManager.getRunningServices(Int.MAX_VALUE)) {
-            if (serviceClass.name == service.service.className) {
-                return true
-            }
-        }
-        return false
     }
 
     private fun startObservers(){
