@@ -1,12 +1,11 @@
 import 'dart:convert';
 import 'dart:io';
-
 import 'package:ascenscia/app/app_api_url.dart';
-import 'package:ascenscia/app/app_constants.dart';
 import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/data/models/note_model.dart';
 import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
 import 'package:ascenscia/app/modules/experiment/state/experiment_state.dart';
+import 'package:ascenscia/app/services/audio_service.dart';
 import 'package:ascenscia/app/services/elementa_service.dart';
 import 'package:ascenscia/app/services/network_service.dart';
 import 'package:ascenscia/app/services/notes_service.dart';
@@ -17,7 +16,6 @@ import 'package:ascenscia/app/ui_constants.dart';
 import 'package:ascenscia/app/widgets/confirm_dialog.dart';
 import 'package:ascenscia/main.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:sprintf/sprintf.dart';
@@ -27,14 +25,14 @@ class NoteController extends ChangeNotifier {
   SettingsService settingsService = getIt<SettingsService>();
   ElementaService elementaService = getIt<ElementaService>();
   TimelineService timelineService = getIt<TimelineService>();
+  AudioService audioService = getIt<AudioService>();
   NoteState noteState = NoteState.normal;
   NetworkService networkService = getIt<NetworkService>();
   NotificationService notificationService = getIt<NotificationService>();
   NoteState notePlayState = NoteState.normal;
-  int noteDuration = 0;
   late NoteModel note;
   String newNoteDescrption = "";
-  int noteCurrentPlayBackTime = 0;
+  int noteDuration = 0;
   double percentageProgress = 0.0;
   String translationLanguage = '';
   bool showNotePlayControls = true;
@@ -47,7 +45,6 @@ class NoteController extends ChangeNotifier {
 
   NoteController(BuildContext context, NoteModel _note,
       ExperimentController _experimentController) {
-    AppConstants.audioChannel.setMethodCallHandler(audioPlayerCallback);
     this.note = _note;
     this.context = context;
     this.experimentController = _experimentController;
@@ -69,13 +66,21 @@ class NoteController extends ChangeNotifier {
     var filename = note.audioFile
         .substring(note.audioFile.lastIndexOf(Platform.pathSeparator));
     var absolutePath = _documentsPath! + Platform.pathSeparator + filename;
-    if (Platform.isAndroid) {
-      noteDuration = await AppConstants.audioChannel.invokeMethod("loadAudio",
-          absolutePath); //@TODO: LIRRY loadAudio needs to be called when the note dialog loads, loadAudio returns noteduration
-    } else {
-      noteDuration = await AppConstants.audioChannel
-          .invokeMethod("loadAudio", absolutePath.substring(1));
-    }
+    absolutePath =
+        Platform.isAndroid ? absolutePath : absolutePath.substring(1);
+    loadNoteAudio(absolutePath);
+  }
+
+  void loadNoteAudio(String absolutePath) async {
+    audioService.removeListener(handleAudioEvents);
+    audioService.addListener(handleAudioEvents);
+    noteDuration = await audioService.assignAudioForPlayback(absolutePath);
+  }
+
+  void handleAudioEvents() {
+    percentageProgress = audioService.currentAudio.percentageProgress;
+    print("Percentage Progress: $percentageProgress");
+    notifyListeners();
   }
 
   void deleteNote(BuildContext context) async {
@@ -102,8 +107,7 @@ class NoteController extends ChangeNotifier {
     if (!note.isImage) {
       print("PLAYING NOTE @ ${note.audioFile}");
       notePlayState = NoteState.playing;
-      AppConstants.audioChannel.invokeMethod("playAudio");
-      notifyListeners();
+      audioService.playAssignedAudio();
       return true;
     }
     return false;
@@ -112,17 +116,14 @@ class NoteController extends ChangeNotifier {
   Future<void> stopNote() async {
     if (!note.isImage) {
       notePlayState = NoteState.paused;
-      percentageProgress = 0.0;
-      notifyListeners();
-      AppConstants.audioChannel.invokeMethod("stopAudio");
+      audioService.stopAssignedAudio();
     }
   }
 
   Future<void> pauseNote() async {
     if (!note.isImage) {
       notePlayState = NoteState.paused;
-      notifyListeners();
-      AppConstants.audioChannel.invokeMethod("pauseAudio");
+      audioService.pauseAssignedAudio();
     }
   }
 
@@ -246,25 +247,5 @@ class NoteController extends ChangeNotifier {
   int durationReadable(int durationRaw) {
     double rawSeconds = durationRaw / 1000;
     return rawSeconds.toInt();
-  }
-
-  Future<dynamic> audioPlayerCallback(MethodCall methodCall) async {
-    switch (methodCall.method) {
-      case "noteTimestamp":
-        noteCurrentPlayBackTime = methodCall.arguments;
-        percentageProgress = noteCurrentPlayBackTime / noteDuration;
-        notifyListeners();
-        break;
-      case "audioFinished":
-        debugPrint('audio finshed');
-        noteCurrentPlayBackTime = 0;
-        percentageProgress = 0.0;
-        notePlayState = NoteState.normal;
-        notifyListeners();
-        break;
-      default:
-        throw "Uncaught AudioPlayer MethodChannel method in flutter";
-    }
-    return;
   }
 }

@@ -48,6 +48,7 @@ class _NoteViewState extends State<NoteView> {
     return MultiProvider(
         providers: [
           ChangeNotifierProvider.value(value: experimentController),
+          ChangeNotifierProvider.value(value: noteController),
           ChangeNotifierProvider.value(value: notesService),
         ],
         child: Consumer<NotesService>(builder: (context, notesService, _) {

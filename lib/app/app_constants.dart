@@ -18,7 +18,6 @@ extension TimelineTypeExtension on TIMELINE_EVENT_TYPE {
 }
 
 class AppConstants {
-  static const audioChannel = const MethodChannel('ascenscia.api/audio');
   static const RETRY_LIMIT = 2;
   static List<String> sentences = [
     "yes",

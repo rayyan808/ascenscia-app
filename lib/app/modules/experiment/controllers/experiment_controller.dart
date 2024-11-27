@@ -11,18 +11,16 @@ import 'package:ascenscia/app/app_errors.dart';
 import 'package:ascenscia/app/data/api/notebook_api.dart';
 import 'package:ascenscia/app/data/api/notebooks/laboperator/constants.dart';
 import 'package:ascenscia/app/data/models/note_model.dart';
-import 'package:ascenscia/app/data/models/protocol_model.dart';
 import 'package:ascenscia/app/data/models/table_model.dart';
 import 'package:ascenscia/app/data/models/timeline_event_model.dart';
 import 'package:ascenscia/app/modules/experiment/controllers/helpers/helper.dart';
-import 'package:ascenscia/app/modules/experiment/controllers/timer_controller.dart';
 import 'package:ascenscia/app/modules/experiment/state/experiment_state.dart';
-import 'package:ascenscia/app/modules/experiment/state/timer_state.dart';
 import 'package:ascenscia/app/modules/experiment/views/components/confirm_eln.dart';
 import 'package:ascenscia/app/modules/experiment/views/components/confirm_go_back.dart';
 import 'package:ascenscia/app/modules/experiment/views/components/photo_note_overlay.dart';
 import 'package:ascenscia/app/routes/app_routes.dart';
 import 'package:ascenscia/app/services/activity_service.dart';
+import 'package:ascenscia/app/services/audio_service.dart';
 import 'package:ascenscia/app/services/elementa_service.dart';
 import 'package:ascenscia/app/services/flutter_ui_api_service.dart';
 import 'package:ascenscia/app/services/network_service.dart';
@@ -54,12 +52,11 @@ class ExperimentController extends ChangeNotifier {
   TimelineService timelineService = getIt<TimelineService>();
   ElementaService elementaService = getIt<ElementaService>();
   FlutterUIService flutterUIService = getIt<FlutterUIService>();
+  AudioService audioService = getIt<AudioService>();
 
   LabOperatorInterceptor labOperatorInterceptor = new LabOperatorInterceptor();
   final ItemScrollController itemScrollController = ItemScrollController();
   NotebookAPI notebookAPI = getIt<NotebookAPI>();
-  static const bufferChannel =
-      const BasicMessageChannel('ascenscia.api/audio', const BinaryCodec());
   late StreamSubscription<InternetStatus> listener;
 
   late RestorableExperimentState experimentState;
@@ -203,7 +200,7 @@ class ExperimentController extends ChangeNotifier {
 
   openTable(TableModel tableModel, bool autoLoad, bool lockedScreen) async {
     Navigator.restorablePushNamed(context, Routes.TABLE,
-        arguments: [tableModel.toJson(), autoLoad, lockedScreen]);
+        arguments: [tableModel, autoLoad, lockedScreen]);
   }
 
   getSamples() async {
@@ -519,7 +516,8 @@ class ExperimentController extends ChangeNotifier {
     if (experimentState.value.selectedIndex == 2 &&
         index != experimentState.value.selectedIndex) {
       //Exiting notes
-      AppConstants.audioChannel.invokeMethod("stopAudio");
+      audioService.stopAssignedAudio();
+      //audioChannel.invokeMethod("stopAudio");
     }
     experimentState.value.selectedIndex = index;
     notifyListeners();

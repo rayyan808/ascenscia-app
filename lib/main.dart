@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:ascenscia/app/modules/experiment/controllers/timer_controller.dart';
 import 'package:ascenscia/app/modules/experiment/state/timer_state.dart';
 import 'package:ascenscia/app/routes/app_routes.dart';
+import 'package:ascenscia/app/services/audio_service.dart';
 import 'package:ascenscia/app/services/timeline_service.dart';
 import 'package:get_it/get_it.dart';
 import 'package:ascenscia/app/app_config.dart';
@@ -174,6 +175,7 @@ void setupServiceLocator() {
   getIt.registerLazySingleton<NotebookAPI>(() => NotebookAPI());
   getIt.registerLazySingleton<TimelineService>(() => TimelineService());
   getIt.registerLazySingleton<ActivityService>(() => ActivityService());
+  getIt.registerLazySingleton<AudioService>(() => AudioService());
 
   // Permanent singletons
 
