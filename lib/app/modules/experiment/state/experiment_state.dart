@@ -262,12 +262,6 @@ class ExperimentControllerState extends ChangeNotifier {
     notifyListeners();
   }
 
-  List<TableModel> get tables => _tables;
-  set tables(List<TableModel> value) {
-    _tables = value;
-    notifyListeners();
-  }
-
   ProtocolModel get protocolModel => _protocolModel;
   set protocolModel(ProtocolModel value) {
     _protocolModel = value;
@@ -384,7 +378,6 @@ class ExperimentControllerState extends ChangeNotifier {
       'experimentUploaded': experimentUploaded,
       'originalProtocolUrl': originalProtocolUrl,
       'experimentModel': experimentModel.toJson(),
-      'tables': tables.map((table) => table.toJson()).toList(),
       'protocolModel': protocolModel.toJson(),
       'samples': samples.map((sample) => sample.toJson()).toList(),
       'excelExpJournalID': excelExpJournalID,
@@ -430,9 +423,6 @@ class ExperimentControllerState extends ChangeNotifier {
       ..hasCalculatedValues = json['hasCalculatedValues']!
       ..experimentUploaded = json['experimentUploaded']!
       ..originalProtocolUrl = json['originalProtocolUrl']!
-      ..tables = (json['tables'] as List<dynamic>)
-          .map((e) => TableModel.fromJson(e as Map<String, dynamic>))
-          .toList()
       ..samples = (json['samples'] as List<dynamic>)
           .map((e) => SampleModel.fromJSON(e as Map<String, dynamic>))
           .toList()

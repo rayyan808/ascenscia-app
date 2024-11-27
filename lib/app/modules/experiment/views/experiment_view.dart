@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/data/models/experiment_model.dart';
+import 'package:ascenscia/app/data/models/protocol_model.dart';
 import 'package:ascenscia/app/data/models/table_model.dart';
 import 'package:ascenscia/app/data/models/timer_model.dart';
 import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
@@ -56,7 +57,6 @@ class _ExperimentViewWithState extends State<ExperimentView>
   final RestorableTimerState timerState = RestorableTimerState(TimerState());
 
   RestorableInt _bottomNavIndex = RestorableInt(0);
-  final RestorableBool isRestored = RestorableBool(false);
 
   var iconsExperimentHeaders = [Icons.info];
   var iconList = [
@@ -90,30 +90,33 @@ class _ExperimentViewWithState extends State<ExperimentView>
   @override
   String? get restorationId => 'experiment_view';
 
+  late List<ProtocolModel> protocols;
+  late List<TableModel> tables;
+
   @override
   void restoreState(RestorationBucket? oldBucket, bool initialRestore) {
     registerForRestoration(_bottomNavIndex, 'bottomNavIndex');
     registerForRestoration(experimentState, 'experiment_state');
     registerForRestoration(timerState, 'timer_state');
-    registerForRestoration(isRestored, 'isRestored');
-    if (isRestored.value) {
-      debugPrint("Restoration of experiment");
-      experimentState.value = experimentState.value;
-      timerState.value = timerState.value;
-    } else {
-      debugPrint("First run of experiment");
+    if (initialRestore) {
+      debugPrint("First run of experiment (initialRestore = true)");
       final routeArgument = ModalRoute.of(context)!.settings.arguments;
       if (routeArgument != null) {
         debugPrint("Route argument provided");
         experimentState.value.experimentModel =
             ExperimentModel.fromJson(routeArgument as Map<String, dynamic>);
+      } else {
+        debugPrint("Restoration of experiment (initialRestore = false)");
+        experimentState.value = experimentState.value;
+        timerState.value = timerState.value;
       }
-      isRestored.value = true;
     }
     experimentController =
-        ExperimentController(context, experimentState, isRestored.value);
+        ExperimentController(context, experimentState, initialRestore);
     timerController = TimerController(timerState);
     timerController.restoreTimers(settingsService.getTTSLanguage());
+    protocols = experimentState.value.experimentModel.protocols;
+    tables = experimentState.value.experimentModel.tables;
   }
 
   @override
@@ -129,8 +132,6 @@ class _ExperimentViewWithState extends State<ExperimentView>
 
   @override
   Widget build(BuildContext context) {
-    var protocols = experimentState.value.experimentModel.protocols;
-    var tables = experimentState.value.tables;
     return MultiProvider(
         providers: [
           ChangeNotifierProvider.value(value: experimentController),

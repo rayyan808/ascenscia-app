@@ -61,13 +61,13 @@ class ExperimentController extends ChangeNotifier {
 
   late RestorableExperimentState experimentState;
   late BuildContext context;
-  bool isRestored = false;
+  bool needsInitialization = false;
 
   ExperimentController(BuildContext context,
-      RestorableExperimentState _experimentState, bool _isRestored) {
+      RestorableExperimentState _experimentState, bool needsInitialization) {
     this.context = context;
     this.experimentState = _experimentState;
-    this.isRestored = _isRestored;
+    this.needsInitialization = needsInitialization;
     experimentState.value.loadingState = LoadingState.waiting;
     notifyListeners();
     experimentState.addListener(() {
@@ -165,12 +165,12 @@ class ExperimentController extends ChangeNotifier {
 
     await initializeVoiceLibrary();
     await loadProtocol(experimentState.value.protocolIndex);
-    if (!isRestored) {
+
+    if (needsInitialization) {
       experimentState.value.currentAPI = settingsService.getAPI();
 
       elementaService.incrementExperimentViews();
       await getSamples();
-
       await getTables();
 
       if (settingsService.getAPI() == "ElabJournal") {
