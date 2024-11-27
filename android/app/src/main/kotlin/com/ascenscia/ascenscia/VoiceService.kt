@@ -149,8 +149,6 @@ class VoiceService : Service(), Player.Listener {
             releaseAzure()
             microphoneStream?.close()
             microphoneStream = null
-            noteManager?.stop()
-            noteManager = null
             logger.i(logTag, "[Voice Service] Stopping Foreground Service")
             stopForeground(STOP_FOREGROUND_REMOVE)
             stopSelf()
@@ -382,7 +380,7 @@ class VoiceService : Service(), Player.Listener {
         this.audioEngine = AudioEngine.instance
         microphoneStream = MicrophoneStream.instance
         microphoneStream?.initMic(audioEngine?.setupMicrophoneInput())
-        noteManager = NoteManager.INSTANCE
+        noteManager = NoteManager.instance
         noteManager?.assignCompletionCallback(this::noteCompletionCallback)
         noteManager!!.onCreate(this.applicationContext, microphoneStream!!)
     }
@@ -520,6 +518,7 @@ class VoiceService : Service(), Player.Listener {
             speechRecognitionConfig!!.enableAudioLogging()
             verifyMicrophoneStream()
             pipelineState = true
+
         } catch(e: Error){
             result.success(false)
         }

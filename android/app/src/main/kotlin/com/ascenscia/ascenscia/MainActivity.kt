@@ -21,6 +21,7 @@ class MainActivity: FlutterActivity() {
     /*============== SERVICE MANAGEMENT ======*/
     var voiceService : VoiceService? = VoiceService.instance
     private var audioEngine : AudioEngine = AudioEngine.instance
+    private var noteManager: NoteManager = NoteManager.instance
     var voiceServiceBound : Boolean = false
     var voiceAssisantActivated : Boolean = false
     var isRestore: Boolean = false
@@ -85,8 +86,9 @@ class MainActivity: FlutterActivity() {
             tableChannel,
             uiChannel
         )
-        var audioEngine = AudioEngine.instance
+        audioEngine = AudioEngine.instance
         audioEngine?.setup(applicationContext, bluetoothManager, audioChannel);
+        noteManager = NoteManager.instance
         voiceService!!.setupAudioChain()
         voiceService!!.toggleUIAttachement(true)
         logger.i(logTag, "Android Voice Service started!")
@@ -194,6 +196,8 @@ class MainActivity: FlutterActivity() {
         unregisterReceiver(bluetoothManager)
         voiceService?.stopVoiceAssisant()
         audioEngine.release()
+        noteManager?.stop()
+
         super.onDestroy()
     }
 

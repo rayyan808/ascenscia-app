@@ -27,7 +27,7 @@ class NoteManager {
         private var PCMPath = Environment.getExternalStorageDirectory().path.toString()+"/raw_initial.pcm"
         var WAVPath = Environment.getExternalStorageDirectory().path.toString()+"/initial.wav"
         //Single example of double check
-        val INSTANCE:NoteManager by lazy (mode = LazyThreadSafetyMode.SYNCHRONIZED){
+        val instance:NoteManager by lazy (mode = LazyThreadSafetyMode.SYNCHRONIZED){
             NoteManager()
         }
     }
