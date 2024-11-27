@@ -1,4 +1,5 @@
 import 'package:ascenscia/app/app_enum.dart';
+import 'package:ascenscia/app/data/models/table_model.dart';
 import 'package:ascenscia/app/modules/table/controllers/table_controller.dart';
 import 'package:ascenscia/app/ui_constants.dart';
 import 'package:flutter/material.dart';
@@ -6,6 +7,7 @@ import 'package:provider/provider.dart';
 
 class SelectionDatatable extends StatefulWidget {
   final TableController tableController;
+  final TableModel tableModel;
 
   final CellType? cellType;
   final Function(int index)? onTap;
@@ -13,6 +15,8 @@ class SelectionDatatable extends StatefulWidget {
 
   const SelectionDatatable(
       {super.key,
+
+      required this.tableModel,
       this.cellType,
       this.onTap,
       this.onLongPress,
@@ -22,14 +26,26 @@ class SelectionDatatable extends StatefulWidget {
   State<SelectionDatatable> createState() => _SelectionDatatableState();
 }
 
-class _SelectionDatatableState extends State<SelectionDatatable> {
+class _SelectionDatatableState extends State<SelectionDatatable>
+    with RestorationMixin {
   late TableController tableController;
   List<String> _headers = [];
   List<List<dynamic>> _table = [];
 
   @override
+  String? get restorationId => 'selection_datatable';
+
+  @override
+  void restoreState(RestorationBucket? oldBucket, bool initialRestore) {
+    // TODO: implement restoreState
+        // final routeArgument = ModalRoute.of(context)!.settings.arguments;
+    // print(routeArgument);
+
+  }
+
+  @override
   void initState() {
-    tableController = widget.tableController;
+tableController = widget.tableController;
     _headers = tableController.getHeaders();
     _table = tableController.tableMatrix;
     super.initState();
