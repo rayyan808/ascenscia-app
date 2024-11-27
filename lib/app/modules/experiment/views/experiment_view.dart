@@ -115,8 +115,6 @@ class _ExperimentViewWithState extends State<ExperimentView>
         ExperimentController(context, experimentState, initialRestore);
     timerController = TimerController(timerState);
     timerController.restoreTimers(settingsService.getTTSLanguage());
-    protocols = experimentState.value.experimentModel.protocols;
-    tables = experimentState.value.experimentModel.tables;
   }
 
   @override
@@ -132,6 +130,8 @@ class _ExperimentViewWithState extends State<ExperimentView>
 
   @override
   Widget build(BuildContext context) {
+    protocols = experimentState.value.experimentModel.protocols;
+    tables = experimentState.value.experimentModel.tables;
     return MultiProvider(
         providers: [
           ChangeNotifierProvider.value(value: experimentController),
