@@ -55,22 +55,31 @@ class _LockedScreenOverlayWithState extends State<LockedScreenOverlay> {
                                   borderRadius: BorderRadius.circular(10),
                                   color: Colors.black),
                               child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
+                                crossAxisAlignment: CrossAxisAlignment.center,
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
                                   SizedBox(
                                     height: 20,
                                   ),
-                                  Row(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: timerController
-                                        .timerState.value.timers
-                                        .map<Widget>((timerModel) {
-                                      return timerModel.timeLeft > 0
-                                          ? _timer(timerModel)
-                                          : Container();
-                                    }).toList(),
-                                  ),
+                                Wrap(
+                                  alignment: WrapAlignment.center,
+                                  runSpacing: 8.0,
+                                  children:
+                                      timerController.timerState.value.timers
+                                          .where((timer) => timer.timeLeft > 0)
+                                          .map(
+                                            (timer) => ConstrainedBox(
+                                              constraints: BoxConstraints(
+                                                minWidth: 60,
+                                                maxWidth: 120,
+                                              ),
+                                              child: IntrinsicWidth(
+                                                child: _timer(timer),
+                                              ),
+                                            ),
+                                          )
+                                          .toList(),
+                                ),
                                   SizedBox(
                                     height: 20,
                                   ),
