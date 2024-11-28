@@ -143,15 +143,14 @@ class VoiceService : Service(), Player.Listener {
             voiceChannel.invokeMethod("toggleSpeechActive", value)
         }
     }
-    fun stopVoiceAssisant(){
+    fun stopVoiceAssisant(): Boolean {
             isRunning = false
             pipelineState = false
-            releaseAzure()
-            microphoneStream?.close()
-            microphoneStream = null
+            var released = releaseAzure()
             logger.i(logTag, "[Voice Service] Stopping Foreground Service")
             stopForeground(STOP_FOREGROUND_REMOVE)
             stopSelf()
+            return released
     }
     override fun onRebind(intent: Intent?) {
         super.onRebind(intent)
@@ -528,8 +527,7 @@ class VoiceService : Service(), Player.Listener {
     fun stopPipeline(): Boolean {
         logger.i(logTag, "[Voice Service] Stopping Pipeline...")
         pipelineState = false
-        stopVoiceAssisant()
-        return true
+        return stopVoiceAssisant()
     }
 
     fun triggerPipeline(){
@@ -576,21 +574,26 @@ class VoiceService : Service(), Player.Listener {
     private var incorrectClosure : Boolean = false
     private fun releaseAzure() : Boolean {
         try {
+            keywordRecognizer!!.recognized.removeEventListener(keywordRecognizedEventListener)
+            keywordRecognizer!!.canceled.removeEventListener(keywordCancelledEventListener)
             keywordRecognizer?.stopRecognitionAsync()
             keywordRecognizer?.close()
             keywordRecognizer = null
+            intentRecognizer?.recognized?.removeEventListener(recognizedEventListener)
+            intentRecognizer?.canceled?.removeEventListener(canceledEventListener)
             intentRecognizer?.stopContinuousRecognitionAsync()
             intentRecognizer?.close()
             intentRecognizer = null
             synthesizer?.close()
-            microphoneStream?.close();
+
+            microphoneStream?.close()
             microphoneStream = null
         } catch (error: Error) {
             logger.i(logTag, "Error during release of Azure resources..: " + error.localizedMessage!!)
             return false
         } catch (e : Throwable){
             incorrectClosure = true
-            logger.i(logTag, "Error during Azure Resource disposal: " + e.localizedMessage!!)
+            logger.i(logTag, "Error during Azure Resource disposal: ")
             return false
         }
         return true
@@ -932,6 +935,7 @@ class VoiceService : Service(), Player.Listener {
             try {
                 if(voiceAssistantMode == "tableMode"){
                     runOnUiThread {
+                        logger.e(logTag, "TOGGLE SPINNER TABLE")
                         uiChannel.invokeMethod("toggleSpinnerTable", value)
                     }
                 } else{
