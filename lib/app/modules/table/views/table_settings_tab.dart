@@ -132,7 +132,6 @@ class _SettingsTabWithState extends State<TableSettingsTab>
                               );
 
                               if (result == true) {
-                                Navigator.pop(context); // CLOSE THE DRAWER
                                 Navigator.pop(context); // Return to experiment
                               }
                             },

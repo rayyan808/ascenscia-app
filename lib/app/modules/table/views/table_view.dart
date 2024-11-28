@@ -39,57 +39,62 @@ class _TableViewState extends State<TableView> {
     super.didChangeDependencies();
   }
 
-
+  @override
+  void dispose() {
+    tableController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    return
-    ChangeNotifierProvider.value(
-      value: tableController,
-      child: Consumer<TableController>(builder: (context, tableController, _) {
-    if (tableController.sendToElnState == LoadingState.waiting) {
-      return Center(
-        child: CircularProgressIndicator(
-          color: Theme.of(context).colorScheme.primary,
-        ),
-      );
-    }
-    return SafeArea(
-      child: Scaffold(
-        resizeToAvoidBottomInset: false,
-        appBar: MainAppBAar(
-          title: Text(
-            tableController.title,
-            style: Theme.of(context).textTheme.displayLarge,
-          ),
-          leading: Builder(builder: (context) {
+    return ChangeNotifierProvider.value(
+        value: tableController,
+        child:
+            Consumer<TableController>(builder: (context, tableController, _) {
+          if (tableController.sendToElnState == LoadingState.waiting) {
+            return Center(
+              child: CircularProgressIndicator(
+                color: Theme.of(context).colorScheme.primary,
+              ),
+            );
+          }
+          return SafeArea(
+            child: Scaffold(
+              resizeToAvoidBottomInset: false,
+              appBar: MainAppBAar(
+                title: Text(
+                  tableController.title,
+                  style: Theme.of(context).textTheme.displayLarge,
+                ),
+                leading: Builder(builder: (context) {
                   return IconButton(
                     icon: Icon(Icons.menu,
                         color: Theme.of(context).colorScheme.secondary),
                     onPressed: () => Scaffold.of(context).openDrawer(),
                   );
                 }),
-          actions: [
-            IconButton(
-              onPressed: () {
-                tableController.screenLocked = true;
-                Wakelock.enable();
-                showDialog(
-                  context: context,
-                  builder: (_) => LockedScreenOverlayTable(
-                      tableController: tableController),
-                );
-              },
-              icon: Icon(Icons.lock,
-                  color: Theme.of(context).colorScheme.primary),
+                actions: [
+                  IconButton(
+                    onPressed: () {
+                      tableController.screenLocked = true;
+                      Wakelock.enable();
+                      showDialog(
+                        context: context,
+                        builder: (_) => LockedScreenOverlayTable(
+                            tableController: tableController),
+                      );
+                    },
+                    icon: Icon(Icons.lock,
+                        color: Theme.of(context).colorScheme.primary),
+                  ),
+                ],
+              ),
+              drawer: _buildDrawer(),
+              body: _getChild(tableController),
             ),
-          ],
-        ),
-        drawer: _buildDrawer(),
-        body: _getChild(tableController),
-      ),
-    );
-  }));}
+          );
+        }));
+  }
 
   Widget _buildDrawer() {
     return Drawer(
@@ -97,82 +102,91 @@ class _TableViewState extends State<TableView> {
       width: 230,
       child: SafeArea(
         child: Column(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            if (tableController.selectedIndex == 3) ...[
-              ListTile(
-                leading: Icon(Icons.chevron_left),
-                iconColor: Theme.of(context).colorScheme.secondary,
-                title: Text(
-                  ButtonActions.back.toUpperCase(),
-                  style: Theme.of(context).textTheme.displaySmall!.copyWith(
-                        color: Theme.of(context).colorScheme.secondary,
-                      ),
-                ),
-                onTap: () {
-                  setState(() {
-                    tableController.navigateTabs(-1);
-                  });
-                },
-              ),
-         Column(children: [
-              if (!tableController.isReadMode())
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              if (tableController.selectedIndex == 3) ...[
                 ListTile(
-                  leading: Icon(Icons.save),
+                  leading: Icon(Icons.chevron_left),
                   iconColor: Theme.of(context).colorScheme.secondary,
                   title: Text(
-                    'Save / Sync',
+                    ButtonActions.back.toUpperCase(),
                     style: Theme.of(context).textTheme.displaySmall!.copyWith(
                           color: Theme.of(context).colorScheme.secondary,
                         ),
                   ),
-                  onTap: () => tableController.syncTableWithELN(),
+                  onTap: () {
+                    setState(() {
+                      tableController.navigateTabs(-1);
+                    });
+                  },
                 ),
-            Divider(),
-            ListTile(
-              leading: Icon(Icons.help),
-              iconColor: Theme.of(context).colorScheme.secondary,
-              title: Text(
-                'Help - Voice commands',
-                style: Theme.of(context).textTheme.displaySmall!.copyWith(
-                      color: Theme.of(context).colorScheme.secondary,
+                Column(
+                  children: [
+                    if (!tableController.isReadMode())
+                      ListTile(
+                        leading: Icon(Icons.save),
+                        iconColor: Theme.of(context).colorScheme.secondary,
+                        title: Text(
+                          'Save / Sync',
+                          style: Theme.of(context)
+                              .textTheme
+                              .displaySmall!
+                              .copyWith(
+                                color: Theme.of(context).colorScheme.secondary,
+                              ),
+                        ),
+                        onTap: () => tableController.syncTableWithELN(),
+                      ),
+                    Divider(),
+                    ListTile(
+                      leading: Icon(Icons.help),
+                      iconColor: Theme.of(context).colorScheme.secondary,
+                      title: Text(
+                        'Help - Voice commands',
+                        style: Theme.of(context)
+                            .textTheme
+                            .displaySmall!
+                            .copyWith(
+                              color: Theme.of(context).colorScheme.secondary,
+                            ),
+                      ),
+                      onTap: () => Navigator.restorablePushNamed(
+                          context, Routes.HELP,
+                          arguments: HelpType.table),
                     ),
-              ),
-              onTap: () => Navigator.restorablePushNamed(context, Routes.HELP,
-                  arguments: HelpType.table),
-            ),
-            ListTile(
-              leading: Icon(Icons.exit_to_app),
-              iconColor: Theme.of(context).colorScheme.secondary,
-              title: Text(
-                ButtonActions.exit,
-                style: Theme.of(context).textTheme.displaySmall!.copyWith(
-                      color: Theme.of(context).colorScheme.secondary,
+                    ListTile(
+                      leading: Icon(Icons.exit_to_app),
+                      iconColor: Theme.of(context).colorScheme.secondary,
+                      title: Text(
+                        ButtonActions.exit,
+                        style: Theme.of(context)
+                            .textTheme
+                            .displaySmall!
+                            .copyWith(
+                              color: Theme.of(context).colorScheme.secondary,
+                            ),
+                      ),
+                      onTap: () async {
+                        bool? result = await showDialog(
+                          context: context,
+                          builder: (context) => ConfirmDialog(
+                            title: DialogTitle.areYouSure,
+                            content: DialogMessage.exitTableMode,
+                            cancelAction: DialogActions.cancel,
+                            proceedAction: DialogActions.proceed,
+                          ),
+                        );
+                        if (result == true) {
+                          Navigator.of(context).pop();
+                          tableController.exitTableMode();
+                        }
+                      },
                     ),
-              ),
-              onTap: () async {
-                Navigator.pop(context);
-                bool? result = await showDialog(
-                  context: context,
-                  builder: (context) => ConfirmDialog(
-                    title: DialogTitle.areYouSure,
-                    content: DialogMessage.exitTableMode,
-                    cancelAction: DialogActions.cancel,
-                    proceedAction: DialogActions.proceed,
-                  ),
-                );
-                if (result == true) {
-                  Navigator.pop(context);
-                  tableController.exitTableMode();
-                }
-              },
-            ),
-                     Divider(),
-        ],
-   
-        )],
-        ]),
-      
+                    Divider(),
+                  ],
+                )
+              ],
+            ]),
       ),
     );
   }
