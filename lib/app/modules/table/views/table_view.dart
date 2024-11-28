@@ -62,11 +62,13 @@ class _TableViewState extends State<TableView> {
             tableController.title,
             style: Theme.of(context).textTheme.displayLarge,
           ),
-          leading: IconButton(
-            icon: Icon(Icons.menu,
-                color: Theme.of(context).colorScheme.secondary),
-            onPressed: () => Scaffold.of(context).openDrawer(),
-          ),
+          leading: Builder(builder: (context) {
+                  return IconButton(
+                    icon: Icon(Icons.menu,
+                        color: Theme.of(context).colorScheme.secondary),
+                    onPressed: () => Scaffold.of(context).openDrawer(),
+                  );
+                }),
           actions: [
             IconButton(
               onPressed: () {
@@ -95,8 +97,8 @@ class _TableViewState extends State<TableView> {
       width: 230,
       child: SafeArea(
         child: Column(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            DrawerHeader(child: Column(children: [])),
             if (tableController.selectedIndex == 3) ...[
               ListTile(
                 leading: Icon(Icons.chevron_left),
@@ -113,6 +115,7 @@ class _TableViewState extends State<TableView> {
                   });
                 },
               ),
+         Column(children: [
               if (!tableController.isReadMode())
                 ListTile(
                   leading: Icon(Icons.save),
@@ -125,7 +128,6 @@ class _TableViewState extends State<TableView> {
                   ),
                   onTap: () => tableController.syncTableWithELN(),
                 ),
-            ],
             Divider(),
             ListTile(
               leading: Icon(Icons.help),
@@ -165,9 +167,12 @@ class _TableViewState extends State<TableView> {
                 }
               },
             ),
-            Divider(),
-          ],
-        ),
+                     Divider(),
+        ],
+   
+        )],
+        ]),
+      
       ),
     );
   }
