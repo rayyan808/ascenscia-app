@@ -56,7 +56,16 @@ class TableController extends ChangeNotifier {
   String title = '';
 
   // Voice related
-  bool spinnerState = false;
+  bool _spinnerState = false;
+  bool get spinnerState => _spinnerState;
+
+  set spinnerState(bool value) {
+    if (_spinnerState != value) {
+      _spinnerState = value;
+      notifyListeners();
+    }
+  }
+
   bool stopButton = false;
   bool speechActive = false;
   String intentFilter = "";
@@ -91,6 +100,7 @@ class TableController extends ChangeNotifier {
     flutterUIService.latchTableController(this);
     voiceService.latchTableController(this);
     tableService.latchTableController(this);
+
     notifyListeners();
 
     tabsTitle(selectedIndex);
@@ -237,6 +247,7 @@ class TableController extends ChangeNotifier {
   void exitTableMode() async {
     spinnerState = false;
     await platformService.stopTableMode();
+    await platformService.startProtocolMode(settingsService.getLuisAppID());
     // if (stoppedTable) {
     //   await experimentController.startProtocolMode();
     // }
@@ -280,15 +291,15 @@ class TableController extends ChangeNotifier {
   Future<void> navigateTabs(int step) async {
     this.selectedIndex = selectedIndex + step;
     if (selectedIndex == 3) {
-      var wakewordCancelled = await platformService.cancelWakeword();
+      var wakewordCancelled = await platformService.stopProtocolMode();
       debugPrint("[Table Controller] Wakeword Cancelled: $wakewordCancelled");
-      startTableMode();
+      await startTableMode();
     }
     tabsTitle(selectedIndex);
     notifyListeners();
   }
 
-  void startTableMode() async {
+  Future<void> startTableMode() async {
     setupLanguageValues();
     await platformService
         .startTableMode("519cf9a1-6394-40ae-aa20-a3ab11009b2d");

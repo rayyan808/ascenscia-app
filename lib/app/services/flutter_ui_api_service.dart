@@ -53,7 +53,6 @@ class FlutterUIService {
       case "toggleSpinnerTable":
         var toggleVal = methodCall.arguments as bool;
         tableController.spinnerState = toggleVal;
-        //  tableController.update();
         break;
       case "toggleStopButton":
         var toggleVal = methodCall.arguments as bool;
