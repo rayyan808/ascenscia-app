@@ -25,7 +25,7 @@ class NotificationService {
   // Private helper to display SnackBar with custom color
   void _showSnackBar(
       BuildContext context, String message, Color backgroundColor) {
-    late OverlayEntry overlayEntry;
+    OverlayEntry? overlayEntry;
     final overlay = Overlay.of(context);
 
     overlayEntry = OverlayEntry(
@@ -57,9 +57,13 @@ class NotificationService {
                     ),
                   ),
                   IconButton(
-                    icon: Icon(Icons.close, color: Colors.white),
-                    onPressed: () => overlayEntry.remove(),
-                  )
+                      icon: Icon(Icons.close, color: Colors.white),
+                      onPressed: () {
+                        if (overlayEntry != null) {
+                          overlayEntry?.remove();
+                          overlayEntry = null;
+                        }
+                      })
                 ],
               ),
             ),
@@ -68,10 +72,13 @@ class NotificationService {
       ),
     );
 
-    overlay.insert(overlayEntry);
+    if (overlayEntry != null) {
+      overlay.insert(overlayEntry!);
+    }
 
+    
     Future.delayed(const Duration(seconds: 3), () {
-      overlayEntry.remove();
+      overlayEntry?.remove();
     });
   }
 
