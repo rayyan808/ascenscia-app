@@ -28,8 +28,9 @@ class TableController extends ChangeNotifier {
   NotificationService notificationService = getIt<NotificationService>();
   NetworkService networkService = getIt<NetworkService>();
   late BuildContext context;
-  // late ExperimentController experimentController;
+  late ExperimentController experimentController;
   late RestorableExperimentState experimentState;
+
   // Table
   int currentCell = 0;
   int numberOfRows = 0;
@@ -95,8 +96,9 @@ class TableController extends ChangeNotifier {
   // Sync
   TableModelServerState tableServerState = TableModelServerState.unsent;
 
-  TableController(BuildContext context) {
+  TableController(BuildContext context, RestorableExperimentState experimentState, ExperimentController experimentController) {
     this.context = context;
+    this.experimentController = experimentController;
     flutterUIService.latchTableController(this);
     voiceService.latchTableController(this);
     tableService.latchTableController(this);
@@ -106,7 +108,7 @@ class TableController extends ChangeNotifier {
     tabsTitle(selectedIndex);
 
     loadSettings();
-    if (loadTable()) {
+    if (loadTable(experimentState)) {
       selectedIndex = 0;
       focusNodes = List.generate(
           tableMatrix.length * tableMatrix.first.length, (i) => FocusNode());
@@ -183,26 +185,35 @@ class TableController extends ChangeNotifier {
   }*/
 
   // Table save & load
-  bool loadTable() {
+  bool loadTable(RestorableExperimentState experimentState) {
     try {
       // Retrieve arguments from ModalRoute
-      final arguments =
-          ModalRoute.of(context)!.settings.arguments as List<dynamic>?;
-      if (arguments != null) {
-        _tableModel = TableModel.fromJson(arguments[0]);
+      // final arguments =
+      //     ModalRoute.of(context)!.settings.arguments as List<dynamic>?;
+
+      if(experimentState.value.selectedTableIsNormalTable){
+        _tableModel = experimentState.value.experimentModel.tables[experimentState.value.selectedTableIndex];
+      } else {
+        // TAKE THE NORMAL TABLE
+         _tableModel = experimentState.value.experimentModel.protocols[0].descriptions[experimentState.value.selectedTableIndex].tableData;
+      }
+
+        // index =
+        // bool isProtocolStepTable -> false normal
 
         tableList =
             _tableModel?.matrix.expand((element) => element).toList() ?? [];
         tableMatrix = _tableModel?.matrix ?? [];
-        autoLoadTable = arguments[1] ?? false;
-        screenLocked = arguments[2] ?? false;
+        // autoLoadTable = arguments[1] ?? false;
+        // screenLocked = arguments[2] ?? false;
         numberOfColumns = _tableModel?.numberOfColumns ?? 0;
         numberOfRows = _tableModel?.numberOfRows ?? 0;
         _tableModel!.changedCells = [];
         return true;
-      } else {
-        return false;
-      }
+     // } 
+     // else {
+     //   return false;
+     // }
     } catch (e) {
       debugPrint("ERROR LOADING TABLE IN TABLE MODE" +
           e.toString()); // TODO MAKE A WARNING
@@ -212,11 +223,14 @@ class TableController extends ChangeNotifier {
 
   Future<bool> syncTableWithELN() async {
     try {
-      saveTable();
+      //saveTable();
+      print("got out of herer");
       sendToElnState = LoadingState.waiting;
       notifyListeners();
       bool jobDone = await notebookAPI.sendTableToServer(
           experimentState.value.experimentModel, _tableModel!);
+      print("JOB DONE");
+      print(jobDone);
       if (jobDone == true) {
         tableServerState = TableModelServerState.editedSent;
         try {
@@ -247,15 +261,8 @@ class TableController extends ChangeNotifier {
   void exitTableMode() async {
     spinnerState = false;
     await platformService.stopTableMode();
-    await platformService.startProtocolMode();
-    // if (stoppedTable) {
-    //   await experimentController.startProtocolMode();
-    // }
-    Navigator.pop(context);
-    if (screenLocked) {
-      screenLocked = false;
-      Navigator.pop(context);
-    }
+    await platformService.startProtocolMode(settingsService.getLuisAppID());
+    experimentController.changeTab(0);
   }
 
   void setTableModel(TableModel tableModel) {
@@ -263,6 +270,7 @@ class TableController extends ChangeNotifier {
   }
 
   void saveTable() {
+    print("whats going onnnn");
     var newTable = [];
     for (var controller in controllers) {
       newTable.add(controller.text);

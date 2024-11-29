@@ -112,35 +112,35 @@ class _SettingsTabWithState extends State<TableSettingsTab>
                 ),
               ),
               Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                SizedBox(
-                  height: 45,
-                  child: ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                        backgroundColor: Theme.of(context).colorScheme.shadow,
-                        shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12))),
-                    onPressed: () async {
-                              var result = await showDialog<bool>(
-                                context: context,
-                                barrierDismissible: false,
-                                builder: (context) => ConfirmDialog(
-                                  title: DialogTitle.areYouSure,
-                                  content: DialogMessage.exitTableMode,
-                                  cancelAction: DialogActions.cancel,
-                                  proceedAction: DialogActions.proceed,
-                                ),
-                              );
+                // SizedBox(
+                //   height: 45,
+                //   child: ElevatedButton(
+                //     style: ElevatedButton.styleFrom(
+                //         backgroundColor: Theme.of(context).colorScheme.shadow,
+                //         shape: RoundedRectangleBorder(
+                //             borderRadius: BorderRadius.circular(12))),
+                //     onPressed: () async {
+                //               var result = await showDialog<bool>(
+                //                 context: context,
+                //                 barrierDismissible: false,
+                //                 builder: (context) => ConfirmDialog(
+                //                   title: DialogTitle.areYouSure,
+                //                   content: DialogMessage.exitTableMode,
+                //                   cancelAction: DialogActions.cancel,
+                //                   proceedAction: DialogActions.proceed,
+                //                 ),
+                //               );
 
-                              if (result == true) {
-                                Navigator.pop(context); // Return to experiment
-                              }
-                            },
-                    child: Text(
-                      ButtonActions.exit.toUpperCase(),
-                      style: Theme.of(context).textTheme.labelLarge,
-                    ),
-                  ),
-                ),
+                //               if (result == true) {
+                //                 Navigator.pop(context); // Return to experiment
+                //               }
+                //             },
+                //     child: Text(
+                //       ButtonActions.exit.toUpperCase(),
+                //       style: Theme.of(context).textTheme.labelLarge,
+                //     ),
+                //   ),
+                // ),
                 SizedBox(
                   width: 30,
                 ),

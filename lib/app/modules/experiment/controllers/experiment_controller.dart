@@ -198,9 +198,10 @@ class ExperimentController extends ChangeNotifier {
     return experimentState.value.experimentModel.tables[index];
   }
 
-  openTable(TableModel tableModel, bool autoLoad, bool lockedScreen) async {
-    Navigator.restorablePushNamed(context, Routes.TABLE,
-        arguments: [tableModel.toJson(), autoLoad, lockedScreen]);
+  openProtocolStepTable() async {
+    experimentState.value.selectedTableIndex = experimentState.value.selectedStep;
+    experimentState.value.selectedTableIsNormalTable = true;
+    changeTab(5);
   }
 
   getSamples() async {
@@ -511,7 +512,9 @@ class ExperimentController extends ChangeNotifier {
   * Index 0 => Experiment
   * Index 1 => Samples
   * Index 2 => Notes
-  * Index 3 => Timeline */
+  * Index 3 => Timeline
+    Index 4 => Original protocol (not always there)
+    Index 5 => Table */
   Future<void> changeTab(int index) async {
     if (experimentState.value.selectedIndex == 2 &&
         index != experimentState.value.selectedIndex) {
@@ -523,6 +526,8 @@ class ExperimentController extends ChangeNotifier {
     notifyListeners();
     if (experimentState.value.selectedIndex == 0) {
       await startProtocolMode();
+      print("GOT THIS!");
+      notifyListeners();
       //@TODO: Add callback/result.succcess callbacks for confirmation + Throw
     } else if (experimentState.value.selectedIndex == 2) {
       experimentState.value.isMultiView = true;
@@ -549,6 +554,10 @@ class ExperimentController extends ChangeNotifier {
     } else if (experimentState.value.selectedIndex == 3) {
       await stopProtocolMode();
       experimentState.value.isMultiView = true;
+      notifyListeners();
+    } else if(experimentState.value.selectedIndex == 5){
+      await stopProtocolMode();
+      //TURN OFF PROTOCOL MODE
       notifyListeners();
     }
   }
