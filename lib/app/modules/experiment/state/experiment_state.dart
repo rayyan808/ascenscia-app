@@ -72,6 +72,8 @@ class RestorableExperimentState
 
 class ExperimentControllerState extends ChangeNotifier {
   /*=============== PRIVATE STATE VARIABLES ===========*/
+  int _selectedTableIndex = 0;
+  bool _selectedTableIsNormalTable = true;
   bool _wasStepNote = false;
   bool _screenLocked = false;
   bool _didModifyExperiment = false;
@@ -298,6 +300,12 @@ class ExperimentControllerState extends ChangeNotifier {
     notifyListeners();
   }
 
+  int get selectedTableIndex => _selectedTableIndex;
+  set selectedTableIndex(int value) {
+    _selectedTableIndex = value;
+    notifyListeners();
+  }
+
   LoadingState get loadingState => _loadingState;
   set loadingState(LoadingState value) {
     _loadingState = value;
@@ -346,6 +354,12 @@ class ExperimentControllerState extends ChangeNotifier {
     notifyListeners();
   }
 
+  bool get selectedTableIsNormalTable => _selectedTableIsNormalTable;
+  set selectedTableIsNormalTable(bool value) {
+    _selectedTableIsNormalTable = value;
+    notifyListeners();
+  }
+
   bool get speechActive => _speechActive;
   set speechActive(bool value) {
     _speechActive = value;
@@ -354,6 +368,8 @@ class ExperimentControllerState extends ChangeNotifier {
 
   Map<String, dynamic> toJson() {
     return {
+      'selectedTableIndex' : selectedTableIndex,
+      'selectedTableIsNormalTable': selectedTableIsNormalTable,
       'wasStepNote': wasStepNote,
       'screenLocked': screenLocked,
       'didModifyExperiment': didModifyExperiment,
@@ -398,6 +414,8 @@ class ExperimentControllerState extends ChangeNotifier {
 
   static ExperimentControllerState fromJson(Map<String, dynamic> json) {
     return ExperimentControllerState()
+      ..selectedTableIsNormalTable = json['selectedTableIsNormalTable']!
+      ..selectedTableIndex = json['selectedTableIndex']!
       ..wasStepNote = json['wasStepNote']!
       ..screenLocked = json['screenLocked']!
       ..didModifyExperiment = json['didModifyExperiment']!

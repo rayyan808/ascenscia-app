@@ -402,12 +402,7 @@ class ProtocolAPIService {
   openTableAndExitProtocolMode(bool value) async {
     if (value) {
       if (experimentState.value.lastIntent == "openTable") {
-        await experimentController.openTable(
-            experimentState.value.protocolModel
-                .descriptions[experimentState.value.selectedStep].tableData!,
-            true,
-            experimentState.value.screenLocked);
-        await experimentController.stopProtocolMode();
+        experimentController.openProtocolStepTable();
       }
     } else {
       speakTTS("Allright, staying here");
