@@ -1,17 +1,19 @@
-import "package:ascenscia/app/app_theme.dart";
-import "package:flutter/material.dart";
+import 'package:flutter/material.dart';
 
 class ThemeProvider extends ChangeNotifier {
-  ThemeData _theme = appMainTheme;
-  ThemeData get theme => _theme;
+  ThemeMode _themeMode = ThemeMode.light;
 
-  void toggleTheme(){
-    final isDark = _theme == appDarkTheme;
-    if (isDark) {
-      _theme = appMainTheme;
-    } else {
-      _theme = appDarkTheme;
-    }
+  ThemeMode get themeMode => _themeMode;
+
+  ThemeProvider() {}
+
+  void toggleTheme() async {
+    _themeMode = _themeMode == ThemeMode.light ? ThemeMode.dark : ThemeMode.light;
+    notifyListeners();
   }
-  void notifyListeners();
+
+  Future<void> setTheme(ThemeMode themeMode) async {
+    _themeMode = themeMode;
+    notifyListeners();
+  }
 }
