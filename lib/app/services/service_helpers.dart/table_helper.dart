@@ -17,7 +17,7 @@ extension TableHelper on TableService {
         return;
       } else {
         if (intent == "confirmYesNo") {
-          _perfomConfirmYesNo(customEntity.toString().toLowerCase());
+          syncTableAndExit(customEntity.toString().toLowerCase() == "yes");
           tableController.intentFilter = "";
           return;
         }
@@ -112,8 +112,8 @@ extension TableHelper on TableService {
     }
   }
 
-  void _perfomConfirmYesNo(String customEntity) async {
-    if (customEntity == "yes") {
+  void syncTableAndExit(bool value) async {
+    if (value) {
       if (tableController.lastIntent == "syncTable") {
         bool complete = await tableController.syncTableWithELN();
         if (complete) {

@@ -234,7 +234,8 @@ class ProtocolAPIService {
       } else {
         if (intent == "confirmYesNo") {
           debugPrint("confirm yes no intent filter");
-          await _perfomConfirmYesNo(customEntity.toString().toLowerCase());
+          await openTableAndExitProtocolMode(
+              customEntity.toString().toLowerCase() == "yes");
           experimentState.value.intentFilter = "";
           return;
         }
@@ -398,15 +399,10 @@ class ProtocolAPIService {
     }
   }
 
-  _perfomConfirmYesNo(String customEntity) async {
-    if (customEntity == "yes") {
+  openTableAndExitProtocolMode(bool value) async {
+    if (value) {
       if (experimentState.value.lastIntent == "openTable") {
-        await experimentController.openTable(
-            experimentState.value.protocolModel
-                .descriptions[experimentState.value.selectedStep].tableData!,
-            true,
-            experimentState.value.screenLocked);
-        await experimentController.stopProtocolMode();
+        experimentController.openProtocolStepTable();
       }
     } else {
       speakTTS("Allright, staying here");
@@ -552,12 +548,14 @@ class ProtocolAPIService {
     if (experimentState.value.selectedStep < 0) {
       speakTTS(AppConstants.you_did_not_start_the_protocol[currentTTSLanguage]!
           .toString());
+      return;
     }
     experimentController.saveableQueryExecuted(true);
     var speakText = "";
     if (experimentState.value.selectedStep == 0) {
       speakTTS(AppConstants.there_are_no_steps_before[currentTTSLanguage]!
           .toString());
+      return;
     } else {
       experimentState.value.selectedStep--;
       userStatsService.incrementProtocolStepsTaken();
