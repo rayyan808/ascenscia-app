@@ -567,7 +567,7 @@ class ExperimentController extends ChangeNotifier {
     experimentState.value.loadingState = LoadingState.waiting;
 
     setupLanguageValues();
-    await platformService.startProtocolMode(settingsService.getLuisAppID());
+    await platformService.startProtocolMode();
     notificationService.notifyClientSuccess(context, "Voice mode turned on!");
     experimentState.value.voiceModeActive = true;
     experimentState.value.loadingState = LoadingState.done;

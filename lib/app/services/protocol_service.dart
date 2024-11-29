@@ -548,12 +548,14 @@ class ProtocolAPIService {
     if (experimentState.value.selectedStep < 0) {
       speakTTS(AppConstants.you_did_not_start_the_protocol[currentTTSLanguage]!
           .toString());
+      return;
     }
     experimentController.saveableQueryExecuted(true);
     var speakText = "";
     if (experimentState.value.selectedStep == 0) {
       speakTTS(AppConstants.there_are_no_steps_before[currentTTSLanguage]!
           .toString());
+      return;
     } else {
       experimentState.value.selectedStep--;
       userStatsService.incrementProtocolStepsTaken();
