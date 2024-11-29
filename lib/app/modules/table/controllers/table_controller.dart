@@ -247,7 +247,7 @@ class TableController extends ChangeNotifier {
   void exitTableMode() async {
     spinnerState = false;
     await platformService.stopTableMode();
-    await platformService.startProtocolMode(settingsService.getLuisAppID());
+    await platformService.startProtocolMode();
     // if (stoppedTable) {
     //   await experimentController.startProtocolMode();
     // }
@@ -301,8 +301,7 @@ class TableController extends ChangeNotifier {
 
   Future<void> startTableMode() async {
     setupLanguageValues();
-    await platformService
-        .startTableMode("519cf9a1-6394-40ae-aa20-a3ab11009b2d");
+    await platformService.startTableMode();
   }
 
   void setupLanguageValues() {
