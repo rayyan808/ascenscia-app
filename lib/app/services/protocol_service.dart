@@ -234,7 +234,8 @@ class ProtocolAPIService {
       } else {
         if (intent == "confirmYesNo") {
           debugPrint("confirm yes no intent filter");
-          await _perfomConfirmYesNo(customEntity.toString().toLowerCase());
+          await openTableAndExitProtocolMode(
+              customEntity.toString().toLowerCase() == "yes");
           experimentState.value.intentFilter = "";
           return;
         }
@@ -398,8 +399,8 @@ class ProtocolAPIService {
     }
   }
 
-  _perfomConfirmYesNo(String customEntity) async {
-    if (customEntity == "yes") {
+  openTableAndExitProtocolMode(bool value) async {
+    if (value) {
       if (experimentState.value.lastIntent == "openTable") {
         await experimentController.openTable(
             experimentState.value.protocolModel
