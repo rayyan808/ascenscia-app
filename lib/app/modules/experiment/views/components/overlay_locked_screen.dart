@@ -36,9 +36,13 @@ class _LockedScreenOverlayWithState extends State<LockedScreenOverlay> {
 
   @override
   Widget build(BuildContext context) {
-    return ChangeNotifierProvider.value(
-      value: timerController,
-      child: Consumer<TimerController>(builder: (context, timerController, _) {
+    return MultiProvider(
+    providers: [
+      ChangeNotifierProvider.value(value: timerController),
+      ChangeNotifierProvider.value(value: experimentController),
+    ],
+      child: Consumer2<TimerController, ExperimentController>(
+      builder: (context, timerController, experimentController, _) {
         return Builder(
             builder: (context) => Scaffold(
                   backgroundColor: Colors.black,
