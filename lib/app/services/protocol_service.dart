@@ -458,7 +458,7 @@ class ProtocolAPIService {
       var hasTable = checkForProtocolStepTable();
       if (hasTable) {
         speakText +=
-            ("... This s tep contains a table, do you want to open it in table mode?");
+            ("... This step contains a table, do you want to open it in table mode?");
       }
       speakSSML(speakText);
     } else {
@@ -500,7 +500,7 @@ class ProtocolAPIService {
       var hasTable = checkForProtocolStepTable();
       if (hasTable) {
         speakText +=
-            ("... This s tep contains a table, do you want to open it in table mode?");
+            ("... This step contains a table, do you want to open it in table mode?");
       }
       speakSSML(speakText);
     }
@@ -536,7 +536,7 @@ class ProtocolAPIService {
       var hasTable = checkForProtocolStepTable();
       if (hasTable) {
         speakText +=
-            ("... This s tep contains a table, do you want to open it in table mode?");
+            ("... This step contains a table, do you want to open it in table mode?");
       }
       speakSSML(speakText);
     }
@@ -570,7 +570,7 @@ class ProtocolAPIService {
       var hasTable = checkForProtocolStepTable();
       if (hasTable) {
         speakText +=
-            ("... This s tep contains a table, do you want to open it in table mode?");
+            ("... This step contains a table, do you want to open it in table mode?");
       }
     }
     speakSSML(speakText);
@@ -588,7 +588,7 @@ class ProtocolAPIService {
     var hasTable = checkForProtocolStepTable();
     if (hasTable) {
       speakText +=
-          ("... This s tep contains a table, do you want to open it in table mode?");
+          ("... This step contains a table, do you want to open it in table mode?");
     }
     speakSSML(speakText);
   }

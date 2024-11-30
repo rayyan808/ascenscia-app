@@ -263,7 +263,7 @@ class RSpace implements NotebookInterface {
           var rawTableMatrix = getTableData(element);
           protocolStep.tableData = TableModel(
             matrix: rawTableMatrix,
-            name: 'Protocol step table $tableCount',
+            name: 'Protocol Step Table $tableCount',
             isReadOnly: false,
             numberOfColumns: rawTableMatrix[0].length,
             numberOfRows: rawTableMatrix.length,

@@ -286,7 +286,7 @@ class TableController extends ChangeNotifier {
   Future<void> navigateTabs(int step) async {
     this.selectedIndex = selectedIndex + step;
     if (selectedIndex == 3) {
-      if(fillingCells.isNotEmpty){
+      if(fillingCells.isNotEmpty && experimentState.value.selectedTableIsNormalTable){
           print("FILLING CELLS NOT EMPTY");
           currentCell = fillingCells[0];
       }
