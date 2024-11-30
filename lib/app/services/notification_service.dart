@@ -77,7 +77,7 @@ class NotificationService {
     }
 
     
-    Future.delayed(const Duration(seconds: 3), () {
+    Future.delayed(const Duration(seconds: 2), () {
       overlayEntry?.remove();
     });
   }
