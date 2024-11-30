@@ -238,12 +238,9 @@ class MainActivity: FlutterActivity() {
 
 
             } else if(call.method == "startTableMode"){
-                val args = call.arguments as? Map<String, Any>
-                val luisAppID = args?.get("luisAppID") as? String
-                logger.i(logTag, "[Platform Method Handler] Calling Start Pipeline with $luisAppID")
+                logger.i(logTag, "[Platform Method Handler] Calling Start Pipeline on Table Mode")
                 voiceService!!.startPipeline(
                     result,
-                    luisAppID!!,
                     voiceService!!::beepFinishedPlaying_TableMode,
                     voiceService!!::synthesisCompletedEventHandler_TableMode,
                     voiceService!!::handleIntentSpeechRecognized_TableMode
@@ -252,11 +249,9 @@ class MainActivity: FlutterActivity() {
             } else if(call.method == "stopTableMode"){
                 result.success(voiceService!!.stopPipeline())
             } else if(call.method == "startProtocolMode") {
-                val args = call.arguments as? Map<String, Any>
-                val luisAppID = args?.get("luisAppID") as? String
+                logger.i(logTag, "[Platform Method Handler] Calling Start Pipeline on Protocol Mode")
                 voiceService!!.startPipeline(
                     result,
-                    luisAppID!!,
                     voiceService!!::beepFinishedPlaying_ProtocolMode ,
                     voiceService!!::synthesisCompletedEventHandler_ProtocolMode,
                     voiceService!!::handleIntentSpeechRecognized_ProtocolMode
