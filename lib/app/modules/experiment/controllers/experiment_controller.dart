@@ -198,9 +198,17 @@ class ExperimentController extends ChangeNotifier {
     return experimentState.value.experimentModel.tables[index];
   }
 
-  openProtocolStepTable() async {
-    experimentState.value.selectedTableIndex = experimentState.value.selectedStep;
+  openNormalTable(int index) async {
+    experimentState.value.selectedTableIndex = index;
     experimentState.value.selectedTableIsNormalTable = true;
+    changeTab(5);
+  }
+
+  openProtocolStepTable() async {
+    print("OPEN PROTOCOLSTEPTABLE");
+    print(experimentState.value.selectedStep);
+    experimentState.value.selectedTableIndex = experimentState.value.selectedStep;
+    experimentState.value.selectedTableIsNormalTable = false;
     changeTab(5);
   }
 
@@ -468,6 +476,10 @@ class ExperimentController extends ChangeNotifier {
   }
 
   Future<bool> _exitExperiment() async {
+    // WAS IN TABLE MODE
+    if(experimentState.value.selectedIndex == 5){
+      await platformService.stopTableMode();
+    }
     await stopProtocolMode();
     releaseExperimentResources();
     onClose();

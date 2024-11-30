@@ -52,7 +52,7 @@ class _SettingsTabWithState extends State<TableSettingsTab>
   Widget build(BuildContext context) => Scaffold(
       backgroundColor: Theme.of(context).colorScheme.background,
       body: Container(
-        padding: EdgeInsets.fromLTRB(20, 20, 20, 20),
+        padding: EdgeInsets.fromLTRB(20, 0, 20, 20),
         width: double.infinity,
         height: double.infinity,
         decoration:

@@ -544,23 +544,7 @@ class _ExperimentViewWithState extends State<ExperimentView>
                                                           // Check if the user confirmed (true) or dialog was dismissed (null or false)
                                                           if (confirmTableMode ==
                                                               true) {
-                                                            // Get the table model and perform actions if confirmed
-                                                             experimentState.value.selectedTableIndex = index;
-                                                             experimentState.value.selectedTableIsNormalTable = true;
-                                                             experimentState.value.selectedIndex = 5;
-                                                             experimentController.changeTab(5);
-                                                            // TableModel
-                                                            //     tableModel =
-                                                            //     experimentController
-                                                            //         .getTableModel(
-                                                            //             index);
-                                                            // await experimentController
-                                                            //     .openTable(
-                                                            //         tableModel,
-                                                            //         false,
-                                                            //         false);
-                                                            // await experimentController
-                                                            //     .stopProtocolMode();
+                                                              experimentController.openNormalTable(index);
                                                           }
                                                         },
                                                       );
@@ -658,7 +642,7 @@ class _ExperimentViewWithState extends State<ExperimentView>
                                     onTap: () {
                                       Navigator.restorablePushNamed(
                                           context, Routes.HELP,
-                                          arguments: "experiment");
+                                          arguments: experimentState.value.selectedIndex == 5 ? 'table' : 'experiment');
                                     },
                                   ),
                                   ListTile(

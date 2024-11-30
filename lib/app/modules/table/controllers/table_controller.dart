@@ -99,6 +99,7 @@ class TableController extends ChangeNotifier {
   TableController(BuildContext context, RestorableExperimentState experimentState, ExperimentController experimentController) {
     this.context = context;
     this.experimentController = experimentController;
+    this.experimentState = experimentState;
     flutterUIService.latchTableController(this);
     voiceService.latchTableController(this);
     tableService.latchTableController(this);
@@ -115,7 +116,7 @@ class TableController extends ChangeNotifier {
       controllers = List.generate(tableMatrix.length * tableMatrix.first.length,
           (i) => TextEditingController());
 
-      if (autoLoadTable) {
+      if (!experimentState.value.selectedTableIsNormalTable) {
         debugPrint("AUTOLOAD TABLE");
 
         // SET DIRECTION AND MODE
@@ -159,7 +160,6 @@ class TableController extends ChangeNotifier {
               List<int>.generate(tableList.length, (index) => index);
           selectCells(CellType.guidanceCells, allCells);
         }
-
         // SET MODE
         navigateTabs(3);
         tableService.speakTTS("First row" + currentCellStatus().toString());
@@ -187,10 +187,6 @@ class TableController extends ChangeNotifier {
   // Table save & load
   bool loadTable(RestorableExperimentState experimentState) {
     try {
-      // Retrieve arguments from ModalRoute
-      // final arguments =
-      //     ModalRoute.of(context)!.settings.arguments as List<dynamic>?;
-
       if(experimentState.value.selectedTableIsNormalTable){
         _tableModel = experimentState.value.experimentModel.tables[experimentState.value.selectedTableIndex];
       } else {
@@ -198,22 +194,13 @@ class TableController extends ChangeNotifier {
          _tableModel = experimentState.value.experimentModel.protocols[0].descriptions[experimentState.value.selectedTableIndex].tableData;
       }
 
-        // index =
-        // bool isProtocolStepTable -> false normal
-
         tableList =
             _tableModel?.matrix.expand((element) => element).toList() ?? [];
         tableMatrix = _tableModel?.matrix ?? [];
-        // autoLoadTable = arguments[1] ?? false;
-        // screenLocked = arguments[2] ?? false;
         numberOfColumns = _tableModel?.numberOfColumns ?? 0;
         numberOfRows = _tableModel?.numberOfRows ?? 0;
         _tableModel!.changedCells = [];
         return true;
-     // } 
-     // else {
-     //   return false;
-     // }
     } catch (e) {
       debugPrint("ERROR LOADING TABLE IN TABLE MODE" +
           e.toString()); // TODO MAKE A WARNING
@@ -225,6 +212,7 @@ class TableController extends ChangeNotifier {
     try {
       //saveTable();
       print("got out of herer");
+      print(experimentState.value.experimentModel.experimentID);
       sendToElnState = LoadingState.waiting;
       notifyListeners();
       bool jobDone = await notebookAPI.sendTableToServer(
@@ -299,6 +287,10 @@ class TableController extends ChangeNotifier {
   Future<void> navigateTabs(int step) async {
     this.selectedIndex = selectedIndex + step;
     if (selectedIndex == 3) {
+      if(fillingCells.isNotEmpty){
+          print("FILLING CELLS NOT EMPTY");
+          currentCell = fillingCells[0];
+      }
       var wakewordCancelled = await platformService.stopProtocolMode();
       debugPrint("[Table Controller] Wakeword Cancelled: $wakewordCancelled");
       await startTableMode();
@@ -325,13 +317,13 @@ class TableController extends ChangeNotifier {
   void tabsTitle(int step) {
     switch (step) {
       case 0:
-        title = 'Settings Table';
+        title = 'Choose settings';
       case 1:
-        title = 'Filling cells';
+        title = 'Select Filling cells';
       case 2:
-        title = 'Guidance cells';
+        title = 'Select Guidance cells';
       case 3:
-        title = 'Live table';
+        title = 'Table voice mode';
     }
   }
 
@@ -449,6 +441,7 @@ class TableController extends ChangeNotifier {
     int cellToCheck = -1;
     if (example != null) {
       if (TableMode.readMode != tableMode && fillingCells.isNotEmpty) {
+        print("THIS SHOULD BE CELL TO CHECK");
         cellToCheck = fillingCells[0];
       } else if (TableMode.readMode == tableMode && guidanceCells.isNotEmpty) {
         cellToCheck = guidanceCells[0];
@@ -634,13 +627,13 @@ class TableController extends ChangeNotifier {
   }
 
   String cleanInputLocally(String input) {
-    if (input.contains("microliter") || input.contains("microliters")) {
+    if (input.contains("microliter") || input.contains("microliters") || input.contains("micro liter")) {
       input =
-          input.replaceAll("microliters", "μl").replaceAll("microliter", "μl");
+          input.replaceAll("microliters", "μl").replaceAll("microliter", "μl").replaceAll("mirco liter", "μl");
     }
-    if (input.contains("microgram") || input.contains("micrograms")) {
+    if (input.contains("microgram") || input.contains("micrograms") ||  input.contains("micro gram")) {
       input =
-          input.replaceAll("micrograms", "μg").replaceAll("microgram", "μg");
+          input.replaceAll("micrograms", "μg").replaceAll("microgram", "μg").replaceAll("micro gram", "μg");
     }
     if (input.contains("milliliter") || input.contains("milliliters")) {
       input =
