@@ -192,7 +192,7 @@ class ElabFTW implements NotebookInterface {
               serverState: TableModelServerState.unsent);
           print("CURRENT TABLE ${protocolStep.tableData!.name}");
         } else {
-          if (element.innerHtml.contains('Ascenscia step note')) {
+          if (element.innerHtml.contains('Ascenscia step note') || element.innerHtml.contains('Ascenscia General')) {
             continue;
           }
           // If it's a paragraph or any other content, process it

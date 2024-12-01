@@ -272,14 +272,8 @@ class RSpace implements NotebookInterface {
           print("CURRENT TABLE ${protocolStep.tableData?.name}");
         } else {
           // Skip spans with color #e03e2d (Ascenscia step notes)
-          if (element.attributes.containsKey('style')) {
-            String style = element.attributes['style']!;
-            if (style.contains('color: #e03e2d')) {
-              // Skip this span (continue with the next element)
-              print("FOUND ONE!");
-              print(element.text);
-              continue;
-            }
+         if (element.innerHtml.contains('Ascenscia step note') || element.innerHtml.contains('Ascenscia General')) {
+            continue;
           }
 
           // Continue with the rest of the text
