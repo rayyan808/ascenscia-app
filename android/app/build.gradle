@@ -40,8 +40,8 @@ android {
         applicationId "com.ascenscia.ascenscia"
         minSdkVersion 31
         targetSdkVersion 34
-        versionCode 20
-        versionName "0.6.4"
+        versionCode 21
+        versionName "0.6.5"
         multiDexEnabled true
     }
 

@@ -10,8 +10,10 @@ import 'package:ascenscia/app/routes/app_routes.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/app/ui_constants.dart';
 import 'package:ascenscia/app/widgets/confirm_dialog.dart';
+import 'package:ascenscia/provider/theme_provider.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 class SettingsTab extends StatefulWidget {
   final SettingsService settingsService;
@@ -37,8 +39,11 @@ class _SettingsTabWithState extends State<SettingsTab> {
     super.initState();
   }
 
-  @override
-  Widget build(BuildContext context) => Scaffold(
+    @override
+  Widget build(BuildContext context) {
+    final themeProvider = Provider.of<ThemeProvider>(context);
+
+    return Scaffold(
       backgroundColor: Theme.of(context).colorScheme.background,
       body: SafeArea(
         child: ListView(
@@ -48,44 +53,51 @@ class _SettingsTabWithState extends State<SettingsTab> {
               height: 5,
             ),
             Center(
-              child: Text("Version number: ${homeController.version}",
-                  style: Theme.of(context).textTheme.labelLarge!.copyWith(
-                      color: Theme.of(context).colorScheme.secondary)),
+              child: Text(
+                "Version number: ${homeController.version}",
+                style: Theme.of(context).textTheme.labelLarge!.copyWith(
+                      color: Theme.of(context).colorScheme.secondary,
+                    ),
+              ),
             ),
             SettingsGroup(
               title: '',
               children: <Widget>[
                 Container(
-                    padding: EdgeInsets.all(10),
-                    decoration: BoxDecoration(
-                      boxShadow: [
-                        BoxShadow(
-                            color: Theme.of(context).colorScheme.background,
-                            blurRadius: 0.5,
-                            spreadRadius: 0.5,
-                            offset: Offset(1, 1))
-                      ],
-                      borderRadius: BorderRadius.circular(20),
-                      color: Theme.of(context).colorScheme.surface,
-                    ),
-                    child: Column(
-                      children: [
-                        buildWakewordSettings(),
-                        buildLanguageSettings(),
-                        Platform.isAndroid ? buildBTConnect() : Container(),
-                        buildPrivateModeSettings(),
-                        buildVoiceSettings(),
-                        buildBTAdvancedSettings(),
-                        buildDarkMode(),
-                        buildTermsOfService(),
-                        kDebugMode ? buildDeveloperSettings() : Container(),
-                      ],
-                    ))
+                  padding: EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    boxShadow: [
+                      BoxShadow(
+                        color: Theme.of(context).colorScheme.background,
+                        blurRadius: 0.5,
+                        spreadRadius: 0.5,
+                        offset: Offset(1, 1),
+                      ),
+                    ],
+                    borderRadius: BorderRadius.circular(20),
+                    color: Theme.of(context).colorScheme.surface,
+                  ),
+                  child: Column(
+                    children: [
+                      buildWakewordSettings(),
+                      buildLanguageSettings(),
+                      Platform.isAndroid ? buildBTConnect() : Container(),
+                      buildPrivateModeSettings(),
+                      buildVoiceSettings(),
+                      buildBTAdvancedSettings(),
+                      buildDarkMode(themeProvider),
+                      buildTermsOfService(),
+                      kDebugMode ? buildDeveloperSettings() : Container(),
+                    ],
+                  ),
+                )
               ],
             ),
           ],
         ),
-      ));
+      ),
+    );
+  }
 
   Widget buildWakewordSettings() => SettingsSimpleTile(
       title: SettingsTitle.wakeword,
@@ -400,20 +412,23 @@ class _SettingsTabWithState extends State<SettingsTab> {
         homeController: homeController,
       );
 
-  Widget buildDarkMode() => SettingsSwitchTile(
+   Widget buildDarkMode(ThemeProvider themeProvider) => SettingsSwitchTile(
         title: SettingsTitle.darkMode,
         leading: Icon(
-          Icons.sunny,
+          themeProvider.themeMode == ThemeMode.dark
+              ? Icons.nightlight_round
+              : Icons.wb_sunny,
           color: Theme.of(context).iconTheme.color,
         ),
-        value: settingsService.getDarkMode(),
-        onChanged: (bool value) async {
+        value: themeProvider.themeMode == ThemeMode.dark,
+        onChanged: (bool value) {
           setState(() {
-            homeController.setDarkMode(value);
+            themeProvider.toggleTheme(); // Toggle the theme
           });
         },
         homeController: homeController,
       );
+
 
   Widget buildTermsOfService() => SettingsSwitchTile(
         title: SettingsTitle.termsOfService,

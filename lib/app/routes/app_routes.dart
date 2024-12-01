@@ -7,7 +7,6 @@ class Routes {
   static const HOME = '/home';
   static const PROTOCOLS = '/protocols';
   static const EXPERIMENT = '/experiment';
-  static const TABLE = '/table';
   static const NOTE = '/note';
   static const HELP = '/help';
 }

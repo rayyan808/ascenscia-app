@@ -1,5 +1,6 @@
 import 'package:ascenscia/app/app_enum.dart';
-import 'package:ascenscia/app/modules/experiment/views/components/overlay_locked_screen_table.dart';
+import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
+import 'package:ascenscia/app/modules/experiment/state/experiment_state.dart';
 import 'package:ascenscia/app/modules/home/controllers/home_controller.dart';
 import 'package:ascenscia/app/modules/table/controllers/table_controller.dart';
 import 'package:ascenscia/app/modules/table/views/datatable_tab.dart';
@@ -10,22 +11,23 @@ import 'package:ascenscia/app/modules/table/views/table_settings_tab.dart';
 import 'package:ascenscia/app/routes/app_routes.dart';
 import 'package:ascenscia/app/ui_constants.dart';
 import 'package:ascenscia/app/widgets/confirm_dialog.dart';
-import 'package:ascenscia/app/widgets/main_app_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:lottie/lottie.dart';
 import 'package:provider/provider.dart';
-import 'package:wakelock/wakelock.dart';
 
 class TableView extends StatefulWidget {
-  const TableView({Key? key}) : super(key: key);
+  final RestorableExperimentState experimentState;
+  final ExperimentController experimentController;
+
+  TableView({required this.experimentState, required this.experimentController});
 
   @override
   State<TableView> createState() => _TableViewState();
 }
 
 class _TableViewState extends State<TableView> {
-  late final HomeController homeController;
-  late final TableController tableController;
+  late TableController tableController;
+  late HomeController homeController;
 
   @override
   void initState() {
@@ -35,7 +37,7 @@ class _TableViewState extends State<TableView> {
 
   @override
   void didChangeDependencies() {
-    tableController = TableController(context);
+    tableController = TableController(context, widget.experimentState, widget.experimentController);
     super.didChangeDependencies();
   }
 
@@ -58,138 +60,17 @@ class _TableViewState extends State<TableView> {
               ),
             );
           }
-          return SafeArea(
-            child: Scaffold(
-              resizeToAvoidBottomInset: false,
-              appBar: MainAppBAar(
-                title: Text(
-                  tableController.title,
-                  style: Theme.of(context).textTheme.displayLarge,
-                ),
-                leading: Builder(builder: (context) {
-                  return IconButton(
-                    icon: Icon(Icons.menu,
-                        color: Theme.of(context).colorScheme.secondary),
-                    onPressed: () => Scaffold.of(context).openDrawer(),
-                  );
-                }),
-                actions: [
-                  IconButton(
-                    onPressed: () {
-                      tableController.screenLocked = true;
-                      Wakelock.enable();
-                      showDialog(
-                        context: context,
-                        builder: (_) => LockedScreenOverlayTable(
-                            tableController: tableController),
-                      );
-                    },
-                    icon: Icon(Icons.lock,
-                        color: Theme.of(context).colorScheme.primary),
-                  ),
-                ],
-              ),
-              drawer: _buildDrawer(),
-              body: _getChild(tableController),
-            ),
+
+          return Column(
+            children: [
+              Text("${tableController.title}", style: Theme.of(context).textTheme.displaySmall),
+              Expanded(child: 
+              _getChild(tableController),)
+            ],
           );
         }));
   }
 
-  Widget _buildDrawer() {
-    return Drawer(
-      backgroundColor: Theme.of(context).colorScheme.surface,
-      width: 230,
-      child: SafeArea(
-        child: Column(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              if (tableController.selectedIndex == 3) ...[
-                ListTile(
-                  leading: Icon(Icons.chevron_left),
-                  iconColor: Theme.of(context).colorScheme.secondary,
-                  title: Text(
-                    ButtonActions.back.toUpperCase(),
-                    style: Theme.of(context).textTheme.displaySmall!.copyWith(
-                          color: Theme.of(context).colorScheme.secondary,
-                        ),
-                  ),
-                  onTap: () {
-                    setState(() {
-                      tableController.navigateTabs(-1);
-                    });
-                  },
-                ),
-                Column(
-                  children: [
-                    if (!tableController.isReadMode())
-                      ListTile(
-                        leading: Icon(Icons.save),
-                        iconColor: Theme.of(context).colorScheme.secondary,
-                        title: Text(
-                          'Save / Sync',
-                          style: Theme.of(context)
-                              .textTheme
-                              .displaySmall!
-                              .copyWith(
-                                color: Theme.of(context).colorScheme.secondary,
-                              ),
-                        ),
-                        onTap: () => tableController.syncTableWithELN(),
-                      ),
-                    Divider(),
-                    ListTile(
-                      leading: Icon(Icons.help),
-                      iconColor: Theme.of(context).colorScheme.secondary,
-                      title: Text(
-                        'Help - Voice commands',
-                        style: Theme.of(context)
-                            .textTheme
-                            .displaySmall!
-                            .copyWith(
-                              color: Theme.of(context).colorScheme.secondary,
-                            ),
-                      ),
-                      onTap: () => Navigator.restorablePushNamed(
-                          context, Routes.HELP,
-                          arguments: HelpType.table),
-                    ),
-                    ListTile(
-                      leading: Icon(Icons.exit_to_app),
-                      iconColor: Theme.of(context).colorScheme.secondary,
-                      title: Text(
-                        ButtonActions.exit,
-                        style: Theme.of(context)
-                            .textTheme
-                            .displaySmall!
-                            .copyWith(
-                              color: Theme.of(context).colorScheme.secondary,
-                            ),
-                      ),
-                      onTap: () async {
-                        bool? result = await showDialog(
-                          context: context,
-                          builder: (context) => ConfirmDialog(
-                            title: DialogTitle.areYouSure,
-                            content: DialogMessage.exitTableMode,
-                            cancelAction: DialogActions.cancel,
-                            proceedAction: DialogActions.proceed,
-                          ),
-                        );
-                        if (result == true) {
-                          Navigator.of(context).pop();
-                          tableController.exitTableMode();
-                        }
-                      },
-                    ),
-                    Divider(),
-                  ],
-                )
-              ],
-            ]),
-      ),
-    );
-  }
 
   Widget _getChild(TableController tableController) {
     switch (tableController.selectedIndex) {

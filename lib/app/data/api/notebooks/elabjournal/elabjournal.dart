@@ -671,7 +671,7 @@ class ElabJournal implements NotebookInterface {
             tableData.add(rowData);
           }
           protocolStep.tableData = new TableModel(
-              name: "Protocol step table",
+              name: "Protocol Step Table",
               isReadOnly: false,
               matrix: tableData,
               numberOfColumns: tableData[0].length,

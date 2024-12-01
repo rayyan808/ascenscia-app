@@ -185,14 +185,14 @@ class ElabFTW implements NotebookInterface {
           var rawTableMatrix = getTableData(element);
           protocolStep.tableData = new TableModel(
               matrix: rawTableMatrix,
-              name: 'Protocol step table $tableCount',
+              name: 'Protocol Step Table $tableCount',
               isReadOnly: false,
               numberOfColumns: rawTableMatrix[0].length,
               numberOfRows: rawTableMatrix.length,
               serverState: TableModelServerState.unsent);
           print("CURRENT TABLE ${protocolStep.tableData!.name}");
         } else {
-          if (element.innerHtml.contains('Ascenscia step note')) {
+          if (element.innerHtml.contains('Ascenscia step note') || element.innerHtml.contains('Ascenscia General')) {
             continue;
           }
           // If it's a paragraph or any other content, process it
