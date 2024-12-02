@@ -35,6 +35,7 @@ class NotificationService {
         right: 10,
         child: SafeArea(
           child: Material(
+            borderRadius: BorderRadius.circular(10.0),
             child: AnimatedContainer(
               duration: Duration(milliseconds: 300),
               decoration: BoxDecoration(

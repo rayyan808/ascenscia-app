@@ -2,7 +2,6 @@ import 'package:ascenscia/app/modules/home/controllers/home_controller.dart';
 import 'package:flutter/material.dart';
 
 class SettingsDropDownTile<T> extends StatefulWidget {
-  final HomeController homeController;
 
   final String title;
   final String subtitle;
@@ -14,7 +13,6 @@ class SettingsDropDownTile<T> extends StatefulWidget {
   final Function(T) onChanged;
 
   SettingsDropDownTile({
-    required this.homeController,
     required this.title,
     required this.selected,
     required this.values,
@@ -32,12 +30,10 @@ class SettingsDropDownTile<T> extends StatefulWidget {
 
 class _SettingsDropDownTileState<T> extends State<SettingsDropDownTile<T>> {
   late T _selectedValue;
-  late HomeController homeController;
 
   @override
   void initState() {
     _selectedValue = widget.selected;
-    homeController = widget.homeController;
     super.initState();
   }
 
@@ -76,6 +72,5 @@ class _SettingsDropDownTileState<T> extends State<SettingsDropDownTile<T>> {
     setState(() {
       widget.onChanged.call(value);
     });
-    homeController.getSettings();
   }
 }

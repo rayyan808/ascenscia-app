@@ -13,10 +13,10 @@ import 'package:flutter/material.dart';
 
 class TableSettingsTab extends StatefulWidget {
   final TableController tableController;
-  final HomeController homeController;
 
   TableSettingsTab(
-      {super.key, required this.tableController, required this.homeController});
+      {super.key, required this.tableController, 
+      });
 
   @override
   State<StatefulWidget> createState() {
@@ -39,13 +39,11 @@ class _SettingsTabWithState extends State<TableSettingsTab>
   }
 
   late TableController tableController;
-  late HomeController homeController;
 
   @override
   void initState() {
     super.initState();
     tableController = widget.tableController;
-    homeController = widget.homeController;
   }
 
   @override
@@ -112,35 +110,6 @@ class _SettingsTabWithState extends State<TableSettingsTab>
                 ),
               ),
               Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                // SizedBox(
-                //   height: 45,
-                //   child: ElevatedButton(
-                //     style: ElevatedButton.styleFrom(
-                //         backgroundColor: Theme.of(context).colorScheme.shadow,
-                //         shape: RoundedRectangleBorder(
-                //             borderRadius: BorderRadius.circular(12))),
-                //     onPressed: () async {
-                //               var result = await showDialog<bool>(
-                //                 context: context,
-                //                 barrierDismissible: false,
-                //                 builder: (context) => ConfirmDialog(
-                //                   title: DialogTitle.areYouSure,
-                //                   content: DialogMessage.exitTableMode,
-                //                   cancelAction: DialogActions.cancel,
-                //                   proceedAction: DialogActions.proceed,
-                //                 ),
-                //               );
-
-                //               if (result == true) {
-                //                 Navigator.pop(context); // Return to experiment
-                //               }
-                //             },
-                //     child: Text(
-                //       ButtonActions.exit.toUpperCase(),
-                //       style: Theme.of(context).textTheme.labelLarge,
-                //     ),
-                //   ),
-                // ),
                 SizedBox(
                   width: 30,
                 ),
@@ -205,7 +174,6 @@ class _SettingsTabWithState extends State<TableSettingsTab>
             tableController.setTableMode(value);
           });
         },
-        homeController: homeController,
       );
 
   Widget buildTableDirectionSettings() => SettingsSimpleTile(
@@ -237,7 +205,6 @@ class _SettingsTabWithState extends State<TableSettingsTab>
             tableController.setTableDirection(value);
           });
         },
-        homeController: homeController,
       );
 
   Widget buildShowColumn() {
@@ -250,7 +217,6 @@ class _SettingsTabWithState extends State<TableSettingsTab>
           tableController.setShowColumnGuidanceCells(value);
         });
       },
-      homeController: homeController,
     );
   }
 
@@ -264,7 +230,6 @@ class _SettingsTabWithState extends State<TableSettingsTab>
           tableController.setShowRowGuidanceCells(value);
         });
       },
-      homeController: homeController,
     );
   }
 
@@ -293,7 +258,6 @@ class _SettingsTabWithState extends State<TableSettingsTab>
           tableController.setAutoMode(value);
         });
       },
-      homeController: homeController,
     );
   }
 
@@ -322,7 +286,6 @@ class _SettingsTabWithState extends State<TableSettingsTab>
           tableController.isOnlyNumbers = value;
         });
       },
-      homeController: homeController,
     );
   }
 }

@@ -4,17 +4,13 @@ import 'dart:io';
 import 'package:ascenscia/app/app_constants.dart';
 import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/app_errors.dart';
-import 'package:ascenscia/app/app_theme.dart';
 import 'package:ascenscia/app/data/api/notebook_api.dart';
 import 'package:ascenscia/app/data/models/experiment_collection.dart';
 import 'package:ascenscia/app/data/models/experiment_model.dart';
 import 'package:ascenscia/app/data/models/protocol_model.dart';
-import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
 import 'package:ascenscia/app/routes/app_routes.dart';
 import 'package:ascenscia/app/services/bluetooth_service.dart';
 import 'package:ascenscia/app/services/elementa_service.dart';
-import 'package:ascenscia/app/services/google_service.dart';
-import 'package:ascenscia/app/services/network_service.dart';
 import 'package:ascenscia/app/services/notification_service.dart';
 import 'package:ascenscia/app/services/platform_service.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
@@ -213,43 +209,15 @@ class HomeController extends ChangeNotifier {
   }
 
   void getSettings() async {
-    language = settingsService.getVoiceInputLanguage();
-    languageIndex = UiConstants.languageEncodings.keys.firstWhere(
-        (element) => UiConstants.languageEncodings[element] == language);
-    ttsLanguage = settingsService.getTTSLanguage();
-    ttsLanguageIndex = UiConstants.languageEncodings.keys.firstWhere(
-        (element) => UiConstants.languageEncodings[element] == ttsLanguage);
-    ttsProtocolLanguage = settingsService.getSSMLLanguage();
-    ttsProtocolLanguageIndex = UiConstants.languageEncodings.keys.firstWhere(
-        (element) =>
-            UiConstants.languageEncodings[element] == ttsProtocolLanguage);
-    translationLanguage = settingsService.getTranslationLanguage();
-    translationIndex = UiConstants.languageEncodingsTranslation.keys.firstWhere(
-        (element) =>
-            UiConstants.languageEncodingsTranslation[element] ==
-            translationLanguage);
-    wakeword = settingsService.getWakeword();
-    wakewordIndex = UiConstants.wakewordEncodings.keys.firstWhere(
-        (element) => UiConstants.wakewordEncodings[element] == wakeword);
-
-    voiceSpeed = settingsService.getVoiceSpeed();
-    voiceSpeedIndex = UiConstants.voiceSpeedEncodings.keys.firstWhere(
-        (element) => UiConstants.voiceSpeedEncodings[element] == voiceSpeed);
-
-    voiceSensitivity = settingsService.getVoiceSensitivity();
-    voiceSensitivityIndex =
-        UiConstants.voiceSensitivityEncodings.keys.firstWhere((element) {
-      return UiConstants.voiceSensitivityEncodings[element] == voiceSensitivity;
-    });
-
-    voiceCutOffTime = settingsService.getVoiceCutOffTime();
-    voiceReactivation = settingsService.getVoiceReactivation();
-
-    bluetoothProfile = settingsService.getBluetoothProfile();
-    bluetoothProfileIndex = UiConstants.bluetoothProfiles.keys.firstWhere(
-        (element) =>
-            UiConstants.bluetoothProfiles[element] == bluetoothProfile);
-    notifyListeners();
+    getVoiceInputLanguage();
+    getTTSLanguage();
+    getTTSProtocolLanguage();
+    getTranslationLanguage();
+    getWakeword();
+    getVoiceSensitivity();
+    getBluetoothProfile();
+    getVADCutOff();
+    getVADReactivation();
   }
 
   void setVADSensitivity(int index) {
@@ -275,6 +243,16 @@ class HomeController extends ChangeNotifier {
         platformService.setVADAggressiveness("quality");
         break;
     }
+    getVoiceSensitivity();
+    notifyListeners();
+  }
+
+  void getVoiceSensitivity() {
+    voiceSensitivity = settingsService.getVoiceSensitivity();
+    voiceSensitivityIndex = UiConstants.voiceSensitivityEncodings.keys
+        .firstWhere((element) =>
+            UiConstants.voiceSensitivityEncodings[element] == voiceSensitivity);
+    notifyListeners();
   }
 
   void setVADCutOff(int index) {
@@ -308,6 +286,12 @@ class HomeController extends ChangeNotifier {
         platformService.setNoteCutoff(3);
         break;
     }
+    getVADCutOff();
+    notifyListeners();
+  }
+
+  void getVADCutOff() {
+    voiceCutOffTime = settingsService.getVoiceCutOffTime();
   }
 
   void setVADReactivation(int index) {
@@ -343,6 +327,12 @@ class HomeController extends ChangeNotifier {
         platformService.setGapLimit(1);
         break;
     }
+    getVADReactivation();
+    notifyListeners();
+  }
+
+  void getVADReactivation() {
+    voiceReactivation = settingsService.getVoiceReactivation();
   }
 
   void setVoiceSpeed(int index) {
@@ -371,6 +361,15 @@ class HomeController extends ChangeNotifier {
         settingsService.setVoiceSpeed("+30");
         break;
     }
+    getVoiceSpeed();
+    notifyListeners();
+  }
+
+  void getVoiceSpeed() {
+    voiceSpeed = settingsService.getVoiceSpeed();
+    voiceSpeedIndex = UiConstants.voiceSpeedEncodings.keys.firstWhere(
+        (element) => UiConstants.voiceSpeedEncodings[element] == voiceSpeed);
+    notifyListeners();
   }
 
   void setVoiceInputLanguage(String encoding) {
@@ -380,19 +379,36 @@ class HomeController extends ChangeNotifier {
     settingsService.saveSettings();
   }
 
+  void getVoiceInputLanguage() {
+    language = settingsService.getVoiceInputLanguage();
+    languageIndex = UiConstants.languageEncodings.keys.firstWhere(
+        (element) => UiConstants.languageEncodings[element] == language);
+    notifyListeners();
+  }
+
   void setTTSLanguage(String encoding) {
     settingsService.setTTSLanguage(encoding);
     settingsService.saveSettings();
+    getTTSLanguage();
+  }
+
+  void getTTSLanguage() {
+    ttsLanguage = settingsService.getTTSLanguage();
+    ttsLanguageIndex = UiConstants.languageEncodings.keys.firstWhere(
+        (element) => UiConstants.languageEncodings[element] == ttsLanguage);
+    notifyListeners();
   }
 
   void setSSMLSpeaker(String encoding) {
     settingsService.setSSMLSpeaker(AppConstants.speakers[encoding]!);
     settingsService.saveSettings();
+    getTTSProtocolLanguage();
   }
 
   void setSSMLLanguage(String encoding) {
     settingsService.setSSMLLanguage(encoding);
     settingsService.saveSettings();
+    getTTSProtocolLanguage();
   }
 
   void setTTSSpeaker(String encoding) {
@@ -400,9 +416,29 @@ class HomeController extends ChangeNotifier {
     settingsService.saveSettings();
   }
 
+  void getTTSProtocolLanguage() {
+    ttsProtocolLanguage = settingsService.getSSMLLanguage();
+    ttsProtocolLanguageIndex = UiConstants.languageEncodings.keys.firstWhere(
+        (element) =>
+            UiConstants.languageEncodings[element] == ttsProtocolLanguage);
+    notifyListeners();
+  }
+
   void setWakeword(String encoding) {
     settingsService.setWakeword(encoding);
     settingsService.saveSettings();
+
+    wakeword = settingsService.getWakeword();
+    wakewordIndex = UiConstants.wakewordEncodings.keys.firstWhere(
+        (element) => UiConstants.wakewordEncodings[element] == wakeword);
+    notifyListeners();
+  }
+
+  void getWakeword() {
+    wakeword = settingsService.getWakeword();
+    wakewordIndex = UiConstants.wakewordEncodings.keys.firstWhere(
+        (element) => UiConstants.wakewordEncodings[element] == wakeword);
+    notifyListeners();
   }
 
   void setTranslationLanguage(String encoding) {
@@ -410,6 +446,22 @@ class HomeController extends ChangeNotifier {
     settingsService.saveSettings();
     notificationService.notifyClient(
         context, "Translation language set to ${encoding}");
+
+    translationLanguage = settingsService.getTranslationLanguage();
+    translationIndex = UiConstants.languageEncodingsTranslation.keys.firstWhere(
+        (element) =>
+            UiConstants.languageEncodingsTranslation[element] ==
+            translationLanguage);
+    notifyListeners();
+  }
+
+  void getTranslationLanguage() {
+    translationLanguage = settingsService.getTranslationLanguage();
+    translationIndex = UiConstants.languageEncodingsTranslation.keys.firstWhere(
+        (element) =>
+            UiConstants.languageEncodingsTranslation[element] ==
+            translationLanguage);
+    notifyListeners();
   }
 
   void setSelectedIndex(int index) {
@@ -578,7 +630,6 @@ class HomeController extends ChangeNotifier {
       case 2:
         settingsService.setBluetoothProfile("Normal");
         platformService.setBTProfile("Normal");
-
         break;
       case 3:
         settingsService.setBluetoothProfile("Communication");
@@ -605,7 +656,16 @@ class HomeController extends ChangeNotifier {
 
         break;
     }
-    ;
+    getBluetoothProfile();
+    notifyListeners();
+  }
+
+  void getBluetoothProfile() {
+    bluetoothProfile = settingsService.getBluetoothProfile();
+    bluetoothProfileIndex = UiConstants.bluetoothProfiles.keys.firstWhere(
+        (element) =>
+            UiConstants.bluetoothProfiles[element] == bluetoothProfile);
+    notifyListeners();
   }
 
   Future<bool> isBluetoothHeadsetConected() {

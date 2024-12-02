@@ -1,8 +1,9 @@
-import 'package:ascenscia/app/app_theme.dart';
 import 'package:ascenscia/app/routes/app_routes.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/main.dart';
+import 'package:ascenscia/provider/theme_provider.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:provider/provider.dart';
 
 class SplashController {
   Image? gif;
@@ -13,9 +14,17 @@ class SplashController {
     //Find the same service instant
     settingsService.loadSettings();
     //@TODO: Load All ELN Assets here so there isn't lag post-splash
-    setDarkMode(settingsService.getDarkMode());
+    setTheme(context);
     setTimer(context);
   }
+
+  Future<void> setTheme(BuildContext context) async {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final themeProvider = Provider.of<ThemeProvider>(context, listen: false);
+      themeProvider.setTheme(settingsService.getDarkMode());
+    });
+  }
+
   Future<void> setTimer(BuildContext context) async {
     await Future.delayed(Duration(seconds: 5));
     if (!settingsService.agreementSigned()) {
@@ -25,10 +34,5 @@ class SplashController {
       Navigator.restorablePushNamedAndRemoveUntil(
           context, Routes.ELEMENTALOGIN, (route) => false);
     }
-  }
-
-  void setDarkMode(bool darkMode) {
-    // Refactor
-    //Get.changeTheme(!darkMode ? appMainTheme : appDarkTheme);
   }
 }

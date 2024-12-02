@@ -39,7 +39,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
     super.initState();
   }
 
-    @override
+  @override
   Widget build(BuildContext context) {
     final themeProvider = Provider.of<ThemeProvider>(context);
 
@@ -126,7 +126,6 @@ class _SettingsTabWithState extends State<SettingsTab> {
           homeController.setWakeword(UiConstants.wakewordEncodings[value]!);
           print('Wakeword : $value');
         },
-        homeController: homeController,
       );
 
   Widget buildLanguageSettings() => SettingsSimpleTile(
@@ -176,7 +175,6 @@ class _SettingsTabWithState extends State<SettingsTab> {
               .setVoiceInputLanguage(UiConstants.languageEncodings[value]!);
           print('Language : $value');
         },
-        homeController: homeController,
       );
 
   Widget buildTranslation() => SettingsDropDownTile<int>(
@@ -195,7 +193,6 @@ class _SettingsTabWithState extends State<SettingsTab> {
               UiConstants.languageEncodingsTranslation[value]!);
           print('Translation language : $value');
         },
-        homeController: homeController,
       );
 
   Widget buildTTSLanguage() => SettingsDropDownTile<int>(
@@ -216,7 +213,6 @@ class _SettingsTabWithState extends State<SettingsTab> {
           print(
               'General TTS language : $value, TTS Speaker set to: ${settingsService.getTTSSpeaker()}');
         },
-        homeController: homeController,
       );
 
   Widget buildProtocolTTSLanguage() => SettingsDropDownTile<int>(
@@ -238,7 +234,6 @@ class _SettingsTabWithState extends State<SettingsTab> {
           print(
               'SSML language : $value, SSML Speaker: ${settingsService.getSSMLSpeaker()}');
         },
-        homeController: homeController,
       );
 
   Widget buildBTConnect() => SettingsSimpleTile(
@@ -277,7 +272,6 @@ class _SettingsTabWithState extends State<SettingsTab> {
             settingsService.setDataPrivacy(!value);
           });
         },
-        homeController: homeController,
       );
 
   Widget buildVoiceSettings() => SettingsSimpleTile(
@@ -310,7 +304,6 @@ class _SettingsTabWithState extends State<SettingsTab> {
           homeController.setVADSensitivity(value);
           print('VAD Sensitivity : $value');
         },
-        homeController: homeController,
       );
 
   Widget buildVADCuttoff() => SettingsDropDownTile<int>(
@@ -329,7 +322,6 @@ class _SettingsTabWithState extends State<SettingsTab> {
           homeController.setVADCutOff(value);
           print('Cut off set to : $value');
         },
-        homeController: homeController,
       );
 
   Widget buildVADReactivation() => SettingsDropDownTile<int>(
@@ -347,7 +339,6 @@ class _SettingsTabWithState extends State<SettingsTab> {
           homeController.setVADReactivation(value);
           print('VAD reactivation set to : $value');
         },
-        homeController: homeController,
       );
 
   Widget buildVoiceSpeed() => SettingsDropDownTile<int>(
@@ -365,7 +356,6 @@ class _SettingsTabWithState extends State<SettingsTab> {
           homeController.setVoiceSpeed(value);
           print('Voice speed set to : $value');
         },
-        homeController: homeController,
       );
 
   Widget buildBTAdvancedSettings() => SettingsSimpleTile(
@@ -390,7 +380,6 @@ class _SettingsTabWithState extends State<SettingsTab> {
           homeController.setBluetoothProfile(value);
           print('BT Mode set to : $value');
         },
-        homeController: homeController,
       );
 
   Widget buildBTProfile() => SettingsDropDownTile<int>(
@@ -409,10 +398,9 @@ class _SettingsTabWithState extends State<SettingsTab> {
         onChanged: (value) {
           print('The BT profile set to : $value');
         },
-        homeController: homeController,
       );
 
-   Widget buildDarkMode(ThemeProvider themeProvider) => SettingsSwitchTile(
+  Widget buildDarkMode(ThemeProvider themeProvider) => SettingsSwitchTile(
         title: SettingsTitle.darkMode,
         leading: Icon(
           themeProvider.themeMode == ThemeMode.dark
@@ -423,12 +411,11 @@ class _SettingsTabWithState extends State<SettingsTab> {
         value: themeProvider.themeMode == ThemeMode.dark,
         onChanged: (bool value) {
           setState(() {
+            homeController.setDarkMode(value);
             themeProvider.toggleTheme(); // Toggle the theme
           });
         },
-        homeController: homeController,
       );
-
 
   Widget buildTermsOfService() => SettingsSwitchTile(
         title: SettingsTitle.termsOfService,
@@ -437,23 +424,18 @@ class _SettingsTabWithState extends State<SettingsTab> {
           color: Theme.of(context).iconTheme.color,
         ),
         value: settingsService.agreementSigned(),
+        confirmDialog: ConfirmDialog(
+          title: DialogTitle.areYouSure,
+          content: DialogMessage.acceptAgreement,
+        ),
         onChanged: (bool value) async {
-          var confirmSetAgreement = await showDialog<bool>(
-            context: context,
-            barrierDismissible: false,
-            builder: (context) => ConfirmDialog(
-              title: DialogTitle.areYouSure,
-              content: DialogMessage.acceptAgreement,
-            ),
-          );
-          if (confirmSetAgreement == true) {
+          if (value == false) {
             settingsService.setAgreementSigned(value);
             settingsService.saveSettings();
             Navigator.restorablePushNamedAndRemoveUntil(
                 context, Routes.SPLASH, (route) => false);
           }
         },
-        homeController: homeController,
       );
 
   Widget buildDeveloperSettings() => SettingsSimpleTile(
@@ -484,6 +466,5 @@ class _SettingsTabWithState extends State<SettingsTab> {
             }
           });
         },
-        homeController: homeController,
       );
 }

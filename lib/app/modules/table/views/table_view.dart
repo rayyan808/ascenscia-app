@@ -27,12 +27,10 @@ class TableView extends StatefulWidget {
 
 class _TableViewState extends State<TableView> {
   late TableController tableController;
-  late HomeController homeController;
 
   @override
   void initState() {
     super.initState();
-    homeController = HomeController(context);
   }
 
   @override
@@ -77,7 +75,6 @@ class _TableViewState extends State<TableView> {
       case 0:
         return TableSettingsTab(
           tableController: tableController,
-          homeController: homeController,
         );
       case 1:
         return _buildDatatableTab(CellType.fillingCell, CellType.fillingCell);
