@@ -237,7 +237,8 @@ class TableController {
     spinnerState = false;
     var stoppedTable = await platformService.stopTableMode();
     if (stoppedTable) {
-      await experimentController.startProtocolMode();
+      experimentController.setupLanguageValues();
+      await platformService.startProtocolMode(settingsService.getLuisAppID());
     }
     Navigator.pop(context);
     if (screenLocked) {
@@ -281,16 +282,12 @@ class TableController {
     if (selectedIndex == 3) {
       var wakewordCancelled = await platformService.cancelWakeword();
       debugPrint("[Table Controller] Wakeword Cancelled: $wakewordCancelled");
-      startTableMode();
+      setupLanguageValues();
+      await platformService
+          .startTableMode("519cf9a1-6394-40ae-aa20-a3ab11009b2d");
     }
     tabsTitle(selectedIndex);
     //update();
-  }
-
-  void startTableMode() async {
-    setupLanguageValues();
-    await platformService
-        .startTableMode("519cf9a1-6394-40ae-aa20-a3ab11009b2d");
   }
 
   void setupLanguageValues() {

@@ -1,6 +1,5 @@
 package com.ascenscia.ascenscia
 
-import android.app.ActivityManager
 import android.bluetooth.BluetoothAdapter
 import android.bluetooth.BluetoothDevice
 import android.bluetooth.BluetoothHeadset
@@ -77,9 +76,6 @@ class MainActivity: FlutterActivity() {
         } else {
             logger.e(logTag, "ERROR: Attempting to unbind a bounded service")
         }
-    }
-    private fun latchOntoService(){
-
     }
     private val serviceConnection = object : ServiceConnection {
         override fun onServiceConnected(className: ComponentName, iBinder: IBinder) {
@@ -213,47 +209,29 @@ class MainActivity: FlutterActivity() {
             startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS));
         }
     }
-
-    fun isServiceRunning(serviceClass: Class<*>): Boolean {
-        val activityManager = getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
-        for (service in activityManager.getRunningServices(Int.MAX_VALUE)) {
-            if (serviceClass.name == service.service.className) {
-                return true
-            }
-        }
-        return false
-    }
-
     private fun startObservers(){
 
         platformChannel.setMethodCallHandler {
             // Note: this method is invoked on the main thread.
                 call, result ->
             if(call.method == "startService"){
-                serviceSetupResult = result;
-                voiceAssisantActivated = true
-                if(isServiceRunning(VoiceService::class.java)){
-                    logger.e(logTag, "[MAIN ACTIVITY] Reinitializing Ghost Service")
-                    bindService()
-                } else {
-                    try {
-                        startActivity(
-                            Intent(
-                                Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse(
-                                    "package:$packageName"
-                                )
+                try {
+                    serviceSetupResult = result;
+                    voiceAssisantActivated = true
+                    startActivity(
+                        Intent(
+                            Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse(
+                                "package:$packageName"
                             )
                         )
-                        permissionManager.checkBluetoothPermissions() //Check Bluetooth Perms before launching service
-                        startService()
-                        bindService()
-                    } catch (e: Throwable){
-                        logger.e(logTag, e.toString())
-                        result.success(false)
-                    }
+                    )
+                    permissionManager.checkBluetoothPermissions() //Check Bluetooth Perms before launching service
+                    startService()
+                    bindService()
+                } catch (e: Throwable){
+                    logger.e(logTag, e.toString())
+                    result.success(false)
                 }
-
-
             } else if(call.method == "startTableMode"){
                 val args = call.arguments as? Map<String, Any>
                 val luisAppID = args?.get("luisAppID") as? String

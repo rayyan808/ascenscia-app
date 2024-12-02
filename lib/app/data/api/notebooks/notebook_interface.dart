@@ -14,7 +14,7 @@ abstract class NotebookInterface {
   ExperimentCollection? experimentCollection;
   late TimelineService timelineService;
   late NetworkService networkService;
-  NotesService notesService = getIt<NotesService>();
+  late NotesService notesService;
   ElementaService elementaService = getIt<ElementaService>();
   late String experimentQuery;
   late dynamic token;

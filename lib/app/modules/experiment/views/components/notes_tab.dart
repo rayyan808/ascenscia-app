@@ -1,4 +1,5 @@
 import 'package:ascenscia/app/app_enum.dart';
+import 'package:ascenscia/app/data/models/note_model.dart';
 import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
 import 'package:ascenscia/app/modules/experiment/views/components/note_card.dart';
 import 'package:ascenscia/app/modules/experiment/views/components/sending_notes.dart';
@@ -8,15 +9,14 @@ import 'package:ascenscia/app/services/notes_service.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/app/ui_constants.dart';
 import 'package:ascenscia/app/widgets/confirm_dialog.dart';
-import 'package:ascenscia/main.dart';
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
 
 class NotesTab extends StatelessWidget {
   final ExperimentController experimentController;
-  final NotesService notesService = getIt<NotesService>();
+  final NotesService notesService;
   final SettingsService settingsService;
   final BuildContext? context;
+  final List<NoteModel> notes;
   final Function() onSendToEln;
   final Function() onTranscribeAllNotes;
   final Function() cancelMultiSelect;
@@ -27,7 +27,8 @@ class NotesTab extends StatelessWidget {
   final LoadingState protocolizingState;
 
   NotesTab(
-      {required this.onSendToEln,
+      {required this.notes,
+      required this.onSendToEln,
       required this.sendToElnState,
       required this.onTranscribeAllNotes,
       required this.transcriptionState,
@@ -36,66 +37,60 @@ class NotesTab extends StatelessWidget {
       required this.protocolizingState,
       required this.cancelMultiSelect,
       required this.experimentController,
+      required this.notesService,
       required this.settingsService,
       this.context});
-
   @override
   Widget build(BuildContext context) {
-    return MultiProvider(
-        providers: [
-          ChangeNotifierProvider.value(value: experimentController),
-          ChangeNotifierProvider.value(value: notesService),
+    if (sendToElnState == LoadingState.waiting) {
+      return Container(
+        child: SendingNotesOverlay(),
+      );
+    } else if (transcriptionState == LoadingState.waiting) {
+      return Container(
+        child: TranscribingNotesOverlay(
+            experimentController: experimentController),
+      );
+    } else if (summarizingState == LoadingState.waiting) {
+      return Container(
+        child: SummarizingNotesOverlay(),
+      );
+    } else {
+      return Column(
+        children: [
+          Expanded(
+            child: Padding(
+              padding: EdgeInsets.all(20),
+              child: buildChild(context),
+            ),
+          ),
+          SizedBox(height: 10),
+          Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+            _getMultiSelectButtons(context),
+            SizedBox(
+              width: 10,
+            ),
+          ]),
+          SizedBox(
+            height: 20,
+          )
         ],
-        child: Consumer2<ExperimentController, NotesService>(
-          builder: (context, experimentController, notesService, _) {
-            if (sendToElnState == LoadingState.waiting) {
-              return Container(
-                child: SendingNotesOverlay(),
-              );
-            } else if (transcriptionState == LoadingState.waiting) {
-              return Container(
-                child: TranscribingNotesOverlay(
-                    experimentController: experimentController),
-              );
-            } else if (summarizingState == LoadingState.waiting) {
-              return Container(
-                child: SummarizingNotesOverlay(),
-              );
-            } else {
-              return Column(
-                children: [
-                  Expanded(
-                    child: Padding(
-                      padding: EdgeInsets.all(20),
-                      child: buildChild(context),
-                    ),
-                  ),
-                  SizedBox(height: 10),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      _getMultiSelectButtons(context),
-                      SizedBox(width: 10),
-                    ],
-                  ),
-                  SizedBox(height: 20),
-                ],
-              );
-            }
-          },
-        ));
+      );
+    }
   }
 
   Widget buildChild(BuildContext context) {
-    if (notesService.notes.length > 0)
+    if (notes.length > 0)
       return ListView.builder(
-          itemCount: notesService.notes.length,
+          itemCount: notes.length,
           itemBuilder: (context, index) {
             return NoteCard(
-                isSingleNote: false,
-                note: notesService.notes[index],
-                experimentController: experimentController,
-                settingsService: settingsService);
+              isSingleNote: false,
+              note: notes[index],
+              experimentController: experimentController,
+              settingsService: settingsService,
+              notesService: notesService,
+            );
           });
     return Column(
       crossAxisAlignment: CrossAxisAlignment.center,

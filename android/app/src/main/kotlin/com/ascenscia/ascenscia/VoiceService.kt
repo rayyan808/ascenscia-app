@@ -504,10 +504,6 @@ class VoiceService : Service(), Player.Listener {
     /* Recieve notifications when system wishes to pause*/
     fun startPipeline(result: MethodChannel.Result, luisAppID: String, audioCallback: () -> Unit, synthesisCallback: () -> Unit, intentCallback: ((SpeechRecognitionEventArgs) -> Unit)) {
         logger.i(logTag, "Loading Azure Resources..")
-        if(pipelineState) {
-            result.success(true)
-            return
-        }
         try {
             playBleep = PipelineState.listenForWakeword
 
@@ -529,7 +525,6 @@ class VoiceService : Service(), Player.Listener {
                 KeywordRecognitionModel.fromFile(copyAssetToCacheAndGetFilePath("ascenscia.table")!!.path)
             speechRecognitionConfig!!.enableAudioLogging()
             verifyMicrophoneStream()
-            pipelineState = true
         } catch(e: Error){
             result.success(false)
         }
@@ -537,7 +532,6 @@ class VoiceService : Service(), Player.Listener {
     }
     fun stopPipeline(): Boolean {
         logger.i(logTag, "[Voice Service] Stopping Pipeline...")
-        pipelineState = false
         return releaseAzure()
     }
 

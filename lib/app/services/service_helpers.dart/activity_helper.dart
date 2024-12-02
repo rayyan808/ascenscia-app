@@ -2,8 +2,6 @@ import 'dart:io' as io;
 import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/data/models/note_model.dart';
 import 'package:ascenscia/app/services/activity_service.dart';
-import 'package:ascenscia/app/services/notes_service.dart';
-import 'package:ascenscia/main.dart';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -38,13 +36,11 @@ extension ActivityHelper on ActivityService {
         note.timeStamp = DateTime.now().toString();
         note.stepNumber = isStepNote ? experimentState.value.selectedStep : -2;
         note.protocolNumber = experimentState.value.protocolIndex;
-        note.protocolName = experimentState.value.experimentModel
-            .protocols[experimentState.value.protocolIndex].name;
+        note.protocolName = experimentState
+            .value.protocolNamesList[experimentState.value.protocolIndex];
         note.isStepNote = isStepNote;
 
         note.transcriptState = NoteModelTranscriptState.waiting;
-
-        NotesService notesService = getIt<NotesService>();
         notesService.addNote(note);
 
         if (settingsService.getAPI() == "SciNote") {

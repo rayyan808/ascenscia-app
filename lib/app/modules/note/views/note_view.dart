@@ -37,10 +37,10 @@ class _NoteViewState extends State<NoteView> {
 
   @override
   void initState() {
-    super.initState();
     experimentController = widget.experimentController;
     noteController =
         NoteController(context, widget.noteModel, widget.experimentController);
+    super.initState();
   }
 
   @override
@@ -48,9 +48,9 @@ class _NoteViewState extends State<NoteView> {
     return MultiProvider(
         providers: [
           ChangeNotifierProvider.value(value: experimentController),
-          ChangeNotifierProvider.value(value: notesService),
+          ChangeNotifierProvider.value(value: noteController),
         ],
-        child: Consumer<NotesService>(builder: (context, notesService, _) {
+        child: Consumer<NoteController>(builder: (context, noteController, _) {
           return PopScope(
             canPop: false,
             child: Builder(
@@ -321,6 +321,7 @@ class _NoteViewState extends State<NoteView> {
             child: NoteCard(
           experimentController: experimentController,
           note: controller.note,
+          notesService: notesService,
           settingsService: settingsService,
         )),
       );

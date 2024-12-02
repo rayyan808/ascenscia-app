@@ -129,8 +129,6 @@ class _ExperimentViewWithState extends State<ExperimentView>
 
   @override
   Widget build(BuildContext context) {
-    var protocols = experimentState.value.experimentModel.protocols;
-    var tables = experimentState.value.tables;
     return MultiProvider(
         providers: [
           ChangeNotifierProvider.value(value: experimentController),
@@ -258,12 +256,17 @@ class _ExperimentViewWithState extends State<ExperimentView>
                                                   physics:
                                                       ClampingScrollPhysics(),
                                                   shrinkWrap: true,
-                                                  itemCount: protocols.length,
+                                                  itemCount: experimentState
+                                                      .value
+                                                      .protocolNamesList
+                                                      .length,
                                                   itemBuilder:
                                                       (context, index) {
                                                     return ListTile(
                                                       title: Text(
-                                                        protocols[index].name,
+                                                        experimentState.value
+                                                                .protocolNamesList[
+                                                            index],
                                                         style: Theme.of(context)
                                                             .textTheme
                                                             .displaySmall!
@@ -502,12 +505,17 @@ class _ExperimentViewWithState extends State<ExperimentView>
                                               children: [
                                                 ListView.builder(
                                                     shrinkWrap: true,
-                                                    itemCount: tables.length,
+                                                    itemCount: experimentState
+                                                        .value
+                                                        .tablesNamesList
+                                                        .length,
                                                     itemBuilder:
                                                         (context, index) {
                                                       return ListTile(
                                                         title: Text(
-                                                          tables[index].name,
+                                                          experimentState.value
+                                                                  .tablesNamesList[
+                                                              index],
                                                           style:
                                                               Theme.of(context)
                                                                   .textTheme
@@ -1015,17 +1023,20 @@ class _ExperimentViewWithState extends State<ExperimentView>
       return SamplesTab(samples: experimentState.value.samples);
     } else if (experimentState.value.selectedIndex == 2) {
       return NotesTab(
-          context: context,
-          onSendToEln: experimentController.sendToEln,
-          onTranscribeAllNotes: notesService.transcribeAllNotes,
-          sendToElnState: experimentState.value.sendToElnState,
-          transcriptionState: experimentState.value.transcriptionState,
-          selectingState: experimentState.value.selectingState,
-          summarizingState: experimentState.value.summarizingState,
-          protocolizingState: experimentState.value.protocolizingState,
-          cancelMultiSelect: experimentController.cancelMultiSelect,
-          experimentController: experimentController,
-          settingsService: settingsService);
+        context: context,
+        notes: notesService.notes,
+        onSendToEln: experimentController.sendToEln,
+        onTranscribeAllNotes: notesService.transcribeAllNotes,
+        sendToElnState: experimentState.value.sendToElnState,
+        transcriptionState: experimentState.value.transcriptionState,
+        selectingState: experimentState.value.selectingState,
+        summarizingState: experimentState.value.summarizingState,
+        protocolizingState: experimentState.value.protocolizingState,
+        cancelMultiSelect: experimentController.cancelMultiSelect,
+        experimentController: experimentController,
+        settingsService: settingsService,
+        notesService: notesService,
+      );
     }
     return TimelineTab(
       context: context,
