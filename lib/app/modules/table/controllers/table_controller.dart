@@ -694,7 +694,7 @@ class TableController extends ChangeNotifier {
               
               Clean the text I will send you.
 
-              Ensure numbers are in numeric format and return the cleaned text.'''
+              Ensure numbers are in numeric format and return the cleaned text. If something is wrong and you can't clean anything, return the original passed in text.'''
             }
           ]
         },
