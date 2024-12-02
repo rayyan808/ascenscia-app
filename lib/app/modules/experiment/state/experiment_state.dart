@@ -116,6 +116,7 @@ class ExperimentControllerState extends ChangeNotifier {
   bool _spinnerState = false;
   bool _stopButton = false;
   bool _speechActive = false;
+  bool _tableModeActive = false;
 
   /*=============== GETTERS AND SETTERS ===========*/
   bool get wasStepNote => _wasStepNote;
@@ -129,6 +130,14 @@ class ExperimentControllerState extends ChangeNotifier {
     _screenLocked = value;
     notifyListeners();
   }
+
+  bool get tableModeActive => _tableModeActive;
+  set tableModeActive(bool value) {
+    _tableModeActive = value;
+    notifyListeners();
+  }
+  
+
 
   bool get didModifyExperiment => _didModifyExperiment;
   set didModifyExperiment(bool value) {
@@ -368,6 +377,7 @@ class ExperimentControllerState extends ChangeNotifier {
 
   Map<String, dynamic> toJson() {
     return {
+      'tableModeActive' : tableModeActive,
       'selectedTableIndex' : selectedTableIndex,
       'selectedTableIsNormalTable': selectedTableIsNormalTable,
       'wasStepNote': wasStepNote,
@@ -414,6 +424,7 @@ class ExperimentControllerState extends ChangeNotifier {
 
   static ExperimentControllerState fromJson(Map<String, dynamic> json) {
     return ExperimentControllerState()
+      ..tableModeActive = json['tableModeActive']!
       ..selectedTableIsNormalTable = json['selectedTableIsNormalTable']!
       ..selectedTableIndex = json['selectedTableIndex']!
       ..wasStepNote = json['wasStepNote']!

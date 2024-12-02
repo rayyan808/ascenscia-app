@@ -299,6 +299,7 @@ class TableController extends ChangeNotifier {
   }
 
   Future<void> startTableMode() async {
+     experimentState.value.tableModeActive = true;
     setupLanguageValues();
     await platformService
         .startTableMode("519cf9a1-6394-40ae-aa20-a3ab11009b2d");

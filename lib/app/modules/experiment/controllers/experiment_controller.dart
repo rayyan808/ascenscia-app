@@ -528,6 +528,10 @@ class ExperimentController extends ChangeNotifier {
     Index 4 => Original protocol (not always there)
     Index 5 => Table */
   Future<void> changeTab(int index) async {
+    if(experimentState.value.tableModeActive == true && index != 5){
+        await platformService.stopTableMode();
+        experimentState.value.tableModeActive = false;
+    }
     if (experimentState.value.selectedIndex == 2 &&
         index != experimentState.value.selectedIndex) {
       //Exiting notes
