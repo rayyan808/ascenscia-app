@@ -120,13 +120,13 @@ class HomeController extends ChangeNotifier {
       switch (status) {
         case InternetStatus.connected:
           if (loadingState == LoadingState.noInternet)
-            notificationService.notifyClientSuccess(
-                context, "Internet connected!");
+            //notificationService.notifyClientSuccess(
+                //context, "Internet connected!");
           loadingState = LoadingState.done;
           break;
         case InternetStatus.disconnected:
           loadingState = LoadingState.noInternet;
-          notificationService.notifyClientError(context, "Internet failed.");
+          //notificationService.notifyClientError(context, "Internet failed.");
           break;
       }
     });

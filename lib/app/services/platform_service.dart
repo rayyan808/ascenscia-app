@@ -33,7 +33,6 @@ class PlatformService {
     debugPrint("[Platform Service] Calling Start Table Mode..");
     await platformChannel
         .invokeMethod("startTableMode", {"luisAppID": luisAppID});
-    await platformChannel.invokeMethod("startTableMode");
   }
 
   Future<bool> stopTableMode() async {

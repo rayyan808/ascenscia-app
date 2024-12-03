@@ -162,7 +162,6 @@ class TableController extends ChangeNotifier {
         }
         // SET MODE
         navigateTabs(3);
-        tableService.speakTTS("First row" + currentCellStatus().toString());
       }
       currentCellStatus();
       if (screenLocked) {
@@ -293,6 +292,9 @@ class TableController extends ChangeNotifier {
       var wakewordCancelled = await platformService.stopProtocolMode();
       debugPrint("[Table Controller] Wakeword Cancelled: $wakewordCancelled");
       await startTableMode();
+      if(!experimentState.value.selectedTableIsNormalTable){
+        tableService.speakTTS("First row" + currentCellStatus().toString());
+      }
     }
     tabsTitle(selectedIndex);
     notifyListeners();
@@ -473,7 +475,7 @@ class TableController extends ChangeNotifier {
     currentCellStatus.addAll([...rowCellStatus, ...columnCellStatus]);
     _currentGuidanceCells.addAll([...rowGuidanceCells, ...columnGuidanceCells]);
 
-    if (autoLoadTable) {
+    if (!experimentState.value.selectedTableIsNormalTable) {
       if (tableMode == TableMode.fillingMode) {
         _currentGuidanceCells.add(currentCell);
         currentCellStatus.add(tableList[currentCell]);
