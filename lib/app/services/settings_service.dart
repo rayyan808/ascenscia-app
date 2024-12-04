@@ -191,7 +191,7 @@ class SettingsService {
   }
 
   bool getDarkMode() {
-    return box.read('darkMode');
+    return this.currentSettings.darkMode;
   }
 
   void setELNOrganization(String org) {

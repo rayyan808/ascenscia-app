@@ -12,13 +12,4 @@ class ThemeProvider extends ChangeNotifier {
         _themeMode == ThemeMode.light ? ThemeMode.dark : ThemeMode.light;
     notifyListeners();
   }
-
-  Future<void> setTheme(bool isDarkMode) async {
-    if (_themeMode == (isDarkMode ? ThemeMode.dark : ThemeMode.light)) {
-      return; // No state change
-    }
-
-    _themeMode = isDarkMode ? ThemeMode.dark : ThemeMode.light;
-    notifyListeners();
-  }
 }

@@ -1,9 +1,7 @@
 import 'package:ascenscia/app/routes/app_routes.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/main.dart';
-import 'package:ascenscia/provider/theme_provider.dart';
 import 'package:flutter/cupertino.dart';
-import 'package:provider/provider.dart';
 
 class SplashController {
   Image? gif;
@@ -14,15 +12,7 @@ class SplashController {
     //Find the same service instant
     settingsService.loadSettings();
     //@TODO: Load All ELN Assets here so there isn't lag post-splash
-    setTheme(context);
     setTimer(context);
-  }
-
-  Future<void> setTheme(BuildContext context) async {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final themeProvider = Provider.of<ThemeProvider>(context, listen: false);
-      themeProvider.setTheme(settingsService.getDarkMode());
-    });
   }
 
   Future<void> setTimer(BuildContext context) async {
