@@ -695,6 +695,7 @@ class _ExperimentViewWithState extends State<ExperimentView>
                                 showDialog(
                                   context: context,
                                   barrierDismissible: false,
+                                  useSafeArea: false,
                                   builder: (context) => LockedScreenOverlay(
                                     experimentController: experimentController,
                                     timerController: timerController,
