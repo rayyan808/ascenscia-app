@@ -168,7 +168,7 @@ class TableMode : VoiceSystemImplementer {
                     }
                 }
                 return
-        } else if(cellInput?.lowercased().replacingOccurrences(of: ".", with: "") == "pause"){
+        } else if(cellInput?.lowercased().replacingOccurrences(of: ".", with: "").contains("pause")){
             DispatchQueue.main.async {
                 self.tableChannel.invokeMethod("pause", arguments: nil)
             }
