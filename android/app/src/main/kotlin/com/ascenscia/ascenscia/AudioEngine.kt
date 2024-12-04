@@ -213,6 +213,7 @@ class AudioEngine {
         val inputDevices = audioManager?.getDevices(AudioManager.GET_DEVICES_INPUTS)
         val btInputDevice = inputDevices?.firstOrNull { it.type == AudioDeviceInfo.TYPE_BLUETOOTH_SCO }
         val usbHeadsetInput = inputDevices?.firstOrNull { it.type == AudioDeviceInfo.TYPE_USB_HEADSET }
+        val wiredHeadsetInput = inputDevices?.firstOrNull { it.type == AudioDeviceInfo.TYPE_WIRED_HEADSET }
 
         if (inputDevices != null) {
             if (inputDevices.isNotEmpty()) {
@@ -224,6 +225,9 @@ class AudioEngine {
                 } else if (usbHeadsetInput != null){
                     logger.i(logTag, "Using USB Headset Microphone for input.")
                     return usbHeadsetInput
+                }else if (wiredHeadsetInput != null){
+                    logger.i(logTag, "Using Wired Headset Microphone for input.")
+                    return wiredHeadsetInput
                 }else {
                     logger.i(logTag, "Using default input device: ${activeDevice.productName}")
                     return activeDevice
