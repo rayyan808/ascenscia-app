@@ -12,4 +12,6 @@ class ThemeProvider extends ChangeNotifier {
         _themeMode == ThemeMode.light ? ThemeMode.dark : ThemeMode.light;
     notifyListeners();
   }
+
+  //TODO SET THEME FROM LOADING
 }
