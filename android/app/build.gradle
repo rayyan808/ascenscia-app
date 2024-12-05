@@ -47,7 +47,7 @@ android {
 
     signingConfigs {
         release {
-            storeFile file("ascenscia-2025.jks")
+            storeFile file("upload-keystore.jks")
             storePassword "elementa"
             keyAlias "upload"
             keyPassword "elementa"
