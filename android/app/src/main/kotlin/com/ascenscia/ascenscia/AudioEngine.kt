@@ -9,18 +9,57 @@ import android.media.AudioManager
 import android.media.AudioManager.OnAudioFocusChangeListener
 import android.media.MediaPlayer
 import android.net.Uri
+import io.flutter.plugin.common.MethodChannel
 import kotlin.concurrent.fixedRateTimer
 
-class AudioEngine(applicationContext: Context, bluetoothManager: BluetoothManager) {
+class AudioEngine {
     private var logTag = "Audio Engine"
     /*==================== PLAYBACK FUNCTIONS ===================*/
-    private var mediaPlayer: MediaPlayer? = MediaPlayer()
-    private var bluetoothManager : BluetoothManager? = bluetoothManager
-    private val applicationContext: Context? = applicationContext;
+    private var mediaPlayer: MediaPlayer? = null;
+    private var bluetoothManager : BluetoothManager? = null
+    private var applicationContext: Context? = null
+    private var audioChannel: MethodChannel? = null
     private var audioAttributes : AudioAttributes = AudioAttributes.Builder()
         .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
         .setUsage(AudioAttributes.USAGE_MEDIA)
         .build()
+    companion object {
+        val instance: AudioEngine by lazy(mode = LazyThreadSafetyMode.SYNCHRONIZED) {
+            AudioEngine()
+        }
+    }
+    fun setup(_applicationContext: Context, _bluetoothManager: BluetoothManager, _audioChannel: MethodChannel){
+        this.applicationContext = _applicationContext
+        this.bluetoothManager = _bluetoothManager
+        this.mediaPlayer = MediaPlayer()
+        _audioChannel.setMethodCallHandler { call, result ->
+            when (call.method) {
+                "loadAudio" -> {
+                    logger.i(logTag, "LOADING AUDIO..")
+                    val uri = Uri.parse(call.arguments as String)
+                    result.success(loadAudio(uri))
+                }
+                "playAudio" -> { //Possible States => STOPPED, PLAYING, PAUSED
+                    playAudio()
+                }
+                "pauseAudio" -> {
+                    pauseAudio()
+                }
+                "stopAudio" -> {
+                    stopAudio()
+                }
+            }
+        }
+        this.audioChannel = _audioChannel
+        mediaPlayer?.setOnCompletionListener {
+            logger.i(logTag, "[Audio Engine] Audio completion.")
+            this.audioChannel!!.invokeMethod("audioFinished", null)
+
+        }
+        mediaPlayer?.setOnPreparedListener {
+            logger.i(logTag, "[Audio Engine[ Audio prepared.")
+        }
+    }
     private var audioFocusListener =
         OnAudioFocusChangeListener { focusChange: Int ->
             when (focusChange) {
@@ -29,7 +68,7 @@ class AudioEngine(applicationContext: Context, bluetoothManager: BluetoothManage
                 }
                 AudioManager.AUDIOFOCUS_GAIN -> {
                     logger.i(logTag, "[Audio Engine] Gained Audio Focus")
-                    configureAudioPlayback()
+                    routeAudio()
                 }
                 AudioManager.AUDIOFOCUS_LOSS -> {
                     releaseAudioFocus()
@@ -52,11 +91,9 @@ class AudioEngine(applicationContext: Context, bluetoothManager: BluetoothManage
             audioManager?.isSpeakerphoneOn = true
         }
     }
-    private fun configureAudioPlayback(){
-        routeAudio()
-    }
+
     fun requestAudioFocus(){
-        var audioManager = applicationContext?.getSystemService(AUDIO_SERVICE) as AudioManager?
+        val audioManager = applicationContext?.getSystemService(AUDIO_SERVICE) as AudioManager?
         audioManager?.requestAudioFocus(audioFocusRequest)
         routeAudio()
     }
@@ -99,38 +136,16 @@ class AudioEngine(applicationContext: Context, bluetoothManager: BluetoothManage
         }
     }
 
-    fun releaseAudioFocus(){
+    private fun releaseAudioFocus(){
         logger.i(logTag, "[Audio Engine] Releasing Audio Focus")
-        var audioManager = applicationContext?.getSystemService(AUDIO_SERVICE) as AudioManager?
+        val audioManager = applicationContext?.getSystemService(AUDIO_SERVICE) as AudioManager?
         audioManager?.abandonAudioFocusRequest(audioFocusRequest)
-    }
-    init {
-        audioChannel.setMethodCallHandler { call, result ->
-            if(call.method == "loadAudio"){
-                logger.i(logTag, "LOADING AUDIO..")
-                val uri = Uri.parse(call.arguments as String)
-                result.success(loadAudio(uri))
-            } else if (call.method == "playAudio") { //Possible States => STOPPED, PLAYING, PAUSED
-                playAudio()
-            } else if(call.method == "pauseAudio"){
-                pauseAudio()
-            } else if(call.method == "stopAudio"){
-                stopAudio()
-            }
-        }
-        mediaPlayer?.setOnCompletionListener {
-            logger.i(logTag, "[Audio Engine] Audio completion.")
-            audioChannel.invokeMethod("audioFinished", null)
-
-        }
-        mediaPlayer?.setOnPreparedListener {
-            logger.i(logTag, "[Audio Engine[ Audio prepared.")
-        }
     }
 
     fun release(){
         mediaPlayer?.release()
         mediaPlayer = null
+        audioChannel?.setMethodCallHandler(null)
     }
     private fun playAudio(){
         routeAudio()
@@ -166,7 +181,7 @@ class AudioEngine(applicationContext: Context, bluetoothManager: BluetoothManage
         val pos = mediaPlayer?.currentPosition //duration in milliseconds
         if(pos != null) {
             runOnUiThread {
-                audioChannel.invokeMethod("noteTimestamp", pos)
+                audioChannel?.invokeMethod("noteTimestamp", pos)
             }
         }
     }
@@ -181,7 +196,7 @@ class AudioEngine(applicationContext: Context, bluetoothManager: BluetoothManage
         logger.i(logTag, "Device isSink: ${device.isSink}")      // Whether it's an output device
     }
 
-    fun getDeviceTypeString(deviceType: Int): String {
+    private fun getDeviceTypeString(deviceType: Int): String {
         return when (deviceType) {
             AudioDeviceInfo.TYPE_BUILTIN_MIC -> "Built-in Microphone"
             AudioDeviceInfo.TYPE_BLUETOOTH_SCO -> "Bluetooth SCO Microphone"
@@ -198,19 +213,21 @@ class AudioEngine(applicationContext: Context, bluetoothManager: BluetoothManage
         val inputDevices = audioManager?.getDevices(AudioManager.GET_DEVICES_INPUTS)
         val btInputDevice = inputDevices?.firstOrNull { it.type == AudioDeviceInfo.TYPE_BLUETOOTH_SCO }
         val usbHeadsetInput = inputDevices?.firstOrNull { it.type == AudioDeviceInfo.TYPE_USB_HEADSET }
+        val wiredHeadsetInput = inputDevices?.firstOrNull { it.type == AudioDeviceInfo.TYPE_WIRED_HEADSET }
 
         if (inputDevices != null) {
             if (inputDevices.isNotEmpty()) {
                 val activeDevice = btInputDevice ?: inputDevices[0]
-                logAudioDeviceInfo(activeDevice)
 
                 if (btInputDevice != null) {
                     logger.i(logTag, "Bluetooth input device detected: ${btInputDevice.productName}")
                     return btInputDevice
                 } else if (usbHeadsetInput != null){
-                    logAudioDeviceInfo(usbHeadsetInput) // Log the details of the input device
                     logger.i(logTag, "Using USB Headset Microphone for input.")
                     return usbHeadsetInput
+                }else if (wiredHeadsetInput != null){
+                    logger.i(logTag, "Using Wired Headset Microphone for input.")
+                    return wiredHeadsetInput
                 }else {
                     logger.i(logTag, "Using default input device: ${activeDevice.productName}")
                     return activeDevice

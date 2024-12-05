@@ -185,20 +185,15 @@ class ElabFTW implements NotebookInterface {
           var rawTableMatrix = getTableData(element);
           protocolStep.tableData = new TableModel(
               matrix: rawTableMatrix,
-              name: 'Protocol step table $tableCount',
+              name: 'Protocol Step Table $tableCount',
               isReadOnly: false,
               numberOfColumns: rawTableMatrix[0].length,
               numberOfRows: rawTableMatrix.length,
               serverState: TableModelServerState.unsent);
           print("CURRENT TABLE ${protocolStep.tableData!.name}");
         } else {
-          // Skip <p> with color #e03e2d (Ascenscia step notes)
-          if (element.attributes.containsKey('style')) {
-            String style = element.attributes['style']!;
-            if (style.contains('#e03e2d')) {
-              // Skip this span (continue with the next element)
-              continue;
-            }
+          if (element.innerHtml.contains('Ascenscia step note') || element.innerHtml.contains('Ascenscia General')) {
+            continue;
           }
           // If it's a paragraph or any other content, process it
           if (element.text.isNotEmpty) {
@@ -206,7 +201,7 @@ class ElabFTW implements NotebookInterface {
             String cleanedText =
                 element.text.replaceAll('⇒', '').replaceAll('⊗', '').trim();
             if (cleanedText.isNotEmpty) {
-              protocolStep.textContent = cleanedText.toString().trim();
+              protocolStep.textContent += cleanedText.toString().trim();
             }
           }
         }

@@ -5,7 +5,6 @@ package com.ascenscia.ascenscia
 import android.content.*
 import android.media.AudioFormat
 import android.media.AudioRecord
-import android.media.MediaRecorder
 import android.os.Environment
 import com.konovalov.vad.*
 import java.io.*
@@ -17,8 +16,10 @@ import java.nio.ByteOrder
 class NoteManager {
     private val logTag = javaClass.simpleName
     private lateinit var context : Context
+    private var recordingThread: AudioRecordToFile? = null
+    lateinit var noteCompletionCallback: (a: String) -> Unit
+
     companion object{
-        private const val AudioSource = MediaRecorder.AudioSource.DEFAULT//Student source
         private const val sampleRate = 16000//sampling rate
         private const val Channel = AudioFormat.CHANNEL_IN_MONO//Mono channel
         private const val EncodingType = AudioFormat.ENCODING_PCM_16BIT//data format
@@ -26,8 +27,13 @@ class NoteManager {
         private var PCMPath = Environment.getExternalStorageDirectory().path.toString()+"/raw_initial.pcm"
         var WAVPath = Environment.getExternalStorageDirectory().path.toString()+"/initial.wav"
         //Single example of double check
-        val INSTANCE:NoteManager by lazy (mode = LazyThreadSafetyMode.SYNCHRONIZED){
+        val instance:NoteManager by lazy (mode = LazyThreadSafetyMode.SYNCHRONIZED){
             NoteManager()
+        }
+    }
+    fun requestStopNote(){
+        if(isRecord){
+            finishNote(true)
         }
     }
     /*============================== LIFE CYCLE MANAGEMENT =============================*/
@@ -40,24 +46,24 @@ class NoteManager {
         //Establish connection to the proxy.
        // activateBluetoothSco()
         logger.i(logTag, "[NOTE MANAGER] Created with buffer size $bufferSizeInByte")
-        requestStopNote.observeForever { newValue ->
-            if(newValue == true && isRecord){
-                finishNote(true)
-                requestStopNote.value = false
-            }
-        }
-        logger.i(logTag, "[NOTE MANAGER] Stop Note Observer started..")
+    }
+    fun assignCompletionCallback(noteCompletionCallback: (String) -> Unit) {
+       this.noteCompletionCallback = noteCompletionCallback
     }
     fun setMicrophoneStream(stream : MicrophoneStream){
         this.microphoneStream = stream
     }
     private var vad : Vad? = null
     private var bufferSizeInByte:Int = 0//Minimum recording buffer
-  // private var audioRecorder:AudioRecord? = null//Recording object
     private var isRecord = false
     private var microphoneStream : MicrophoneStream? = null
 
-    fun start(name : String):Int {
+    fun start(name: String): Int {
+        if (isRecord){
+            logger.e(logTag, "Attempted to Start Audio Recorder while already Recording!")
+            return -1
+        }
+
         WAVPath = "$name.wav"
         PCMPath = "$name.pcm"
         val config = VadConfig.newBuilder()
@@ -68,28 +74,25 @@ class NoteManager {
             .setVoiceDurationMillis(500)
             .build()
         vad = Vad(config)
-        return if(isRecord) {
-            -1
-        } else{
 
-            //audioRecorder?: initRecorder()
-           // audioRecorder?.startRecording()
-            isRecord = true
-
-            AudioRecordToFile().start()
-            0
-        }
+        isRecord = true
+        recordingThread = AudioRecordToFile()
+        recordingThread?.start()
+        return 0
     }
 
     fun stop() {
-        //audioRecorder?.stop()
-        //audioRecorder?.release()
-        vad?.stop()
+        logger.i(logTag, "Stopping Audio Record Thread..")
         isRecord = false
-        AudioRecordToFile().interrupt()
-        //audioRecorder = null
+        try {
+            recordingThread?.interrupt()
+            recordingThread = null
+        } catch (e: Exception) {
+            logger.e(logTag, "Error stopping thread: ${e.message}")
+        }
+        vad?.stop()
     }
-    var total: Long = 0
+    private var total: Long = 0
     private fun writeDateTOFile() {
         logger.i(logTag, "Buffer Size: $bufferSizeInByte")
         val audioData = ByteArray(bufferSizeInByte)
@@ -145,7 +148,6 @@ class NoteManager {
     }
     fun finishNote(override: Boolean){
         logger.i(logTag, "Finishing Note [override: $override]")
-        NoteState.recorded.postValue(true)
         counter = 0
         stop()
     }
@@ -229,12 +231,20 @@ class NoteManager {
         }
     }
     private inner class AudioRecordToFile : Thread() {
-
         override fun run() {
-            super.run()
-            if(isInterrupted) return
-            writeDateTOFile()
-            NoteState.audioPath.postValue(File(WAVPath).absolutePath)
+            logger.i(logTag, "Audio Record Thread running")
+            try {
+                if (isInterrupted) {
+                    logger.i(logTag, "AudioRecordToFile thread interrupted.")
+                    return
+                }
+                writeDateTOFile()
+                noteCompletionCallback(File(WAVPath).absolutePath)
+            } catch (e: InterruptedException) {
+                logger.i(logTag, "AudioRecordToFile thread interrupted.")
+            } finally {
+                logger.i(logTag, "AudioRecordToFile thread exiting.")
+            }
         }
     }
 }

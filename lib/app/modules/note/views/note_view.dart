@@ -37,10 +37,16 @@ class _NoteViewState extends State<NoteView> {
 
   @override
   void initState() {
+    super.initState();
     experimentController = widget.experimentController;
     noteController =
         NoteController(context, widget.noteModel, widget.experimentController);
-    super.initState();
+  }
+
+  @override
+  void dispose() {
+    noteController.dispose();
+    super.dispose();
   }
 
   @override
@@ -49,8 +55,9 @@ class _NoteViewState extends State<NoteView> {
         providers: [
           ChangeNotifierProvider.value(value: experimentController),
           ChangeNotifierProvider.value(value: noteController),
+          ChangeNotifierProvider.value(value: notesService),
         ],
-        child: Consumer<NoteController>(builder: (context, noteController, _) {
+        child: Consumer<NoteController>(builder: (context, notesService, _) {
           return PopScope(
             canPop: false,
             child: Builder(
@@ -104,7 +111,7 @@ class _NoteViewState extends State<NoteView> {
                                         children: [
                                           !noteController.note.isImage
                                               ? noteController.notePlayState ==
-                                                      NoteState.playing
+                                                      PlaybackState.playing
                                                   ? FloatingActionButton(
                                                       onPressed: noteController
                                                           .pauseNote,
@@ -321,7 +328,6 @@ class _NoteViewState extends State<NoteView> {
             child: NoteCard(
           experimentController: experimentController,
           note: controller.note,
-          notesService: notesService,
           settingsService: settingsService,
         )),
       );

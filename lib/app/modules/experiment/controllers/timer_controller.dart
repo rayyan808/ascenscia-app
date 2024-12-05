@@ -30,7 +30,11 @@ class TimerController extends ChangeNotifier {
       return _timer;
     }).toList();
     singletonTimerActivated = false;
-    singletonTimer.cancel();
+    try {
+      singletonTimer.cancel();
+    } catch (e) {
+      debugPrint("Singleton Timer was never initialized, no need to kill");
+    }
     timerState.value.timers = updatedModels;
     notifyListeners();
   }
@@ -41,7 +45,7 @@ class TimerController extends ChangeNotifier {
       concat += sprintf(AppConstants.timer_update[currentTTSLanguage]!,
           [model.name, ...model.getMinutesAndSeconds()]);
     });
-    return concat;
+    return concat != "" ? concat : "There are no timers running";
   }
 
   void setTimerExpansion(TimerModel timerModel) {

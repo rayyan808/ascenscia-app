@@ -234,7 +234,8 @@ class ProtocolAPIService {
       } else {
         if (intent == "confirmYesNo") {
           debugPrint("confirm yes no intent filter");
-          await _perfomConfirmYesNo(customEntity.toString().toLowerCase());
+          await openTableAndExitProtocolMode(
+              customEntity.toString().toLowerCase() == "yes");
           experimentState.value.intentFilter = "";
           return;
         }
@@ -381,15 +382,15 @@ class ProtocolAPIService {
 
   void _performSwitchProtocol(int index) async {
     index = index - 1; // FOR ZERO INDEXING
-    if (experimentState.value.protocolNamesList.length <= 1) {
+    var protocols = experimentState.value.experimentModel.protocols;
+    if (protocols.length <= 1) {
       speakTTS(AppConstants
           .there_are_no_other_protocols[settingsService.getTTSLanguage()]!
           .toString());
       return;
     }
-    if (index > -1 && index <= experimentState.value.protocolNamesList.length) {
-      speakTTS(
-          "Switching to ${experimentState.value.protocolNamesList[index]}");
+    if (index > -1 && index <= protocols.length) {
+      speakTTS("Switching to ${protocols[index]}");
       experimentController.switchProtocols(index);
     } else {
       speakTTS(AppConstants
@@ -398,15 +399,10 @@ class ProtocolAPIService {
     }
   }
 
-  _perfomConfirmYesNo(String customEntity) async {
-    if (customEntity == "yes") {
+  openTableAndExitProtocolMode(bool value) async {
+    if (value) {
       if (experimentState.value.lastIntent == "openTable") {
-        await experimentController.openTable(
-            experimentState.value.protocolModel
-                .descriptions[experimentState.value.selectedStep].tableData!,
-            true,
-            experimentState.value.screenLocked);
-        await platformService.stopProtocolMode();
+        experimentController.openProtocolStepTable();
       }
     } else {
       speakTTS("Allright, staying here");
@@ -462,7 +458,7 @@ class ProtocolAPIService {
       var hasTable = checkForProtocolStepTable();
       if (hasTable) {
         speakText +=
-            ("... This s tep contains a table, do you want to open it in table mode?");
+            ("... This step contains a table, do you want to open it in table mode?");
       }
       speakSSML(speakText);
     } else {
@@ -504,7 +500,7 @@ class ProtocolAPIService {
       var hasTable = checkForProtocolStepTable();
       if (hasTable) {
         speakText +=
-            ("... This s tep contains a table, do you want to open it in table mode?");
+            ("... This step contains a table, do you want to open it in table mode?");
       }
       speakSSML(speakText);
     }
@@ -540,7 +536,7 @@ class ProtocolAPIService {
       var hasTable = checkForProtocolStepTable();
       if (hasTable) {
         speakText +=
-            ("... This s tep contains a table, do you want to open it in table mode?");
+            ("... This step contains a table, do you want to open it in table mode?");
       }
       speakSSML(speakText);
     }
@@ -552,12 +548,14 @@ class ProtocolAPIService {
     if (experimentState.value.selectedStep < 0) {
       speakTTS(AppConstants.you_did_not_start_the_protocol[currentTTSLanguage]!
           .toString());
+      return;
     }
     experimentController.saveableQueryExecuted(true);
     var speakText = "";
     if (experimentState.value.selectedStep == 0) {
       speakTTS(AppConstants.there_are_no_steps_before[currentTTSLanguage]!
           .toString());
+      return;
     } else {
       experimentState.value.selectedStep--;
       userStatsService.incrementProtocolStepsTaken();
@@ -572,7 +570,7 @@ class ProtocolAPIService {
       var hasTable = checkForProtocolStepTable();
       if (hasTable) {
         speakText +=
-            ("... This s tep contains a table, do you want to open it in table mode?");
+            ("... This step contains a table, do you want to open it in table mode?");
       }
     }
     speakSSML(speakText);
@@ -590,7 +588,7 @@ class ProtocolAPIService {
     var hasTable = checkForProtocolStepTable();
     if (hasTable) {
       speakText +=
-          ("... This s tep contains a table, do you want to open it in table mode?");
+          ("... This step contains a table, do you want to open it in table mode?");
     }
     speakSSML(speakText);
   }

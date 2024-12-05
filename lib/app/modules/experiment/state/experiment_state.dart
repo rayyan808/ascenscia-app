@@ -72,6 +72,8 @@ class RestorableExperimentState
 
 class ExperimentControllerState extends ChangeNotifier {
   /*=============== PRIVATE STATE VARIABLES ===========*/
+  int _selectedTableIndex = 0;
+  bool _selectedTableIsNormalTable = true;
   bool _wasStepNote = false;
   bool _screenLocked = false;
   bool _didModifyExperiment = false;
@@ -101,8 +103,6 @@ class ExperimentControllerState extends ChangeNotifier {
   ProtocolModel _protocolModel = new ProtocolModel(descriptions: []);
   List<SampleModel> _samples = [];
   List<String> _excelExpJournalID = [];
-  List<String> _protocolNamesList = [];
-  List<String> _tablesNamesList = [];
   String _currentStepID = "";
   String _currentStepLabOperator = "";
   int _currentSubStep = 0;
@@ -116,6 +116,7 @@ class ExperimentControllerState extends ChangeNotifier {
   bool _spinnerState = false;
   bool _stopButton = false;
   bool _speechActive = false;
+  bool _tableModeActive = false;
 
   /*=============== GETTERS AND SETTERS ===========*/
   bool get wasStepNote => _wasStepNote;
@@ -129,6 +130,14 @@ class ExperimentControllerState extends ChangeNotifier {
     _screenLocked = value;
     notifyListeners();
   }
+
+  bool get tableModeActive => _tableModeActive;
+  set tableModeActive(bool value) {
+    _tableModeActive = value;
+    notifyListeners();
+  }
+  
+
 
   bool get didModifyExperiment => _didModifyExperiment;
   set didModifyExperiment(bool value) {
@@ -264,12 +273,6 @@ class ExperimentControllerState extends ChangeNotifier {
     notifyListeners();
   }
 
-  List<TableModel> get tables => _tables;
-  set tables(List<TableModel> value) {
-    _tables = value;
-    notifyListeners();
-  }
-
   ProtocolModel get protocolModel => _protocolModel;
   set protocolModel(ProtocolModel value) {
     _protocolModel = value;
@@ -288,18 +291,6 @@ class ExperimentControllerState extends ChangeNotifier {
     notifyListeners();
   }
 
-  List<String> get protocolNamesList => _protocolNamesList;
-  set protocolNamesList(List<String> value) {
-    _protocolNamesList = value;
-    notifyListeners();
-  }
-
-  List<String> get tablesNamesList => _tablesNamesList;
-  set tablesNamesList(List<String> value) {
-    _tablesNamesList = value;
-    notifyListeners();
-  }
-
   String get currentStepID => _currentStepID;
   set currentStepID(String value) {
     _currentStepID = value;
@@ -315,6 +306,12 @@ class ExperimentControllerState extends ChangeNotifier {
   int get currentSubStep => _currentSubStep;
   set currentSubStep(int value) {
     _currentSubStep = value;
+    notifyListeners();
+  }
+
+  int get selectedTableIndex => _selectedTableIndex;
+  set selectedTableIndex(int value) {
+    _selectedTableIndex = value;
     notifyListeners();
   }
 
@@ -366,6 +363,12 @@ class ExperimentControllerState extends ChangeNotifier {
     notifyListeners();
   }
 
+  bool get selectedTableIsNormalTable => _selectedTableIsNormalTable;
+  set selectedTableIsNormalTable(bool value) {
+    _selectedTableIsNormalTable = value;
+    notifyListeners();
+  }
+
   bool get speechActive => _speechActive;
   set speechActive(bool value) {
     _speechActive = value;
@@ -374,6 +377,9 @@ class ExperimentControllerState extends ChangeNotifier {
 
   Map<String, dynamic> toJson() {
     return {
+      'tableModeActive' : tableModeActive,
+      'selectedTableIndex' : selectedTableIndex,
+      'selectedTableIsNormalTable': selectedTableIsNormalTable,
       'wasStepNote': wasStepNote,
       'screenLocked': screenLocked,
       'didModifyExperiment': didModifyExperiment,
@@ -398,12 +404,9 @@ class ExperimentControllerState extends ChangeNotifier {
       'experimentUploaded': experimentUploaded,
       'originalProtocolUrl': originalProtocolUrl,
       'experimentModel': experimentModel.toJson(),
-      'tables': tables.map((table) => table.toJson()).toList(),
       'protocolModel': protocolModel.toJson(),
       'samples': samples.map((sample) => sample.toJson()).toList(),
       'excelExpJournalID': excelExpJournalID,
-      'protocolNamesList': protocolNamesList,
-      'tablesNamesList': tablesNamesList,
       'currentStepID': currentStepID,
       'currentStepLabOperator': currentStepLabOperator,
       'currentSubStep': currentSubStep,
@@ -421,6 +424,9 @@ class ExperimentControllerState extends ChangeNotifier {
 
   static ExperimentControllerState fromJson(Map<String, dynamic> json) {
     return ExperimentControllerState()
+      ..tableModeActive = json['tableModeActive']!
+      ..selectedTableIsNormalTable = json['selectedTableIsNormalTable']!
+      ..selectedTableIndex = json['selectedTableIndex']!
       ..wasStepNote = json['wasStepNote']!
       ..screenLocked = json['screenLocked']!
       ..didModifyExperiment = json['didModifyExperiment']!
@@ -446,15 +452,10 @@ class ExperimentControllerState extends ChangeNotifier {
       ..hasCalculatedValues = json['hasCalculatedValues']!
       ..experimentUploaded = json['experimentUploaded']!
       ..originalProtocolUrl = json['originalProtocolUrl']!
-      ..tables = (json['tables'] as List<dynamic>)
-          .map((e) => TableModel.fromJson(e as Map<String, dynamic>))
-          .toList()
       ..samples = (json['samples'] as List<dynamic>)
           .map((e) => SampleModel.fromJSON(e as Map<String, dynamic>))
           .toList()
       ..excelExpJournalID = List<String>.from(json['excelExpJournalID']!)
-      ..protocolNamesList = List<String>.from(json['protocolNamesList']!)
-      ..tablesNamesList = List<String>.from(json['tablesNamesList']!)
       ..currentStepID = json['currentStepID']!
       ..currentStepLabOperator = json['currentStepLabOperator']!
       ..currentSubStep = json['currentSubStep']!

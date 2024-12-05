@@ -4,10 +4,10 @@ import android.media.MediaRecorder
 import android.os.Handler
 import android.os.Looper
 import androidx.lifecycle.MutableLiveData
+import androidx.lifecycle.Observer
 import com.konovalov.vad.VadConfig
 import io.flutter.plugin.common.MethodChannel
 import org.json.JSONObject
-import java.lang.reflect.Method
 
 const val DEBUG_MODE = true
 val logger : Log = Log()
@@ -21,17 +21,15 @@ const val VOICE_CHANNEL = "ascenscia.api/voice"
 const val UI_CHANNEL = "ascenscia.api/UI"
 const val PROTOCOL_CHANNEL = "ascenscia.api/protocol"
 const val TABLE_CHANNEL = "ascenscia.api/table"
-const val EXOPLAYER_CHANNEL = "ascenscia.api/audio"
+const val AUDIO_CHANNEL = "ascenscia.api/audio"
 const val BLUETOOTH_CHANNEL = "ascenscia.api/bluetooth"
 const val PLATFORM_CHANNEL = "ascenscia.api/platform"
 
 
 lateinit var bluetoothChannel : MethodChannel
-lateinit var audioChannel: MethodChannel
 /*============================================================*/
 var experimentJSON : JSONObject? = null
 var attachedToUI : Boolean = true
-var requestStopNote : MutableLiveData<Boolean> = MutableLiveData<Boolean>()
 var bluetoothConnected : Boolean = false
 enum class PipelineState {
     listenForWakeword, listenForIntent, recordSpeech, recordAudio
@@ -91,14 +89,9 @@ data class NoteObject(
     var confidence: Double = 0.8,
     var timeStamp: String = "?"
 )
-object NoteState {
-    var recorded: MutableLiveData<Boolean> = MutableLiveData<Boolean>()
-    //Boolean Triggers for communicating changes from MainActivity to external
-    var makingNote : MutableLiveData<Boolean> = MutableLiveData<Boolean>()
-    var startRecording = false
-    //LiveData for communicating changes from external to MainActivity
-    var audioPath : MutableLiveData<String?> = MutableLiveData<String?>()
-}
+
+
+
 data class SampleObject(
     var name  : String = "Name Empty",
     var location : String = "Location Empty",
@@ -107,10 +100,6 @@ data class SampleObject(
     var locationPosition : Int = -1
 )
 
-var microphoneReady : MutableLiveData<Boolean> = MutableLiveData<Boolean>()
-internal enum class BluetoothState {
-    CONNECTED, DISCONNECTED, ERROR
-}
 var BLUETOOTH_MIC_PROFILE_MAP : Map<String, Int> = mapOf("Default" to MediaRecorder.AudioSource.DEFAULT, "Normal" to MediaRecorder.AudioSource.MIC, "Communication" to MediaRecorder.AudioSource.VOICE_COMMUNICATION, "Voice Recognition" to MediaRecorder.AudioSource.VOICE_RECOGNITION, "Voice Call" to MediaRecorder.AudioSource.VOICE_CALL, "Unprocessed" to MediaRecorder.AudioSource.UNPROCESSED)
 var BLUETOOTH_MIC_PROFILE : Int = BLUETOOTH_MIC_PROFILE_MAP["Communication"]!!
 var LANGUAGE_APPIDS : Map<String, String> = mapOf("en-US" to "e76c5d71-abeb-4968-ac13-f92471a2a127", "es-ES" to "6af0186a-41e4-4163-b14f-339058871941", "fr-FR" to "7b1fc786-75c9-499d-a196-177cab0500f1", "de-DE" to "946146cf-dfa3-4434-ac31-249b649c9a7e", "fi-FI" to "75e9d54d-a596-4fe1-aaf7-d0e239dde9fd")
@@ -127,8 +116,6 @@ var CURRENT_SSML_LANGUAGE = "en-US"
 var CURRENT_LANGUAGE = "en-US"
 var CURRENT_VOICE_SPEED = "+0"
 var CURRENT_WAKEWORD = "ascenscia.table"
-var STOP_TTS_MODEL = "stop_tts_wakeword.table"
-var STOP_NOTE_MODEL = "stop_note_wakeword.table"
 var NOTE_CUTOFF : Int = 40
 var GAP_LIMIT : Int = 3
 var VAD_AGGRESSION : String = "veryAggressive"

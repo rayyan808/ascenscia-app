@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/data/models/experiment_model.dart';
+import 'package:ascenscia/app/data/models/protocol_model.dart';
 import 'package:ascenscia/app/data/models/table_model.dart';
 import 'package:ascenscia/app/data/models/timer_model.dart';
 import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
@@ -14,6 +15,7 @@ import 'package:ascenscia/app/modules/experiment/views/components/overlay_locked
 import 'package:ascenscia/app/modules/experiment/views/components/protocol_webview.dart';
 import 'package:ascenscia/app/modules/experiment/views/components/samples_tab.dart';
 import 'package:ascenscia/app/modules/experiment/views/components/timeline_tab.dart';
+import 'package:ascenscia/app/modules/table/views/table_view.dart';
 import 'package:ascenscia/app/routes/app_routes.dart';
 import 'package:ascenscia/app/services/notes_service.dart';
 import 'package:ascenscia/app/services/platform_service.dart';
@@ -55,8 +57,7 @@ class _ExperimentViewWithState extends State<ExperimentView>
       RestorableExperimentState(ExperimentControllerState());
   final RestorableTimerState timerState = RestorableTimerState(TimerState());
 
-  RestorableInt _bottomNavIndex = RestorableInt(0);
-  final RestorableBool isRestored = RestorableBool(false);
+  //RestorableInt experimentState.value.selectedIndex = RestorableInt(0);
 
   var iconsExperimentHeaders = [Icons.info];
   var iconList = [
@@ -90,28 +91,29 @@ class _ExperimentViewWithState extends State<ExperimentView>
   @override
   String? get restorationId => 'experiment_view';
 
+  late List<ProtocolModel> protocols;
+  late List<TableModel> tables;
+
   @override
   void restoreState(RestorationBucket? oldBucket, bool initialRestore) {
-    registerForRestoration(_bottomNavIndex, 'bottomNavIndex');
+    //registerForRestoration(experimentState.value.selectedIndex, 'bottomNavIndex');
     registerForRestoration(experimentState, 'experiment_state');
     registerForRestoration(timerState, 'timer_state');
-    registerForRestoration(isRestored, 'isRestored');
-    if (isRestored.value) {
-      debugPrint("Restoration of experiment");
-      experimentState.value = experimentState.value;
-      timerState.value = timerState.value;
-    } else {
-      debugPrint("First run of experiment");
+    if (initialRestore) {
+      debugPrint("First run of experiment (initialRestore = true)");
       final routeArgument = ModalRoute.of(context)!.settings.arguments;
       if (routeArgument != null) {
         debugPrint("Route argument provided");
         experimentState.value.experimentModel =
             ExperimentModel.fromJson(routeArgument as Map<String, dynamic>);
+      } else {
+        debugPrint("Restoration of experiment (initialRestore = false)");
+        experimentState.value = experimentState.value;
+        timerState.value = timerState.value;
       }
-      isRestored.value = true;
     }
     experimentController =
-        ExperimentController(context, experimentState, isRestored.value);
+        ExperimentController(context, experimentState, initialRestore);
     timerController = TimerController(timerState);
     timerController.restoreTimers(settingsService.getTTSLanguage());
   }
@@ -129,6 +131,8 @@ class _ExperimentViewWithState extends State<ExperimentView>
 
   @override
   Widget build(BuildContext context) {
+    protocols = experimentState.value.experimentModel.protocols;
+    tables = experimentState.value.experimentModel.tables;
     return MultiProvider(
         providers: [
           ChangeNotifierProvider.value(value: experimentController),
@@ -182,7 +186,7 @@ class _ExperimentViewWithState extends State<ExperimentView>
                                           //leading: Icon(iconsExperimentHeaders[index]),
                                           title: Text(
                                             experimentState
-                                                .value.experimentName,
+                                                .value.experimentModel.name,
                                             style: Theme.of(context)
                                                 .textTheme
                                                 .displaySmall,
@@ -207,7 +211,7 @@ class _ExperimentViewWithState extends State<ExperimentView>
                                             leading: Icon(
                                               iconList[0],
                                               color:
-                                                  _bottomNavIndex.value == index
+                                                  experimentState.value.selectedIndex == index
                                                       ? Theme.of(context)
                                                           .colorScheme
                                                           .primary
@@ -216,7 +220,7 @@ class _ExperimentViewWithState extends State<ExperimentView>
                                                           .secondary,
                                             ),
                                             iconColor:
-                                                _bottomNavIndex.value == index
+                                                experimentState.value.selectedIndex == index
                                                     ? Theme.of(context)
                                                         .colorScheme
                                                         .primary
@@ -224,7 +228,7 @@ class _ExperimentViewWithState extends State<ExperimentView>
                                                         .colorScheme
                                                         .secondary,
                                             collapsedIconColor:
-                                                _bottomNavIndex.value == index
+                                                experimentState.value.selectedIndex == index
                                                     ? Theme.of(context)
                                                         .colorScheme
                                                         .primary
@@ -241,7 +245,7 @@ class _ExperimentViewWithState extends State<ExperimentView>
                                                   .displaySmall!
                                                   .copyWith(
                                                     color:
-                                                        _bottomNavIndex.value ==
+                                                        experimentState.value.selectedIndex ==
                                                                 index
                                                             ? Theme.of(context)
                                                                 .colorScheme
@@ -256,17 +260,12 @@ class _ExperimentViewWithState extends State<ExperimentView>
                                                   physics:
                                                       ClampingScrollPhysics(),
                                                   shrinkWrap: true,
-                                                  itemCount: experimentState
-                                                      .value
-                                                      .protocolNamesList
-                                                      .length,
+                                                  itemCount: protocols.length,
                                                   itemBuilder:
                                                       (context, index) {
                                                     return ListTile(
                                                       title: Text(
-                                                        experimentState.value
-                                                                .protocolNamesList[
-                                                            index],
+                                                        protocols[index].name,
                                                         style: Theme.of(context)
                                                             .textTheme
                                                             .displaySmall!
@@ -289,11 +288,11 @@ class _ExperimentViewWithState extends State<ExperimentView>
                                                         if (!experimentState
                                                             .value
                                                             .spinnerState) {
-                                                          if (_bottomNavIndex
-                                                                  .value !=
+                                                          if (experimentState.value.selectedIndex
+                                                                   !=
                                                               0) {
-                                                            _bottomNavIndex
-                                                                .value = 0;
+                                                            experimentState.value.selectedIndex
+                                                                 = 0;
                                                             experimentController
                                                                 .changeTab(0);
                                                           }
@@ -319,7 +318,7 @@ class _ExperimentViewWithState extends State<ExperimentView>
                                               child: ListTile(
                                                 leading: Icon(iconList[index]),
                                                 iconColor:
-                                                    _bottomNavIndex.value ==
+                                                    experimentState.value.selectedIndex ==
                                                             index
                                                         ? Theme.of(context)
                                                             .colorScheme
@@ -332,8 +331,8 @@ class _ExperimentViewWithState extends State<ExperimentView>
                                                         .textTheme
                                                         .displaySmall!
                                                         .copyWith(
-                                                          color: _bottomNavIndex
-                                                                      .value ==
+                                                          color: experimentState.value.selectedIndex
+                                                                      ==
                                                                   index
                                                               ? Theme.of(
                                                                       context)
@@ -347,7 +346,7 @@ class _ExperimentViewWithState extends State<ExperimentView>
                                                 onTap: () {
                                                   if (!experimentState
                                                       .value.spinnerState) {
-                                                    _bottomNavIndex.value =
+                                                    experimentState.value.selectedIndex =
                                                         index;
                                                     experimentController
                                                         .changeTab(index);
@@ -359,7 +358,7 @@ class _ExperimentViewWithState extends State<ExperimentView>
                                         } else if (index == 2) {
                                           return ListTile(
                                             leading: Icon(iconList[index]),
-                                            iconColor: _bottomNavIndex == 2
+                                            iconColor: experimentState.value.selectedIndex == 2
                                                 ? Theme.of(context)
                                                     .colorScheme
                                                     .primary
@@ -399,7 +398,7 @@ class _ExperimentViewWithState extends State<ExperimentView>
                                                     .textTheme
                                                     .displaySmall!
                                                     .copyWith(
-                                                      color: _bottomNavIndex ==
+                                                      color: experimentState.value.selectedIndex ==
                                                               2
                                                           ? Theme.of(context)
                                                               .colorScheme
@@ -412,7 +411,7 @@ class _ExperimentViewWithState extends State<ExperimentView>
                                               // Handle tap on item
                                               if (!experimentState
                                                   .value.spinnerState) {
-                                                _bottomNavIndex.value = index;
+                                                experimentState.value.selectedIndex = index;
                                                 experimentController
                                                     .changeTab(index);
                                                 refresh();
@@ -460,7 +459,7 @@ class _ExperimentViewWithState extends State<ExperimentView>
                                             child: ExpansionTile(
                                               leading: Icon(
                                                 iconList[5],
-                                                color: _bottomNavIndex.value ==
+                                                color: experimentState.value.selectedIndex ==
                                                         index
                                                     ? Theme.of(context)
                                                         .colorScheme
@@ -470,7 +469,7 @@ class _ExperimentViewWithState extends State<ExperimentView>
                                                         .secondary,
                                               ),
                                               iconColor:
-                                                  _bottomNavIndex.value == index
+                                                  experimentState.value.selectedIndex == index
                                                       ? Theme.of(context)
                                                           .colorScheme
                                                           .primary
@@ -478,7 +477,7 @@ class _ExperimentViewWithState extends State<ExperimentView>
                                                           .colorScheme
                                                           .secondary,
                                               collapsedIconColor:
-                                                  _bottomNavIndex.value == index
+                                                  experimentState.value.selectedIndex == index
                                                       ? Theme.of(context)
                                                           .colorScheme
                                                           .primary
@@ -491,8 +490,8 @@ class _ExperimentViewWithState extends State<ExperimentView>
                                                     .textTheme
                                                     .displaySmall!
                                                     .copyWith(
-                                                      color: _bottomNavIndex
-                                                                  .value ==
+                                                      color: experimentState.value.selectedIndex
+                                                                   ==
                                                               index
                                                           ? Theme.of(context)
                                                               .colorScheme
@@ -505,17 +504,12 @@ class _ExperimentViewWithState extends State<ExperimentView>
                                               children: [
                                                 ListView.builder(
                                                     shrinkWrap: true,
-                                                    itemCount: experimentState
-                                                        .value
-                                                        .tablesNamesList
-                                                        .length,
+                                                    itemCount: tables.length,
                                                     itemBuilder:
                                                         (context, index) {
                                                       return ListTile(
                                                         title: Text(
-                                                          experimentState.value
-                                                                  .tablesNamesList[
-                                                              index],
+                                                          tables[index].name,
                                                           style:
                                                               Theme.of(context)
                                                                   .textTheme
@@ -550,19 +544,7 @@ class _ExperimentViewWithState extends State<ExperimentView>
                                                           // Check if the user confirmed (true) or dialog was dismissed (null or false)
                                                           if (confirmTableMode ==
                                                               true) {
-                                                            // Get the table model and perform actions if confirmed
-                                                            TableModel
-                                                                tableModel =
-                                                                experimentController
-                                                                    .getTableModel(
-                                                                        index);
-                                                            await experimentController
-                                                                .openTable(
-                                                                    tableModel,
-                                                                    false,
-                                                                    false);
-                                                            await platformService
-                                                                .stopProtocolMode();
+                                                              experimentController.openNormalTable(index);
                                                           }
                                                         },
                                                       );
@@ -606,7 +588,7 @@ class _ExperimentViewWithState extends State<ExperimentView>
                                           return ListTile(
                                             leading: Icon(iconList[index]),
                                             iconColor:
-                                                _bottomNavIndex.value == index
+                                                experimentState.value.selectedIndex == index
                                                     ? Theme.of(context)
                                                         .colorScheme
                                                         .primary
@@ -618,7 +600,7 @@ class _ExperimentViewWithState extends State<ExperimentView>
                                                     .textTheme
                                                     .displaySmall!
                                                     .copyWith(
-                                                      color: _bottomNavIndex ==
+                                                      color: experimentState.value.selectedIndex ==
                                                               index
                                                           ? Theme.of(context)
                                                               .colorScheme
@@ -630,7 +612,7 @@ class _ExperimentViewWithState extends State<ExperimentView>
                                             onTap: () {
                                               if (!experimentState
                                                   .value.spinnerState) {
-                                                _bottomNavIndex.value = index;
+                                                experimentState.value.selectedIndex = index;
                                                 experimentController
                                                     .changeTab(index);
                                                 refresh();
@@ -648,7 +630,7 @@ class _ExperimentViewWithState extends State<ExperimentView>
                                     leading: Icon(Icons.help),
                                     iconColor:
                                         Theme.of(context).colorScheme.secondary,
-                                    title: Text('Help',
+                                    title: Text('Help - Voice Commands',
                                         style: Theme.of(context)
                                             .textTheme
                                             .displaySmall!
@@ -660,7 +642,7 @@ class _ExperimentViewWithState extends State<ExperimentView>
                                     onTap: () {
                                       Navigator.restorablePushNamed(
                                           context, Routes.HELP,
-                                          arguments: "experiment");
+                                          arguments: experimentState.value.selectedIndex == 5 ? 'table' : 'experiment');
                                     },
                                   ),
                                   ListTile(
@@ -691,18 +673,18 @@ class _ExperimentViewWithState extends State<ExperimentView>
                             experimentState.value.loadingState ==
                                     LoadingState.noInternet
                                 ? Container()
-                                : _bottomNavIndex.value == 2
+                                : experimentState.value.selectedIndex == 2
                                     ? _fab(experimentController)
-                                    : _bottomNavIndex.value == 3
-                                        ? _shareButton(experimentController)
-                                        : _micButton(experimentController),
+                                    : experimentState.value.selectedIndex == 3
+                                        ? _shareButton(experimentController) : experimentState.value.selectedIndex == 5 ? Container()
+                                       : _micButton(experimentController),
                         floatingActionButtonLocation:
                             FloatingActionButtonLocation.centerFloat,
                         extendBody: true,
                         //bottomNavigationBar: _animatedNavBar(),
                         appBar: ExperimentAppBar(
                           title: Text(
-                            textList[_bottomNavIndex.value],
+                            textList[experimentState.value.selectedIndex],
                             style: Theme.of(context).textTheme.displayMedium,
                           ),
                           actions: [
@@ -713,6 +695,7 @@ class _ExperimentViewWithState extends State<ExperimentView>
                                 showDialog(
                                   context: context,
                                   barrierDismissible: false,
+                                  useSafeArea: false,
                                   builder: (context) => LockedScreenOverlay(
                                     experimentController: experimentController,
                                     timerController: timerController,
@@ -915,7 +898,7 @@ class _ExperimentViewWithState extends State<ExperimentView>
             child: Visibility(
               visible:
                   experimentState.value.spinnerState == true ? false : true,
-              child: _bottomNavIndex.value == 2
+              child: experimentState.value.selectedIndex == 2
                   ? FloatingActionButton(
                       backgroundColor: Theme.of(context).colorScheme.surface,
                       elevation: 5,
@@ -1023,27 +1006,30 @@ class _ExperimentViewWithState extends State<ExperimentView>
       return SamplesTab(samples: experimentState.value.samples);
     } else if (experimentState.value.selectedIndex == 2) {
       return NotesTab(
-        context: context,
-        notes: notesService.notes,
-        onSendToEln: experimentController.sendToEln,
-        onTranscribeAllNotes: notesService.transcribeAllNotes,
-        sendToElnState: experimentState.value.sendToElnState,
-        transcriptionState: experimentState.value.transcriptionState,
-        selectingState: experimentState.value.selectingState,
-        summarizingState: experimentState.value.summarizingState,
-        protocolizingState: experimentState.value.protocolizingState,
-        cancelMultiSelect: experimentController.cancelMultiSelect,
-        experimentController: experimentController,
-        settingsService: settingsService,
-        notesService: notesService,
-      );
+          context: context,
+          onSendToEln: experimentController.sendToEln,
+          onTranscribeAllNotes: notesService.transcribeAllNotes,
+          sendToElnState: experimentState.value.sendToElnState,
+          transcriptionState: experimentState.value.transcriptionState,
+          selectingState: experimentState.value.selectingState,
+          summarizingState: experimentState.value.summarizingState,
+          protocolizingState: experimentState.value.protocolizingState,
+          cancelMultiSelect: experimentController.cancelMultiSelect,
+          experimentController: experimentController,
+          settingsService: settingsService);
     }
+    else if (experimentState.value.selectedIndex == 3){
     return TimelineTab(
       context: context,
       events: timelineService.events,
       transcriptionState: experimentState.value.transcriptionState,
       experimentController: experimentController,
     );
+    } else if (experimentState.value.selectedIndex == 5){
+      return TableView
+      (experimentState: experimentState,
+      experimentController: experimentController);
+    }
   }
 
   _timer(TimerModel timerModel) {

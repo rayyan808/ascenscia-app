@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:ascenscia/app/modules/experiment/controllers/timer_controller.dart';
 import 'package:ascenscia/app/modules/experiment/state/timer_state.dart';
 import 'package:ascenscia/app/routes/app_routes.dart';
+import 'package:ascenscia/app/services/audio_service.dart';
 import 'package:ascenscia/app/services/timeline_service.dart';
 import 'package:get_it/get_it.dart';
 import 'package:ascenscia/app/app_config.dart';
@@ -49,29 +50,27 @@ import 'app/services/bluetooth_service.dart';
 import 'firebase_options.dart';
 
 final getIt = GetIt.instance;
+// Run the main Flutter application
 void main() async {
-  // Use runZoned to ensure that Flutter runs in the same zone
   runZonedGuarded(() async {
-    // Set BindingBase.debugZoneErrorsAreFatal to true as the first statement
+    // Ensure proper initialization
     BindingBase.debugZoneErrorsAreFatal = true;
-
-    // Use await for Flutter binding initialization
     WidgetsFlutterBinding.ensureInitialized();
 
-    // Use await for dotenv loading
+    // Load environment variables
     await dotenv.load(fileName: ".env");
     initializeEnvironmentVariables();
 
+    // Initialize Firebase
     await initializeFlutterFire();
-    // Enable web contents debugging on Android
+
+    // Enable debugging for web contents on Android
     if (Platform.isAndroid) {
       await AndroidInAppWebViewController.setWebContentsDebuggingEnabled(true);
     }
 
-    // Check for DeviceType
+    // Set device-specific orientations
     DeviceType deviceType = DeviceType.getDeviceType();
-
-    // set DeviceOrientation based on DeviceType
     if (deviceType == DeviceType.phone) {
       SystemChrome.setPreferredOrientations([
         DeviceOrientation.portraitUp,
@@ -89,47 +88,60 @@ void main() async {
     // Initialize GetStorage
     await GetStorage.init();
 
-    // Set up Flutter error handling with Firebase Crashlytics
+    // Set up Firebase Crashlytics
     FlutterError.onError = FirebaseCrashlytics.instance.recordFlutterError;
 
-    // Set System UI mode
+    // Hide system UI overlays
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.manual, overlays: []);
 
+    // Set up services
     setupServiceLocator();
-    /* Services are listed in ORDER-OF-DEPENDENCY least imported to most*/
 
-    // Run the main Flutter application
+    // Wrap the application in ChangeNotifierProvider for ThemeProvider
     runApp(
-      RootRestorationScope(
-        restorationId: 'root',
-        child: MaterialApp(
-          navigatorKey: NavigationService.navigatorKey,
-          restorationScopeId: 'main',
-          debugShowCheckedModeBanner: false,
-          title: "Application",
-          color: appDarkTheme.colorScheme.background,
-          themeMode: ThemeMode.light,
-          initialRoute: Routes.SPLASH,
-          routes: {
-            Routes.SPLASH: (context) => SplashView(),
-            Routes.AGREEMENT: (context) => AgreementView(),
-            Routes.ELEMENTALOGIN: (context) => ElementaLoginView(),
-            Routes.ELN: (context) => ElnView(),
-            Routes.ELNLOGIN: (context) => ElnLoginView(),
-            Routes.HOME: (context) => HomeView(),
-            Routes.EXPERIMENT: (context) => ExperimentView(),
-            Routes.TABLE: (context) => TableView(),
-            Routes.HELP: (context) => HelpView(),
-          },
-          darkTheme: ThemeData.dark(),
-          theme: appMainTheme,
-        ),
+      ChangeNotifierProvider(
+        create: (context) => ThemeProvider(),
+        child: const MyApp(),
       ),
     );
-    return ChangeNotifierProvider(create: (context) => ThemeProvider());
-  },
-      (error, stackTrace) => FirebaseCrashlytics.instance
-          .recordError(error, stackTrace, fatal: true));
+  }, (error, stackTrace) {
+    FirebaseCrashlytics.instance.recordError(error, stackTrace, fatal: true);
+  });
+}
+
+// Main app widget
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final themeProvider = Provider.of<ThemeProvider>(context);
+
+    return RootRestorationScope(
+      restorationId: 'root',
+      child: MaterialApp(
+        navigatorKey: NavigationService.navigatorKey,
+        restorationScopeId: 'main',
+        debugShowCheckedModeBanner: false,
+        title: "Application",
+        color: appDarkTheme.colorScheme.background,
+        themeMode: themeProvider.themeMode, // Use ThemeProvider for theme mode
+        theme: appMainTheme, // Light theme
+        darkTheme: appDarkTheme, // Dark theme
+        initialRoute: Routes.SPLASH,
+        routes: {
+          Routes.SPLASH: (context) => SplashView(),
+          Routes.AGREEMENT: (context) => AgreementView(),
+          Routes.ELEMENTALOGIN: (context) => ElementaLoginView(),
+          Routes.ELN: (context) => ElnView(),
+          Routes.ELNLOGIN: (context) => ElnLoginView(),
+          Routes.HOME: (context) => HomeView(),
+          Routes.EXPERIMENT: (context) => ExperimentView(),
+          Routes.HELP: (context) => HelpView(),
+        },
+      ),
+    );
+  }
 }
 
 void initializeEnvironmentVariables() {
@@ -173,7 +185,8 @@ void setupServiceLocator() {
   getIt.registerLazySingleton<BluetoothService>(() => BluetoothService());
   getIt.registerLazySingleton<NotebookAPI>(() => NotebookAPI());
   getIt.registerLazySingleton<TimelineService>(() => TimelineService());
-  getIt.registerLazySingleton<NotesService>(() => NotesService());
+  getIt.registerLazySingleton<ActivityService>(() => ActivityService());
+  getIt.registerLazySingleton<AudioService>(() => AudioService());
 
   // Permanent singletons
 
@@ -182,7 +195,7 @@ void setupServiceLocator() {
   getIt.registerSingleton<ElementaService>(ElementaService());
   getIt.registerSingleton<PlatformService>(PlatformService());
   getIt.registerSingleton<FlutterUIService>(FlutterUIService());
-  getIt.registerSingleton<ActivityService>(ActivityService());
+  getIt.registerSingleton<NotesService>(NotesService());
 
   // Singleton (non-permanent)
   getIt.registerSingleton<ProtocolAPIService>(ProtocolAPIService());

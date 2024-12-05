@@ -18,17 +18,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter/widgets.dart';
 import 'package:path_provider/path_provider.dart';
 
-class NotesService {
+class NotesService extends ChangeNotifier {
   UserStatsService userStatsService = getIt<UserStatsService>();
-  ActivityService activityService = getIt<ActivityService>();
   ElementaService elementaService = getIt<ElementaService>();
   NetworkService networkService = getIt<NetworkService>();
   TimelineService timelineService = getIt<TimelineService>();
   late ExperimentController experimentController;
   late RestorableExperimentState experimentState;
   List<NoteModel> notes = [];
-  StreamController<NoteModel> controller =
-      StreamController<NoteModel>.broadcast();
+  late StreamController<NoteModel> streamController;
   SettingsService settingsService = getIt<SettingsService>();
 
   int transcribeCount = 1;
@@ -37,8 +35,11 @@ class NotesService {
   int totalWords = 0;
   double paperSaved = 0.0;
   double timeSaved = 0;
-
+  NotesService() {
+    streamController = StreamController<NoteModel>.broadcast();
+  }
   Future<void> deleteNote(note) async {
+    ActivityService activityService = getIt<ActivityService>();
     debugPrint("DELETING FROM NATIVE..");
     print(note.audioFile);
     if (note.audioFile != "") {
@@ -65,18 +66,21 @@ class NotesService {
   }
 
   void addNote(NoteModel noteModel) async {
+    print("add note called");
     if (noteModel.description == "initial") {
       debugPrint("[NOTE SERVICE] Saving untranscribed note.");
     }
     userStatsService.incrementNotesTaken();
     notes.add(noteModel);
     experimentController.saveableQueryExecuted(true);
+    notifyListeners();
   }
 
   void setMultiSelectedNote(NoteModel note) {
     note.isMultiSelected = !note.isMultiSelected;
     experimentController.multiSelectedNote(note);
     experimentState.value.selectingState = SelectingState.multi;
+    experimentController.update();
   }
 
   SelectingState getSelectingState() {
@@ -118,6 +122,7 @@ class NotesService {
   }
 
   Future<void> getNoteTranscript(NoteModel noteModel) async {
+    ActivityService activityService = getIt<ActivityService>();
     noteModel.transcriptState = NoteModelTranscriptState.loading;
     var audioPath = noteModel.audioFile;
     if (io.Platform.isIOS) {
@@ -145,6 +150,7 @@ class NotesService {
     }
     transcribeCount++;
     experimentController.saveableQueryExecuted(true);
+    notifyListeners();
   }
 
   Future<bool> checkIfNotesAreTranscribed() async {

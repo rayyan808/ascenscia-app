@@ -36,9 +36,13 @@ class _LockedScreenOverlayWithState extends State<LockedScreenOverlay> {
 
   @override
   Widget build(BuildContext context) {
-    return ChangeNotifierProvider.value(
-      value: timerController,
-      child: Consumer<TimerController>(builder: (context, timerController, _) {
+    return MultiProvider(
+    providers: [
+      ChangeNotifierProvider.value(value: timerController),
+      ChangeNotifierProvider.value(value: experimentController),
+    ],
+      child: Consumer2<TimerController, ExperimentController>(
+      builder: (context, timerController, experimentController, _) {
         return Builder(
             builder: (context) => Scaffold(
                   backgroundColor: Colors.black,
@@ -55,22 +59,31 @@ class _LockedScreenOverlayWithState extends State<LockedScreenOverlay> {
                                   borderRadius: BorderRadius.circular(10),
                                   color: Colors.black),
                               child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
+                                crossAxisAlignment: CrossAxisAlignment.center,
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
                                   SizedBox(
                                     height: 20,
                                   ),
-                                  Row(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: timerController
-                                        .timerState.value.timers
-                                        .map<Widget>((timerModel) {
-                                      return timerModel.timeLeft > 0
-                                          ? _timer(timerModel)
-                                          : Container();
-                                    }).toList(),
-                                  ),
+                                Wrap(
+                                  alignment: WrapAlignment.center,
+                                  runSpacing: 8.0,
+                                  children:
+                                      timerController.timerState.value.timers
+                                          .where((timer) => timer.timeLeft > 0)
+                                          .map(
+                                            (timer) => ConstrainedBox(
+                                              constraints: BoxConstraints(
+                                                minWidth: 60,
+                                                maxWidth: 120,
+                                              ),
+                                              child: IntrinsicWidth(
+                                                child: _timer(timer),
+                                              ),
+                                            ),
+                                          )
+                                          .toList(),
+                                ),
                                   SizedBox(
                                     height: 20,
                                   ),

@@ -211,11 +211,7 @@ class ConfirmEln extends StatelessWidget {
                                         Theme.of(context).colorScheme.primary,
                                   ),
                                   onPressed: () async {
-                                    if (await experimentController
-                                        .willExitExperiment()) {
-                                      // timerController.cancelAllTimers();
-                                      Navigator.pop(context);
-                                    }
+                                    Navigator.pop(context);
                                   },
                                   child: Text(
                                     "Awesome".toUpperCase(),
