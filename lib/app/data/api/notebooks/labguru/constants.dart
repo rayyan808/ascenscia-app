@@ -10,4 +10,5 @@ class LabGuruAPI {
   static String comments = "api/v1/comments";
   static String elements = "api/v1/elements/%s";
   static String attachments = "api/v1/attachments";
+  static String filterExperiments = "api/v1/experiments?token=%s&page=%s&&meta=true&kendo=true&filter%5Blogic%5D=and&filter%5Bfilters%5D%5B0%5D%5Bfield%5D=project.title&filter%5Bfilters%5D%5B0%5D%5Boperator%5D=eq&filter%5Bfilters%5D%5B0%5D%5Bvalue%5D=%s";
 }
