@@ -1,25 +1,34 @@
 import 'package:ascenscia/app/modules/table/controllers/table_controller.dart';
 import 'package:ascenscia/app/ui_constants.dart';
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:slide_to_act/slide_to_act.dart';
 import 'package:wakelock/wakelock.dart';
 
 class LockedScreenOverlayTable extends StatefulWidget {
+  final TableController tableController;
+
+  const LockedScreenOverlayTable({required this.tableController});
+
   @override
   State<StatefulWidget> createState() {
     return _LockedScreenOverlayTableWithState();
   }
 }
 
-class _LockedScreenOverlayTableWithState extends State<LockedScreenOverlayTable> {
-  TableController controller = Get.find<TableController>();
+class _LockedScreenOverlayTableWithState
+    extends State<LockedScreenOverlayTable> {
+  late TableController tableController;
+
+  @override
+  void initState() {
+   tableController = widget.tableController;
+    super.initState();
+  }
+  
 
   @override
   Widget build(BuildContext context) {
-    return GetBuilder<TableController>(
-        builder: (controller) => Scaffold(
+    return Scaffold(
               backgroundColor: Colors.black,
               body: Padding(
                 padding: const EdgeInsets.all(20.0),
@@ -41,36 +50,36 @@ class _LockedScreenOverlayTableWithState extends State<LockedScreenOverlayTable>
                                 height: 20,
                               ),
                               Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                  
-                      ],),
-                                    SizedBox(
-                                      height: 20,
-                                    ),
-                                      Text(
-                                            'Table mode',
-                                            style: Theme.of(context)
-                                                .textTheme
-                                                .displayLarge!
-                                                .copyWith(
-                                                    color: Colors.grey, fontSize: 22),
-                                          ),
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [],
+                              ),
+                              SizedBox(
+                                height: 20,
+                              ),
+                              Text(
+                                'Table mode',
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .displayLarge!
+                                    .copyWith(color: Colors.grey, fontSize: 22),
+                              ),
                               SizedBox(
                                 height: 20,
                               ),
                               SlideAction(
                                 onSubmit: () async {
-                                  controller.screenLocked = false;
+                                  tableController.screenLocked = false;
                                   Wakelock.disable();
-                                  Get.back();},
+                                  Navigator.pop(context);;
+                                },
                                 elevation: 0,
                                 textStyle: Theme.of(context)
                                     .textTheme
                                     .headline2!
                                     .copyWith(color: Colors.grey, fontSize: 16),
                                 text: "slide to unlock",
-                                innerColor: Theme.of(context).colorScheme.primary,
+                                innerColor:
+                                    Theme.of(context).colorScheme.primary,
                                 outerColor: UiConstants.surfaceDarkColor,
                                 sliderButtonIconSize: 10,
                                 sliderRotate: false,
@@ -97,6 +106,6 @@ class _LockedScreenOverlayTableWithState extends State<LockedScreenOverlayTable>
                   ),
                 ),
               ),
-            ));
+            );
   }
 }

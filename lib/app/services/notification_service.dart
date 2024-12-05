@@ -1,56 +1,91 @@
-import 'package:ascenscia/app/ui_constants.dart';
-import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 import 'package:audioplayers/audioplayers.dart';
+import 'package:flutter/material.dart';
 
-class NotificationService extends GetxService {
-  BuildContext? context = Get.context;
-
-  void notifyClient(String s) async {
-    BuildContext? context = Get.context;
-    Get.snackbar("Message: ", s,
-        duration: Duration(seconds: 2),
-        margin: EdgeInsets.all(10),
-        backgroundColor: Theme.of(context!).colorScheme.primary,
-        colorText: Colors.white,
-        forwardAnimationCurve: Curves.bounceIn,
-        snackPosition: SnackPosition.TOP);
+class NotificationService {
+  // Method to show a generic message notification
+  void notifyClient(BuildContext context, String message) {
+    _showSnackBar(context, message, Theme.of(context).colorScheme.primary);
   }
 
-  void notifyClientError(String s) async {
-    print("Notfying client: " + s);
-    Get.snackbar("Message: ", s,
-        duration: Duration(seconds: 3),
-        backgroundColor: Colors.red,
-        margin: EdgeInsets.all(10),
-        instantInit: true,
-        colorText: Colors.white,
-        forwardAnimationCurve: Curves.bounceIn,
-        snackPosition: SnackPosition.TOP);
+  // Method to show an error notification
+  void notifyClientError(BuildContext context, String message) {
+    _showSnackBar(context, message, Colors.red);
   }
 
-  void notifyClientSuccess(String s) async {
-    print("Notfying client: " + s);
-    Get.snackbar("Message: ", s,
-        duration: Duration(seconds: 2),
-        margin: EdgeInsets.all(10),
-        backgroundColor: Color.fromARGB(255, 5, 130, 9),
-        colorText: Colors.white,
-        forwardAnimationCurve: Curves.bounceIn,
-        snackPosition: SnackPosition.TOP);
+  // Method to show a success notification
+  void notifyClientSuccess(BuildContext context, String message) {
+    _showSnackBar(context, message, Color.fromARGB(255, 5, 130, 9));
   }
 
-  void notifyClientNegative(String s) async {
-    print("Notfying client: " + s);
-    Get.snackbar("Message: ", s,
-        duration: Duration(seconds: 2),
-        backgroundColor: Theme.of(context!).colorScheme.primary,
-        colorText: Colors.orangeAccent,
-        snackPosition: SnackPosition.TOP);
+  // Method to show a warning notification
+  void notifyClientNegative(BuildContext context, String message) {
+    _showSnackBar(context, message, Theme.of(context).colorScheme.primary);
   }
 
-  void playLocalAudio(String path) async {
-    var player = AudioPlayer();
+  // Private helper to display SnackBar with custom color
+  void _showSnackBar(
+      BuildContext context, String message, Color backgroundColor) {
+    OverlayEntry? overlayEntry;
+    final overlay = Overlay.of(context);
+
+    overlayEntry = OverlayEntry(
+      builder: (context) => Positioned(
+        top: 10,
+        left: 10,
+        right: 10,
+        child: SafeArea(
+          child: Material(
+            borderRadius: BorderRadius.circular(10.0),
+            child: AnimatedContainer(
+              duration: Duration(milliseconds: 300),
+              decoration: BoxDecoration(
+                  color: backgroundColor,
+                  borderRadius: BorderRadius.circular(10.0)),
+              padding:
+                  const EdgeInsets.symmetric(horizontal: 8.0, vertical: 8.0),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Flexible(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 8.0, vertical: 8.0),
+                      child: Text(
+                        message,
+                        style: TextStyle(color: Colors.white, fontSize: 16.0),
+                        softWrap: true,
+                      ),
+                    ),
+                  ),
+                  IconButton(
+                      icon: Icon(Icons.close, color: Colors.white),
+                      onPressed: () {
+                        if (overlayEntry != null) {
+                          overlayEntry?.remove();
+                          overlayEntry = null;
+                        }
+                      })
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    if (overlayEntry != null) {
+      overlay.insert(overlayEntry!);
+    }
+
+    
+    Future.delayed(const Duration(seconds: 2), () {
+      overlayEntry?.remove();
+    });
+  }
+
+  // Method to play local audio
+  Future<void> playLocalAudio(String path) async {
+    final player = AudioPlayer();
     await player.play(AssetSource(path));
     player.onPlayerComplete.listen((_) {
       player.dispose();

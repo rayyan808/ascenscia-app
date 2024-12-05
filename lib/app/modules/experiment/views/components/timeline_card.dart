@@ -1,7 +1,5 @@
 import 'package:ascenscia/app/data/models/timeline_event_model.dart';
-import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 import 'package:timeline_tile/timeline_tile.dart';
 
 class TimelineCard extends StatefulWidget {
@@ -16,8 +14,6 @@ class TimelineCard extends StatefulWidget {
 }
 
 class _TimelineCardWithState extends State<TimelineCard> {
-  ExperimentController controller = Get.find<ExperimentController>();
-
   @override
   Widget build(BuildContext context) {
     return TimelineTile(
@@ -136,5 +132,4 @@ class _TimelineCardWithState extends State<TimelineCard> {
   //   }
   //   return Container();
   // }
-
 }

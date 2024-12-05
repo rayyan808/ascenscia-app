@@ -2,29 +2,27 @@ import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/modules/table/controllers/table_controller.dart';
 import 'package:ascenscia/app/ui_constants.dart';
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 
 class ReadDatatable extends StatefulWidget {
+  final TableController tableController;
+
   final Function(int index)? onTap;
 
-  const ReadDatatable({
-    super.key,
-    this.onTap,
-  });
+  const ReadDatatable({super.key, this.onTap, required this.tableController});
 
   @override
   State<ReadDatatable> createState() => _ReadDatatableState();
 }
 
 class _ReadDatatableState extends State<ReadDatatable> {
-  TableController tableController = Get.find<TableController>();
+  late TableController tableController;
   List<String> _headers = [];
   List<List<dynamic>> _table = [];
 
   @override
   void initState() {
     super.initState();
-
+    tableController = widget.tableController;
     _headers = tableController.getHeaders();
     _table = tableController.tableMatrix;
 
@@ -97,11 +95,11 @@ class _ReadDatatableState extends State<ReadDatatable> {
 
   Color checkColors(int index) {
     return index == tableController.currentCell
-        ? UiConstants.primaryColor :
-        tableController.currentGuidanceCells.contains(index) ?
-        UiConstants.primaryColor.withOpacity(0.7)
-        : tableController.guidanceCells.contains(index)
-            ? UiConstants.primaryColor.withOpacity(0.4)
-            : Colors.white70;
+        ? UiConstants.primaryColor
+        : tableController.currentGuidanceCells.contains(index)
+            ? UiConstants.primaryColor.withOpacity(0.7)
+            : tableController.guidanceCells.contains(index)
+                ? UiConstants.primaryColor.withOpacity(0.4)
+                : Colors.white70;
   }
 }

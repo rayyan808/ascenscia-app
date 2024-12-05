@@ -1,9 +1,8 @@
 import 'package:ascenscia/app/data/models/user_stats_model.dart';
-import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:flutter/foundation.dart';
 
-class UserStatsService extends GetxService {
+class UserStatsService {
   final box = GetStorage();
 
   late UserStatsModel currentStats = new UserStatsModel(
@@ -33,12 +32,12 @@ class UserStatsService extends GetxService {
     box.write('notesTaken', this.currentStats.notesTaken);
   }
 
-  void incrementTimeSaved(double time){
+  void incrementTimeSaved(double time) {
     this.currentStats.timeSaved = this.currentStats.timeSaved + time;
     box.write('timeSaved', this.currentStats.timeSaved);
   }
 
-  void incrementPaperSaved(double paper){
+  void incrementPaperSaved(double paper) {
     this.currentStats.paperSaved = this.currentStats.paperSaved + paper;
     box.write('paperSaved', this.currentStats.paperSaved);
   }

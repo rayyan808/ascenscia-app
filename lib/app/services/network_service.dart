@@ -2,29 +2,28 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 import 'package:ascenscia/app/app_config.dart';
+import 'package:ascenscia/main.dart';
 import 'package:dio/io.dart';
 import 'package:http/http.dart' as http;
 import 'package:dio/dio.dart';
 import 'package:ascenscia/app/app_api_url.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
-import 'package:flutter/foundation.dart';
-import 'package:get/get.dart' hide Response, MultipartFile, FormData;
 import 'package:http_parser/http_parser.dart';
 import 'package:ua_client_hints/ua_client_hints.dart';
 
-class NetworkService extends GetxService {
-  SettingsService settingsService = Get.find<SettingsService>();
+class NetworkService {
+  SettingsService settingsService = getIt<SettingsService>();
   Dio? _dio = Dio(BaseOptions(
-      connectTimeout: new Duration(seconds: 60), // 60 seconds
-      receiveTimeout: new Duration(seconds: 60) // 60 seconds
+      connectTimeout: new Duration(seconds: 20), // 60 seconds
+      receiveTimeout: new Duration(seconds: 20) // 60 seconds
       ));
   void resetDIO() {
     _dio?.interceptors.clear();
     _dio?.close();
     _dio = null;
     _dio = new Dio(BaseOptions(
-        connectTimeout: new Duration(seconds: 60), // 60 seconds
-        receiveTimeout: new Duration(seconds: 60) // 60 seconds
+        connectTimeout: new Duration(seconds: 20), // 60 seconds
+        receiveTimeout: new Duration(seconds: 20) // 60 seconds
         ));
   }
 
@@ -35,13 +34,6 @@ class NetworkService extends GetxService {
 
   NetworkService() {
     ini();
-  }
-  @override
-  void onClose() {
-    debugPrint("Network Service closed.");
-    _dio?.close(force: true);
-    _dio = null;
-    super.onClose();
   }
 
   void ini() {

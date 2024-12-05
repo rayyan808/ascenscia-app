@@ -1,4 +1,5 @@
 import 'package:ascenscia/app/app_enum.dart';
+import 'package:ascenscia/app/modules/home/controllers/home_controller.dart';
 import 'package:ascenscia/app/modules/home/views/components/settings_dropdown_tile.dart';
 import 'package:ascenscia/app/modules/home/views/components/settings_group.dart';
 import 'package:ascenscia/app/modules/home/views/components/settings_screen.dart';
@@ -9,25 +10,47 @@ import 'package:ascenscia/app/modules/table/controllers/table_controller.dart';
 import 'package:ascenscia/app/ui_constants.dart';
 import 'package:ascenscia/app/widgets/confirm_dialog.dart';
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 
 class TableSettingsTab extends StatefulWidget {
+  final TableController tableController;
+
+  TableSettingsTab(
+      {super.key, required this.tableController, 
+      });
+
   @override
   State<StatefulWidget> createState() {
     return _SettingsTabWithState();
   }
 }
 
-class _SettingsTabWithState extends State<TableSettingsTab> {
-  TableController tableController = Get.find<TableController>();
-  var isAutoMode = false;
-  var isOnlyNumbers = false;
+class _SettingsTabWithState extends State<TableSettingsTab>
+    with RestorationMixin {
+  RestorableBool isAutoMode = RestorableBool(false);
+  RestorableBool isOnlyNumbers = RestorableBool(false);
+
+  @override
+  String? get restorationId => 'table_view';
+
+  @override
+  void restoreState(RestorationBucket? oldBucket, bool initialRestore) {
+    registerForRestoration(isAutoMode, 'isAutoMode');
+    registerForRestoration(isOnlyNumbers, 'isOnlyNumbers');
+  }
+
+  late TableController tableController;
+
+  @override
+  void initState() {
+    super.initState();
+    tableController = widget.tableController;
+  }
 
   @override
   Widget build(BuildContext context) => Scaffold(
       backgroundColor: Theme.of(context).colorScheme.background,
       body: Container(
-        padding: EdgeInsets.fromLTRB(20, 20, 20, 20),
+        padding: EdgeInsets.fromLTRB(20, 0, 20, 20),
         width: double.infinity,
         height: double.infinity,
         decoration:
@@ -87,31 +110,6 @@ class _SettingsTabWithState extends State<TableSettingsTab> {
                 ),
               ),
               Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                SizedBox(
-                  height: 45,
-                  child: ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                        backgroundColor: Theme.of(context).colorScheme.shadow,
-                        shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12))),
-                    onPressed: () async {
-                      var result = await Get.dialog(ConfirmDialog(
-                          title: DialogTitle.areYouSure,
-                          content: DialogMessage.exitTableMode,
-                          cancelAction: DialogActions.cancel,
-                          proceedAction: DialogActions.proceed));
-
-                      if (result) {
-                        Navigator.pop(context); // CLOSE THE DRAWER
-                        Get.back(); // Close the drawer
-                      }
-                    },
-                    child: Text(
-                      ButtonActions.exit.toUpperCase(),
-                      style: Theme.of(context).textTheme.labelLarge,
-                    ),
-                  ),
-                ),
                 SizedBox(
                   width: 30,
                 ),
@@ -208,7 +206,6 @@ class _SettingsTabWithState extends State<TableSettingsTab> {
           });
         },
       );
-
 
   Widget buildShowColumn() {
     return SettingsSwitchTile(

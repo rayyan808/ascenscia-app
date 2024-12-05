@@ -5,7 +5,7 @@ import 'package:ascenscia/app/services/elementa_service.dart';
 import 'package:ascenscia/app/services/network_service.dart';
 import 'package:ascenscia/app/services/notes_service.dart';
 import 'package:ascenscia/app/services/timeline_service.dart';
-import 'package:get/get.dart';
+import 'package:ascenscia/main.dart';
 
 import '../../models/experiment_model.dart';
 import '../../models/sample_model.dart';
@@ -14,8 +14,8 @@ abstract class NotebookInterface {
   ExperimentCollection? experimentCollection;
   late TimelineService timelineService;
   late NetworkService networkService;
-  late NotesService notesService;
-  ElementaService elementaService = Get.find<ElementaService>();
+  NotesService notesService = getIt<NotesService>();
+  ElementaService elementaService = getIt<ElementaService>();
   late String experimentQuery;
   late dynamic token;
   late String rootURL;
@@ -31,7 +31,8 @@ abstract class NotebookInterface {
   Future<List<TableModel>> getTables(ExperimentModel experimentModel);
   Future<String> getOriginalProtocol(ExperimentModel experimentModel);
   Future<void> sendNotesToServer(ExperimentModel experimentModel);
-  Future<bool> sendTableToServer(ExperimentModel experimentModel, TableModel tableModel);
+  Future<bool> sendTableToServer(
+      ExperimentModel experimentModel, TableModel tableModel);
   Future<List<String>> getCustomSections(ExperimentModel experimentModel);
   Future<bool> authenticate();
   void reportEvent(String eventName, Map<String, dynamic> params) {

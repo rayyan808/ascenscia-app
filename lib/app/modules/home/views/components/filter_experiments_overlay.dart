@@ -2,11 +2,19 @@ import 'package:ascenscia/app/data/models/experiment_collection.dart';
 import 'package:ascenscia/app/modules/home/controllers/home_controller.dart';
 import 'package:ascenscia/app/modules/home/views/components/dropdown_button.dart';
 import 'package:ascenscia/app/modules/home/views/components/filter_experiments_overlay_projects_studies.dart';
+import 'package:ascenscia/app/services/notification_service.dart';
+import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 
 class FilterExperimentsOverlay extends StatefulWidget {
-  const FilterExperimentsOverlay();
+  final HomeController homeController;
+  final NotificationService notificationService;
+  final SettingsService settingsService;
+
+  const FilterExperimentsOverlay(
+      {required this.homeController,
+      required this.notificationService,
+      required this.settingsService});
 
   @override
   State<FilterExperimentsOverlay> createState() =>
@@ -14,13 +22,22 @@ class FilterExperimentsOverlay extends StatefulWidget {
 }
 
 class _FilterExperimentsOverlayState extends State<FilterExperimentsOverlay> {
-  HomeController controller = Get.find<HomeController>();
+  late HomeController homeController;
+  late NotificationService notificationService;
+  late SettingsService settingsService;
+  late ExperimentCollection experimentCollection;
+
+  @override
+  void initState() {
+    homeController = widget.homeController;
+    notificationService = widget.notificationService;
+    experimentCollection = homeController.finalExperimentCollection;
+    settingsService = widget.settingsService;
+    super.initState();
+  }
 
   @override
   Widget build(BuildContext context) {
-    HomeController homeController = Get.find<HomeController>();
-    ExperimentCollection experimentCollection =
-        homeController.finalExperimentCollection;
     var projectList = ['Any'];
     projectList.addAll(List.from(experimentCollection.projects.values));
     var studyList = ['Any'];
@@ -67,6 +84,7 @@ class _FilterExperimentsOverlayState extends State<FilterExperimentsOverlay> {
                   DropDownButtonFilter(
                     dropDownitems: groupList,
                     identifier: "group",
+                    homeController: homeController,
                   ),
                   SizedBox(
                     height: 20,
@@ -79,11 +97,11 @@ class _FilterExperimentsOverlayState extends State<FilterExperimentsOverlay> {
                       Expanded(
                           child: ElevatedButton(
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: Theme.of(context).colorScheme.shadow,
-                           shadowColor: Colors.transparent
-                        ),
+                            backgroundColor:
+                                Theme.of(context).colorScheme.shadow,
+                            shadowColor: Colors.transparent),
                         onPressed: () {
-                          Get.back();
+                          Navigator.pop(context);
                         },
                         child: Text(
                           "Back".toUpperCase(),
@@ -96,13 +114,22 @@ class _FilterExperimentsOverlayState extends State<FilterExperimentsOverlay> {
                       Expanded(
                           child: ElevatedButton(
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: Theme.of(context).colorScheme.primary,
-                           shadowColor: Colors.transparent
-                        ),
-                        onPressed: () {
-                          Get.dialog(FilterExperimentsOverlayProjectsStudies());
-                        },
-                        child: Text(
+                            backgroundColor:
+                                Theme.of(context).colorScheme.primary,
+                            shadowColor: Colors.transparent),
+                            onPressed: () {
+                              showDialog(
+                                context: context,
+                                builder: (BuildContext context) {
+                                  return FilterExperimentsOverlayProjectsStudies(
+                                    homeController: homeController,
+                                    notificationService: notificationService,
+                                    settingsService: settingsService,
+                                  );
+                                },
+                              );
+                            },                        
+                            child: Text(
                           "Next".toUpperCase(),
                           style: Theme.of(context).textTheme.labelLarge,
                         ),

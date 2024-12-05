@@ -2,10 +2,8 @@ import 'dart:convert';
 
 import 'package:ascenscia/app/app_config.dart';
 import 'package:ascenscia/app/app_enum.dart';
-import 'package:ascenscia/app/modules/table/views/table_view.dart';
 import 'package:ascenscia/app/services/table_service.dart';
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 import 'package:sprintf/sprintf.dart';
 
 extension TableHelper on TableService {
@@ -19,7 +17,7 @@ extension TableHelper on TableService {
         return;
       } else {
         if (intent == "confirmYesNo") {
-          _perfomConfirmYesNo(customEntity.toString().toLowerCase());
+          syncTableAndExit(customEntity.toString().toLowerCase() == "yes");
           tableController.intentFilter = "";
           return;
         }
@@ -114,8 +112,8 @@ extension TableHelper on TableService {
     }
   }
 
-  void _perfomConfirmYesNo(String customEntity) async {
-    if (customEntity == "yes") {
+  void syncTableAndExit(bool value) async {
+    if (value) {
       if (tableController.lastIntent == "syncTable") {
         bool complete = await tableController.syncTableWithELN();
         if (complete) {
@@ -155,7 +153,7 @@ extension TableHelper on TableService {
       return 'I can\'t find that cell';
     } else {
       tableController.currentCell = skipCells!;
-      tableController.update();
+      //  tableController.update();
       return 'Moving to cell ${tableController.currentCellStatus()}';
     }
   }

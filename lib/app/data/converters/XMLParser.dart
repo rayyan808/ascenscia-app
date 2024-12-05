@@ -7,7 +7,7 @@ import 'package:flutter/foundation.dart';
 import 'package:xml/xml.dart';
 
 class XMLParser {
-  //NotesService notesService = Get.find<NotesService>();
+  //NotesService notesService = getIt<NotesService>();
 
   /* Called by Google Service onc3 */
   void parseXMLAsModels(String rawXML) {

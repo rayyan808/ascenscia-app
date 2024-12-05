@@ -15,7 +15,7 @@ class SampleModel {
       this.locationBox = "Box undefined",
       this.locationPosition = -1});
 
-  SampleModel.fromJson(Map<String, dynamic> json) {
+  SampleModel.fromElabJournalJSON(Map<String, dynamic> json) {
     name = json['name'];
     var secondParent = json['location']['parent']['parent'];
 
@@ -36,6 +36,14 @@ class SampleModel {
     data['locationBox'] = this.locationBox;
     data['locationPosition'] = this.locationPosition;
     return data;
+  }
+
+  SampleModel.fromJSON(Map<String, dynamic> json) {
+    name = json['name'];
+    location = json['location'];
+    locationDrawer = json['locationDrawer'];
+    locationBox = json['locationBox'];
+    locationPosition = json['locationPosition'];
   }
 
   void printDetails() {

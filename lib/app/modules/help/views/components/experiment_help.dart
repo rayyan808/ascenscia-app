@@ -3,12 +3,11 @@ import 'dart:io';
 import 'package:ascenscia/app/modules/help/controllers/help_controller.dart';
 import 'package:ascenscia/app/ui_constants.dart';
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 
 class ExperimentHelp extends StatelessWidget {
-  final HelpController controller = Get.find<HelpController>();
+  final HelpController helpController;
 
-  ExperimentHelp({super.key});
+  ExperimentHelp({super.key, required this.helpController});
 
   @override
   Widget build(BuildContext context) {
@@ -26,7 +25,7 @@ class ExperimentHelp extends StatelessWidget {
                 text: TextSpan(children: [
                   TextSpan(
                       text:
-                          '${UiConstants.UIElementsLanguage['wake_me_up_by_saying'][controller.language]}\n"',
+                          '${UiConstants.UIElementsLanguage['wake_me_up_by_saying'][helpController.language]}\n"',
                       style: Theme.of(context).textTheme.displaySmall!.copyWith(
                           color: Theme.of(context).colorScheme.secondary)),
                   TextSpan(
@@ -36,7 +35,7 @@ class ExperimentHelp extends StatelessWidget {
                           color: UiConstants.primaryColor)),
                   TextSpan(
                       text:
-                          '"\n ${UiConstants.UIElementsLanguage['and_then_say_your_command'][controller.language]}',
+                          '"\n ${UiConstants.UIElementsLanguage['and_then_say_your_command'][helpController.language]}',
                       style: Theme.of(context).textTheme.displaySmall!.copyWith(
                           color: Theme.of(context).colorScheme.secondary)),
                 ])),
@@ -48,12 +47,12 @@ class ExperimentHelp extends StatelessWidget {
                 text: TextSpan(children: [
                   TextSpan(
                       text:
-                          '${UiConstants.UIElementsLanguage['start_your_protocol_by_saying'][controller.language]}\n"',
+                          '${UiConstants.UIElementsLanguage['start_your_protocol_by_saying'][helpController.language]}\n"',
                       style: Theme.of(context).textTheme.displaySmall!.copyWith(
                           color: Theme.of(context).colorScheme.secondary)),
                   TextSpan(
                       text:
-                          "${UiConstants.UIElementsLanguage['start_protocol'][controller.language]}",
+                          "${UiConstants.UIElementsLanguage['start_protocol'][helpController.language]}",
                       style: Theme.of(context).textTheme.displaySmall!.copyWith(
                           fontWeight: FontWeight.bold,
                           color: UiConstants.primaryColor)),
@@ -70,12 +69,12 @@ class ExperimentHelp extends StatelessWidget {
                 text: TextSpan(children: [
                   TextSpan(
                       text:
-                          '${UiConstants.UIElementsLanguage['navigate_your_protocol_by_saying'][controller.language]}\n"',
+                          '${UiConstants.UIElementsLanguage['navigate_your_protocol_by_saying'][helpController.language]}\n"',
                       style: Theme.of(context).textTheme.displaySmall!.copyWith(
                           color: Theme.of(context).colorScheme.secondary)),
                   TextSpan(
                       text:
-                          "${UiConstants.UIElementsLanguage['next_previous_repeat_or_jump'][controller.language]}",
+                          "${UiConstants.UIElementsLanguage['next_previous_repeat_or_jump'][helpController.language]}",
                       style: Theme.of(context).textTheme.displaySmall!.copyWith(
                           fontWeight: FontWeight.bold,
                           color: UiConstants.primaryColor)),
@@ -88,23 +87,23 @@ class ExperimentHelp extends StatelessWidget {
                 text: TextSpan(children: [
                   TextSpan(
                       text:
-                          '${UiConstants.UIElementsLanguage['make_a_note_by_saying'][controller.language]}\n"',
+                          '${UiConstants.UIElementsLanguage['make_a_note_by_saying'][helpController.language]}\n"',
                       style: Theme.of(context).textTheme.displaySmall!.copyWith(
                           color: Theme.of(context).colorScheme.secondary)),
                   TextSpan(
                       text:
-                          "${UiConstants.UIElementsLanguage['make_a_note'][controller.language]}",
+                          "${UiConstants.UIElementsLanguage['make_a_note'][helpController.language]}",
                       style: Theme.of(context).textTheme.displaySmall!.copyWith(
                           fontWeight: FontWeight.bold,
                           color: UiConstants.primaryColor)),
                   TextSpan(
                       text:
-                          '"\n ${UiConstants.UIElementsLanguage['if_you_want_to_make_a_note_step'][controller.language]} \n"',
+                          '"\n ${UiConstants.UIElementsLanguage['if_you_want_to_make_a_note_step'][helpController.language]} \n"',
                       style: Theme.of(context).textTheme.displaySmall!.copyWith(
                           color: Theme.of(context).colorScheme.secondary)),
                   TextSpan(
                       text:
-                          "${UiConstants.UIElementsLanguage['make_a_step_note'][controller.language]}",
+                          "${UiConstants.UIElementsLanguage['make_a_step_note'][helpController.language]}",
                       style: Theme.of(context).textTheme.displaySmall!.copyWith(
                           fontWeight: FontWeight.bold,
                           color: UiConstants.primaryColor)),
@@ -121,18 +120,18 @@ class ExperimentHelp extends StatelessWidget {
                 text: TextSpan(children: [
                   TextSpan(
                       text:
-                          '${UiConstants.UIElementsLanguage['find_your_samples_by_saying'][controller.language]} \n"',
+                          '${UiConstants.UIElementsLanguage['find_your_samples_by_saying'][helpController.language]} \n"',
                       style: Theme.of(context).textTheme.displaySmall!.copyWith(
                           color: Theme.of(context).colorScheme.secondary)),
                   TextSpan(
                       text:
-                          "${UiConstants.UIElementsLanguage['find_sample'][controller.language]}",
+                          "${UiConstants.UIElementsLanguage['find_sample'][helpController.language]}",
                       style: Theme.of(context).textTheme.displaySmall!.copyWith(
                           fontWeight: FontWeight.bold,
                           color: UiConstants.primaryColor)),
                   TextSpan(
                       text:
-                          '"\n${UiConstants.UIElementsLanguage['with_the_sample_number'][controller.language]}',
+                          '"\n${UiConstants.UIElementsLanguage['with_the_sample_number'][helpController.language]}',
                       style: Theme.of(context).textTheme.displaySmall!.copyWith(
                           color: Theme.of(context).colorScheme.secondary)),
                 ])),
@@ -144,30 +143,12 @@ class ExperimentHelp extends StatelessWidget {
                 text: TextSpan(children: [
                   TextSpan(
                       text:
-                          '${UiConstants.UIElementsLanguage['set_a_timer_by_saying'][controller.language]}\n"',
+                          '${UiConstants.UIElementsLanguage['set_a_timer_by_saying'][helpController.language]}\n"',
                       style: Theme.of(context).textTheme.displaySmall!.copyWith(
                           color: Theme.of(context).colorScheme.secondary)),
                   TextSpan(
                       text:
-                          '${UiConstants.UIElementsLanguage['set_a_timer'][controller.language]}"',
-                      style: Theme.of(context).textTheme.displaySmall!.copyWith(
-                          fontWeight: FontWeight.bold,
-                          color: UiConstants.primaryColor)),
-                ])),
-            SizedBox(
-              height: 20,
-            ),
-            RichText(
-                textAlign: TextAlign.center,
-                text: TextSpan(children: [
-                  TextSpan(
-                      text:
-                          '${UiConstants.UIElementsLanguage['ask_how_much_time_is_left'][controller.language]}\n"',
-                      style: Theme.of(context).textTheme.displaySmall!.copyWith(
-                          color: Theme.of(context).colorScheme.secondary)),
-                  TextSpan(
-                      text:
-                          '${UiConstants.UIElementsLanguage['how_much_time_left'][controller.language]}"',
+                          '${UiConstants.UIElementsLanguage['set_a_timer'][helpController.language]}"',
                       style: Theme.of(context).textTheme.displaySmall!.copyWith(
                           fontWeight: FontWeight.bold,
                           color: UiConstants.primaryColor)),
@@ -180,18 +161,36 @@ class ExperimentHelp extends StatelessWidget {
                 text: TextSpan(children: [
                   TextSpan(
                       text:
-                          '${UiConstants.UIElementsLanguage['switch_to_protocol_by_saying'][controller.language]}\n"',
+                          '${UiConstants.UIElementsLanguage['ask_how_much_time_is_left'][helpController.language]}\n"',
                       style: Theme.of(context).textTheme.displaySmall!.copyWith(
                           color: Theme.of(context).colorScheme.secondary)),
                   TextSpan(
                       text:
-                          "${UiConstants.UIElementsLanguage['switch_to_protocol'][controller.language]}",
+                          '${UiConstants.UIElementsLanguage['how_much_time_left'][helpController.language]}"',
+                      style: Theme.of(context).textTheme.displaySmall!.copyWith(
+                          fontWeight: FontWeight.bold,
+                          color: UiConstants.primaryColor)),
+                ])),
+            SizedBox(
+              height: 20,
+            ),
+            RichText(
+                textAlign: TextAlign.center,
+                text: TextSpan(children: [
+                  TextSpan(
+                      text:
+                          '${UiConstants.UIElementsLanguage['switch_to_protocol_by_saying'][helpController.language]}\n"',
+                      style: Theme.of(context).textTheme.displaySmall!.copyWith(
+                          color: Theme.of(context).colorScheme.secondary)),
+                  TextSpan(
+                      text:
+                          "${UiConstants.UIElementsLanguage['switch_to_protocol'][helpController.language]}",
                       style: Theme.of(context).textTheme.displaySmall!.copyWith(
                           fontWeight: FontWeight.bold,
                           color: UiConstants.primaryColor)),
                   TextSpan(
                       text:
-                          '"\n${UiConstants.UIElementsLanguage['with_the_protocol_number'][controller.language]}',
+                          '"\n${UiConstants.UIElementsLanguage['with_the_protocol_number'][helpController.language]}',
                       style: Theme.of(context).textTheme.displaySmall!.copyWith(
                           color: Theme.of(context).colorScheme.secondary)),
                 ])),
@@ -203,12 +202,12 @@ class ExperimentHelp extends StatelessWidget {
                 text: TextSpan(children: [
                   TextSpan(
                       text:
-                          '${UiConstants.UIElementsLanguage['stop_your_timer'][controller.language]}\n"',
+                          '${UiConstants.UIElementsLanguage['stop_your_timer'][helpController.language]}\n"',
                       style: Theme.of(context).textTheme.displaySmall!.copyWith(
                           color: Theme.of(context).colorScheme.secondary)),
                   TextSpan(
                       text:
-                          '${UiConstants.UIElementsLanguage['stop_timer'][controller.language]}"',
+                          '${UiConstants.UIElementsLanguage['stop_timer'][helpController.language]}"',
                       style: Theme.of(context).textTheme.displaySmall!.copyWith(
                           fontWeight: FontWeight.bold,
                           color: UiConstants.primaryColor)),
@@ -222,7 +221,7 @@ class ExperimentHelp extends StatelessWidget {
                     text: TextSpan(children: [
                       TextSpan(
                           text:
-                              '${UiConstants.UIElementsLanguage['make_ascenscia_stop_speaking'][controller.language]}\n"',
+                              '${UiConstants.UIElementsLanguage['make_ascenscia_stop_speaking'][helpController.language]}\n"',
                           style: Theme.of(context)
                               .textTheme
                               .displaySmall!
@@ -249,7 +248,7 @@ class ExperimentHelp extends StatelessWidget {
                     text: TextSpan(children: [
                       TextSpan(
                           text:
-                              '${UiConstants.UIElementsLanguage['stop_note_by_saying'][controller.language]}\n"',
+                              '${UiConstants.UIElementsLanguage['stop_note_by_saying'][helpController.language]}\n"',
                           style: Theme.of(context)
                               .textTheme
                               .displaySmall!

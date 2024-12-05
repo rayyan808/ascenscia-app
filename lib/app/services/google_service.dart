@@ -22,7 +22,7 @@ import 'package:path_provider/path_provider.dart';
 /*============================================ HOW IT WORKS //@TODO: Lirry start here ========================================*/
 /* tHE EXPERIMENT API class invokes Google Services when Google is the current API. The entry point is getExperiments.
 ISSUE: The sequence of async operations isn't always correct which breaks some shit*/
-class GoogleService extends GetxService {
+class GoogleServicee {
   static const STEPNOTE_INDEX = 2;
   static const NOTES_INDEX = 3;
 /*================= QUERY PARAMS ==============*/
@@ -40,9 +40,9 @@ class GoogleService extends GetxService {
   File? workingDirectory;
 /*===================================================*/
   String driveID = "1337";
-  ElementaService elementaService = Get.find<ElementaService>();
-  NotificationService notificationService = Get.find<NotificationService>();
-  SettingsService settingsService = Get.find<SettingsService>();
+  ElementaService elementaService = getIt<ElementaService>();
+  NotificationService notificationService = getIt<NotificationService>();
+  SettingsService settingsService = getIt<SettingsService>();
   DriveApi? googleDrive;
   String? elementaDriveID;
   Drive elementaDrive = Drive(id: "1337", name: "elementa-experiments");

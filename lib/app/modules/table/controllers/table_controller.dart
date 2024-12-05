@@ -2,7 +2,7 @@ import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/data/api/notebook_api.dart';
 import 'package:ascenscia/app/data/models/table_model.dart';
 import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
-import 'package:ascenscia/app/modules/experiment/views/components/overlay_locked_screen.dart';
+import 'package:ascenscia/app/modules/experiment/state/experiment_state.dart';
 import 'package:ascenscia/app/modules/experiment/views/components/overlay_locked_screen_table.dart';
 import 'package:ascenscia/app/modules/table/controllers/helpers/table_settings.dart';
 import 'package:ascenscia/app/services/activity_service.dart';
@@ -13,21 +13,23 @@ import 'package:ascenscia/app/services/platform_service.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/app/services/table_service.dart';
 import 'package:ascenscia/app/utilities/type_extensions.dart';
+import 'package:ascenscia/main.dart';
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:wakelock/wakelock.dart';
 
-class TableController extends GetxController {
-  PlatformService platformService = Get.find<PlatformService>();
-  SettingsService settingsService = Get.find<SettingsService>();
-  TableService tableService = Get.find<TableService>();
-  ExperimentController experimentController = Get.find<ExperimentController>();
-  ActivityService voiceService = Get.find<ActivityService>();
-  FlutterUIService flutterUIService = Get.find<FlutterUIService>();
-  NotebookAPI notebookAPI = Get.find<NotebookAPI>();
-  NotificationService notificationService = Get.find<NotificationService>();
-  NetworkService networkService = Get.find<NetworkService>();
+class TableController extends ChangeNotifier {
+  PlatformService platformService = getIt<PlatformService>();
+  SettingsService settingsService = getIt<SettingsService>();
+  TableService tableService = getIt<TableService>();
+  ActivityService voiceService = getIt<ActivityService>();
+  FlutterUIService flutterUIService = getIt<FlutterUIService>();
+  NotebookAPI notebookAPI = getIt<NotebookAPI>();
+  NotificationService notificationService = getIt<NotificationService>();
+  NetworkService networkService = getIt<NetworkService>();
+  late BuildContext context;
+  late ExperimentController experimentController;
+  late RestorableExperimentState experimentState;
 
   // Table
   int currentCell = 0;
@@ -55,7 +57,16 @@ class TableController extends GetxController {
   String title = '';
 
   // Voice related
-  bool spinnerState = false;
+  bool _spinnerState = false;
+  bool get spinnerState => _spinnerState;
+
+  set spinnerState(bool value) {
+    if (_spinnerState != value) {
+      _spinnerState = value;
+      notifyListeners();
+    }
+  }
+
   bool stopButton = false;
   bool speechActive = false;
   String intentFilter = "";
@@ -85,105 +96,110 @@ class TableController extends GetxController {
   // Sync
   TableModelServerState tableServerState = TableModelServerState.unsent;
 
-  @override
-  void onInit() async {
-    super.onInit();
+  TableController(BuildContext context, RestorableExperimentState experimentState, ExperimentController experimentController) {
+    this.context = context;
+    this.experimentController = experimentController;
+    this.experimentState = experimentState;
+    flutterUIService.latchTableController(this);
+    voiceService.latchTableController(this);
+    tableService.latchTableController(this);
+
+    notifyListeners();
+
     tabsTitle(selectedIndex);
 
     loadSettings();
-    if (loadTable()) {
+    if (loadTable(experimentState)) {
       selectedIndex = 0;
       focusNodes = List.generate(
           tableMatrix.length * tableMatrix.first.length, (i) => FocusNode());
       controllers = List.generate(tableMatrix.length * tableMatrix.first.length,
           (i) => TextEditingController());
 
-    if (autoLoadTable) {
-  debugPrint("AUTOLOAD TABLE");
-  
-  // SET DIRECTION AND MODE
-  tableDirection = TableDirection.topToBottom;
-  tableMode = TableMode.fillingMode;
+      if (!experimentState.value.selectedTableIsNormalTable) {
+        debugPrint("AUTOLOAD TABLE");
 
-  // Find all cells containing '{changeData}' using `where`
-  List<int> foundIndices = tableList
-      .asMap()
-      .entries
-      .where((entry) => entry.value.contains('{changeData}'))
-      .map((entry) => entry.key)
-      .toList();
+        // SET DIRECTION AND MODE
+        tableDirection = TableDirection.topToBottom;
+        tableMode = TableMode.fillingMode;
 
-  List<int> foundGuidanceIndices = tableList
-      .asMap()
-      .entries
-      .where((entry) => !entry.value.contains('{changeData}'))
-      .map((entry) => entry.key)
-      .toList();
+        // Find all cells containing '{changeData}' using `where`
+        List<int> foundIndices = tableList
+            .asMap()
+            .entries
+            .where((entry) => entry.value.contains('{changeData}'))
+            .map((entry) => entry.key)
+            .toList();
 
-  if (foundIndices.isNotEmpty) {
-    debugPrint('Filling cells specified, loading in FillingMode');
-    
-    // Handle all cells that have '{changeData}'
-    foundIndices.forEach((index) {
-      handleLongPress(index, -1, CellType.fillingCell);
-    });
+        List<int> foundGuidanceIndices = tableList
+            .asMap()
+            .entries
+            .where((entry) => !entry.value.contains('{changeData}'))
+            .map((entry) => entry.key)
+            .toList();
 
-    // Handle guidance cells (those without '{changeData}')
-    selectCells(CellType.guidanceCells, foundGuidanceIndices);
-    currentCell = fillingCells[1];
-  } else {
-    debugPrint('No filling cells specified, loading with all guidance cells');
-    tableMode = TableMode.readMode;
-    setShowColumnGuidanceCells(false);
+        if (foundIndices.isNotEmpty) {
+          debugPrint('Filling cells specified, loading in FillingMode');
 
-    // Since no filling cells were found, all cells are guidance cells
-    List<int> allCells = List<int>.generate(tableList.length, (index) => index);
-    selectCells(CellType.guidanceCells, allCells);
-  }
+          // Handle all cells that have '{changeData}'
+          foundIndices.forEach((index) {
+            handleLongPress(index, -1, CellType.fillingCell);
+          });
 
-  // SET MODE
-  await navigateTabs(3);
-  tableService.speakTTS("First row" + currentCellStatus().toString());
+          // Handle guidance cells (those without '{changeData}')
+          selectCells(CellType.guidanceCells, foundGuidanceIndices);
+          currentCell = fillingCells[1];
+        } else {
+          debugPrint(
+              'No filling cells specified, loading with all guidance cells');
+          tableMode = TableMode.readMode;
+          setShowColumnGuidanceCells(false);
 
+          // Since no filling cells were found, all cells are guidance cells
+          List<int> allCells =
+              List<int>.generate(tableList.length, (index) => index);
+          selectCells(CellType.guidanceCells, allCells);
+        }
+        // SET MODE
+        navigateTabs(3);
       }
       currentCellStatus();
-      if(screenLocked){
+      if (screenLocked) {
         Wakelock.enable();
-        Get.dialog(LockedScreenOverlayTable());
+        showDialog(
+            context: context,
+            builder: (context) => LockedScreenOverlayTable(
+                  tableController: this,
+                ));
       }
-      update();
+      notifyListeners();
     }
   }
 
-  @override
-  void onReady() {
-    super.onReady();
-    flutterUIService.latchTableController(this);
-    voiceService.latchTableController(this);
-    tableService.latchTableController(this);
-    update();
-  }
-
-  @override
+/*  @override
   void onClose() {
     super.onClose();
     selectedIndex = 0;
     controllers.clear();
-  }
+  }*/
 
   // Table save & load
-  bool loadTable() {
+  bool loadTable(RestorableExperimentState experimentState) {
     try {
-      _tableModel = Get.arguments[0] ?? [];
-      tableList =
-          _tableModel?.matrix.expand((element) => element).toList() ?? [];
-      tableMatrix = _tableModel?.matrix ?? [];
-      autoLoadTable = Get.arguments[1] ?? false;
-      screenLocked = Get.arguments[2] ?? false;
-      numberOfColumns = _tableModel?.numberOfColumns ?? 0;
-      numberOfRows = _tableModel?.numberOfRows ?? 0;
-      _tableModel!.changedCells = [];
-      return true;
+      if(experimentState.value.selectedTableIsNormalTable){
+        _tableModel = experimentState.value.experimentModel.tables[experimentState.value.selectedTableIndex];
+      } else {
+        // TAKE THE NORMAL TABLE
+         _tableModel = experimentState.value.experimentModel.protocols[0].descriptions[experimentState.value.selectedTableIndex].tableData;
+      }
+
+        tableList =
+            _tableModel?.matrix.expand((element) => element).toList() ?? [];
+        tableMatrix = _tableModel?.matrix ?? [];
+        numberOfColumns = _tableModel?.numberOfColumns ?? 0;
+        numberOfRows = _tableModel?.numberOfRows ?? 0;
+        _tableModel!.changedCells = [];
+        return true;
     } catch (e) {
       debugPrint("ERROR LOADING TABLE IN TABLE MODE" +
           e.toString()); // TODO MAKE A WARNING
@@ -191,22 +207,25 @@ class TableController extends GetxController {
     }
   }
 
-  
-
   Future<bool> syncTableWithELN() async {
     try {
-      saveTable();
+      //saveTable();
+      print("got out of herer");
+      print(experimentState.value.experimentModel.experimentID);
       sendToElnState = LoadingState.waiting;
-      update();
+      notifyListeners();
       bool jobDone = await notebookAPI.sendTableToServer(
-          experimentController.experimentModel, _tableModel!);
+          experimentState.value.experimentModel, _tableModel!);
+      print("JOB DONE");
+      print(jobDone);
       if (jobDone == true) {
         tableServerState = TableModelServerState.editedSent;
         try {
-          experimentController
+          experimentState
+              .value
               .protocolModel
-              .descriptions[experimentController.selectedStep]
-              .tableData
+              .descriptions[experimentState.value.selectedStep]
+              .tableData!
               .serverState = tableServerState;
         } catch (e) {
           debugPrint("no table found");
@@ -214,30 +233,22 @@ class TableController extends GetxController {
 
         return true;
       } else {
-        notificationService.notifyClientError('Failed to upload');
+        notificationService.notifyClientError(context, 'Failed to upload');
         return false;
       }
     } catch (e) {
-      notificationService.notifyClientError('Failed to upload: $e');
+      notificationService.notifyClientError(context, 'Failed to upload: $e');
     } finally {
       sendToElnState = LoadingState.done;
-      update();
+      notifyListeners();
     }
     return true;
   }
 
   void exitTableMode() async {
     spinnerState = false;
-    var stoppedTable = await platformService.stopTableMode();
-    if(stoppedTable) {
-      experimentController.setupLanguageValues();
-      await platformService.startProtocolMode(settingsService.getLuisAppID());
-    }
-    Get.back();
-    if(screenLocked){
-      screenLocked = false;
-      Get.back();
-    }
+    await platformService.stopTableMode();
+    experimentController.changeTab(0);
   }
 
   void setTableModel(TableModel tableModel) {
@@ -245,6 +256,7 @@ class TableController extends GetxController {
   }
 
   void saveTable() {
+    print("whats going onnnn");
     var newTable = [];
     for (var controller in controllers) {
       newTable.add(controller.text);
@@ -254,32 +266,45 @@ class TableController extends GetxController {
       tableMatrix = getTable(tableList);
       _tableModel!.setMatrix(tableMatrix);
       try {
-        experimentController
+        experimentState
+            .value
             .protocolModel
-            .descriptions[experimentController.selectedStep]
-            .tableData
+            .descriptions[experimentState.value.selectedStep]
+            .tableData!
             .matrix = getTable(tableList);
-        experimentController.update();
-        debugPrint('SAVED');
+        //  experimentController.//update();
+        //    debugPrint('SAVED');
       } catch (e) {
         print(e);
       }
     }
-    update();
+    notifyListeners();
   }
 
   // Tabs navigation
   Future<void> navigateTabs(int step) async {
     this.selectedIndex = selectedIndex + step;
     if (selectedIndex == 3) {
-      var wakewordCancelled = await platformService.cancelWakeword();
+      if(fillingCells.isNotEmpty && experimentState.value.selectedTableIsNormalTable){
+          print("FILLING CELLS NOT EMPTY");
+          currentCell = fillingCells[0];
+      }
+      var wakewordCancelled = await platformService.stopProtocolMode();
       debugPrint("[Table Controller] Wakeword Cancelled: $wakewordCancelled");
-      setupLanguageValues();
-      await platformService
-          .startTableMode("519cf9a1-6394-40ae-aa20-a3ab11009b2d");
+      await startTableMode();
+      if(!experimentState.value.selectedTableIsNormalTable){
+        tableService.speakTTS("First row" + currentCellStatus().toString());
+      }
     }
     tabsTitle(selectedIndex);
-    update();
+    notifyListeners();
+  }
+
+  Future<void> startTableMode() async {
+     experimentState.value.tableModeActive = true;
+    setupLanguageValues();
+    await platformService
+        .startTableMode("519cf9a1-6394-40ae-aa20-a3ab11009b2d");
   }
 
   void setupLanguageValues() {
@@ -294,13 +319,13 @@ class TableController extends GetxController {
   void tabsTitle(int step) {
     switch (step) {
       case 0:
-        title = 'Settings Table';
+        title = 'Choose settings';
       case 1:
-        title = 'Filling cells';
+        title = 'Select Filling cells';
       case 2:
-        title = 'Guidance cells';
+        title = 'Select Guidance cells';
       case 3:
-        title = 'Live table';
+        title = 'Table voice mode';
     }
   }
 
@@ -349,7 +374,7 @@ class TableController extends GetxController {
   void setTableHasBeenChanged() {
     _tableModel!.serverState = TableModelServerState.editedNotSent;
     tableServerState = TableModelServerState.editedNotSent;
-    update();
+    notifyListeners();
   }
 
   // Skip X Cells
@@ -390,7 +415,7 @@ class TableController extends GetxController {
     (fillingCellsCheck(selectCell) || guidanceCellsCheck(selectCell))
         ? currentCell = selectCell
         : debugPrint('Row/column is not available, refocusing on current cell');
-    update();
+    notifyListeners();
   }
 
   List<int> getColumnIndices(List<dynamic> table, int columnCount, int target) {
@@ -418,6 +443,7 @@ class TableController extends GetxController {
     int cellToCheck = -1;
     if (example != null) {
       if (TableMode.readMode != tableMode && fillingCells.isNotEmpty) {
+        print("THIS SHOULD BE CELL TO CHECK");
         cellToCheck = fillingCells[0];
       } else if (TableMode.readMode == tableMode && guidanceCells.isNotEmpty) {
         cellToCheck = guidanceCells[0];
@@ -449,8 +475,8 @@ class TableController extends GetxController {
     currentCellStatus.addAll([...rowCellStatus, ...columnCellStatus]);
     _currentGuidanceCells.addAll([...rowGuidanceCells, ...columnGuidanceCells]);
 
-    if (autoLoadTable) {
-      if(tableMode == TableMode.fillingMode){
+    if (!experimentState.value.selectedTableIsNormalTable) {
+      if (tableMode == TableMode.fillingMode) {
         _currentGuidanceCells.add(currentCell);
         currentCellStatus.add(tableList[currentCell]);
       }
@@ -582,11 +608,12 @@ class TableController extends GetxController {
   // Editing table
   Future<bool> changeCellValue(String value) async {
     var useAI = settingsService.getDataPrivacy();
-    controllers[currentCell].text = useAI ? await cleanInputWithAI(value) : cleanInputLocally(value);
+    controllers[currentCell].text =
+        useAI ? await cleanInputWithAI(value) : cleanInputLocally(value);
     _tableModel!.changedCells.add(currentCell);
     setTableHasBeenChanged();
     saveTable();
-    update();
+    notifyListeners();
     return true;
   }
 
@@ -602,13 +629,13 @@ class TableController extends GetxController {
   }
 
   String cleanInputLocally(String input) {
-    if (input.contains("microliter") || input.contains("microliters")) {
+    if (input.contains("microliter") || input.contains("microliters") || input.contains("micro liter")) {
       input =
-          input.replaceAll("microliters", "μl").replaceAll("microliter", "μl");
+          input.replaceAll("microliters", "μl").replaceAll("microliter", "μl").replaceAll("mirco liter", "μl");
     }
-    if (input.contains("microgram") || input.contains("micrograms")) {
+    if (input.contains("microgram") || input.contains("micrograms") ||  input.contains("micro gram")) {
       input =
-          input.replaceAll("micrograms", "μg").replaceAll("microgram", "μg");
+          input.replaceAll("micrograms", "μg").replaceAll("microgram", "μg").replaceAll("micro gram", "μg");
     }
     if (input.contains("milliliter") || input.contains("milliliters")) {
       input =
@@ -636,10 +663,11 @@ class TableController extends GetxController {
     return input;
   }
 
-   Future<String> cleanInputWithAI(String text) async {
+  Future<String> cleanInputWithAI(String text) async {
     String apiKey = '5e045030e418478dac73fa26712f0f5a';
-    String endpoint = 'https://azureopenaiascenscia.openai.azure.com/openai/deployments/ascenscia-gpt4o/chat/completions?api-version=2024-02-15-preview';
-    
+    String endpoint =
+        'https://azureopenaiascenscia.openai.azure.com/openai/deployments/ascenscia-gpt4o/chat/completions?api-version=2024-02-15-preview';
+
     final headers = {
       'Content-Type': 'application/json',
       "api-key": "$apiKey",
@@ -650,8 +678,10 @@ class TableController extends GetxController {
         {
           "role": "system",
           "content": [
-            {"type": "text", 
-            "text": '''Standardize the text by correcting misspellings, replacing variations of these terms with correct scientific abbreviations, and converting written numbers to digits:
+            {
+              "type": "text",
+              "text":
+                  '''Standardize the text by correcting misspellings, replacing variations of these terms with correct scientific abbreviations, and converting written numbers to digits:
               'micro molar' → 'μM'
               'nanoliter' → 'nL'
               'microliter' → 'μL'
@@ -666,8 +696,8 @@ class TableController extends GetxController {
               
               Clean the text I will send you.
 
-              Ensure numbers are in numeric format and return the cleaned text.'''
-          }
+              Ensure numbers are in numeric format and return the cleaned text. If something is wrong and you can't clean anything, return the original passed in text.'''
+            }
           ]
         },
         {
@@ -692,7 +722,7 @@ class TableController extends GetxController {
       if (response.statusCode == 200) {
         final cleanedText = response.data['choices'][0]['message']['content'];
         if (cleanedText.isNotEmpty && cleanedText.endsWith('.')) {
-            return cleanedText.substring(0, cleanedText.length - 1);
+          return cleanedText.substring(0, cleanedText.length - 1);
         }
         return cleanedText;
       } else {
@@ -704,7 +734,6 @@ class TableController extends GetxController {
       return text;
     }
   }
-
 
   List<int> getCellListByTableMode() {
     return TableMode.readMode == tableMode ? guidanceCells : fillingCells;
@@ -834,24 +863,24 @@ class TableController extends GetxController {
   // Voice recogniction
   void onMicTap() {
     spinnerState = true;
-    update();
+    notifyListeners();
     voiceService.invokeMethod("overrideWakeword", null); // Add to service
   }
 
   void onStopButtonTap() {
     stopButton = false;
-    update();
+    notifyListeners();
     voiceService.invokeMethod("stopNote", null); // Add to service
   }
 
   void onStopTTSTap() {
     voiceService.invokeMethod("stopTTS", null); // Add to service
-    update();
+    notifyListeners();
   }
 
   void manuallyStopIntentRecognizer() {
     spinnerState = false;
-    update();
+    notifyListeners();
     voiceService.invokeMethod("stopASR", null); // Add to service
   }
 }

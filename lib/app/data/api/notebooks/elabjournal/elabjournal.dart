@@ -15,7 +15,6 @@ import 'package:ascenscia/app/services/elementa_service.dart';
 import 'package:ascenscia/app/services/network_service.dart';
 import 'package:ascenscia/app/services/notes_service.dart';
 import 'package:ascenscia/app/services/timeline_service.dart';
-import 'package:flutter/foundation.dart';
 import 'package:html/dom.dart';
 import 'package:html/parser.dart';
 import 'package:sprintf/sprintf.dart';
@@ -191,6 +190,7 @@ class ElabJournal implements NotebookInterface {
         v['studyID'] = studyRegister[v[
             'studyID']]; //Assign the study ID's name from register ///getGroupName(v['studyID']);
         ExperimentModel m = ExperimentModel.fromJson(v);
+        if (groupRegister[m.groupID] == null) throw ELNSessionExpired();
         m.groupName = groupRegister[m.groupID]!;
         experimentList.add(m);
       }
@@ -336,8 +336,8 @@ class ElabJournal implements NotebookInterface {
               if (sampleResponse.data != null &&
                   sampleResponse.data['data'] != null &&
                   sampleResponse.data['data'].isNotEmpty) {
-                SampleModel sampleModel =
-                    SampleModel.fromJson(sampleResponse.data['data'][0]);
+                SampleModel sampleModel = SampleModel.fromElabJournalJSON(
+                    sampleResponse.data['data'][0]);
                 samples.add(sampleModel);
               }
             } catch (e) {
@@ -671,7 +671,7 @@ class ElabJournal implements NotebookInterface {
             tableData.add(rowData);
           }
           protocolStep.tableData = new TableModel(
-              name: "Protocol step table",
+              name: "Protocol Step Table",
               isReadOnly: false,
               matrix: tableData,
               numberOfColumns: tableData[0].length,

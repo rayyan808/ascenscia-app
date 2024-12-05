@@ -2,9 +2,12 @@ import 'package:ascenscia/app/modules/table/controllers/table_controller.dart';
 import 'package:ascenscia/app/modules/table/views/live_datatable.dart';
 import 'package:ascenscia/app/ui_constants.dart';
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 
 class TableLiveTab extends StatefulWidget {
+  final TableController tableController;
+
+  const TableLiveTab({required this.tableController});
+
   @override
   State<StatefulWidget> createState() {
     return _TableLiveTabWithState();
@@ -12,8 +15,6 @@ class TableLiveTab extends StatefulWidget {
 }
 
 class _TableLiveTabWithState extends State<TableLiveTab> {
-  TableController tableController = Get.find<TableController>();
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -37,10 +38,8 @@ class _TableLiveTabWithState extends State<TableLiveTab> {
                           child: SingleChildScrollView(
                             scrollDirection: Axis.vertical,
                             child: LiveDatatable(
-                                // selectedIndexCallback: (value) {
-                                // tableController.selectedIndex = value;
-                                // },
-                                ),
+                              tableController: widget.tableController,
+                            ),
                           ),
                         ),
                       ),
@@ -67,7 +66,7 @@ class _TableLiveTabWithState extends State<TableLiveTab> {
                             shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(12))),
                         onPressed: () {
-                          tableController.navigateTabs(-1);
+                          widget.tableController.navigateTabs(-1);
                         },
                         child: Text(
                           "Back".toUpperCase(),
@@ -101,4 +100,3 @@ class _TableLiveTabWithState extends State<TableLiveTab> {
     );
   }
 }
-

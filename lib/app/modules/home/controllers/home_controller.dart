@@ -4,37 +4,33 @@ import 'dart:io';
 import 'package:ascenscia/app/app_constants.dart';
 import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/app_errors.dart';
-import 'package:ascenscia/app/app_theme.dart';
 import 'package:ascenscia/app/data/api/notebook_api.dart';
 import 'package:ascenscia/app/data/models/experiment_collection.dart';
 import 'package:ascenscia/app/data/models/experiment_model.dart';
 import 'package:ascenscia/app/data/models/protocol_model.dart';
-import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
-import 'package:ascenscia/app/routes/app_pages.dart';
+import 'package:ascenscia/app/routes/app_routes.dart';
 import 'package:ascenscia/app/services/bluetooth_service.dart';
 import 'package:ascenscia/app/services/elementa_service.dart';
-import 'package:ascenscia/app/services/google_service.dart';
-import 'package:ascenscia/app/services/network_service.dart';
 import 'package:ascenscia/app/services/notification_service.dart';
 import 'package:ascenscia/app/services/platform_service.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/app/ui_constants.dart';
-import 'package:flutter/foundation.dart';
+import 'package:ascenscia/main.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:get/get.dart';
 import 'package:internet_connection_checker_plus/internet_connection_checker_plus.dart';
 
 import '/app/app_config.dart';
 
-class HomeController extends GetxController {
+class HomeController extends ChangeNotifier {
   static const bluetoothChannel =
       const MethodChannel('ascenscia.api/bluetooth');
-  NotificationService notificationService = Get.find();
+  NotificationService notificationService = getIt<NotificationService>();
 
   String version = "";
   String buildNumber = "";
   String currentAPI = "";
-
+  late BuildContext context;
   bool deviceSupported = true;
   bool isAdapterReady = false;
   bool isHeadsetReady = false;
@@ -42,11 +38,11 @@ class HomeController extends GetxController {
   String appbarTitle = "My experiments";
   String imgUrl = "";
 
-  SettingsService settingsService = Get.find();
-  BluetoothService bluetoothService = Get.find();
-  PlatformService platformService = Get.find();
-  ElementaService elementaService = Get.find();
-  NotebookAPI notebookAPI = Get.find<NotebookAPI>();
+  SettingsService settingsService = getIt<SettingsService>();
+  BluetoothService bluetoothService = getIt<BluetoothService>();
+  PlatformService platformService = getIt<PlatformService>();
+  ElementaService elementaService = getIt<ElementaService>();
+  NotebookAPI notebookAPI = getIt<NotebookAPI>();
   ExperimentCollection finalExperimentCollection =
       ExperimentCollection.fromExperimentList([]);
 
@@ -97,7 +93,7 @@ class HomeController extends GetxController {
       case "setToggleValue":
         bluetoothToggleStatus = methodCall.arguments;
         setBluetoothToggle(bluetoothToggleStatus);
-        update();
+        notifyListeners();
         break;
       case "bluetoothEnabled":
         print("BT Hardware set to ${methodCall.arguments}!");
@@ -107,18 +103,16 @@ class HomeController extends GetxController {
         print("Recieved undefined Method Call at Bluetooth Service.");
         break;
     }
-    update();
+    notifyListeners();
   }
 
-  @override
+/*  @override
   void onClose() async {
     super.onClose();
     await listener.cancel();
-  }
-
-  @override
-  void onInit() async {
-    super.onInit();
+  }*/
+  HomeController(BuildContext context) {
+    this.context = context;
     currentAPI = settingsService.getAPI();
     /*================== Internet Listener Stream =============================*/
     listener =
@@ -126,50 +120,54 @@ class HomeController extends GetxController {
       switch (status) {
         case InternetStatus.connected:
           if (loadingState == LoadingState.noInternet)
-            notificationService.notifyClientSuccess("Internet connected!");
+            //notificationService.notifyClientSuccess(
+                //context, "Internet connected!");
           loadingState = LoadingState.done;
           break;
         case InternetStatus.disconnected:
           loadingState = LoadingState.noInternet;
-          notificationService.notifyClientError("Internet failed.");
+          //notificationService.notifyClientError(context, "Internet failed.");
           break;
       }
     });
+
+    setupEnvironment();
     /*===============================================*/
   }
 
   void handleStatusChange(String value) {
     switch (value) {
       case "CONNECTED":
-        notificationService.notifyClientSuccess("BT connected!");
+        notificationService.notifyClientSuccess(context, "BT connected!");
         setBluetoothToggle(true);
         bluetoothAvailable = true;
         break;
       case "DISCONNECTED":
-        notificationService.notifyClientNegative("Bluetooth was switched off.");
+        notificationService.notifyClientNegative(
+            context, "Bluetooth was switched off.");
         setBluetoothToggle(false);
         break;
       case "CONNECTING":
-        notificationService.notifyClient("BT Connecting..");
+        notificationService.notifyClient(context, "BT Connecting..");
         bluetoothAvailable = false; //Don't let user interact during connection
         break;
       case "ERROR":
-        notificationService.notifyClientError("BT ERROR");
+        notificationService.notifyClientError(context, "BT ERROR");
         setBluetoothToggle(false);
         bluetoothAvailable = false;
         break;
       case "UNSUPPORTED":
-        notificationService
-            .notifyClientError("Your OS does not support BT Recording");
+        notificationService.notifyClientError(
+            context, "Your OS does not support BT Recording");
         bluetoothAvailable = false;
         setBluetoothToggle(false);
         break;
       case "UNDISCOVERED":
-        notificationService
-            .notifyClientNegative("No suitable BT Device found. Re-connect.");
+        notificationService.notifyClientNegative(
+            context, "No suitable BT Device found. Re-connect.");
         break;
     }
-    update();
+    notifyListeners();
   }
 
   /* Sets the Bluetooth Toggle boolean value according to native response
@@ -197,12 +195,6 @@ class HomeController extends GetxController {
     }
   }
 
-  @override
-  void onReady() async {
-    super.onReady();
-    setupEnvironment();
-  }
-
   void setupEnvironment() async {
     elementaService.createEvent("enter_home", {});
     bluetoothChannel.setMethodCallHandler(bluetoothMethodCallHandler);
@@ -217,153 +209,167 @@ class HomeController extends GetxController {
   }
 
   void getSettings() async {
-    language = settingsService.getVoiceInputLanguage();
-    languageIndex = UiConstants.languageEncodings.keys.firstWhere(
-        (element) => UiConstants.languageEncodings[element] == language);
-    ttsLanguage = settingsService.getTTSLanguage();
-    ttsLanguageIndex = UiConstants.languageEncodings.keys.firstWhere(
-        (element) => UiConstants.languageEncodings[element] == ttsLanguage);
-    ttsProtocolLanguage = settingsService.getSSMLLanguage();
-    ttsProtocolLanguageIndex = UiConstants.languageEncodings.keys.firstWhere(
-        (element) =>
-            UiConstants.languageEncodings[element] == ttsProtocolLanguage);
-    translationLanguage = settingsService.getTranslationLanguage();
-    translationIndex = UiConstants.languageEncodingsTranslation.keys.firstWhere(
-        (element) =>
-            UiConstants.languageEncodingsTranslation[element] ==
-            translationLanguage);
-    wakeword = settingsService.getWakeword();
-    wakewordIndex = UiConstants.wakewordEncodings.keys.firstWhere(
-        (element) => UiConstants.wakewordEncodings[element] == wakeword);
-
-    voiceSpeed = settingsService.getVoiceSpeed();
-    voiceSpeedIndex = UiConstants.voiceSpeedEncodings.keys.firstWhere(
-        (element) => UiConstants.voiceSpeedEncodings[element] == voiceSpeed);
-
-    voiceSensitivity = settingsService.getVoiceSensitivity();
-    voiceSensitivityIndex =
-        UiConstants.voiceSensitivityEncodings.keys.firstWhere((element) {
-      return UiConstants.voiceSensitivityEncodings[element] == voiceSensitivity;
-    });
-
-    voiceCutOffTime = settingsService.getVoiceCutOffTime();
-    voiceReactivation = settingsService.getVoiceReactivation();
-
-    bluetoothProfile = settingsService.getBluetoothProfile();
-    bluetoothProfileIndex = UiConstants.bluetoothProfiles.keys.firstWhere(
-        (element) =>
-            UiConstants.bluetoothProfiles[element] == bluetoothProfile);
+    getVoiceInputLanguage();
+    getTTSLanguage();
+    getTTSProtocolLanguage();
+    getTranslationLanguage();
+    getWakeword();
+    getVoiceSensitivity();
+    getBluetoothProfile();
+    getVADCutOff();
+    getVADReactivation();
   }
 
   void setVADSensitivity(int index) {
     switch (index) {
       case 2:
-        notificationService.notifyClient("VAD set to very strict");
+        notificationService.notifyClient(context, "VAD set to very strict");
         settingsService.setVoiceSensitivity("veryAggressive");
         platformService.setVADAggressiveness("veryAggressive");
         break;
       case 3:
-        notificationService.notifyClient("VAD set to strict");
+        notificationService.notifyClient(context, "VAD set to strict");
         settingsService.setVoiceSensitivity("aggressive");
         platformService.setVADAggressiveness("aggressive");
         break;
       case 4:
-        notificationService.notifyClient("VAD set to sensitive");
+        notificationService.notifyClient(context, "VAD set to sensitive");
         settingsService.setVoiceSensitivity("lowBitRate");
         platformService.setVADAggressiveness("lowBitRate");
         break;
       case 5:
-        notificationService.notifyClient("VAD set to very sensitive");
+        notificationService.notifyClient(context, "VAD set to very sensitive");
         settingsService.setVoiceSensitivity("quality");
         platformService.setVADAggressiveness("quality");
         break;
     }
+    getVoiceSensitivity();
+    notifyListeners();
+  }
+
+  void getVoiceSensitivity() {
+    voiceSensitivity = settingsService.getVoiceSensitivity();
+    voiceSensitivityIndex = UiConstants.voiceSensitivityEncodings.keys
+        .firstWhere((element) =>
+            UiConstants.voiceSensitivityEncodings[element] == voiceSensitivity);
+    notifyListeners();
   }
 
   void setVADCutOff(int index) {
     switch (index) {
       case 2:
-        notificationService.notifyClient("VAD cut off set to very slow");
+        notificationService.notifyClient(
+            context, "VAD cut off set to very slow");
         settingsService.setVoiceCutOffTime(index);
         platformService.setNoteCutoff(11);
         break;
       case 3:
-        notificationService.notifyClient("VAD cut off is set to slow");
+        notificationService.notifyClient(context, "VAD cut off is set to slow");
         settingsService.setVoiceCutOffTime(index);
         platformService.setNoteCutoff(9);
         break;
       case 4:
-        notificationService.notifyClient("VAD cut off is set to medium");
+        notificationService.notifyClient(
+            context, "VAD cut off is set to medium");
         settingsService.setVoiceCutOffTime(index);
         platformService.setNoteCutoff(7);
         break;
       case 5:
-        notificationService.notifyClient("VAD cut off is set to fast");
+        notificationService.notifyClient(context, "VAD cut off is set to fast");
         settingsService.setVoiceCutOffTime(index);
         platformService.setNoteCutoff(5);
         break;
       case 6:
-        notificationService.notifyClient("VAD cut off is set to very fast");
+        notificationService.notifyClient(
+            context, "VAD cut off is set to very fast");
         settingsService.setVoiceCutOffTime(index);
         platformService.setNoteCutoff(3);
         break;
     }
+    getVADCutOff();
+    notifyListeners();
+  }
+
+  void getVADCutOff() {
+    voiceCutOffTime = settingsService.getVoiceCutOffTime();
   }
 
   void setVADReactivation(int index) {
     switch (index) {
       case 2:
-        notificationService.notifyClient("VAD reactivation set to very slow");
+        notificationService.notifyClient(
+            context, "VAD reactivation set to very slow");
         settingsService.setVoiceReactivation(index);
         platformService.setGapLimit(7);
         break;
       case 3:
-        notificationService.notifyClient("VAD reactivation is set to slow");
+        notificationService.notifyClient(
+            context, "VAD reactivation is set to slow");
         settingsService.setVoiceReactivation(index);
         platformService.setGapLimit(5);
         break;
       case 4:
-        notificationService.notifyClient("VAD reactivation is set to medium");
+        notificationService.notifyClient(
+            context, "VAD reactivation is set to medium");
         settingsService.setVoiceReactivation(index);
         platformService.setGapLimit(3);
         break;
       case 5:
-        notificationService.notifyClient("VAD reactivation is set to fast");
+        notificationService.notifyClient(
+            context, "VAD reactivation is set to fast");
         settingsService.setVoiceReactivation(index);
         platformService.setGapLimit(2);
         break;
       case 6:
-        notificationService
-            .notifyClient("VAD reactivation is set to very fast");
+        notificationService.notifyClient(
+            context, "VAD reactivation is set to very fast");
         settingsService.setVoiceReactivation(index);
         platformService.setGapLimit(1);
         break;
     }
+    getVADReactivation();
+    notifyListeners();
+  }
+
+  void getVADReactivation() {
+    voiceReactivation = settingsService.getVoiceReactivation();
   }
 
   void setVoiceSpeed(int index) {
     switch (index) {
       case 2:
-        notificationService.notifyClient("Voice speed set to very slow");
+        notificationService.notifyClient(
+            context, "Voice speed set to very slow");
         settingsService.setVoiceSpeed("-30");
         break;
       case 3:
-        notificationService.notifyClient("Voice speed is set to slow");
+        notificationService.notifyClient(context, "Voice speed is set to slow");
         settingsService.setVoiceSpeed("-15");
         break;
       case 4:
-        notificationService.notifyClient("Voice speed is set to medium");
+        notificationService.notifyClient(
+            context, "Voice speed is set to medium");
         settingsService.setVoiceSpeed("+0");
         break;
       case 5:
-        notificationService.notifyClient("Voice speed is set to fast");
+        notificationService.notifyClient(context, "Voice speed is set to fast");
         settingsService.setVoiceSpeed("+15");
         break;
       case 6:
-        notificationService.notifyClient("Voice speed is set to very fast");
+        notificationService.notifyClient(
+            context, "Voice speed is set to very fast");
         settingsService.setVoiceSpeed("+30");
         break;
     }
+    getVoiceSpeed();
+    notifyListeners();
+  }
+
+  void getVoiceSpeed() {
+    voiceSpeed = settingsService.getVoiceSpeed();
+    voiceSpeedIndex = UiConstants.voiceSpeedEncodings.keys.firstWhere(
+        (element) => UiConstants.voiceSpeedEncodings[element] == voiceSpeed);
+    notifyListeners();
   }
 
   void setVoiceInputLanguage(String encoding) {
@@ -373,19 +379,36 @@ class HomeController extends GetxController {
     settingsService.saveSettings();
   }
 
+  void getVoiceInputLanguage() {
+    language = settingsService.getVoiceInputLanguage();
+    languageIndex = UiConstants.languageEncodings.keys.firstWhere(
+        (element) => UiConstants.languageEncodings[element] == language);
+    notifyListeners();
+  }
+
   void setTTSLanguage(String encoding) {
     settingsService.setTTSLanguage(encoding);
     settingsService.saveSettings();
+    getTTSLanguage();
+  }
+
+  void getTTSLanguage() {
+    ttsLanguage = settingsService.getTTSLanguage();
+    ttsLanguageIndex = UiConstants.languageEncodings.keys.firstWhere(
+        (element) => UiConstants.languageEncodings[element] == ttsLanguage);
+    notifyListeners();
   }
 
   void setSSMLSpeaker(String encoding) {
     settingsService.setSSMLSpeaker(AppConstants.speakers[encoding]!);
     settingsService.saveSettings();
+    getTTSProtocolLanguage();
   }
 
   void setSSMLLanguage(String encoding) {
     settingsService.setSSMLLanguage(encoding);
     settingsService.saveSettings();
+    getTTSProtocolLanguage();
   }
 
   void setTTSSpeaker(String encoding) {
@@ -393,22 +416,59 @@ class HomeController extends GetxController {
     settingsService.saveSettings();
   }
 
+  void getTTSProtocolLanguage() {
+    ttsProtocolLanguage = settingsService.getSSMLLanguage();
+    ttsProtocolLanguageIndex = UiConstants.languageEncodings.keys.firstWhere(
+        (element) =>
+            UiConstants.languageEncodings[element] == ttsProtocolLanguage);
+    notifyListeners();
+  }
+
   void setWakeword(String encoding) {
     settingsService.setWakeword(encoding);
     settingsService.saveSettings();
+
+    wakeword = settingsService.getWakeword();
+    wakewordIndex = UiConstants.wakewordEncodings.keys.firstWhere(
+        (element) => UiConstants.wakewordEncodings[element] == wakeword);
+    notifyListeners();
+  }
+
+  void getWakeword() {
+    wakeword = settingsService.getWakeword();
+    wakewordIndex = UiConstants.wakewordEncodings.keys.firstWhere(
+        (element) => UiConstants.wakewordEncodings[element] == wakeword);
+    notifyListeners();
   }
 
   void setTranslationLanguage(String encoding) {
     settingsService.setTranslationLanguage(encoding);
     settingsService.saveSettings();
-    notificationService.notifyClient("Translation language set to ${encoding}");
+    notificationService.notifyClient(
+        context, "Translation language set to ${encoding}");
+
+    translationLanguage = settingsService.getTranslationLanguage();
+    translationIndex = UiConstants.languageEncodingsTranslation.keys.firstWhere(
+        (element) =>
+            UiConstants.languageEncodingsTranslation[element] ==
+            translationLanguage);
+    notifyListeners();
+  }
+
+  void getTranslationLanguage() {
+    translationLanguage = settingsService.getTranslationLanguage();
+    translationIndex = UiConstants.languageEncodingsTranslation.keys.firstWhere(
+        (element) =>
+            UiConstants.languageEncodingsTranslation[element] ==
+            translationLanguage);
+    notifyListeners();
   }
 
   void setSelectedIndex(int index) {
     print("[HOME CONTROLLER] Selected index: $index");
     setAppBarTitle(index);
     this.selectedIndex = index;
-    update();
+    notifyListeners();
   }
 
   void setImgUrl() {
@@ -455,16 +515,18 @@ class HomeController extends GetxController {
   }
 
   void setDarkMode(bool darkMode) {
-    Get.changeTheme(!darkMode ? appMainTheme : appDarkTheme);
+    //Get.changeTheme(!darkMode ? appMainTheme : appDarkTheme);
     settingsService.setDarkMode(darkMode);
   }
 
   void getExperiments(String? query) async {
+    notebookAPI.loadAPI(settingsService.getAPI(),
+        settingsService.getSavedRootURL(), settingsService.getAccessToken());
     loadingExperimentsForNewPage = true;
     loadingState = LoadingState.waiting;
     try {
-      if (await InternetConnection().hasInternetAccess == false)
-        throw NoInternetException();
+      // if (await InternetConnection().hasInternetAccess == false)
+      //   throw NoInternetException();
       finalExperimentCollection = query == null
           ? await notebookAPI.getAll()
           : await notebookAPI.searchAllExperiments(query);
@@ -483,9 +545,9 @@ class HomeController extends GetxController {
       }
     } on NoInternetException catch (e) {
       loadingState = LoadingState.noInternet;
-      notificationService.notifyClientError(e.message);
+      notificationService.notifyClientError(context, e.message);
     } on ELNSessionExpired catch (e) {
-      notificationService.notifyClientError(e.message);
+      notificationService.notifyClientError(context, e.message);
       logoutFromELN();
     } on ELNRequestSyntax catch (e) {
       loadingState = LoadingState.error;
@@ -498,7 +560,7 @@ class HomeController extends GetxController {
     } finally {
       loadingExperimentsForNewPage = false;
       print("[Home Controller] UPDATING..");
-      update();
+      notifyListeners();
     }
   }
 
@@ -506,7 +568,7 @@ class HomeController extends GetxController {
     currentExperimentCollectionLength = 0;
     hasMoreExperiments = true;
     notebookAPI.resetPageData();
-    update();
+    notifyListeners();
   }
 
   void incrementCurrentPage() {
@@ -526,13 +588,13 @@ class HomeController extends GetxController {
         experimentModel.visible = true;
       }
     });
-    update();
+    notifyListeners();
     //}
   }
 
   onExperimentTap(ExperimentModel experimentModel) async {
     loadingState = LoadingState.waiting;
-    update();
+    notifyListeners();
     resetPageData();
     experimentModel.removeProtocols();
     try {
@@ -540,10 +602,11 @@ class HomeController extends GetxController {
           await notebookAPI.getProtocols(experimentModel);
       experimentModel.addProtocols(protocols);
       loadingState = LoadingState.done;
-      update();
-
-      Get.delete<ExperimentController>().whenComplete(() =>
-          Get.offAndToNamed(Routes.EXPERIMENT, arguments: experimentModel));
+      notifyListeners();
+      print("Routing to Experiments");
+      Navigator.restorablePushNamedAndRemoveUntil(
+          context, Routes.EXPERIMENT, (route) => false,
+          arguments: experimentModel.toJson());
       return;
     } catch (e) {
       if (e is ELNProtocolException) {
@@ -552,14 +615,14 @@ class HomeController extends GetxController {
         ErrorConfig.errorMessage = e.toString();
       }
       loadingState = LoadingState.error;
-      update();
+      notifyListeners();
       return;
     }
   }
 
   setBluetoothToggle(bool val) async {
     bluetoothToggleStatus = val;
-    update();
+    notifyListeners();
   }
 
   setBluetoothProfile(int val) async {
@@ -567,7 +630,6 @@ class HomeController extends GetxController {
       case 2:
         settingsService.setBluetoothProfile("Normal");
         platformService.setBTProfile("Normal");
-
         break;
       case 3:
         settingsService.setBluetoothProfile("Communication");
@@ -594,7 +656,16 @@ class HomeController extends GetxController {
 
         break;
     }
-    ;
+    getBluetoothProfile();
+    notifyListeners();
+  }
+
+  void getBluetoothProfile() {
+    bluetoothProfile = settingsService.getBluetoothProfile();
+    bluetoothProfileIndex = UiConstants.bluetoothProfiles.keys.firstWhere(
+        (element) =>
+            UiConstants.bluetoothProfiles[element] == bluetoothProfile);
+    notifyListeners();
   }
 
   Future<bool> isBluetoothHeadsetConected() {
@@ -611,8 +682,6 @@ class HomeController extends GetxController {
   logoutFromELN() async {
     settingsService.resetELNCredentials();
     try {
-      await Get.delete<NetworkService>();
-      await Get.delete<ExperimentController>();
       notebookAPI.dispose();
     } catch (e) {
       print('ERROR IN DISPOSAL: $e');
@@ -621,7 +690,7 @@ class HomeController extends GetxController {
 
   disposeAndRouteTo(String route) async {
     finalExperimentCollection = ExperimentCollection.fromExperimentList([]);
-    await Get.delete<HomeController>();
-    await Get.offAndToNamed(route);
+    Navigator.restorablePushNamedAndRemoveUntil(
+        context, route, (route) => false);
   }
 }

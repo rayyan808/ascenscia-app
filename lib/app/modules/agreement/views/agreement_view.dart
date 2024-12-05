@@ -1,23 +1,41 @@
 import 'dart:io';
 
-import 'package:ascenscia/app/modules/agreement/controllers/agreement_controller.dart';
+import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/app/widgets/in_app_web_viewer.dart';
+import 'package:ascenscia/main.dart';
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import '../controllers/agreement_controller.dart';
 
 class AgreementView extends StatefulWidget {
   @override
   _AgreementViewState createState() => _AgreementViewState();
 }
 
-class _AgreementViewState extends State<AgreementView> {
-  AgreementController controller = Get.find();
-  // By default, the checkbox is unchecked and "agree" is "false"
-  bool agree = false;
+class _AgreementViewState extends State<AgreementView> with RestorationMixin {
+  late final AgreementController controller;
 
-  // This function is triggered when the button is clicked
+  // Restorable property to track whether the agreement dialog should be shown
+  final RestorableBool shouldShowAgreement = RestorableBool(true);
+  RestorableBool agree = RestorableBool(false);
+
   void _agreeAndSave() {
     controller.agreed();
+  }
+
+  @override
+  String get restorationId => 'agreement_view';
+
+  @override
+  void initState() {
+    super.initState();
+    controller = AgreementController(context);
+  }
+
+  @override
+  void restoreState(RestorationBucket? oldBucket, bool initialRestore) {
+    registerForRestoration(shouldShowAgreement, 'showAgreement');
+    registerForRestoration(agree, 'agree');
+    // You could add more restorable properties here if needed.
   }
 
   @override
@@ -52,10 +70,10 @@ class _AgreementViewState extends State<AgreementView> {
                       height: 40.0,
                       width: 24.0,
                       child: Checkbox(
-                        value: agree,
+                        value: agree.value,
                         onChanged: (value) {
                           setState(() {
-                            agree = value ?? false;
+                            agree.value = value ?? false;
                           });
                         },
                       ),
@@ -68,15 +86,18 @@ class _AgreementViewState extends State<AgreementView> {
                       height: 20,
                     ),
                     ElevatedButton(
-                        onPressed: agree ? _agreeAndSave : null,
+                        onPressed: agree.value ? _agreeAndSave : null,
                         child: Text('Continue')),
                   ],
                 )
               ],
             ),
-          ),
-        ),
-      ),
-    );
+          ))));
+  }
+
+  @override
+  void dispose() {
+    shouldShowAgreement.dispose();
+    super.dispose();
   }
 }

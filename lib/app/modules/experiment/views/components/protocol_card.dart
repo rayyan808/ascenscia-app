@@ -1,26 +1,32 @@
 import 'package:ascenscia/app/data/models/protocol_step_model.dart';
 import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
 import 'package:ascenscia/app/modules/experiment/views/components/protocol_card_table.dart';
+import 'package:ascenscia/app/services/platform_service.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 class ProtocolCard extends StatelessWidget {
   final int index;
   final ProtocolStepModel protocolStep;
   final bool isActive;
+  final ExperimentController experimentController;
+  final SettingsService settingsService;
+  final PlatformService platformService;
+
   ProtocolCard(
       {required this.index,
       required this.protocolStep,
-      required this.isActive});
+      required this.isActive,
+      required this.experimentController,
+      required this.settingsService,
+      required this.platformService});
+
   @override
   Widget build(BuildContext context) {
-    ExperimentController controller = Get.find<ExperimentController>();
-    SettingsService settingsService = Get.find<SettingsService>();
     return GestureDetector(
       onLongPress: () => {
-        controller.onLongPressProtocolStep(index),
+        experimentController.onLongPressProtocolStep(index),
       },
       child: Padding(
         padding: const EdgeInsets.only(bottom: 10),
@@ -70,8 +76,12 @@ class ProtocolCard extends StatelessWidget {
                   )
                 ],
               ),
-              protocolStep.tableData.numberOfColumns != 0
-                  ? ProtocolCardTable(tableModel: protocolStep.tableData, isActive: isActive)
+              protocolStep.tableData != null
+                  ? ProtocolCardTable(
+                      tableModel: protocolStep.tableData,
+                      isActive: isActive,
+                      experimentController: experimentController,
+                      platformService: platformService)
                   : Container()
             ],
           ),

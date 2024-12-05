@@ -1,25 +1,25 @@
 import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
+import 'package:ascenscia/app/modules/experiment/state/experiment_state.dart';
 import 'package:ascenscia/app/modules/table/controllers/table_controller.dart';
 import 'package:ascenscia/app/services/network_service.dart';
-import 'package:ascenscia/app/services/notes_service.dart';
 import 'package:ascenscia/app/services/platform_service.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/app/services/timeline_service.dart';
 import 'package:ascenscia/app/services/user_stats_service.dart';
+import 'package:ascenscia/main.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
-import 'package:get/get.dart';
 
 import './service_helpers.dart/activity_helper.dart';
 
-class ActivityService extends GetxService {
-  SettingsService settingsService = Get.find<SettingsService>();
-  PlatformService platformService = Get.find<PlatformService>();
-  NetworkService networkService = Get.find<NetworkService>();
-  late NotesService notesService;
+class ActivityService {
+  SettingsService settingsService = getIt<SettingsService>();
+  PlatformService platformService = getIt<PlatformService>();
+  NetworkService networkService = getIt<NetworkService>();
   late UserStatsService userStatsService;
   late TimelineService timelineService;
   static const activityChannel = const MethodChannel('ascenscia.api/voice');
+  late RestorableExperimentState experimentState;
   late ExperimentController experimentController;
   late TableController tableController;
 
@@ -50,32 +50,20 @@ class ActivityService extends GetxService {
     ActivityService.activityChannel.invokeMethod("catchWakeword", _val);
   }
 
-  void latchExperimentController() {
-    experimentController = Get.find<ExperimentController>();
-    timelineService = Get.find<TimelineService>();
-    userStatsService = Get.find<UserStatsService>();
-    notesService = Get.find<NotesService>();
+  void latchExperimentController(ExperimentController experimentController) {
+    experimentController = experimentController;
+    experimentState = experimentController.experimentState;
+    timelineService = getIt<TimelineService>();
+    userStatsService = getIt<UserStatsService>();
   }
 
   void latchTableController(TableController tableController) {
     this.tableController = tableController;
   }
 
-  @override
-  void onReady() {
+  ActivityService() {
     debugPrint("Activity Service Spooling..");
     ActivityService.activityChannel
         .setMethodCallHandler(activityMethodCallHandler);
-    super.onReady();
-  }
-
-  @override
-  void onInit() {
-    super.onInit();
-  }
-
-  @override
-  void onClose() {
-    super.onClose();
   }
 }

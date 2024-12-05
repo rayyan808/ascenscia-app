@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:core';
 import 'dart:io' as io;
 import 'dart:math';
 
@@ -9,19 +10,17 @@ import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/app_errors.dart';
 import 'package:ascenscia/app/data/api/notebook_api.dart';
 import 'package:ascenscia/app/data/api/notebooks/laboperator/constants.dart';
-import 'package:ascenscia/app/data/models/experiment_model.dart';
 import 'package:ascenscia/app/data/models/note_model.dart';
-import 'package:ascenscia/app/data/models/protocol_model.dart';
-import 'package:ascenscia/app/data/models/sample_model.dart';
-import 'package:ascenscia/app/data/models/state_model.dart';
-import 'package:ascenscia/app/data/models/table_model.dart';
 import 'package:ascenscia/app/data/models/table_model.dart';
 import 'package:ascenscia/app/data/models/timeline_event_model.dart';
 import 'package:ascenscia/app/modules/experiment/controllers/helpers/helper.dart';
+import 'package:ascenscia/app/modules/experiment/state/experiment_state.dart';
 import 'package:ascenscia/app/modules/experiment/views/components/confirm_eln.dart';
 import 'package:ascenscia/app/modules/experiment/views/components/confirm_go_back.dart';
-import 'package:ascenscia/app/routes/app_pages.dart';
+import 'package:ascenscia/app/modules/experiment/views/components/photo_note_overlay.dart';
+import 'package:ascenscia/app/routes/app_routes.dart';
 import 'package:ascenscia/app/services/activity_service.dart';
+import 'package:ascenscia/app/services/audio_service.dart';
 import 'package:ascenscia/app/services/elementa_service.dart';
 import 'package:ascenscia/app/services/flutter_ui_api_service.dart';
 import 'package:ascenscia/app/services/network_service.dart';
@@ -33,144 +32,82 @@ import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/app/services/timeline_service.dart';
 import 'package:ascenscia/app/services/user_stats_service.dart';
 import 'package:ascenscia/app/utilities/networking/LabOperatorInterceptor.dart';
+import 'package:ascenscia/main.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:internet_connection_checker_plus/internet_connection_checker_plus.dart';
 import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
 import 'package:sprintf/sprintf.dart';
 
-class ExperimentController extends GetxController {
-  ActivityService voiceService = Get.find<ActivityService>();
+class ExperimentController extends ChangeNotifier {
+  ActivityService voiceService = getIt<ActivityService>();
+  ProtocolAPIService protocolAPIService = getIt<ProtocolAPIService>();
+  UserStatsService userStatsService = getIt<UserStatsService>();
+  PlatformService platformService = getIt<PlatformService>();
+  NotesService notesService = getIt<NotesService>();
+  NetworkService networkService = getIt<NetworkService>();
+  NotificationService notificationService = getIt<NotificationService>();
+  SettingsService settingsService = getIt<SettingsService>();
+  TimelineService timelineService = getIt<TimelineService>();
+  ElementaService elementaService = getIt<ElementaService>();
+  FlutterUIService flutterUIService = getIt<FlutterUIService>();
+  AudioService audioService = getIt<AudioService>();
 
-  ProtocolAPIService protocolAPIService = Get.find<ProtocolAPIService>();
-
-  UserStatsService userStatsService = Get.find<UserStatsService>();
-  PlatformService platformService = Get.find<PlatformService>();
-  NotesService notesService = Get.find<NotesService>();
-  NetworkService networkService = Get.find<NetworkService>();
-  NotificationService notificationService = Get.find<NotificationService>();
-  SettingsService settingsService = Get.find<SettingsService>();
-  TimelineService timelineService = Get.find<TimelineService>();
-  ElementaService elementaService = Get.find<ElementaService>();
-  FlutterUIService flutterUIService = Get.find<FlutterUIService>();
   LabOperatorInterceptor labOperatorInterceptor = new LabOperatorInterceptor();
-
-  NotebookAPI notebookAPI = Get.find<NotebookAPI>();
-  late StreamSubscription<InternetStatus> listener;
-  int selectedIndex = 0;
-  int selectedStep = -1;
-  int untranscribedNotesBadge = 0;
-  bool singleView = false;
-  int timerTime = 0;
-  int timerTimeTwo = 0;
-  int timerTimeThree = 0;
-  String timerString = "";
-  String timerStringTwo = "";
-  String timerStringThree = "";
-  String experimentName = "";
-  String currentAPI = "";
-  int protocolIndex = 0;
-  bool isMultiView = true;
-  bool available = false;
-  bool hasTables = false;
-  bool hasCustomSections = false;
-  bool emptyProtocol = false;
-  bool voiceModeActive = false;
-  bool hasCalculatedValues = false;
-  bool experimentUploaded = false;
-  String originalProtocolUrl = "";
-  List<TableModel> tables = [];
-  List<String> excelExpJournalID = [];
-  List<String> protocolNamesList = [];
-  List<String> tablesNamesList = [];
-  String currentStepID = "";
-  String currentStepLabOperator = "";
-  int currentSubStep = 0;
-  late StreamSubscription<NoteModel> notesServiceStream;
-  late String targetAudioFilePath;
-  late ProtocolModel protocolModel;
-  List<SampleModel> samples = [];
-  late NoteModel currentNote =
-      new NoteModel(audioFile: "initial", description: "initial");
-  late StateModel androidState = new StateModel(
-      selectedStep: -1,
-      didModifyExperiment: false,
-      protocol: new ProtocolModel(descriptions: []),
-      protocolCount: 0,
-      samples: []);
-  late ExperimentModel experimentModel;
   final ItemScrollController itemScrollController = ItemScrollController();
-  /*=============== STATE VARIABLES ===========*/
-  bool wasStepNote = false;
-  bool speechActive = false;
-  bool didModifyExperiment = false;
-  bool spinnerState = false;
-  bool notesAreTranscribed = true;
-  bool stopButton = false;
-  int untranscribedNotesCount = 0;
-  String lastIntent = "";
-  String intentFilter = "";
+  NotebookAPI notebookAPI = getIt<NotebookAPI>();
+  late StreamSubscription<InternetStatus> listener;
 
-  bool timerOneExpanded = false;
-  bool timerTwoExpanded = false;
-  bool timerThreeExpanded = false;
+  late RestorableExperimentState experimentState;
+  late BuildContext context;
+  bool needsInitialization = false;
 
-  bool screenLocked = false;
-
-  /*==============================================*/
-  /*================= LOADING STAES =============*/
-
-  LoadingState loadingState = LoadingState.waiting;
-  LoadingState sendToElnState = LoadingState.done;
-  LoadingState transcriptionState = LoadingState.waiting;
-  LoadingState summarizingState = LoadingState.done;
-  LoadingState protocolizingState = LoadingState.done;
-  SelectingState selectingState = SelectingState.single;
-  /*===============================================*/
-  var noteAudio;
-  static const bufferChannel =
-      const BasicMessageChannel('ascenscia.api/audio', const BinaryCodec());
-
-  @override
-  void onInit() async {
-    super.onInit();
-    loadingState = LoadingState.waiting;
-    update();
-    experimentModel = Get.arguments as ExperimentModel;
-    if (experimentModel.protocols.isEmpty) {
-      loadingState = LoadingState.empty;
-      update();
+  ExperimentController(BuildContext context,
+      RestorableExperimentState _experimentState, bool needsInitialization) {
+    this.context = context;
+    this.experimentState = _experimentState;
+    this.needsInitialization = needsInitialization;
+    experimentState.value.loadingState = LoadingState.waiting;
+    notifyListeners();
+    experimentState.addListener(() {
+      notifyListeners();
+    });
+    if (experimentState.value.experimentModel.protocols.isEmpty) {
+      experimentState.value.loadingState = LoadingState.empty;
+      notifyListeners();
       return;
     }
-    protocolModel = experimentModel.protocols[protocolIndex];
+    onReady();
     /*================== Internet Listener Stream =============================*/
     listener = InternetConnection()
         .onStatusChange
         .listen((InternetStatus status) async {
       switch (status) {
         case InternetStatus.connected:
-          if (loadingState == LoadingState.noInternet) {
-            initVoiceAssistant(await loadProtocol(protocolIndex));
-            notificationService.notifyClientSuccess("Internet connected!");
+          if (experimentState.value.loadingState == LoadingState.noInternet) {
+            await startProtocolMode();
+            notificationService.notifyClientSuccess(
+                context, "Internet connected!");
             platformService.setIsInternetAvailable(true);
-            if (selectedIndex == 0 || selectedIndex == 1) {
+            if (experimentState.value.selectedIndex == 0 ||
+                experimentState.value.selectedIndex == 1) {
               notificationService.playLocalAudio('audio/internetrestored.wav');
             }
-            loadingState = LoadingState.done;
-            update();
+            experimentState.value.loadingState = LoadingState.done;
+            notifyListeners();
           }
           break;
         case InternetStatus.disconnected:
           platformService.setIsInternetAvailable(false);
-          loadingState = LoadingState.noInternet;
-          notificationService
-              .notifyClientError("Internet failed. Auto-saving progress!");
+          experimentState.value.loadingState = LoadingState.noInternet;
+          notificationService.notifyClientError(
+              context, "Internet failed. Auto-saving progress!");
           saveExperiment();
-          platformService.stopProtocolMode();
-          update();
-          if (selectedIndex == 0 || selectedIndex == 1) {
+          await stopProtocolMode();
+          notifyListeners();
+          if (experimentState.value.selectedIndex == 0 ||
+              experimentState.value.selectedIndex == 1) {
             notificationService.playLocalAudio('audio/nointernet.wav');
           }
           break;
@@ -195,177 +132,154 @@ class ExperimentController extends GetxController {
     settingsService.saveSettings();
   }
 
-  @override
-  void onReady() async {
-    print("ON READY IS CALLED");
-    loadingState = LoadingState.waiting;
-    update();
+  Future<void> initializeVoiceLibrary() async {
     if (io.Platform.isAndroid) {
       bool serviceStarted = await platformService.startService();
       if (!serviceStarted) {
         throw "Service failed to start.";
       }
-      androidState = StateModel(
-          selectedStep: -1,
-          didModifyExperiment: false,
-          protocol: experimentModel.protocols[0],
-          protocolCount: experimentModel.protocols.length,
-          samples: samples);
       debugPrint("Platform service await complete.");
     }
-    // Set the voice speed
+
     voiceService.invokeMethod("setVoiceSpeed", settingsService.getVoiceSpeed());
+    await voiceService.invokeMethod("setAzureConfig", packAzureConfig());
+    var setWakeword = await voiceService.invokeMethod(
+        "setWakeword", settingsService.getWakeword());
+    if (!setWakeword)
+      notificationService.notifyClient(
+          context, 'Error loading wakeword, trigger with button only');
+  }
+
+  void onReady() async {
+    print("ON READY IS CALLED");
+    experimentState.value.loadingState = LoadingState.waiting;
+    notifyListeners();
+
     notesService.assignExperimentController(this);
     notesService.reset();
     // timelineService.reset()
-    elementaService.incrementExperimentViews();
-    currentAPI = settingsService.getAPI();
 
-    debugPrint("setAzureConfig");
-    await voiceService.invokeMethod("setAzureConfig", packAzureConfig());
-
-    debugPrint("setWakeword");
-    await voiceService
-        .invokeMethod("setWakeword", settingsService.getWakeword())
-        .then((v) => {
-              if (v == false)
-                {
-                  notificationService.notifyClient(
-                      'Error loading wakeword, trigger with button only')
-                }
-            });
-    experimentName = experimentModel.name;
-    voiceService.latchExperimentController();
-    protocolAPIService.latchExperimentController();
+    voiceService.latchExperimentController(this);
+    protocolAPIService.latchExperimentController(this);
     flutterUIService.latchExperimentController(this);
 
-    // IF THERE IS NO PROTOCOL SECTION
-    if (protocolModel.descriptions[0].textContent == "NO PROTOCOL FOUND") {
-      emptyProtocol = true;
-      protocolAPIService.invokeMethod("setNoProtocolMode", true);
-    } else {
-      emptyProtocol = false;
-      protocolAPIService.invokeMethod("setNoProtocolMode", false);
+    await initializeVoiceLibrary();
+    await loadProtocol(experimentState.value.protocolIndex);
+
+    if (needsInitialization) {
+      experimentState.value.currentAPI = settingsService.getAPI();
+
+      elementaService.incrementExperimentViews();
+      await getSamples();
+      await getTables();
+
+      if (settingsService.getAPI() == "ElabJournal") {
+        await getOriginalUrl();
+        await getCustomSections();
+      }
     }
 
-    await initVoiceAssistant(await loadProtocol(protocolIndex));
-    print("Voice mode turned on!");
-    notificationService.notifyClientSuccess("Voice mode turned on!");
-    await getTables();
-
-    if (settingsService.getAPI() == "ElabJournal") {
-      await getOriginalUrl();
-      await getCustomSections();
-    }
-    createProtocolNamesList();
-    createTableNamesList();
-    loadExperiment();
-    // @TODO: Rayyan if you want to refactor this is where i places the code
-    // When we open the experiment it should sync with the step active in laboperator, and then make a call to the backend to get the laboperator intents
     if (settingsService.getAPI() == "LabOperator") {
       updateStepLabOperator();
       settingsService.setLuisAppID(LuisAppIDs().labOperatorAppID);
     }
-    notesServiceStream = notesService.controller.stream.listen((event) {
-      update();
-    });
-    loadingState = LoadingState.done;
-    update();
+    loadExperiment();
+    await startProtocolMode();
+    print("Voice mode turned on!");
+    experimentState.value.loadingState = LoadingState.done;
+    notifyListeners();
   }
 
-  @override
   void onClose() {
-    super.onClose();
     listener.cancel();
-    notesServiceStream.cancel();
-  }
-
-  createProtocolNamesList() {
-    experimentModel.protocols.forEach((element) {
-      protocolNamesList.add(element.name.toString());
-    });
-  }
-
-  createTableNamesList() {
-    experimentModel.tables.forEach((element) {
-      tablesNamesList.add(element.name.toString());
-    });
   }
 
   TableModel getTableModel(int index) {
-    return experimentModel.tables[index];
+    return experimentState.value.experimentModel.tables[index];
   }
 
-  openTable(TableModel tableModel, bool autoLoad, bool lockedScreen) async {
-    await platformService.stopProtocolMode();
-    Get.toNamed(Routes.TABLE, arguments: [tableModel, autoLoad, lockedScreen]);
+  openNormalTable(int index) async {
+    experimentState.value.selectedTableIndex = index;
+    experimentState.value.selectedTableIsNormalTable = true;
+    changeTab(5);
+  }
+
+  openProtocolStepTable() async {
+    print("OPEN PROTOCOLSTEPTABLE");
+    print(experimentState.value.selectedStep);
+    experimentState.value.selectedTableIndex = experimentState.value.selectedStep;
+    experimentState.value.selectedTableIsNormalTable = false;
+    changeTab(5);
   }
 
   getSamples() async {
     try {
-      debugPrint("Loading samples from Notebook API");
-      samples = await notebookAPI.getSamples(experimentModel);
+      debugPrint("Loading experimentState.value.samples from Notebook API");
+      experimentState.value.samples =
+          await notebookAPI.getSamples(experimentState.value.experimentModel);
     } on ELNInvalidPermissions catch (e) {
-      notificationService.notifyClient("${e.action}:${e.message}");
+      notificationService.notifyClient(context, "${e.action}:${e.message}");
     } on FormatException catch (e) {
-      loadingState = LoadingState.error;
+      experimentState.value.loadingState = LoadingState.error;
       ErrorConfig.errorMessage = e.message;
     } on Exception catch (e) {
-      //loadingState = LoadingState.empty;
+      //experimentState.value.loadingState = LoadingState.empty;
       ErrorConfig.errorMessage = e.toString();
-      notificationService.notifyClient(e.toString());
+      notificationService.notifyClient(context, e.toString());
     } catch (_) {
-      loadingState = LoadingState.empty;
+      experimentState.value.loadingState = LoadingState.empty;
       ErrorConfig.errorMessage = e.toString();
-      notificationService.notifyClient(e.toString());
+      notificationService.notifyClient(context, e.toString());
     }
   }
 
   getTables() async {
     try {
-      experimentModel.tables = await notebookAPI.getTables(experimentModel);
+      experimentState.value.experimentModel.tables =
+          await notebookAPI.getTables(experimentState.value.experimentModel);
     } on ELNTableLoadingException catch (e) {
-      loadingState = LoadingState.error;
+      experimentState.value.loadingState = LoadingState.error;
       ErrorConfig.errorMessage = e.message;
     } on FormatException catch (e) {
-      loadingState = LoadingState.error;
+      experimentState.value.loadingState = LoadingState.error;
       ErrorConfig.errorMessage = e.message;
     } on Exception catch (e) {
-      loadingState = LoadingState.empty;
+      experimentState.value.loadingState = LoadingState.empty;
       ErrorConfig.errorMessage = e.toString();
-      notificationService.notifyClient(e.toString());
+      notificationService.notifyClient(context, e.toString());
     } catch (e) {
-      //loadingState = LoadingState.empty;
+      //experimentState.value.loadingState = LoadingState.empty;
       ErrorConfig.errorMessage = e.toString();
-      notificationService.notifyClient(e.toString());
+      notificationService.notifyClient(context, e.toString());
     }
-    if (experimentModel.tables.length > 0) {
+    if (experimentState.value.experimentModel.tables.length > 0) {
       debugPrint("tables loaded!");
-      hasTables = true;
+      experimentState.value.hasTables = true;
     }
-    update();
+    notifyListeners();
   }
 
   getCustomSections() async {
     try {
-      excelExpJournalID = await notebookAPI.notebookInterface
-          .getCustomSections(experimentModel);
+      experimentState.value.excelExpJournalID = await notebookAPI
+          .notebookInterface
+          .getCustomSections(experimentState.value.experimentModel);
     } on FormatException catch (e) {
-      loadingState = LoadingState.error;
+      experimentState.value.loadingState = LoadingState.error;
       ErrorConfig.errorMessage = e.message;
     } on Exception catch (e) {
-      loadingState = LoadingState.empty;
+      experimentState.value.loadingState = LoadingState.empty;
       ErrorConfig.errorMessage = e.toString();
-      notificationService.notifyClient(e.toString());
+      notificationService.notifyClient(context, e.toString());
     } catch (_) {
-      //loadingState = LoadingState.empty;
+      //experimentState.value.loadingState = LoadingState.empty;
       ErrorConfig.errorMessage = e.toString();
-      notificationService.notifyClient(e.toString());
+      notificationService.notifyClient(context, e.toString());
     }
-    if (excelExpJournalID.length > 0) {
+    if (experimentState.value.excelExpJournalID.length > 0) {
       debugPrint("custom excel loaded!");
-      hasCustomSections = true;
-      update();
+      experimentState.value.hasCustomSections = true;
+      notifyListeners();
     }
   }
 
@@ -376,39 +290,36 @@ class ExperimentController extends GetxController {
     dynamic rawResponse = await labOperatorInterceptor.get(
         sprintf(
             settingsService.currentSettings.rootURL + LabOperatorAPI.workflow,
-            ["${experimentModel.projectID}"]),
+            ["${experimentState.value.experimentModel.projectID}"]),
         headers: {'Authorization': 'Bearer ' + settingsService.getToken()});
     // inside response(workflow steps -> data) --> loop over list, take all 'id's and find the highest, this is the last step
     var idList = [];
     rawResponse.data['data']['relationships']['workflow_steps']['data']
         .forEach((element) => idList.add(element['id']));
     idList.sort((b, a) => a.compareTo(b));
-    currentStepID = idList[0];
+    experimentState.value.currentStepID = idList[0];
     debugPrint('THE CURRENTSTEP ID');
-    print(currentStepID);
+    print(experimentState.value.currentStepID);
 
     // USE THE WORKFLOW STEP ID TO GET THE CURRENT SUBSTEP
     dynamic response = await labOperatorInterceptor.get(
         sprintf(
             settingsService.currentSettings.rootURL +
                 LabOperatorAPI.workflowStep,
-            ["${currentStepID}"]),
+            ["${experimentState.value.currentStepID}"]),
         headers: {'Authorization': 'Bearer ' + settingsService.getToken()});
-    currentSubStep = response.data['data']['attributes']['current_substep'];
-    currentStepLabOperator =
+    experimentState.value.currentSubStep =
+        response.data['data']['attributes']['current_substep'];
+    experimentState.value.currentStepLabOperator =
         '${idList.length}.${response.data['data']['attributes']['current_substep'] + 1}';
 
     // FIND INDEX THAT MATCHES THE SUBSTEP ON LABOPERATOR, UPDATE UI AND ANDROID STATE
-    var newStep = protocolModel.descriptions.indexWhere(
-        (item) => item.textContent.contains(currentStepLabOperator));
-    selectedStep = newStep;
-    loadingState = LoadingState.done;
-    update();
-    if (io.Platform.isAndroid) {
-      androidState.selectedStep = selectedStep;
-      await voiceService.invokeMethod(
-          "loadState", jsonEncode(androidState.toJson()));
-    }
+    var newStep = experimentState.value.protocolModel.descriptions.indexWhere(
+        (item) => item.textContent
+            .contains(experimentState.value.currentStepLabOperator));
+    experimentState.value.selectedStep = newStep;
+    experimentState.value.loadingState = LoadingState.done;
+    notifyListeners();
   }
 
   // @TODO: Rayyan if you want to refactor this is where i places the code
@@ -419,12 +330,16 @@ class ExperimentController extends GetxController {
         sprintf(
             settingsService.currentSettings.rootURL +
                 LabOperatorAPI.workflowStepTrigger,
-            [currentStepID]),
+            [experimentState.value.currentStepID]),
         headers: {
           'Authorization': 'Bearer ' + settingsService.getToken()
         },
         body: {
-          "data": {"type": "manual", "substep": currentSubStep, "key": command}
+          "data": {
+            "type": "manual",
+            "substep": experimentState.value.currentSubStep,
+            "key": command
+          }
         });
     // UPDATE STEP ON ELEMENTA SIDE
     updateStepLabOperator();
@@ -434,9 +349,9 @@ class ExperimentController extends GetxController {
   Future<bool> setWorkflowStatus(bool state) async {
     try {
       state
-          ? loadingState = LoadingState.done
-          : loadingState = LoadingState.paused;
-      update();
+          ? experimentState.value.loadingState = LoadingState.done
+          : experimentState.value.loadingState = LoadingState.paused;
+      notifyListeners();
       Map<String, Map<String, dynamic>> params = LabOperatorAPI.statusObject;
       params['data']!['attributes']['state'] = state ? "active" : "paused";
 
@@ -444,7 +359,7 @@ class ExperimentController extends GetxController {
           sprintf(
               settingsService.currentSettings.rootURL +
                   LabOperatorAPI.workflowStatus,
-              ["${experimentModel.projectID}"]),
+              ["${experimentState.value.experimentModel.projectID}"]),
           headers: {'Authorization': 'Bearer ' + settingsService.getToken()},
           body: jsonEncode(params));
     } catch (e) {
@@ -456,341 +371,259 @@ class ExperimentController extends GetxController {
 
   getOriginalUrl() async {
     try {
-      originalProtocolUrl = await notebookAPI.notebookInterface
-          .getOriginalProtocol(experimentModel);
+      experimentState.value.originalProtocolUrl = await notebookAPI
+          .notebookInterface
+          .getOriginalProtocol(experimentState.value.experimentModel);
     } on FormatException catch (e) {
-      loadingState = LoadingState.error;
+      experimentState.value.loadingState = LoadingState.error;
       ErrorConfig.errorMessage = e.message;
     } on Exception catch (e) {
-      //loadingState = LoadingState.empty;
+      //experimentState.value.loadingState = LoadingState.empty;
       ErrorConfig.errorMessage = e.toString();
-      notificationService.notifyClient(e.toString());
+      notificationService.notifyClient(context, e.toString());
     } catch (_) {
-      loadingState = LoadingState.empty;
+      experimentState.value.loadingState = LoadingState.empty;
       ErrorConfig.errorMessage = e.toString();
-      notificationService.notifyClient(e.toString());
+      notificationService.notifyClient(context, e.toString());
     }
-    if (originalProtocolUrl != "") {
-      hasCalculatedValues = true;
-      update();
+    if (experimentState.value.originalProtocolUrl != "") {
+      experimentState.value.hasCalculatedValues = true;
+      notifyListeners();
     }
   }
 
   /* Traverse through the ExperimentModel to obtain the correct Protocol, either the first (and only) element or at the index provided*/
-  Future<ProtocolModel> loadProtocol([int? index]) async {
-    protocolModel = experimentModel.protocols[protocolIndex];
-    return protocolModel;
+  Future<void> loadProtocol([int? index]) async {
+    if (index != null) experimentState.value.protocolIndex = index;
+    experimentState.value.protocolModel = experimentState
+        .value.experimentModel.protocols[experimentState.value.protocolIndex];
+    experimentState.value.emptyProtocol =
+        experimentState.value.protocolModel.descriptions[0].textContent ==
+            "NO PROTOCOL FOUND";
+    protocolAPIService.invokeMethod(
+        "setNoProtocolMode", experimentState.value.emptyProtocol);
+
+    experimentState.value.selectedStep =
+        experimentState.value.protocolModel.selectedProtocolStep;
   }
 
   void saveableQueryExecuted(bool value) async {
-    if (io.Platform.isAndroid) androidState.didModifyExperiment = true;
-    this.didModifyExperiment = true;
+    this.experimentState.value.didModifyExperiment = true;
     await saveExperiment();
-  }
-
-  void resetBackend() async {
-    androidState.selectedStep = selectedStep;
-    androidState.pendingNotes = [];
-    androidState.didModifyExperiment = didModifyExperiment;
-    await voiceService.invokeMethod(
-        "loadState", jsonEncode(androidState.toJson()));
-  }
-
-  /* State Management Front-End Updater ANDROID ONLY
-  Recieves the current state model from the back-end and updates the UI state accordingly. */
-  void updateState(state) {
-    var oldStep = selectedStep;
-    var decode = jsonDecode(state);
-    didModifyExperiment = decode['didModifyExperiment'];
-    selectedStep = decode['selectedStep'];
-    var newStep = selectedStep;
-    if (oldStep != newStep) {
-      userStatsService.incrementProtocolStepsTaken();
-    }
-    debugPrint("DECODING BACKEND TIMELINE EVENTS..");
-    dynamic backendTimelineEvents = decode['timelineEvents'];
-    timelineService.updateTimeline(backendTimelineEvents);
-    // Also update the state for saving
-    androidState.selectedStep = selectedStep;
-    if (selectedStep > 0) {
-      scrollToStep();
-    }
-    update();
-    List<dynamic> pendingNotes = decode['pendingNotes'];
-    var len = pendingNotes.length;
-    print("New untranscribed count: $len PENDINGNOTES: $pendingNotes");
-    untranscribedNotesBadge += pendingNotes.length;
-    for (var i = 0; i < len; i++) {
-      var x = decode['pendingNotes'][i];
-      NoteModel newNote = NoteModel.fromNativeJson(x);
-      notesService.addNote(newNote);
-      update();
-    }
-    update();
-    resetBackend();
-  }
-
-  /*=============================================================================================================================================*/
-  /*  Start up assisant */
-  Future<void> initVoiceAssistant(ProtocolModel procs) async {
-    debugPrint("initVoiceAssisant");
-    try {
-      await getSamples().then((_) async => {
-            if (io.Platform.isAndroid)
-              {
-                androidState = StateModel(
-                    didModifyExperiment: false,
-                    protocol: procs,
-                    selectedStep: selectedStep,
-                    samples: samples,
-                    protocolCount: experimentModel.protocols.length),
-                debugPrint("Loading State Model.."),
-                voiceService.invokeMethod(
-                    "loadState", jsonEncode(androidState.toJson())),
-                selectedStep = selectedStep,
-                protocolModel = procs,
-              }
-            else
-              {protocolModel = procs, selectedStep = selectedStep},
-            update(),
-            setupLanguageValues(),
-            await platformService
-                .startProtocolMode(settingsService.getLuisAppID()),
-            voiceModeActive = true,
-          });
-    } on PlatformException catch (err) {
-      print(err.message);
-      notificationService.notifyClient(err.message!);
-    }
-    return;
   }
 
   void onLongPressProtocolStep(int step) async {
     if (settingsService.getAPI() != "LabOperator") {
-      selectedStep = step;
-      if (isMultiView == true) {
+      experimentState.value.selectedStep = step;
+      if (experimentState.value.isMultiView == true) {
         scrollToStep();
         saveableQueryExecuted(true);
       }
-      update();
-      if (io.Platform.isAndroid) {
-        androidState.selectedStep = step;
-        await voiceService.invokeMethod(
-            "loadState", jsonEncode(androidState.toJson()));
-      }
-      // TODO: WHEN ITS ANDROID, LET THE STATEMODEL KNOW
-      update();
+      notifyListeners();
     }
   }
 
-  Future<void> willExitExperiment() async {
-    loadingState = LoadingState.waiting;
-    update();
-    elementaService.addTimelineToActivity(timelineService.events);
+  void deleteTimelineEvents() {
+    timelineService.events = [];
+    notifyListeners();
+  }
+
+  void update() {
+    notifyListeners();
+  }
+
+  Future<bool> willExitExperiment() async {
+    experimentState.value.loadingState = LoadingState.waiting;
+    notifyListeners();
+
+    // Upload activity and handle potential failure
+    await _uploadActivity();
+
+    // Handle experiment modification state
+    if (experimentState.value.didModifyExperiment) {
+      return await _handleModifiedExperiment();
+    }
+
+    // Direct exit if no modifications
+    return _exitExperiment();
+  }
+
+  Future<void> _uploadActivity() async {
     try {
       var response = await elementaService.uploadActivity();
-      experimentUploaded = response.statusCode == 201 ? true : false;
+      experimentState.value.experimentUploaded = response.statusCode == 201;
     } catch (e) {
       print("Failed to Upload Activity. Saving locally..");
-      //@TODO: Local Storage system
+      // TODO: Implement local storage system
     }
-    if (androidState.didModifyExperiment || didModifyExperiment) {
-      var result = await Get.dialog(
-          ConfirmGoBack()); //Confirm Return value syntax of getm.dialog
-      if (result == true) {
-        //Save & Exit
-        cancelAllTimers();
-        await saveExperiment();
-        platformService.stopProtocolMode();
-        releaseExperimentResources();
-        Get.offAndToNamed(Routes.HOME);
-      } else if (result == false) {
-        //Exit
-        cancelAllTimers();
-        platformService.stopProtocolMode();
-        releaseExperimentResources();
-        Get.offAndToNamed(Routes.HOME);
-      } else {
-        //Cancel
-        loadingState = LoadingState.done;
-        update();
-      }
-      //@TODO:
+  }
+
+  Future<bool> _handleModifiedExperiment() async {
+    var result = await showConfirmGoBackDialog(context);
+
+    if (result == true) {
+      // Save & Exit
+      await saveExperiment();
+      return _exitExperiment();
+    } else if (result == false) {
+      // Direct Exit
+      return _exitExperiment();
     } else {
-      //Exit
-      cancelAllTimers();
-      platformService.stopProtocolMode();
-      releaseExperimentResources();
-      Get.offAndToNamed(Routes.HOME);
+      // Cancel
+      _cancelExit();
+      return false;
     }
+  }
+
+  Future<bool> _exitExperiment() async {
+    // WAS IN TABLE MODE
+    if(experimentState.value.selectedIndex == 5){
+      await platformService.stopTableMode();
+    }
+    await stopProtocolMode();
+    releaseExperimentResources();
+    onClose();
+    Navigator.restorablePushNamedAndRemoveUntil(
+      context,
+      Routes.HOME,
+      (Route<dynamic> route) => false, // Remove all previous routes
+    );
+    return true;
+  }
+
+  void _cancelExit() {
+    experimentState.value.loadingState = LoadingState.done;
+    notifyListeners();
   }
 
   void releaseExperimentResources() {
     timelineService.reset();
-    experimentModel.protocols = [];
+    experimentState.value.experimentModel.protocols = [];
   }
 
   void onMicTap() {
-    spinnerState = true;
-    update();
+    experimentState.value.spinnerState = true;
+    notifyListeners();
     voiceService.invokeMethod("overrideWakeword", null);
     elementaService.createEvent('override_wakeword', {});
   }
 
   void onStopButtonTap() {
-    stopButton = false;
-    update();
+    experimentState.value.stopButton = false;
+    notifyListeners();
     voiceService.invokeMethod("stopNote", null);
     elementaService.createEvent('stop_note_manually', {});
   }
 
   void onStopTTSTap() {
     voiceService.invokeMethod("stopTTS", null);
-    update();
+    notifyListeners();
   }
 
   /* Experiment View toggles the selected experiment
   * Index 0 => Experiment
   * Index 1 => Samples
   * Index 2 => Notes
-  * Index 3 => Timeline */
+  * Index 3 => Timeline
+    Index 4 => Original protocol (not always there)
+    Index 5 => Table */
   Future<void> changeTab(int index) async {
-    if (selectedIndex == 2 && index != selectedIndex) {
-      //Exiting notes
-      AppConstants.audioChannel.invokeMethod("stopAudio");
+    if(experimentState.value.tableModeActive == true && index != 5){
+        await platformService.stopTableMode();
+        experimentState.value.tableModeActive = false;
     }
-    selectedIndex = index;
-    update();
-    if (selectedIndex == 0) {
-      await voiceAssistantSwitcher(true);
+    if (experimentState.value.selectedIndex == 2 &&
+        index != experimentState.value.selectedIndex) {
+      //Exiting notes
+      audioService.stopAssignedAudio();
+      //audioChannel.invokeMethod("stopAudio");
+    }
+    experimentState.value.selectedIndex = index;
+    notifyListeners();
+    if (experimentState.value.selectedIndex == 0) {
+      await startProtocolMode();
+      print("GOT THIS!");
+      notifyListeners();
       //@TODO: Add callback/result.succcess callbacks for confirmation + Throw
-    } else if (selectedIndex == 2) {
-      isMultiView = true;
-      update();
+    } else if (experimentState.value.selectedIndex == 2) {
+      experimentState.value.isMultiView = true;
+      notifyListeners();
 
-      notesService.untranscribedNotesAmount = untranscribedNotesBadge;
-      untranscribedNotesBadge = 0;
-      await voiceAssistantSwitcher(false);
-      notesAreTranscribed = await notesService.checkIfNotesAreTranscribed();
-      if (notesAreTranscribed == false) {
-        transcriptionState = LoadingState.waiting;
+      notesService.untranscribedNotesAmount =
+          experimentState.value.untranscribedNotesBadge;
+      experimentState.value.untranscribedNotesBadge = 0;
+      await stopProtocolMode();
+      experimentState.value.notesAreTranscribed =
+          await notesService.checkIfNotesAreTranscribed();
+      if (experimentState.value.notesAreTranscribed == false) {
+        experimentState.value.transcriptionState = LoadingState.waiting;
         await notesService.transcribeAllNotes();
-        notesAreTranscribed = true;
+        experimentState.value.notesAreTranscribed = true;
       } else {
-        transcriptionState = LoadingState.done;
+        experimentState.value.transcriptionState = LoadingState.done;
       }
       //@TODO: Add callback/result.succcess callbacks for confirmation + Throw
-    } else if (selectedIndex == 1) {
-      await voiceAssistantSwitcher(true);
-      isMultiView = true;
-      update();
-      //willExitExperiment();
-    } else if (selectedIndex == 3) {
-      await voiceAssistantSwitcher(false);
-      isMultiView = true;
-      update();
-      //willExitExperiment();
+    } else if (experimentState.value.selectedIndex == 1) {
+      await startProtocolMode();
+      experimentState.value.isMultiView = true;
+      notifyListeners();
+    } else if (experimentState.value.selectedIndex == 3) {
+      await stopProtocolMode();
+      experimentState.value.isMultiView = true;
+      notifyListeners();
+    } else if(experimentState.value.selectedIndex == 5){
+      await stopProtocolMode();
+      //TURN OFF PROTOCOL MODE
+      notifyListeners();
+    }
+  }
+
+  Future<void> startProtocolMode() async {
+    debugPrint("Starting Voice Assistant..");
+    experimentState.value.loadingState = LoadingState.waiting;
+
+    setupLanguageValues();
+    await platformService.startProtocolMode(settingsService.getLuisAppID());
+    notificationService.notifyClientSuccess(context, "Voice mode turned on!");
+    experimentState.value.voiceModeActive = true;
+    experimentState.value.loadingState = LoadingState.done;
+  }
+
+  Future<void> stopProtocolMode() async {
+    if (experimentState.value.voiceModeActive) {
+      debugPrint("Stopping Voice Assisant..");
+      experimentState.value.loadingState = LoadingState.waiting;
+
+      var result = await platformService.stopProtocolMode();
+
+      if (!result) {
+        notificationService.notifyClientError(
+            context, "Voice System failed, try restarting.");
+        print("[Experiment Controller] stopProtocolMode failed");
+      } else {
+        notificationService.notifyClientError(
+            context, "Voice mode turned off!");
+      }
+
+      experimentState.value.voiceModeActive = false;
+      experimentState.value.loadingState = LoadingState.done;
     }
   }
 
   Future<void> voiceAssistantSwitcher(bool turnOn) async {
     if (turnOn == true) {
-      if (!voiceModeActive) {
-        debugPrint("Starting Voice Assistant..");
-        setupLanguageValues();
-        loadingState = LoadingState.waiting;
-        update();
-        await platformService.startProtocolMode(settingsService.getLuisAppID());
-        notificationService.notifyClientSuccess("Voice mode turned on!");
-        voiceModeActive = true;
-        loadingState = LoadingState.done;
-        update();
+      if (!experimentState.value.voiceModeActive) {
+        notifyListeners();
       }
     } else {
-      if (voiceModeActive) {
-        debugPrint("Stopping Voice Assisant..");
-        loadingState = LoadingState.waiting;
-        update();
-        var result = await platformService.stopProtocolMode();
-        if (!result) {
-          notificationService.notifyClientError("Failed to stop voice system");
-          print("[unhandled] Stop Protocol Mode returned FALSE");
-        } else {
-          notificationService.notifyClientError(
-              "Voice mode turned off! Return to the protocol or samples tab to use your voice again.");
-        }
-        voiceModeActive = false;
-        loadingState = LoadingState.done;
-        update();
-      }
-    }
-  }
-
-  void cancelTimer(int index) {
-    protocolAPIService
-        .invokeMethod("cancelTimer", {"index": index, "silentKill": false});
-    switch (index) {
-      case 1:
-        timerOneExpanded = false;
-        break;
-      case 2:
-        timerTwoExpanded = false;
-        break;
-      case 3:
-        timerThreeExpanded = false;
-        break;
-      default:
-    }
-    update();
-  }
-
-  void cancelAllTimers() {
-    debugPrint("CANCELLING ALL TIMERS..");
-    if (timerTime != 0) {
-      timerOneExpanded = false;
-      protocolAPIService
-          .invokeMethod("cancelTimer", {"index": 1, "silentKill": true});
-    }
-    if (timerTimeTwo != 0) {
-      timerOneExpanded = false;
-      protocolAPIService
-          .invokeMethod("cancelTimer", {"index": 2, "silentKill": true});
-    }
-    if (timerTimeThree != 0) {
-      timerOneExpanded = false;
-      protocolAPIService
-          .invokeMethod("cancelTimer", {"index": 3, "silentKill": true});
-    }
-  }
-
-  void setTimerExpansion(int index) {
-    switch (index) {
-      case 1:
-        timerOneExpanded = !timerOneExpanded;
-        timerTwoExpanded = false;
-        timerThreeExpanded = false;
-        update();
-        break;
-      case 2:
-        timerOneExpanded = false;
-        timerTwoExpanded = !timerTwoExpanded;
-        timerThreeExpanded = false;
-        update();
-        break;
-      case 3:
-        timerOneExpanded = false;
-        timerTwoExpanded = false;
-        timerThreeExpanded = !timerThreeExpanded;
-        update();
-        break;
-      default:
+      if (experimentState.value.voiceModeActive) {}
     }
   }
 
   Future<void> saveExperiment() async {
     var experimentReference = await settingsService.getAPI() == "Google"
-        ? experimentModel.studyID
-        : experimentModel.experimentID;
+        ? experimentState.value.experimentModel.studyID
+        : experimentState.value.experimentModel.experimentID;
     GetStorage box = GetStorage();
     var notesJson = notesService.notes.map((e) {
       return e.toJson();
@@ -798,36 +631,35 @@ class ExperimentController extends GetxController {
     var timelineJson = timelineService.events.map((e) {
       return e.toJson();
     }).toList();
+
     await box.write("${AppConstants.expirementStorage}-$experimentReference", {
-      "protocolStep":
-          io.Platform.isAndroid ? androidState.selectedStep : selectedStep,
+      "protocolStep": experimentState.value.selectedStep,
       "notes": notesJson,
       "timeline": timelineJson,
-      "uploaded": experimentUploaded
+      "uploaded": experimentState.value.experimentUploaded
     });
   }
 
   void loadExperiment() async {
     GetStorage box = GetStorage();
     var experimentReference = await settingsService.getAPI() == "Google"
-        ? experimentModel.studyID
-        : experimentModel.experimentID;
+        ? experimentState.value.experimentModel.studyID
+        : experimentState.value.experimentModel.experimentID;
     Map<String, dynamic>? experiment =
         box.read("${AppConstants.expirementStorage}-$experimentReference");
     if (experiment != null) {
-      selectedStep = experiment["protocolStep"];
-      if (io.Platform.isAndroid) {
-        androidState.selectedStep = selectedStep;
-      }
+      experimentState.value.selectedStep = experiment["protocolStep"];
+
       notesService.notes = (experiment["notes"] as List)
           .map((e) => NoteModel.fromJson(e))
           .toList();
       timelineService.events = (experiment["timeline"] as List)
           .map((e) => TimelineEventModel.fromJson(e))
           .toList();
-      experimentUploaded = (experiment["uploaded"] as bool);
-      update();
-      if (!experimentUploaded) {
+      experimentState.value.experimentUploaded =
+          (experiment["uploaded"] as bool);
+      notifyListeners();
+      if (!experimentState.value.experimentUploaded) {
         debugPrint("Previous experiment failed to upload, Retrying Upload...");
         await elementaService.uploadActivity();
       }
@@ -837,60 +669,44 @@ class ExperimentController extends GetxController {
   }
 
   void multiSelectedNote(NoteModel note) {
-    note.isMultiSelected = !note.isMultiSelected;
-    selectingState = SelectingState.multi;
-    update();
+    experimentState.value.selectingState = SelectingState.multi;
+    notifyListeners();
   }
 
   void switchProtocols(int index) async {
-    if (index == -1) {
-      debugPrint("NO PROTOCOL NUMBER");
-      return;
-    } else if (experimentModel.protocols.length < 2) {
+    if (index == -1 ||
+        experimentState.value.experimentModel.protocols.length < 2) {
       return;
     } else {
-      loadingState = LoadingState.waiting;
+      experimentState.value.loadingState = LoadingState.waiting;
       // Save old selected step in protocol model
-      experimentModel.protocols[protocolIndex].selectedProtocolStep =
-          selectedStep;
+      experimentState
+          .value
+          .experimentModel
+          .protocols[experimentState.value.protocolIndex]
+          .selectedProtocolStep = experimentState.value.selectedStep;
+      loadProtocol(index);
 
-      // Switch to new protocol
-      protocolIndex = index;
-
-      // IF THERE IS NO PROTOCOL SECTION
-      if (experimentModel.protocols[index].descriptions[0].textContent ==
-          "NO PROTOCOL FOUND") {
-        emptyProtocol = true;
-        protocolAPIService.invokeMethod("setNoProtocolMode", true);
-      } else {
-        emptyProtocol = false;
-        protocolAPIService.invokeMethod("setNoProtocolMode", false);
-      }
-      update();
-
-      //Switch selected step to new protocol step for code clarity
-      print("SWITCH PROTOCOLS!!");
-      selectedStep = experimentModel.protocols[index].selectedProtocolStep;
-      initVoiceAssistant(experimentModel.protocols[index]);
-      loadingState = LoadingState.done;
-      update();
+      experimentState.value.loadingState = LoadingState.done;
+      notifyListeners();
     }
   }
 
   void cancelMultiSelect() {
     notesService.notes.forEach((n) => n.isMultiSelected = false);
-    selectingState = SelectingState.single;
-    update();
+    experimentState.value.selectingState = SelectingState.single;
+    notifyListeners();
   }
 
   void flipView() {
-    singleView = !singleView;
-    update();
+    experimentState.value.singleView = !experimentState.value.singleView;
+    notifyListeners();
   }
 
   void scrollToStep() {
     itemScrollController.scrollTo(
-        index: selectedStep, duration: Duration(milliseconds: 400));
+        index: experimentState.value.selectedStep,
+        duration: Duration(milliseconds: 400));
   }
 
   void manuallyStopIntentRecognizer() {
@@ -899,42 +715,74 @@ class ExperimentController extends GetxController {
 
   void sendToEln() async {
     var allNotesSent = notesService.checkIfAllNotesSent();
-    if(!allNotesSent){
+    if (!allNotesSent) {
       try {
-        sendToElnState = LoadingState.waiting;
+        experimentState.value.sendToElnState = LoadingState.waiting;
         notesService.countNoteWords();
-        update();
-        bool jobDone = await notebookAPI.sendNotesToServer(experimentModel);
+        notifyListeners();
+        bool jobDone = await notebookAPI
+            .sendNotesToServer(experimentState.value.experimentModel);
         if (jobDone == true) {
           userStatsService.incrementTimeSaved(notesService.timeSaved);
           userStatsService.incrementPaperSaved(notesService.paperSaved);
+          //@TODO: Inject tableController into confirmEln widget using context
           settingsService.getAPI() == "LabOperator"
               ? print('job done')
-              : Get.dialog(ConfirmEln());
+              : showDialog(
+                  context: context,
+                  builder: (context) => ConfirmEln(experimentController: this));
         } else {
           print("Failed to upload..");
         }
       } on PlatformException catch (ex) {
         print(ex.message);
       } finally {
-        sendToElnState = LoadingState.done;
-        update();
+        experimentState.value.sendToElnState = LoadingState.done;
+        notifyListeners();
       }
-    }
-    else{
-      notificationService.notifyClientSuccess("All notes already sent!");
+    } else {
+      notificationService.notifyClientSuccess(
+          context, "All notes already sent!");
     }
   }
 
   bool showNotesFab() {
-    if(selectingState == SelectingState.multi){
+    if (experimentState.value.selectingState == SelectingState.multi) {
       return false;
-    }
-    else if(sendToElnState == LoadingState.waiting){
+    } else if (experimentState.value.sendToElnState == LoadingState.waiting) {
       return false;
-    }
-    else{
+    } else {
       return true;
     }
+  }
+
+  Future<void> willMakePhoto() async {
+    var response = await showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => PhotoNoteOverlay(),
+    );
+    if (response != "fail") {
+      debugPrint("Picture captured.");
+      saveableQueryExecuted(true);
+      var imageNote = NoteModel.fromImage(response);
+      if (settingsService.getAPI() == "SciNote") {
+        imageNote.protocolID = experimentState.value.protocolModel.id;
+        print(
+            "CURRENT PROTOCOL ID! ${experimentState.value.protocolModel.id};");
+      }
+      notesService.notes.add(imageNote);
+    }
+    timelineService.photoTaken();
+    elementaService.createEvent('photo_note', {});
+    update();
+  }
+
+  Future<bool?> showConfirmGoBackDialog(BuildContext context) async {
+    return await showDialog<bool>(
+      context: context,
+      barrierDismissible: false, // Prevents dismissing by tapping outside
+      builder: (BuildContext context) => ConfirmGoBack(),
+    );
   }
 }

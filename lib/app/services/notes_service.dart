@@ -6,29 +6,28 @@ import 'package:ascenscia/app/app_constants.dart';
 import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/data/models/note_model.dart';
 import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
-import 'package:ascenscia/app/modules/experiment/views/components/photo_note_overlay.dart';
-import 'package:ascenscia/app/routes/app_pages.dart';
+import 'package:ascenscia/app/modules/experiment/state/experiment_state.dart';
 import 'package:ascenscia/app/services/activity_service.dart';
 import 'package:ascenscia/app/services/elementa_service.dart';
 import 'package:ascenscia/app/services/network_service.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/app/services/timeline_service.dart';
 import 'package:ascenscia/app/services/user_stats_service.dart';
-import 'package:flutter/foundation.dart';
-import 'package:get/get.dart';
+import 'package:ascenscia/main.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:path_provider/path_provider.dart';
 
-class NotesService extends GetxService {
-  UserStatsService userStatsService = Get.find<UserStatsService>();
-  ActivityService activityService = Get.find<ActivityService>();
-  ElementaService elementaService = Get.find<ElementaService>();
-  NetworkService networkService = Get.find<NetworkService>();
-  TimelineService timelineService = Get.find<TimelineService>();
+class NotesService extends ChangeNotifier {
+  UserStatsService userStatsService = getIt<UserStatsService>();
+  ElementaService elementaService = getIt<ElementaService>();
+  NetworkService networkService = getIt<NetworkService>();
+  TimelineService timelineService = getIt<TimelineService>();
   late ExperimentController experimentController;
+  late RestorableExperimentState experimentState;
   List<NoteModel> notes = [];
-  StreamController<NoteModel> controller =
-      StreamController<NoteModel>.broadcast();
-  SettingsService settingsService = Get.find<SettingsService>();
+  late StreamController<NoteModel> streamController;
+  SettingsService settingsService = getIt<SettingsService>();
 
   int transcribeCount = 1;
   int transcribedNotesCount = 0;
@@ -36,8 +35,11 @@ class NotesService extends GetxService {
   int totalWords = 0;
   double paperSaved = 0.0;
   double timeSaved = 0;
-
+  NotesService() {
+    streamController = StreamController<NoteModel>.broadcast();
+  }
   Future<void> deleteNote(note) async {
+    ActivityService activityService = getIt<ActivityService>();
     debugPrint("DELETING FROM NATIVE..");
     print(note.audioFile);
     if (note.audioFile != "") {
@@ -51,12 +53,12 @@ class NotesService extends GetxService {
     var index = notes.indexOf(note);
     if (index != -1) notes.removeAt(index);
     experimentController.saveableQueryExecuted(true);
-    experimentController.update();
   }
 
-  bool checkIfAllNotesSent(){
-    for(var note in notes){
-      if(note.serverState != NoteModelServerState.sent && note.serverState != NoteModelServerState.editedSent){
+  bool checkIfAllNotesSent() {
+    for (var note in notes) {
+      if (note.serverState != NoteModelServerState.sent &&
+          note.serverState != NoteModelServerState.editedSent) {
         return false;
       }
     }
@@ -64,16 +66,30 @@ class NotesService extends GetxService {
   }
 
   void addNote(NoteModel noteModel) async {
+    print("add note called");
     if (noteModel.description == "initial") {
       debugPrint("[NOTE SERVICE] Saving untranscribed note.");
     }
     userStatsService.incrementNotesTaken();
     notes.add(noteModel);
     experimentController.saveableQueryExecuted(true);
+    notifyListeners();
+  }
+
+  void setMultiSelectedNote(NoteModel note) {
+    note.isMultiSelected = !note.isMultiSelected;
+    experimentController.multiSelectedNote(note);
+    experimentState.value.selectingState = SelectingState.multi;
+    experimentController.update();
+  }
+
+  SelectingState getSelectingState() {
+    return experimentState.value.selectingState;
   }
 
   void assignExperimentController(ExperimentController controller) {
     this.experimentController = controller;
+    this.experimentState = experimentController.experimentState;
   }
 
   Future<void> sendToElementa(filePath, transcript) async {
@@ -106,6 +122,7 @@ class NotesService extends GetxService {
   }
 
   Future<void> getNoteTranscript(NoteModel noteModel) async {
+    ActivityService activityService = getIt<ActivityService>();
     noteModel.transcriptState = NoteModelTranscriptState.loading;
     var audioPath = noteModel.audioFile;
     if (io.Platform.isIOS) {
@@ -118,7 +135,7 @@ class NotesService extends GetxService {
     var result =
         await activityService.invokeMethod("transcribeNote", audioPath);
     debugPrint("Note Transcription Response.");
-    experimentController.untranscribedNotesCount--;
+    experimentState.value.untranscribedNotesCount--;
     var x = result as String;
     // CLEAN UP
     var stopNoteVariants = AppConstants.stopNoteVariants;
@@ -129,29 +146,11 @@ class NotesService extends GetxService {
     noteModel.transcriptState = NoteModelTranscriptState.done;
     //notesService.sendToElementa(noteModel.audioFile, noteModel.description);
     if (notes.last.transcriptState == NoteModelTranscriptState.done) {
-      experimentController.transcriptionState = LoadingState.done;
+      experimentState.value.transcriptionState = LoadingState.done;
     }
     transcribeCount++;
     experimentController.saveableQueryExecuted(true);
-    experimentController.update();
-  }
-
-  Future<void> willMakePhoto() async {
-    var response = await Get.dialog(
-        PhotoNoteOverlay()); //Confirm Return value syntax of getm.dialog
-    if (response != "fail") {
-      debugPrint("Picture captured.");
-      experimentController.saveableQueryExecuted(true);
-      var imageNote = NoteModel.fromImage(response);
-      if (settingsService.getAPI() == "SciNote") {
-        imageNote.protocolID = experimentController.protocolModel.id;
-        print("CURRENT PROTOCOL ID! ${experimentController.protocolModel.id};");
-      }
-      notes.add(imageNote);
-    }
-    timelineService.photoTaken();
-    elementaService.createEvent('photo_note', {});
-    experimentController.update();
+    notifyListeners();
   }
 
   Future<bool> checkIfNotesAreTranscribed() async {
@@ -167,8 +166,8 @@ class NotesService extends GetxService {
   }
 
   Future<void> summarizeNotes() async {
-    experimentController.summarizingState = LoadingState.waiting;
-    experimentController.update();
+    experimentState.value.summarizingState = LoadingState.waiting;
+
     var notedescriptions = "";
     for (var note in notes) {
       notedescriptions = notedescriptions + note.description;
@@ -197,9 +196,8 @@ class NotesService extends GetxService {
     } catch (e) {
       throw Exception("Failed to summarize");
     } finally {
-      experimentController.summarizingState = LoadingState.done;
+      experimentState.value.summarizingState = LoadingState.done;
       experimentController.saveableQueryExecuted(true);
-      experimentController.update();
     }
   }
 
@@ -207,30 +205,28 @@ class NotesService extends GetxService {
     int totalWords = 0;
     paperSaved = 0;
     timeSaved = 0;
-    for(var note in notes){
-      if(note.isUnsentTextNote()){
-         // Split the string by spaces and filter out any empty elements
-        List<String> words = note.description.split(' ').where((word) => word.isNotEmpty).toList();
+    for (var note in notes) {
+      if (note.isUnsentTextNote()) {
+        // Split the string by spaces and filter out any empty elements
+        List<String> words = note.description
+            .split(' ')
+            .where((word) => word.isNotEmpty)
+            .toList();
         int wordCount = words.length;
         totalWords = totalWords + wordCount;
       }
     }
-    paperSaved = totalWords/100;
-    timeSaved = (((totalWords * 60) / 40) * 2)/60;
+    paperSaved = totalWords / 100;
+    timeSaved = (((totalWords * 60) / 40) * 2) / 60;
   }
 
   /*=================== VIEW LINKAGES ==============*/
-  void onNoteTap(NoteModel note) async {
-    await Get.toNamed(Routes.NOTE, arguments: note);
-    experimentController.update();
-  }
 
   void deleteMultipleNotes() {
     List<NoteModel> deleteNotes =
         notes.where((note) => note.isMultiSelected).toList();
     deleteNotes.forEach((note) => deleteNote(note));
-    experimentController.selectingState = SelectingState.single;
-    experimentController.update();
+    experimentState.value.selectingState = SelectingState.single;
   }
 
   double getTranscribingNotesProgress() {

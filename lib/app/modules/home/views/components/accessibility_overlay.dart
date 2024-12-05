@@ -1,9 +1,10 @@
 import 'package:ascenscia/app/services/platform_service.dart';
+import 'package:ascenscia/main.dart';
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 
 class AccesibilityOverlay extends StatelessWidget {
-  final PlatformService platformService = Get.find();
+  // TODO: Remove widget as it is unused ???
+  final PlatformService platformService = getIt<PlatformService>();
 
   @override
   Widget build(BuildContext context) {
@@ -46,10 +47,11 @@ class AccesibilityOverlay extends StatelessWidget {
                       Expanded(
                           child: ElevatedButton(
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: Theme.of(context).colorScheme.primary,
+                          backgroundColor:
+                              Theme.of(context).colorScheme.primary,
                         ),
                         onPressed: () async {
-                          Get.back();
+                          Navigator.pop(context);;
                         },
                         child: Text(
                           "Go to settings".toUpperCase(),

@@ -1,31 +1,28 @@
-import 'package:ascenscia/app/app_theme.dart';
-import 'package:ascenscia/app/routes/app_pages.dart';
+import 'package:ascenscia/app/routes/app_routes.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
+import 'package:ascenscia/main.dart';
 import 'package:flutter/cupertino.dart';
-import 'package:get/get.dart';
 
-class SplashController extends GetxController {
+class SplashController {
   Image? gif;
-  @override
-  void onInit() async {
+
+  SettingsService settingsService = getIt<SettingsService>();
+  SplashController(BuildContext context) {
     gif = Image.asset('assets/images/ascenscia_splash_hq_5s.gif');
     //Find the same service instant
-    SettingsService settingsService = Get.find();
     settingsService.loadSettings();
     //@TODO: Load All ELN Assets here so there isn't lag post-splash
-    await Future.delayed(Duration(seconds: 5));
-    setDarkMode(settingsService.getDarkMode());
-
-    if (!settingsService.agreementSigned()) {
-      Get.offAllNamed(Routes.AGREEMENT);
-    } else {
-      Get.offAllNamed(Routes.ELEMENTALOGIN);
-    }
-    super.onInit();
-    Get.delete<SplashController>();
+    setTimer(context);
   }
 
-  void setDarkMode(bool darkMode) {
-    Get.changeTheme(!darkMode ? appMainTheme : appDarkTheme);
+  Future<void> setTimer(BuildContext context) async {
+    await Future.delayed(Duration(seconds: 5));
+    if (!settingsService.agreementSigned()) {
+      Navigator.restorablePushNamedAndRemoveUntil(
+          context, Routes.AGREEMENT, (route) => false);
+    } else {
+      Navigator.restorablePushNamedAndRemoveUntil(
+          context, Routes.ELEMENTALOGIN, (route) => false);
+    }
   }
 }

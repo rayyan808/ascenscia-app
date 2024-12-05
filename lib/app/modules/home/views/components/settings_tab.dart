@@ -1,21 +1,27 @@
 import 'dart:io';
 
-import 'package:ascenscia/app/app_constants.dart';
 import 'package:ascenscia/app/modules/home/controllers/home_controller.dart';
 import 'package:ascenscia/app/modules/home/views/components/settings_dropdown_tile.dart';
 import 'package:ascenscia/app/modules/home/views/components/settings_group.dart';
+import 'package:ascenscia/app/modules/home/views/components/settings_screen.dart';
 import 'package:ascenscia/app/modules/home/views/components/settings_simple_tile.dart';
 import 'package:ascenscia/app/modules/home/views/components/settings_switch_tile.dart';
-import 'package:ascenscia/app/modules/home/views/components/settings_screen.dart';
-import 'package:ascenscia/app/routes/app_pages.dart';
+import 'package:ascenscia/app/routes/app_routes.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/app/ui_constants.dart';
 import 'package:ascenscia/app/widgets/confirm_dialog.dart';
+import 'package:ascenscia/provider/theme_provider.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:provider/provider.dart';
 
 class SettingsTab extends StatefulWidget {
+  final SettingsService settingsService;
+  final HomeController homeController;
+
+  const SettingsTab(
+      {required this.homeController, required this.settingsService});
+
   @override
   State<StatefulWidget> createState() {
     return _SettingsTabWithState();
@@ -23,11 +29,21 @@ class SettingsTab extends StatefulWidget {
 }
 
 class _SettingsTabWithState extends State<SettingsTab> {
-  SettingsService settingsService = Get.find();
-  HomeController controller = Get.find();
+  late HomeController homeController;
+  late SettingsService settingsService;
 
   @override
-  Widget build(BuildContext context) => Scaffold(
+  void initState() {
+    settingsService = widget.settingsService;
+    homeController = widget.homeController;
+    super.initState();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final themeProvider = Provider.of<ThemeProvider>(context);
+
+    return Scaffold(
       backgroundColor: Theme.of(context).colorScheme.background,
       body: SafeArea(
         child: ListView(
@@ -37,44 +53,51 @@ class _SettingsTabWithState extends State<SettingsTab> {
               height: 5,
             ),
             Center(
-              child: Text("Version number: ${controller.version}",
-                  style: Theme.of(context).textTheme.labelLarge!.copyWith(
-                      color: Theme.of(context).colorScheme.secondary)),
+              child: Text(
+                "Version number: ${homeController.version}",
+                style: Theme.of(context).textTheme.labelLarge!.copyWith(
+                      color: Theme.of(context).colorScheme.secondary,
+                    ),
+              ),
             ),
             SettingsGroup(
               title: '',
               children: <Widget>[
                 Container(
-                    padding: EdgeInsets.all(10),
-                    decoration: BoxDecoration(
-                      boxShadow: [
-                        BoxShadow(
-                            color: Theme.of(context).colorScheme.background,
-                            blurRadius: 0.5,
-                            spreadRadius: 0.5,
-                            offset: Offset(1, 1))
-                      ],
-                      borderRadius: BorderRadius.circular(20),
-                      color: Theme.of(context).colorScheme.surface,
-                    ),
-                    child: Column(
-                      children: [
-                        buildWakewordSettings(),
-                        buildLanguageSettings(),
-                        Platform.isAndroid ? buildBTConnect() : Container(),
-                        buildPrivateModeSettings(),
-                        buildVoiceSettings(),
-                        buildBTAdvancedSettings(),
-                        buildDarkMode(),
-                        buildTermsOfService(),
-                        kDebugMode ? buildDeveloperSettings() : Container(),
-                      ],
-                    ))
+                  padding: EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    boxShadow: [
+                      BoxShadow(
+                        color: Theme.of(context).colorScheme.background,
+                        blurRadius: 0.5,
+                        spreadRadius: 0.5,
+                        offset: Offset(1, 1),
+                      ),
+                    ],
+                    borderRadius: BorderRadius.circular(20),
+                    color: Theme.of(context).colorScheme.surface,
+                  ),
+                  child: Column(
+                    children: [
+                      buildWakewordSettings(),
+                      buildLanguageSettings(),
+                      Platform.isAndroid ? buildBTConnect() : Container(),
+                      buildPrivateModeSettings(),
+                      buildVoiceSettings(),
+                      buildBTAdvancedSettings(),
+                      buildDarkMode(themeProvider),
+                      buildTermsOfService(),
+                      kDebugMode ? buildDeveloperSettings() : Container(),
+                    ],
+                  ),
+                )
               ],
             ),
           ],
         ),
-      ));
+      ),
+    );
+  }
 
   Widget buildWakewordSettings() => SettingsSimpleTile(
       title: SettingsTitle.wakeword,
@@ -92,10 +115,15 @@ class _SettingsTabWithState extends State<SettingsTab> {
   Widget buildWakeword() => SettingsDropDownTile<int>(
         title: SettingsTitle.wakeword,
         subtitle: SettingsSubtitle.activateCommands,
-        values: <int, String>{2: 'Ascenscia', 3: 'Hey Elly', 4: 'Jarvis', 5 : 'Sophia'},
-        selected: controller.wakewordIndex,
+        values: <int, String>{
+          2: 'Ascenscia',
+          3: 'Hey Elly',
+          4: 'Jarvis',
+          5: 'Sophia'
+        },
+        selected: homeController.wakewordIndex,
         onChanged: (value) {
-          controller.setWakeword(UiConstants.wakewordEncodings[value]!);
+          homeController.setWakeword(UiConstants.wakewordEncodings[value]!);
           print('Wakeword : $value');
         },
       );
@@ -141,9 +169,9 @@ class _SettingsTabWithState extends State<SettingsTab> {
           6: 'Finnish'
         },
         enabled: settingsService.getOnPremiseMode() ? false : true,
-        selected: controller.languageIndex,
+        selected: homeController.languageIndex,
         onChanged: (value) {
-          controller
+          homeController
               .setVoiceInputLanguage(UiConstants.languageEncodings[value]!);
           print('Language : $value');
         },
@@ -159,9 +187,9 @@ class _SettingsTabWithState extends State<SettingsTab> {
           5: 'German',
         },
         enabled: settingsService.getOnPremiseMode() ? false : true,
-        selected: controller.translationIndex,
+        selected: homeController.translationIndex,
         onChanged: (value) {
-          controller.setTranslationLanguage(
+          homeController.setTranslationLanguage(
               UiConstants.languageEncodingsTranslation[value]!);
           print('Translation language : $value');
         },
@@ -176,12 +204,12 @@ class _SettingsTabWithState extends State<SettingsTab> {
           4: 'Spanish',
           5: 'German'
         },
-        selected: controller.ttsLanguageIndex,
+        selected: homeController.ttsLanguageIndex,
         enabled: settingsService.getOnPremiseMode() ? false : true,
         onChanged: (value) {
           var languageEncoding = UiConstants.languageEncodings[value]!;
-          controller.setTTSLanguage(languageEncoding);
-          controller.setTTSSpeaker(languageEncoding);
+          homeController.setTTSLanguage(languageEncoding);
+          homeController.setTTSSpeaker(languageEncoding);
           print(
               'General TTS language : $value, TTS Speaker set to: ${settingsService.getTTSSpeaker()}');
         },
@@ -198,11 +226,11 @@ class _SettingsTabWithState extends State<SettingsTab> {
           6: 'Finnish',
           7: 'Dutch'
         },
-        selected: controller.ttsProtocolLanguageIndex,
+        selected: homeController.ttsProtocolLanguageIndex,
         enabled: settingsService.getOnPremiseMode() ? false : true,
         onChanged: (value) {
-          controller.setSSMLLanguage(UiConstants.languageEncodings[value]!);
-          controller.setSSMLSpeaker(UiConstants.languageEncodings[value]!);
+          homeController.setSSMLLanguage(UiConstants.languageEncodings[value]!);
+          homeController.setSSMLSpeaker(UiConstants.languageEncodings[value]!);
           print(
               'SSML language : $value, SSML Speaker: ${settingsService.getSSMLSpeaker()}');
         },
@@ -210,7 +238,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
 
   Widget buildBTConnect() => SettingsSimpleTile(
       title: SettingsTitle.bluetooth,
-      subtitle: controller.bluetoothAvailable
+      subtitle: homeController.bluetoothAvailable
           ? SettingsSubtitle.available
           : SettingsSubtitle
               .notAvailable, //@TODO Variable for paired add connected to the list of possbilities
@@ -220,7 +248,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
       ),
       onTap: () => {
             // GO TO SETTINGS,
-            controller.redirectToBluetoothSettings(),
+            homeController.redirectToBluetoothSettings(),
           });
 
   Widget buildPrivateModeSettings() => SettingsSimpleTile(
@@ -235,15 +263,16 @@ class _SettingsTabWithState extends State<SettingsTab> {
       ));
 
   Widget buildPrivateMode() => SettingsSwitchTile(
-      title: SettingsTitle.privateMode,
-      subtitle: SettingsSubtitle.privateTurnOff,
-      isThreeLine: true,
-      value: !settingsService.getDataPrivacy(),
-      onChanged: (value) async {
-        setState(() {
-          settingsService.setDataPrivacy(!value);
-        });
-      });
+        title: SettingsTitle.privateMode,
+        subtitle: SettingsSubtitle.privateTurnOff,
+        isThreeLine: true,
+        value: !settingsService.getDataPrivacy(),
+        onChanged: (value) async {
+          setState(() {
+            settingsService.setDataPrivacy(!value);
+          });
+        },
+      );
 
   Widget buildVoiceSettings() => SettingsSimpleTile(
       title: SettingsTitle.voice,
@@ -270,9 +299,9 @@ class _SettingsTabWithState extends State<SettingsTab> {
           4: 'Sensitive',
           5: 'Very sensitive',
         },
-        selected: controller.voiceSensitivityIndex,
+        selected: homeController.voiceSensitivityIndex,
         onChanged: (value) {
-          controller.setVADSensitivity(value);
+          homeController.setVADSensitivity(value);
           print('VAD Sensitivity : $value');
         },
       );
@@ -288,9 +317,9 @@ class _SettingsTabWithState extends State<SettingsTab> {
           5: 'Fast (2s)',
           6: 'Very fast (1s)'
         },
-        selected: controller.voiceCutOffTime,
+        selected: homeController.voiceCutOffTime,
         onChanged: (value) {
-          controller.setVADCutOff(value);
+          homeController.setVADCutOff(value);
           print('Cut off set to : $value');
         },
       );
@@ -305,9 +334,9 @@ class _SettingsTabWithState extends State<SettingsTab> {
           5: 'Fast',
           6: 'Very fast'
         },
-        selected: controller.voiceReactivation,
+        selected: homeController.voiceReactivation,
         onChanged: (value) {
-          controller.setVADReactivation(value);
+          homeController.setVADReactivation(value);
           print('VAD reactivation set to : $value');
         },
       );
@@ -322,9 +351,9 @@ class _SettingsTabWithState extends State<SettingsTab> {
           5: 'Fast',
           6: 'Very fast'
         },
-        selected: controller.voiceSpeedIndex,
+        selected: homeController.voiceSpeedIndex,
         onChanged: (value) {
-          controller.setVoiceSpeed(value);
+          homeController.setVoiceSpeed(value);
           print('Voice speed set to : $value');
         },
       );
@@ -346,9 +375,9 @@ class _SettingsTabWithState extends State<SettingsTab> {
   Widget buildBTAudio() => SettingsDropDownTile<int>(
         title: SettingsTitle.bluetoothMode,
         values: UiConstants.bluetoothProfiles,
-        selected: controller.bluetoothProfileIndex,
+        selected: homeController.bluetoothProfileIndex,
         onChanged: (value) {
-          controller.setBluetoothProfile(value);
+          homeController.setBluetoothProfile(value);
           print('BT Mode set to : $value');
         },
       );
@@ -371,16 +400,19 @@ class _SettingsTabWithState extends State<SettingsTab> {
         },
       );
 
-  Widget buildDarkMode() => SettingsSwitchTile(
+  Widget buildDarkMode(ThemeProvider themeProvider) => SettingsSwitchTile(
         title: SettingsTitle.darkMode,
         leading: Icon(
-          Icons.sunny,
+          themeProvider.themeMode == ThemeMode.dark
+              ? Icons.nightlight_round
+              : Icons.wb_sunny,
           color: Theme.of(context).iconTheme.color,
         ),
-        value: settingsService.getDarkMode(),
-        onChanged: (bool value) async {
+        value: themeProvider.themeMode == ThemeMode.dark,
+        onChanged: (bool value) {
           setState(() {
-            controller.setDarkMode(value);
+            homeController.setDarkMode(value);
+            themeProvider.toggleTheme(); // Toggle the theme
           });
         },
       );
@@ -392,16 +424,17 @@ class _SettingsTabWithState extends State<SettingsTab> {
           color: Theme.of(context).iconTheme.color,
         ),
         value: settingsService.agreementSigned(),
+        confirmDialog: ConfirmDialog(
+          title: DialogTitle.areYouSure,
+          content: DialogMessage.acceptAgreement,
+        ),
         onChanged: (bool value) async {
-          var confirmSetAgreement = await Get.dialog(ConfirmDialog(
-              title: DialogTitle.areYouSure,
-              content: DialogMessage.acceptAgreement));
-          if (confirmSetAgreement == true) {
+          if (value == false) {
             settingsService.setAgreementSigned(value);
             settingsService.saveSettings();
-            Get.offAllNamed(Routes.SPLASH);
+            Navigator.restorablePushNamedAndRemoveUntil(
+                context, Routes.SPLASH, (route) => false);
           }
-          ;
         },
       );
 

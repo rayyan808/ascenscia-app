@@ -1,9 +1,13 @@
 import 'dart:io';
-
-import 'package:animated_bottom_navigation_bar/animated_bottom_navigation_bar.dart';
 import 'package:ascenscia/app/app_enum.dart';
+import 'package:ascenscia/app/data/models/experiment_model.dart';
+import 'package:ascenscia/app/data/models/protocol_model.dart';
 import 'package:ascenscia/app/data/models/table_model.dart';
+import 'package:ascenscia/app/data/models/timer_model.dart';
 import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
+import 'package:ascenscia/app/modules/experiment/controllers/timer_controller.dart';
+import 'package:ascenscia/app/modules/experiment/state/experiment_state.dart';
+import 'package:ascenscia/app/modules/experiment/state/timer_state.dart';
 import 'package:ascenscia/app/modules/experiment/views/components/excel_preview_overlay.dart';
 import 'package:ascenscia/app/modules/experiment/views/components/experiment_tab.dart';
 import 'package:ascenscia/app/modules/experiment/views/components/notes_tab.dart';
@@ -11,7 +15,8 @@ import 'package:ascenscia/app/modules/experiment/views/components/overlay_locked
 import 'package:ascenscia/app/modules/experiment/views/components/protocol_webview.dart';
 import 'package:ascenscia/app/modules/experiment/views/components/samples_tab.dart';
 import 'package:ascenscia/app/modules/experiment/views/components/timeline_tab.dart';
-import 'package:ascenscia/app/routes/app_pages.dart';
+import 'package:ascenscia/app/modules/table/views/table_view.dart';
+import 'package:ascenscia/app/routes/app_routes.dart';
 import 'package:ascenscia/app/services/notes_service.dart';
 import 'package:ascenscia/app/services/platform_service.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
@@ -19,12 +24,12 @@ import 'package:ascenscia/app/services/timeline_service.dart';
 import 'package:ascenscia/app/ui_constants.dart';
 import 'package:ascenscia/app/widgets/confirm_dialog.dart';
 import 'package:ascenscia/app/widgets/experiment_app_bar.dart';
-import 'package:badges/badges.dart' as badges;
+import 'package:ascenscia/main.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_speed_dial/flutter_speed_dial.dart';
-import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:lottie/lottie.dart';
+import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:wakelock/wakelock.dart';
 
@@ -35,19 +40,26 @@ class ExperimentView extends StatefulWidget {
   }
 }
 
-class _ExperimentViewWithState extends State<ExperimentView> {
+class _ExperimentViewWithState extends State<ExperimentView>
+    with RestorationMixin {
   void refresh() {
     setState(() {});
   }
 
-  ExperimentController experimentController = Get.find<ExperimentController>();
-  TimelineService timelineService = Get.find<TimelineService>();
-  NotesService notesService = Get.find<NotesService>();
-  PlatformService platformService = Get.find<PlatformService>();
-  final settingsService = Get.find<SettingsService>();
-  int _bottomNavIndex = 0;
+  TimelineService timelineService = getIt<TimelineService>();
+  NotesService notesService = getIt<NotesService>();
+  PlatformService platformService = getIt<PlatformService>();
+  final settingsService = getIt<SettingsService>();
+
+  late ExperimentController experimentController;
+  late TimerController timerController;
+  final RestorableExperimentState experimentState =
+      RestorableExperimentState(ExperimentControllerState());
+  final RestorableTimerState timerState = RestorableTimerState(TimerState());
+
+  //RestorableInt experimentState.value.selectedIndex = RestorableInt(0);
+
   var iconsExperimentHeaders = [Icons.info];
-  var textExperimentHeaders = ['Current experiment'];
   var iconList = [
     Icons.list,
     Icons.biotech,
@@ -77,126 +89,409 @@ class _ExperimentViewWithState extends State<ExperimentView> {
   ];
 
   @override
+  String? get restorationId => 'experiment_view';
+
+  late List<ProtocolModel> protocols;
+  late List<TableModel> tables;
+
+  @override
+  void restoreState(RestorationBucket? oldBucket, bool initialRestore) {
+    //registerForRestoration(experimentState.value.selectedIndex, 'bottomNavIndex');
+    registerForRestoration(experimentState, 'experiment_state');
+    registerForRestoration(timerState, 'timer_state');
+    if (initialRestore) {
+      debugPrint("First run of experiment (initialRestore = true)");
+      final routeArgument = ModalRoute.of(context)!.settings.arguments;
+      if (routeArgument != null) {
+        debugPrint("Route argument provided");
+        experimentState.value.experimentModel =
+            ExperimentModel.fromJson(routeArgument as Map<String, dynamic>);
+      } else {
+        debugPrint("Restoration of experiment (initialRestore = false)");
+        experimentState.value = experimentState.value;
+        timerState.value = timerState.value;
+      }
+    }
+    experimentController =
+        ExperimentController(context, experimentState, initialRestore);
+    timerController = TimerController(timerState);
+    timerController.restoreTimers(settingsService.getTTSLanguage());
+  }
+
+  @override
+  void didUpdateWidget(covariant oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    timerState.value = timerState.value;
+  }
+
+  @override
+  void initState() {
+    super.initState();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return PopScope(
-      canPop: false,
-      child: GetBuilder<ExperimentController>(
-          builder: (controller) => SafeArea(
-              top: false,
-              bottom: false,
-              child: Scaffold(
-                drawer: Drawer(
-                    backgroundColor: Theme.of(context).colorScheme.surface,
-                    width: 230,
-                    child: SafeArea(
-                      child: Column(
-                        children: [
-                          Container(
-                            height: 120,
-                            child: DrawerHeader(
-                                child: Column(children: [
-                              Container(
-                                  //padding: EdgeInsets.all(20),
-                                  decoration: BoxDecoration(
-                                      border: Border.all(
-                                          width: 1.0,
-                                          color: Theme.of(context)
-                                              .colorScheme
-                                              .background),
-                                      borderRadius: BorderRadius.circular(10)),
-                                  height: 80,
-                                  width: 80,
-                                  child: Image.asset(
-                                    "assets/images/ascenscia_icon.png",
-                                    fit: BoxFit.cover,
-                                    height: double.infinity,
-                                    width: double.infinity,
-                                  )),
-                            ])),
-                          ),
-                          Expanded(
-                            flex: 1,
-                            child: ListView.builder(
-                              itemCount: iconsExperimentHeaders.length,
-                              itemBuilder: (context, index) {
-                                return ListTile(
-                                  //leading: Icon(iconsExperimentHeaders[index]),
-                                  title: Text(
-                                    experimentController.experimentName,
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .displaySmall,
+    protocols = experimentState.value.experimentModel.protocols;
+    tables = experimentState.value.experimentModel.tables;
+    return MultiProvider(
+        providers: [
+          ChangeNotifierProvider.value(value: experimentController),
+          ChangeNotifierProvider.value(value: timerController),
+        ],
+        child: Consumer2<ExperimentController, TimerController>(
+            builder: (context, experimentController, timerController, _) {
+          return PopScope(
+              canPop: false,
+              child: Builder(
+                  builder: (controller) => SafeArea(
+                      top: false,
+                      bottom: false,
+                      child: Scaffold(
+                        drawer: Drawer(
+                            backgroundColor:
+                                Theme.of(context).colorScheme.surface,
+                            width: 230,
+                            child: SafeArea(
+                              child: Column(
+                                children: [
+                                  Container(
+                                    height: 120,
+                                    child: DrawerHeader(
+                                        child: Column(children: [
+                                      Container(
+                                          decoration: BoxDecoration(
+                                              border: Border.all(
+                                                  width: 1.0,
+                                                  color: Theme.of(context)
+                                                      .colorScheme
+                                                      .background),
+                                              borderRadius:
+                                                  BorderRadius.circular(10)),
+                                          height: 80,
+                                          width: 80,
+                                          child: Image.asset(
+                                            "assets/images/ascenscia_icon.png",
+                                            fit: BoxFit.cover,
+                                            height: double.infinity,
+                                            width: double.infinity,
+                                          )),
+                                    ])),
                                   ),
-                                  onTap: () {
-                                    // Handle tap on item
-                                    Navigator.pop(context); // Close the drawer
-                                  },
-                                );
-                              },
-                            ),
-                          ),
-                          Divider(),
-                          Expanded(
-                            flex: 5,
-                            child: ListView.builder(
-                              itemCount: iconList.length,
-                              itemBuilder: (context, index) {
-                                if (index == 0) {
-                                  return ExpansionTile(
-                                    leading: Icon(
-                                      iconList[0],
-                                      color: _bottomNavIndex == index
-                                          ? Theme.of(context)
-                                              .colorScheme
-                                              .primary
-                                          : Theme.of(context)
-                                              .colorScheme
-                                              .secondary,
+                                  Expanded(
+                                    flex: 1,
+                                    child: ListView.builder(
+                                      itemCount: iconsExperimentHeaders.length,
+                                      itemBuilder: (context, index) {
+                                        return ListTile(
+                                          //leading: Icon(iconsExperimentHeaders[index]),
+                                          title: Text(
+                                            experimentState
+                                                .value.experimentModel.name,
+                                            style: Theme.of(context)
+                                                .textTheme
+                                                .displaySmall,
+                                          ),
+                                          onTap: () {
+                                            // Handle tap on item
+                                            Navigator.pop(
+                                                context); // Close the drawer
+                                          },
+                                        );
+                                      },
                                     ),
-                                    iconColor: _bottomNavIndex == index
-                                        ? Theme.of(context).colorScheme.primary
-                                        : Theme.of(context)
-                                            .colorScheme
-                                            .secondary,
-                                    collapsedIconColor: _bottomNavIndex == index
-                                        ? Theme.of(context).colorScheme.primary
-                                        : Theme.of(context)
-                                            .colorScheme
-                                            .secondary,
-                                    title: Text(
-                                      settingsService.getAPI() == "SciNote"
-                                          ? "Steps"
-                                          : textList[0],
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .displaySmall!
-                                          .copyWith(
-                                            color: _bottomNavIndex == index
+                                  ),
+                                  Divider(),
+                                  Expanded(
+                                    flex: 5,
+                                    child: ListView.builder(
+                                      itemCount: iconList.length,
+                                      itemBuilder: (context, index) {
+                                        if (index == 0) {
+                                          return ExpansionTile(
+                                            leading: Icon(
+                                              iconList[0],
+                                              color:
+                                                  experimentState.value.selectedIndex == index
+                                                      ? Theme.of(context)
+                                                          .colorScheme
+                                                          .primary
+                                                      : Theme.of(context)
+                                                          .colorScheme
+                                                          .secondary,
+                                            ),
+                                            iconColor:
+                                                experimentState.value.selectedIndex == index
+                                                    ? Theme.of(context)
+                                                        .colorScheme
+                                                        .primary
+                                                    : Theme.of(context)
+                                                        .colorScheme
+                                                        .secondary,
+                                            collapsedIconColor:
+                                                experimentState.value.selectedIndex == index
+                                                    ? Theme.of(context)
+                                                        .colorScheme
+                                                        .primary
+                                                    : Theme.of(context)
+                                                        .colorScheme
+                                                        .secondary,
+                                            title: Text(
+                                              settingsService.getAPI() ==
+                                                      "SciNote"
+                                                  ? "Steps"
+                                                  : textList[0],
+                                              style: Theme.of(context)
+                                                  .textTheme
+                                                  .displaySmall!
+                                                  .copyWith(
+                                                    color:
+                                                        experimentState.value.selectedIndex ==
+                                                                index
+                                                            ? Theme.of(context)
+                                                                .colorScheme
+                                                                .primary
+                                                            : Theme.of(context)
+                                                                .colorScheme
+                                                                .secondary,
+                                                  ),
+                                            ),
+                                            children: [
+                                              ListView.builder(
+                                                  physics:
+                                                      ClampingScrollPhysics(),
+                                                  shrinkWrap: true,
+                                                  itemCount: protocols.length,
+                                                  itemBuilder:
+                                                      (context, index) {
+                                                    return ListTile(
+                                                      title: Text(
+                                                        protocols[index].name,
+                                                        style: Theme.of(context)
+                                                            .textTheme
+                                                            .displaySmall!
+                                                            .copyWith(
+                                                              color: experimentState
+                                                                          .value
+                                                                          .protocolIndex ==
+                                                                      index
+                                                                  ? Theme.of(
+                                                                          context)
+                                                                      .colorScheme
+                                                                      .primary
+                                                                  : Theme.of(
+                                                                          context)
+                                                                      .colorScheme
+                                                                      .secondary,
+                                                            ),
+                                                      ),
+                                                      onTap: () {
+                                                        if (!experimentState
+                                                            .value
+                                                            .spinnerState) {
+                                                          if (experimentState.value.selectedIndex
+                                                                   !=
+                                                              0) {
+                                                            experimentState.value.selectedIndex
+                                                                 = 0;
+                                                            experimentController
+                                                                .changeTab(0);
+                                                          }
+                                                          experimentController
+                                                              .switchProtocols(
+                                                                  index);
+                                                          Navigator.pop(
+                                                              context);
+                                                          refresh();
+                                                        }
+                                                      },
+                                                    );
+                                                  })
+                                            ],
+                                          );
+                                        } else if (index == 1) {
+                                          return Visibility(
+                                              visible: experimentState.value
+                                                          .samples.length <
+                                                      1
+                                                  ? false
+                                                  : true,
+                                              child: ListTile(
+                                                leading: Icon(iconList[index]),
+                                                iconColor:
+                                                    experimentState.value.selectedIndex ==
+                                                            index
+                                                        ? Theme.of(context)
+                                                            .colorScheme
+                                                            .primary
+                                                        : Theme.of(context)
+                                                            .colorScheme
+                                                            .secondary,
+                                                title: Text(textList[index],
+                                                    style: Theme.of(context)
+                                                        .textTheme
+                                                        .displaySmall!
+                                                        .copyWith(
+                                                          color: experimentState.value.selectedIndex
+                                                                      ==
+                                                                  index
+                                                              ? Theme.of(
+                                                                      context)
+                                                                  .colorScheme
+                                                                  .primary
+                                                              : Theme.of(
+                                                                      context)
+                                                                  .colorScheme
+                                                                  .secondary,
+                                                        )),
+                                                onTap: () {
+                                                  if (!experimentState
+                                                      .value.spinnerState) {
+                                                    experimentState.value.selectedIndex =
+                                                        index;
+                                                    experimentController
+                                                        .changeTab(index);
+                                                    refresh();
+                                                    Navigator.pop(context);
+                                                  }
+                                                },
+                                              ));
+                                        } else if (index == 2) {
+                                          return ListTile(
+                                            leading: Icon(iconList[index]),
+                                            iconColor: experimentState.value.selectedIndex == 2
                                                 ? Theme.of(context)
                                                     .colorScheme
                                                     .primary
                                                 : Theme.of(context)
                                                     .colorScheme
                                                     .secondary,
-                                          ),
-                                    ),
-                                    children: [
-                                      ListView.builder(
-                                          physics: ClampingScrollPhysics(),
-                                          shrinkWrap: true,
-                                          itemCount: experimentController
-                                              .protocolNamesList.length,
-                                          itemBuilder: (context, index) {
-                                            return ListTile(
-                                              title: Text(
-                                                experimentController
-                                                    .protocolNamesList[index],
+                                            trailing: Visibility(
+                                                visible: experimentState.value
+                                                            .untranscribedNotesBadge >
+                                                        0
+                                                    ? true
+                                                    : false,
+                                                child: Container(
+                                                  padding: EdgeInsets.all(
+                                                      8), // Adjust padding as needed
+                                                  decoration: BoxDecoration(
+                                                    color: Colors
+                                                        .red, // Set badge background color
+                                                    shape: BoxShape
+                                                        .circle, // Set badge border radius
+                                                  ),
+                                                  child: Text(
+                                                    experimentState.value
+                                                        .untranscribedNotesBadge
+                                                        .toString(), // Set badge text
+                                                    style: Theme.of(context)
+                                                        .textTheme
+                                                        .displaySmall
+                                                        ?.copyWith(
+                                                            fontSize: 12,
+                                                            color:
+                                                                Colors.white),
+                                                  ),
+                                                )),
+                                            title: Text(textList[index],
                                                 style: Theme.of(context)
                                                     .textTheme
                                                     .displaySmall!
                                                     .copyWith(
-                                                      color: experimentController
-                                                                  .protocolIndex ==
+                                                      color: experimentState.value.selectedIndex ==
+                                                              2
+                                                          ? Theme.of(context)
+                                                              .colorScheme
+                                                              .primary
+                                                          : Theme.of(context)
+                                                              .colorScheme
+                                                              .secondary,
+                                                    )),
+                                            onTap: () {
+                                              // Handle tap on item
+                                              if (!experimentState
+                                                  .value.spinnerState) {
+                                                experimentState.value.selectedIndex = index;
+                                                experimentController
+                                                    .changeTab(index);
+                                                refresh();
+                                                Navigator.pop(
+                                                    context); // Close the drawer
+                                              }
+                                            },
+                                          );
+                                        } else if (index == 4) {
+                                          return Visibility(
+                                              visible: experimentState
+                                                  .value.hasCalculatedValues,
+                                              child: ListTile(
+                                                leading: Icon(iconList[index]),
+                                                iconColor: Theme.of(context)
+                                                    .colorScheme
+                                                    .secondary,
+                                                title: Text(
+                                                  textList[index],
+                                                  style: Theme.of(context)
+                                                      .textTheme
+                                                      .displaySmall,
+                                                ),
+                                                onTap: () {
+                                                  Navigator.pop(
+                                                      context); // Close the drawer
+                                                  showDialog(
+                                                    context: context,
+                                                    builder:
+                                                        (BuildContext context) {
+                                                      return WebViewer(
+                                                        experimentState:
+                                                            experimentState,
+                                                        settingsService:
+                                                            settingsService,
+                                                      );
+                                                    },
+                                                  );
+                                                },
+                                              ));
+                                        } else if (index == 5) {
+                                          return Visibility(
+                                            visible:
+                                                experimentState.value.hasTables,
+                                            child: ExpansionTile(
+                                              leading: Icon(
+                                                iconList[5],
+                                                color: experimentState.value.selectedIndex ==
+                                                        index
+                                                    ? Theme.of(context)
+                                                        .colorScheme
+                                                        .primary
+                                                    : Theme.of(context)
+                                                        .colorScheme
+                                                        .secondary,
+                                              ),
+                                              iconColor:
+                                                  experimentState.value.selectedIndex == index
+                                                      ? Theme.of(context)
+                                                          .colorScheme
+                                                          .primary
+                                                      : Theme.of(context)
+                                                          .colorScheme
+                                                          .secondary,
+                                              collapsedIconColor:
+                                                  experimentState.value.selectedIndex == index
+                                                      ? Theme.of(context)
+                                                          .colorScheme
+                                                          .primary
+                                                      : Theme.of(context)
+                                                          .colorScheme
+                                                          .secondary,
+                                              title: Text(
+                                                textList[5],
+                                                style: Theme.of(context)
+                                                    .textTheme
+                                                    .displaySmall!
+                                                    .copyWith(
+                                                      color: experimentState.value.selectedIndex
+                                                                   ==
                                                               index
                                                           ? Theme.of(context)
                                                               .colorScheme
@@ -206,447 +501,317 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                                                               .secondary,
                                                     ),
                                               ),
-                                              onTap: () {
-                                                if (!experimentController
-                                                    .spinnerState) {
-                                                  if (_bottomNavIndex != 0) {
-                                                    _bottomNavIndex = 0;
-                                                    experimentController
-                                                        .changeTab(0);
-                                                  }
-                                                  experimentController
-                                                      .switchProtocols(index);
+                                              children: [
+                                                ListView.builder(
+                                                    shrinkWrap: true,
+                                                    itemCount: tables.length,
+                                                    itemBuilder:
+                                                        (context, index) {
+                                                      return ListTile(
+                                                        title: Text(
+                                                          tables[index].name,
+                                                          style:
+                                                              Theme.of(context)
+                                                                  .textTheme
+                                                                  .displaySmall!
+                                                                  .copyWith(
+                                                                    color: Theme.of(
+                                                                            context)
+                                                                        .colorScheme
+                                                                        .secondary,
+                                                                  ),
+                                                        ),
+                                                        onTap: () async {
+                                                          Navigator.pop(
+                                                              context); // Close the drawer
+
+                                                          final confirmTableMode =
+                                                              await showDialog<
+                                                                  bool>(
+                                                            context: context,
+                                                            builder:
+                                                                (BuildContext
+                                                                    context) {
+                                                              return ConfirmDialog(
+                                                                title: DialogTitle
+                                                                    .areYouSureBeta,
+                                                                content:
+                                                                    DialogMessage
+                                                                        .tableMode,
+                                                              );
+                                                            },
+                                                          );
+                                                          // Check if the user confirmed (true) or dialog was dismissed (null or false)
+                                                          if (confirmTableMode ==
+                                                              true) {
+                                                              experimentController.openNormalTable(index);
+                                                          }
+                                                        },
+                                                      );
+                                                    })
+                                              ],
+                                            ),
+                                          );
+                                        } else if (index == 6) {
+                                          // EXCEL SECTIONS
+                                          return Visibility(
+                                              visible: experimentState
+                                                  .value.hasCustomSections,
+                                              child: ListTile(
+                                                leading: Icon(iconList[index]),
+                                                iconColor: Theme.of(context)
+                                                    .colorScheme
+                                                    .secondary,
+                                                title: Text(
+                                                  textList[index],
+                                                  style: Theme.of(context)
+                                                      .textTheme
+                                                      .displaySmall,
+                                                ),
+                                                onTap: () {
+                                                  // DO SOMETHING
                                                   Navigator.pop(context);
-                                                  refresh();
-                                                }
-                                              },
-                                            );
-                                          })
-                                    ],
-                                  );
-                                } else if (index == 1) {
-                                  return Visibility(
-                                      visible:
-                                          experimentController.samples.length <
-                                                  1
-                                              ? false
-                                              : true,
-                                      child: ListTile(
-                                        leading: Icon(iconList[index]),
-                                        iconColor: _bottomNavIndex == index
-                                            ? Theme.of(context)
-                                                .colorScheme
-                                                .primary
-                                            : Theme.of(context)
-                                                .colorScheme
-                                                .secondary,
-                                        title: Text(textList[index],
-                                            style: Theme.of(context)
-                                                .textTheme
-                                                .displaySmall!
-                                                .copyWith(
-                                                  color:
-                                                      _bottomNavIndex == index
+                                                  showDialog(
+                                                      context: context,
+                                                      builder: (BuildContext
+                                                          context) {
+                                                        return ExcelPreviewOverlay(
+                                                          settingsService:
+                                                              settingsService,
+                                                          experimentState:
+                                                              experimentState,
+                                                        );
+                                                      });
+                                                },
+                                              ));
+                                        } else {
+                                          return ListTile(
+                                            leading: Icon(iconList[index]),
+                                            iconColor:
+                                                experimentState.value.selectedIndex == index
+                                                    ? Theme.of(context)
+                                                        .colorScheme
+                                                        .primary
+                                                    : Theme.of(context)
+                                                        .colorScheme
+                                                        .secondary,
+                                            title: Text(textList[index],
+                                                style: Theme.of(context)
+                                                    .textTheme
+                                                    .displaySmall!
+                                                    .copyWith(
+                                                      color: experimentState.value.selectedIndex ==
+                                                              index
                                                           ? Theme.of(context)
                                                               .colorScheme
                                                               .primary
                                                           : Theme.of(context)
                                                               .colorScheme
                                                               .secondary,
-                                                )),
-                                        onTap: () {
-                                          if (!experimentController
-                                              .spinnerState) {
-                                            _bottomNavIndex = index;
-                                            experimentController
-                                                .changeTab(index);
-                                            refresh();
-                                            Navigator.pop(context);
-                                          }
-                                        },
-                                      ));
-                                } else if (index == 2) {
-                                  return ListTile(
-                                    leading: Icon(iconList[index]),
-                                    iconColor: _bottomNavIndex == 2
-                                        ? Theme.of(context).colorScheme.primary
-                                        : Theme.of(context)
-                                            .colorScheme
-                                            .secondary,
-                                    trailing: Visibility(
-                                        visible: experimentController
-                                                    .untranscribedNotesBadge >
-                                                0
-                                            ? true
-                                            : false,
-                                        child: Container(
-                                          padding: EdgeInsets.all(
-                                              8), // Adjust padding as needed
-                                          decoration: BoxDecoration(
-                                            color: Colors
-                                                .red, // Set badge background color
-                                            shape: BoxShape
-                                                .circle, // Set badge border radius
-                                          ),
-                                          child: Text(
-                                            experimentController
-                                                .untranscribedNotesBadge
-                                                .toString(), // Set badge text
-                                            style: Theme.of(context)
-                                                .textTheme
-                                                .displaySmall
-                                                ?.copyWith(
-                                                    fontSize: 12,
-                                                    color: Colors.white),
-                                          ),
-                                        )),
-                                    title: Text(textList[index],
+                                                    )),
+                                            onTap: () {
+                                              if (!experimentState
+                                                  .value.spinnerState) {
+                                                experimentState.value.selectedIndex = index;
+                                                experimentController
+                                                    .changeTab(index);
+                                                refresh();
+                                                Navigator.pop(
+                                                    context); // Close the drawer
+                                              }
+                                            },
+                                          );
+                                        }
+                                      },
+                                    ),
+                                  ),
+                                  Divider(),
+                                  ListTile(
+                                    leading: Icon(Icons.help),
+                                    iconColor:
+                                        Theme.of(context).colorScheme.secondary,
+                                    title: Text('Help - Voice Commands',
                                         style: Theme.of(context)
                                             .textTheme
                                             .displaySmall!
                                             .copyWith(
-                                              color: _bottomNavIndex == 2
-                                                  ? Theme.of(context)
-                                                      .colorScheme
-                                                      .primary
-                                                  : Theme.of(context)
-                                                      .colorScheme
-                                                      .secondary,
-                                            )),
-                                    onTap: () {
-                                      // Handle tap on item
-                                      if (!experimentController.spinnerState) {
-                                        _bottomNavIndex = index;
-                                        experimentController.changeTab(index);
-                                        refresh();
-                                        Navigator.pop(
-                                            context); // Close the drawer
-                                      }
-                                    },
-                                  );
-                                } else if (index == 4) {
-                                  return Visibility(
-                                      visible: experimentController
-                                          .hasCalculatedValues,
-                                      child: ListTile(
-                                        leading: Icon(iconList[index]),
-                                        iconColor: Theme.of(context)
-                                            .colorScheme
-                                            .secondary,
-                                        title: Text(
-                                          textList[index],
-                                          style: Theme.of(context)
-                                              .textTheme
-                                              .displaySmall,
-                                        ),
-                                        onTap: () {
-                                          Navigator.pop(context);
-                                          Get.dialog(
-                                              WebViewer()); // Close the drawer
-                                          // DO SOMETHING
-                                        },
-                                      ));
-                                } else if (index == 5) {
-                                  return Visibility(
-                                    visible: experimentController.hasTables,
-                                    child: ExpansionTile(
-                                      leading: Icon(
-                                        iconList[5],
-                                        color: _bottomNavIndex == index
-                                            ? Theme.of(context)
-                                                .colorScheme
-                                                .primary
-                                            : Theme.of(context)
-                                                .colorScheme
-                                                .secondary,
-                                      ),
-                                      iconColor: _bottomNavIndex == index
-                                          ? Theme.of(context)
-                                              .colorScheme
-                                              .primary
-                                          : Theme.of(context)
-                                              .colorScheme
-                                              .secondary,
-                                      collapsedIconColor:
-                                          _bottomNavIndex == index
-                                              ? Theme.of(context)
-                                                  .colorScheme
-                                                  .primary
-                                              : Theme.of(context)
+                                              color: Theme.of(context)
                                                   .colorScheme
                                                   .secondary,
-                                      title: Text(
-                                        textList[5],
-                                        style: Theme.of(context)
-                                            .textTheme
-                                            .displaySmall!
-                                            .copyWith(
-                                              color: _bottomNavIndex == index
-                                                  ? Theme.of(context)
-                                                      .colorScheme
-                                                      .primary
-                                                  : Theme.of(context)
-                                                      .colorScheme
-                                                      .secondary,
-                                            ),
-                                      ),
-                                      children: [
-                                        ListView.builder(
-                                            shrinkWrap: true,
-                                            itemCount: experimentController
-                                                .tablesNamesList.length,
-                                            itemBuilder: (context, index) {
-                                              return ListTile(
-                                                title: Text(
-                                                  experimentController
-                                                      .tablesNamesList[index],
-                                                  style: Theme.of(context)
-                                                      .textTheme
-                                                      .displaySmall!
-                                                      .copyWith(
-                                                        color: Theme.of(context)
-                                                            .colorScheme
-                                                            .secondary,
-                                                      ),
-                                                ),
-                                                onTap: () async {
-                                                  Navigator.pop(
-                                                      context); // CLOSE THE DRAWER
-                                                  final bool confirmTableMode =
-                                                      await Get.dialog(
-                                                          ConfirmDialog(
-                                                              title: DialogTitle
-                                                                  .areYouSureBeta,
-                                                              content:
-                                                                  DialogMessage
-                                                                      .tableMode));
-                                                  if (confirmTableMode) {
-                                                    // Passing the value
-
-                                                    TableModel tableModel =
-                                                        experimentController
-                                                            .getTableModel(
-                                                                index);
-                                                    await experimentController.openTable(tableModel, false, false);
-                                                    await platformService
-                                                        .stopProtocolMode();
-                                                  }
-                                                },
-                                              );
-                                            })
-                                      ],
-                                    ),
-                                  );
-                                } else if (index == 6) {
-                                  // EXCEL SECTIONS
-                                  return Visibility(
-                                      visible: experimentController
-                                          .hasCustomSections,
-                                      child: ListTile(
-                                        leading: Icon(iconList[index]),
-                                        iconColor: Theme.of(context)
-                                            .colorScheme
-                                            .secondary,
-                                        title: Text(
-                                          textList[index],
-                                          style: Theme.of(context)
-                                              .textTheme
-                                              .displaySmall,
-                                        ),
-                                        onTap: () {
-                                          // DO SOMETHING
-                                          Navigator.pop(context);
-                                          Get.dialog(ExcelPreviewOverlay());
-                                        },
-                                      ));
-                                } else {
-                                  return ListTile(
-                                    leading: Icon(iconList[index]),
-                                    iconColor: _bottomNavIndex == index
-                                        ? Theme.of(context).colorScheme.primary
-                                        : Theme.of(context)
-                                            .colorScheme
-                                            .secondary,
-                                    title: Text(textList[index],
-                                        style: Theme.of(context)
-                                            .textTheme
-                                            .displaySmall!
-                                            .copyWith(
-                                              color: _bottomNavIndex == index
-                                                  ? Theme.of(context)
-                                                      .colorScheme
-                                                      .primary
-                                                  : Theme.of(context)
-                                                      .colorScheme
-                                                      .secondary,
                                             )),
                                     onTap: () {
-                                      if (!experimentController.spinnerState) {
-                                        _bottomNavIndex = index;
-                                        experimentController.changeTab(index);
-                                        refresh();
-                                        Navigator.pop(
-                                            context); // Close the drawer
+                                      Navigator.restorablePushNamed(
+                                          context, Routes.HELP,
+                                          arguments: experimentState.value.selectedIndex == 5 ? 'table' : 'experiment');
+                                    },
+                                  ),
+                                  ListTile(
+                                    leading: Icon(Icons.exit_to_app),
+                                    iconColor:
+                                        Theme.of(context).colorScheme.secondary,
+                                    title: Text('Leave Experiment',
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .displaySmall!
+                                            .copyWith(
+                                                color: Theme.of(context)
+                                                    .colorScheme
+                                                    .secondary)),
+                                    onTap: () async {
+                                      // Close the drawer
+                                      if (await experimentController
+                                          .willExitExperiment()) {
+                                        timerController.cancelAllTimers();
                                       }
                                     },
-                                  );
-                                }
+                                  ),
+                                  Divider(),
+                                ],
+                              ),
+                            )),
+                        floatingActionButton:
+                            experimentState.value.loadingState ==
+                                    LoadingState.noInternet
+                                ? Container()
+                                : experimentState.value.selectedIndex == 2
+                                    ? _fab(experimentController)
+                                    : experimentState.value.selectedIndex == 3
+                                        ? _shareButton(experimentController) : experimentState.value.selectedIndex == 5 ? Container()
+                                       : _micButton(experimentController),
+                        floatingActionButtonLocation:
+                            FloatingActionButtonLocation.centerFloat,
+                        extendBody: true,
+                        //bottomNavigationBar: _animatedNavBar(),
+                        appBar: ExperimentAppBar(
+                          title: Text(
+                            textList[experimentState.value.selectedIndex],
+                            style: Theme.of(context).textTheme.displayMedium,
+                          ),
+                          actions: [
+                            IconButton(
+                              onPressed: () {
+                                experimentState.value.screenLocked = true;
+                                Wakelock.enable();
+                                showDialog(
+                                  context: context,
+                                  barrierDismissible: false,
+                                  useSafeArea: false,
+                                  builder: (context) => LockedScreenOverlay(
+                                    experimentController: experimentController,
+                                    timerController: timerController,
+                                  ),
+                                );
                               },
+                              icon: Icon(
+                                Icons.lock,
+                                color: Theme.of(context).colorScheme.primary,
+                              ),
+                            ),
+                          ],
+                        ),
+                        body: Builder(
+                          builder: (_) => Container(
+                            padding: EdgeInsets.fromLTRB(0, 0, 0, 50),
+                            width: double.infinity,
+                            height: double.infinity,
+                            decoration: BoxDecoration(
+                                color:
+                                    Theme.of(context).colorScheme.background),
+                            child: SafeArea(
+                              child: Column(children: [
+                                Wrap(
+                                  alignment: WrapAlignment.center,
+                                  runSpacing: 8.0,
+                                  children:
+                                      timerController.timerState.value.timers
+                                          .where((timer) => timer.timeLeft > 0)
+                                          .map(
+                                            (timer) => ConstrainedBox(
+                                              constraints: BoxConstraints(
+                                                minWidth: 60,
+                                                maxWidth: 120,
+                                              ),
+                                              child: IntrinsicWidth(
+                                                child: _timer(timer),
+                                              ),
+                                            ),
+                                          )
+                                          .toList(),
+                                ),
+                                Expanded(
+                                    child: AnimatedSwitcher(
+                                  duration: Duration(milliseconds: 300),
+                                  child:
+                                      _getChild(experimentController, context),
+                                )),
+                                experimentState.value.spinnerState
+                                    ? Column(children: [
+                                        Center(
+                                            child: Text(
+                                                experimentState
+                                                        .value.speechActive
+                                                    ? "Speaking.."
+                                                    : experimentState
+                                                            .value.stopButton
+                                                        ? "Recording your note.."
+                                                        : "Listening for commands..",
+                                                style: Theme.of(context)
+                                                    .textTheme
+                                                    .displaySmall!
+                                                    .copyWith(fontSize: 12))),
+                                        Row(
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.center,
+                                            children: [
+                                              GestureDetector(
+                                                  onLongPress: () => {
+                                                        // LOGIC FOR CANCELING HERE
+                                                        if (experimentState
+                                                            .value.stopButton)
+                                                          {
+                                                            experimentController
+                                                                .onStopButtonTap()
+                                                          }
+                                                        else if (experimentState
+                                                            .value.speechActive)
+                                                          {
+                                                            experimentController
+                                                                .onStopTTSTap()
+                                                          }
+                                                        else
+                                                          {
+                                                            experimentController
+                                                                .manuallyStopIntentRecognizer(),
+                                                          }
+                                                      },
+                                                  child: SizedBox(
+                                                      height: 100,
+                                                      child: Lottie.asset(
+                                                          'assets/lottie/sound_wave_2.json',
+                                                          fit: BoxFit.fitWidth,
+                                                          frameRate:
+                                                              FrameRate.max)))
+                                            ]),
+                                        Center(
+                                            child: Text(
+                                                "Tap and hold the wave to cancel",
+                                                style: Theme.of(context)
+                                                    .textTheme
+                                                    .displaySmall!
+                                                    .copyWith(fontSize: 10))),
+                                      ])
+                                    : Container(),
+                              ]),
                             ),
                           ),
-                          Divider(),
-                          ListTile(
-                            leading: Icon(Icons.help),
-                            iconColor: Theme.of(context).colorScheme.secondary,
-                            title: Text('Help',
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .displaySmall!
-                                    .copyWith(
-                                      color: Theme.of(context)
-                                          .colorScheme
-                                          .secondary,
-                                    )),
-                            onTap: () {
-                              Get.toNamed(Routes.HELP,
-                                  arguments: HelpType.experiment);
-                            },
-                          ),
-                          ListTile(
-                            leading: Icon(Icons.exit_to_app),
-                            iconColor: Theme.of(context).colorScheme.secondary,
-                            title: Text('Leave Experiment',
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .displaySmall!
-                                    .copyWith(
-                                        color: Theme.of(context)
-                                            .colorScheme
-                                            .secondary)),
-                            onTap: () {
-                              Navigator.pop(context); // Close the drawer
-                              experimentController.willExitExperiment();
-                            },
-                          ),
-                          Divider(),
-                        ],
-                      ),
-                    )),
-                floatingActionButton:
-                    experimentController.loadingState == LoadingState.noInternet
-                        ? Container()
-                        : _bottomNavIndex == 2
-                            ? _fab()
-                            : _bottomNavIndex == 3
-                                ? _shareButton()
-                                : _micButton(),
-                floatingActionButtonLocation:
-                    FloatingActionButtonLocation.centerFloat,
-                extendBody: true,
-                //bottomNavigationBar: _animatedNavBar(),
-                appBar: ExperimentAppBar(
-                  title: Text(
-                    textList[_bottomNavIndex],
-                    style: Theme.of(context).textTheme.displayMedium,
-                  ),
-                  actions: [
-                    IconButton(
-                        onPressed: () {
-                          experimentController.screenLocked = true;
-                          Wakelock.enable();
-                          Get.dialog(LockedScreenOverlay());
-                        },
-                        icon: Icon(
-                          Icons.lock,
-                          color: Theme.of(context).colorScheme.primary,
-                        )),
-                  ],
-                ),
-                body: GetBuilder<ExperimentController>(
-                  builder: (_) => Container(
-                    padding: EdgeInsets.fromLTRB(0, 0, 0, 50),
-                    width: double.infinity,
-                    height: double.infinity,
-                    decoration: BoxDecoration(
-                        color: Theme.of(context).colorScheme.background),
-                    child: SafeArea(
-                      child: Column(children: [
-                        Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      experimentController.timerTime != 0 ? _timer("Timer 1", experimentController.timerString, 1, experimentController.timerOneExpanded) : Container(),
-                      experimentController.timerTimeTwo != 0 ? _timer("Timer 2", experimentController.timerStringTwo, 2, experimentController.timerTwoExpanded) : Container(),
-                      experimentController.timerTimeThree != 0 ? _timer("Timer 3", experimentController.timerStringThree, 3, experimentController.timerThreeExpanded) : Container(),
-                  ],),
-                        Expanded(
-                            child: AnimatedSwitcher(
-                          duration: Duration(milliseconds: 300),
-                          child: _getChild(),
-                        )),
-                        experimentController.spinnerState
-                            ? Column(children: [
-                                Center(
-                                    child: Text(
-                                        experimentController.speechActive
-                                            ? "Speaking.."
-                                            : experimentController.stopButton
-                                                ? "Recording your note.."
-                                                : "Listening for commands..",
-                                        style: Theme.of(context)
-                                            .textTheme
-                                            .displaySmall!
-                                            .copyWith(fontSize: 12))),
-                                Row(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      GestureDetector(
-                                          onLongPress: () => {
-                                                // LOGIC FOR CANCELING HERE
-                                                if (experimentController
-                                                    .stopButton)
-                                                  {
-                                                    experimentController
-                                                        .onStopButtonTap()
-                                                  }
-                                                else if (experimentController
-                                                    .speechActive)
-                                                  {
-                                                    experimentController
-                                                        .onStopTTSTap()
-                                                  }
-                                                else
-                                                  {
-                                                    experimentController
-                                                        .manuallyStopIntentRecognizer(),
-                                                  }
-                                              },
-                                          child: SizedBox(
-                                              height: 100,
-                                              child: Lottie.asset(
-                                                  'assets/lottie/sound_wave_2.json',
-                                                  fit: BoxFit.fitWidth,
-                                                  frameRate: FrameRate.max)))
-                                    ]),
-                                Center(
-                                    child: Text(
-                                        "Tap and hold the wave to cancel",
-                                        style: Theme.of(context)
-                                            .textTheme
-                                            .displaySmall!
-                                            .copyWith(fontSize: 10))),
-                              ])
-                            : Container(),
-                      ]),
-                    ),
-                  ),
-                ),
-              ))),
-    );
+                        ),
+                      ))));
+        }));
   }
 
-  _fab() {
-    return GetBuilder<ExperimentController>(
-        builder: (experimentController) => Padding(
+  _fab(ExperimentController experimentController) {
+    return Builder(
+        builder: (context) => Padding(
             padding: const EdgeInsets.only(bottom: 20.0),
             child: SpeedDial(
                 animatedIcon: AnimatedIcons.menu_close,
@@ -663,18 +828,23 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                               Theme.of(context).colorScheme.secondary,
                           onTap: () => {
                                 if (notesService.notes.length != 0 &&
-                                    experimentController.selectingState !=
+                                    experimentState.value.selectingState !=
                                         SelectingState.multi)
                                   {experimentController.sendToEln()}
                               }),
                   ],
-                  if (experimentController.currentAPI != "SciNote" || experimentController.currentAPI == "SciNote" &&  experimentController.protocolModel.descriptions[0].textContent != "NO PROTOCOL FOUND")
-                  SpeedDialChild(
-                      child: Icon(Icons.camera_alt),
-                      label: 'Add photo note',
-                      labelStyle: Theme.of(context).textTheme.bodyMedium,
-                      foregroundColor: Theme.of(context).colorScheme.secondary,
-                      onTap: () => {notesService.willMakePhoto()}),
+                  if (experimentState.value.currentAPI != "SciNote" ||
+                      experimentState.value.currentAPI == "SciNote" &&
+                          experimentState.value.protocolModel.descriptions[0]
+                                  .textContent !=
+                              "NO PROTOCOL FOUND")
+                    SpeedDialChild(
+                        child: Icon(Icons.camera_alt),
+                        label: 'Add photo note',
+                        labelStyle: Theme.of(context).textTheme.bodyMedium,
+                        foregroundColor:
+                            Theme.of(context).colorScheme.secondary,
+                        onTap: () => {experimentController.willMakePhoto()}),
                   ...[
                     if (notesService.notes.length > 1 &&
                         settingsService.getDataPrivacy())
@@ -689,8 +859,8 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                 ])));
   }
 
-  _shareButton() {
-    return GetBuilder<ExperimentController>(
+  _shareButton(ExperimentController experimentController) {
+    return Builder(
         builder: (controller) => Padding(
             padding: const EdgeInsets.only(bottom: 20.0),
             child: SpeedDial(
@@ -702,10 +872,7 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                     child: Icon(Icons.delete),
                     label: 'Delete Timeline',
                     foregroundColor: UiConstants.redAccent,
-                    onTap: () => {
-                          timelineService.events = [],
-                          experimentController.update()
-                        }),
+                    onTap: () => {experimentController.deleteTimelineEvents()}),
                 SpeedDialChild(
                     child: Icon(Icons.share),
                     label: 'Share Timeline',
@@ -724,20 +891,21 @@ class _ExperimentViewWithState extends State<ExperimentView> {
             )));
   }
 
-  _micButton() {
-    return GetBuilder<ExperimentController>(
-        builder: (controller) => Padding(
+  _micButton(ExperimentController experimentController) {
+    return Builder(
+        builder: (context) => Padding(
             padding: const EdgeInsets.only(bottom: 20.0),
             child: Visibility(
-              visible: controller.spinnerState == true ? false : true,
-              child: _bottomNavIndex == 2
+              visible:
+                  experimentState.value.spinnerState == true ? false : true,
+              child: experimentState.value.selectedIndex == 2
                   ? FloatingActionButton(
                       backgroundColor: Theme.of(context).colorScheme.surface,
                       elevation: 5,
                       child: Icon(
                         Icons.cloud_upload_outlined,
                         color: notesService.notes.length == 0 ||
-                                experimentController.selectingState ==
+                                experimentState.value.selectingState ==
                                     SelectingState.multi
                             ? Colors.grey
                             : Theme.of(context).colorScheme.secondary,
@@ -745,7 +913,7 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                       ),
                       onPressed: () {
                         if (notesService.notes.length == 0 ||
-                            experimentController.selectingState ==
+                            experimentState.value.selectingState ==
                                 SelectingState.multi) {
                           return null;
                         } else {
@@ -754,7 +922,7 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                       },
                       //params
                     )
-                  : experimentController.stopButton
+                  : experimentState.value.stopButton
                       ? FloatingActionButton(
                           elevation: 5,
                           onPressed: () {
@@ -769,7 +937,7 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                             size: 30,
                           ),
                         )
-                      : experimentController.spinnerState
+                      : experimentState.value.spinnerState
                           ? Stack(
                               alignment: Alignment.center,
                               children: <Widget>[
@@ -791,8 +959,8 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                                               : Lottie.asset(
                                                   'assets/lottie/speaking_wave.json'),
                                           onPressed: () {
-                                            if (experimentController
-                                                    .speechActive ==
+                                            if (experimentState
+                                                    .value.speechActive ==
                                                 true) {
                                               experimentController
                                                   .onStopTTSTap();
@@ -818,166 +986,62 @@ class _ExperimentViewWithState extends State<ExperimentView> {
             )));
   }
 
-  _animatedNavBar() {
-    return GetBuilder<ExperimentController>(
-      builder: (controller) => experimentController.loadingState ==
-              LoadingState.noInternet
-          ? Container(
-              height: 5,
-            )
-          : AnimatedBottomNavigationBar.builder(
-              backgroundColor: Theme.of(context).colorScheme.surface,
-              splashColor: Theme.of(context).colorScheme.background,
-              tabBuilder: (int index, bool isActive) {
-                final color = isActive
-                    ? Theme.of(context).colorScheme.primary
-                    : Theme.of(context).indicatorColor.withOpacity(0.5);
-                return Column(
-                  mainAxisSize: MainAxisSize.min,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    index == 2 &&
-                            experimentController.untranscribedNotesBadge > 0
-                        ? badges.Badge(
-                            showBadge:
-                                experimentController.untranscribedNotesBadge ==
-                                        0
-                                    ? false
-                                    : true,
-                            badgeContent: Text(
-                                experimentController.untranscribedNotesBadge ==
-                                        0
-                                    ? ""
-                                    : experimentController
-                                        .untranscribedNotesBadge
-                                        .toString(),
-                                style: const TextStyle(
-                                    color: Colors.white, fontSize: 8)),
-                            badgeAnimation: badges.BadgeAnimation.scale(
-                                animationDuration: Duration(milliseconds: 100)),
-                            child: Icon(
-                              iconList[index],
-                              size: 24,
-                              color: color,
-                            ),
-                            position: badges.BadgePosition.topEnd(),
-                          )
-                        : Container(),
-                    index != 2 ||
-                            experimentController.untranscribedNotesBadge == 0
-                        ? Icon(
-                            iconList[index],
-                            size: 24,
-                            color: color,
-                          )
-                        : Container(),
-                    const SizedBox(height: 4),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 8),
-                      child: Text(
-                        textList[index],
-                        maxLines: 1,
-                        style: GoogleFonts.openSans(
-                            color: color,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600),
-                      ),
-                    )
-                  ],
-                );
-              },
-              height: 70,
-              activeIndex: _bottomNavIndex,
-              gapLocation: GapLocation.center,
-              notchSmoothness: NotchSmoothness.defaultEdge,
-              onTap: !experimentController.stopButton &&
-                      !experimentController.spinnerState
-                  ? (index) => {
-                        (setState(() => {
-                              _bottomNavIndex = index,
-                              experimentController.changeTab(index)
-                            }))
-                      }
-                  : (int) {},
-              itemCount: 4,
-              //other params
-            ),
-    );
-  }
-
-  _getChild() {
-    if (experimentController.selectedIndex == 0)
+  _getChild(ExperimentController experimentController, BuildContext context) {
+    // print(experimentState.value.protocolModel);
+    if (experimentState.value.selectedIndex == 0)
       return ExperimentTab(
-          api: experimentController.currentAPI,
-          emptyProtocol: experimentController.emptyProtocol,
-          experimentName: experimentController.experimentName,
-          overrideWakeword: experimentController.onMicTap,
-          protocol: Platform.isAndroid
-              ? experimentController.androidState.protocol
-              : experimentController.protocolModel,
-          loadingstate: experimentController.loadingState,
-          getProtocols: experimentController
-              .loadProtocol, //@TODO: confirm application still works after moving to state model
-          selectedProtocolStep: experimentController.selectedStep);
-    else if (experimentController.selectedIndex == 1) {
-      return SamplesTab(
-        samples: experimentController.samples,
-        stateModel: experimentController.androidState,
+        api: experimentState.value.currentAPI,
+        emptyProtocol: experimentState.value.emptyProtocol,
+        experimentModel: experimentState.value.experimentModel,
+        overrideWakeword: experimentController.onMicTap,
+        protocol: experimentState.value.protocolModel,
+        getProtocols: experimentController
+            .loadProtocol, //@TODO: confirm application still works after moving to state model
+        selectedProtocolStep: experimentState.value.selectedStep,
+        settingsService: settingsService,
+        platformService: platformService,
+        loadingState: experimentState.value.loadingState,
       );
-    } else if (experimentController.selectedIndex == 2) {
+    else if (experimentState.value.selectedIndex == 1) {
+      return SamplesTab(samples: experimentState.value.samples);
+    } else if (experimentState.value.selectedIndex == 2) {
       return NotesTab(
-        notes: notesService.notes,
-        onTap: notesService.onNoteTap,
-        onSendToEln: experimentController.sendToEln,
-        onTranscribeAllNotes: notesService.transcribeAllNotes,
-        sendToElnState: experimentController.sendToElnState,
-        transcriptionState: experimentController.transcriptionState,
-        selectingState: experimentController.selectingState,
-        summarizingState: experimentController.summarizingState,
-        protocolizingState: experimentController.protocolizingState,
-        cancelMultiSelect: experimentController.cancelMultiSelect,
-      );
+          context: context,
+          onSendToEln: experimentController.sendToEln,
+          onTranscribeAllNotes: notesService.transcribeAllNotes,
+          sendToElnState: experimentState.value.sendToElnState,
+          transcriptionState: experimentState.value.transcriptionState,
+          selectingState: experimentState.value.selectingState,
+          summarizingState: experimentState.value.summarizingState,
+          protocolizingState: experimentState.value.protocolizingState,
+          cancelMultiSelect: experimentController.cancelMultiSelect,
+          experimentController: experimentController,
+          settingsService: settingsService);
     }
+    else if (experimentState.value.selectedIndex == 3){
     return TimelineTab(
+      context: context,
       events: timelineService.events,
-      transcriptionState: experimentController.transcriptionState,
+      transcriptionState: experimentState.value.transcriptionState,
+      experimentController: experimentController,
     );
+    } else if (experimentState.value.selectedIndex == 5){
+      return TableView
+      (experimentState: experimentState,
+      experimentController: experimentController);
+    }
   }
 
-  // _timer(String timerTitle, String timerTimeString, BuildContext context){
-  //   return Container(
-  //      padding: EdgeInsets.fromLTRB(10, 5, 10, 5),
-  //      margin: EdgeInsets.fromLTRB(5, 0, 5, 0),
-  //      alignment: Alignment.center,
-  //                           decoration: BoxDecoration(
-  //                              color: Theme.of(context).colorScheme.primary,
-  //                               borderRadius: BorderRadius.circular(10)),
-  //                           // width: 110,
-  //                           // height: 40,
-  //     child: Column(
-  //       children:
-  //         [
-  //           Container(child: Text(timerTitle, style: Theme.of(context).textTheme.bodyMedium!.copyWith(color: Colors.white),)),
-  //           Container( child:
-  //                                   Text(timerTimeString,
-  //                                       style: GoogleFonts.openSans(
-  //                                           color: Colors.white,
-  //                                           fontSize: 20,
-  //                                           fontWeight: FontWeight.w600)),
-  //                         )]),
-  //   );
-  // }
-
-  _timer(
-      String timerTitle, String timerTimeString, int index, bool _isExpanded) {
-    return GetBuilder<ExperimentController>(
-        builder: (controller) => Row(
+  _timer(TimerModel timerModel) {
+    return Builder(
+        builder: (context) => Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 GestureDetector(
                   onLongPress: () {
-                    if(!controller.speechActive && !controller.spinnerState){
-                      controller.setTimerExpansion(index);
+                    if (!experimentState.value.speechActive &&
+                        !experimentState.value.spinnerState) {
+                      timerController.setTimerExpansion(timerModel);
                     }
                   },
                   child: AnimatedContainer(
@@ -985,22 +1049,22 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                     padding: EdgeInsets.fromLTRB(10, 5, 10, 5),
                     margin: EdgeInsets.fromLTRB(0, 0, 5, 0),
                     decoration: BoxDecoration(
-                        color: _isExpanded
+                        color: timerModel.expanded
                             ? UiConstants.redAccent
                             : Theme.of(context).colorScheme.primary,
                         borderRadius: BorderRadius.circular(10)),
                     child: Row(children: [
-                      _isExpanded
+                      timerModel.expanded
                           ? GestureDetector(
-                              onTap: () => {                            
-                                  controller.cancelTimer(index),
+                              onTap: () => {
+                                    timerController.cancelTimer(timerModel),
                                   },
                               child: Icon(
                                 Icons.cancel,
                                 color: Colors.white,
                               ))
                           : Container(),
-                      _isExpanded
+                      timerModel.expanded
                           ? SizedBox(
                               width: 5,
                             )
@@ -1008,14 +1072,14 @@ class _ExperimentViewWithState extends State<ExperimentView> {
                       Column(children: [
                         Container(
                             child: Text(
-                          timerTitle,
+                          "Timer ${timerModel.name}",
                           style: Theme.of(context)
                               .textTheme
                               .bodyMedium!
                               .copyWith(color: Colors.white),
                         )),
                         Container(
-                          child: Text(timerTimeString,
+                          child: Text(timerModel.formatTime(),
                               style: GoogleFonts.openSans(
                                   color: Colors.white,
                                   fontSize: 20,

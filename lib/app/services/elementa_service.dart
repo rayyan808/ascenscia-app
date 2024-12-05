@@ -9,15 +9,15 @@ import 'package:ascenscia/app/prisma/timelineEventSchema.dart';
 import 'package:ascenscia/app/prisma/timelineSchema.dart';
 import 'package:ascenscia/app/prisma/userSchema.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
+import 'package:ascenscia/main.dart';
 import 'package:dio/dio.dart' as network;
 import 'package:dio/io.dart';
 import 'package:firebase_analytics/firebase_analytics.dart';
 import 'package:flutter/foundation.dart';
-import 'package:get/get.dart';
 import 'package:sprintf/sprintf.dart';
 
-class ElementaService extends GetxService {
-  SettingsService settingsService = Get.find<SettingsService>();
+class ElementaService {
+  SettingsService settingsService = getIt<SettingsService>();
   FirebaseAnalytics? analytics;
   ActivitySchema? currentActivity;
   String? elementaURL;
@@ -27,23 +27,23 @@ class ElementaService extends GetxService {
   bool retry = false;
   var retryCounter = 0;
   network.Dio retryDio = network.Dio(network.BaseOptions(
-      connectTimeout: new Duration(seconds: 60), // 60 seconds
-      receiveTimeout: new Duration(seconds: 60) // 60 seconds
+      connectTimeout: new Duration(seconds: 20), // 60 seconds
+      receiveTimeout: new Duration(seconds: 20) // 60 seconds
       ));
   network.Dio _dio = network.Dio(network.BaseOptions(
-      connectTimeout: new Duration(seconds: 60), // 60 seconds
-      receiveTimeout: new Duration(seconds: 60) // 60 seconds
+      connectTimeout: new Duration(seconds: 20), // 60 seconds
+      receiveTimeout: new Duration(seconds: 20) // 60 seconds
       ));
-  @override
-  void onInit() async {
-    super.onInit();
+
+  ElementaService() {
     this
         ._dio
         .interceptors
         .add(network.InterceptorsWrapper(onError: (error, handler) async {
       print(error.requestOptions.path);
       if (retry) {
-        handler.resolve(error.response!);
+        handler.resolve(
+            error.response ?? _createEmptyResponse(error.requestOptions));
         retry = false;
         return;
       }
@@ -82,7 +82,8 @@ class ElementaService extends GetxService {
             handler.resolve(
                 new network.Response(requestOptions: network.RequestOptions()));
           } else {
-            handler.resolve(error.response!);
+            handler.resolve(
+                error.response ?? _createEmptyResponse(error.requestOptions));
           }
           return;
         }
@@ -91,7 +92,8 @@ class ElementaService extends GetxService {
         handler.resolve(
             new network.Response(requestOptions: network.RequestOptions()));
       } else {
-        handler.resolve(error.response!);
+        handler.resolve(
+            error.response ?? _createEmptyResponse(error.requestOptions));
       }
     }));
     iniFirebase();
@@ -117,6 +119,9 @@ class ElementaService extends GetxService {
         //leaf checker
         validateCertificate: (X509Certificate? cert, String host, int port) =>
             true);
+
+    initializeElementaConfig(settingsService.getElementaOrganization(),
+        settingsService.getElementaUrl());
   }
 
   Future<network.Response<dynamic>> _retry(
@@ -243,9 +248,11 @@ class ElementaService extends GetxService {
       var queryUrl = sprintf(elementaURL! + ElementaApi.getUserByUsername,
           [organization, username]);
       var res = await _dio.get(queryUrl);
+      print(res);
       var user = UserSchema.fromJson(res.data!);
       this.currentActivity!.user_id = user.id;
     } catch (e) {
+      print("caught here");
       print(e.toString());
     }
   }
@@ -321,4 +328,12 @@ class ElementaService extends GetxService {
     print("incrementing exp views from ${currentActivity!.experiment_views}");
     currentActivity!.experiment_views++;
   }
+}
+
+network.Response _createEmptyResponse(network.RequestOptions requestOptions) {
+  return network.Response(
+    requestOptions: requestOptions,
+    statusCode: 500, // Indicate server error or define a status code as needed
+    data: {"message": "Unknown error occurred, no response available."},
+  );
 }

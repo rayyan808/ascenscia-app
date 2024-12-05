@@ -2,29 +2,25 @@ import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/modules/table/controllers/table_controller.dart';
 import 'package:ascenscia/app/ui_constants.dart';
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 
 class LiveDatatable extends StatefulWidget {
+  final TableController tableController;
   final Function(int index)? onTap;
 
-  const LiveDatatable({
-    super.key,
-    this.onTap,
-  });
+  const LiveDatatable({super.key, this.onTap, required this.tableController});
 
   @override
   State<LiveDatatable> createState() => _LiveDatatableState();
 }
 
 class _LiveDatatableState extends State<LiveDatatable> {
-  TableController tableController = Get.find<TableController>();
+  late TableController tableController;
   List<String> _headers = [];
   List<List<dynamic>> _table = [];
 
   @override
   void initState() {
-    super.initState();
-
+    tableController = widget.tableController;
     _headers = tableController.getHeaders();
     _table = tableController.tableMatrix;
 
@@ -35,53 +31,55 @@ class _LiveDatatableState extends State<LiveDatatable> {
         tableController.controllers[index].text = c.value;
       }).toList();
     }).toList();
+    super.initState();
   }
 
   @override
   Widget build(BuildContext context) {
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      if(tableController.tableMode != TableMode.readMode) Padding(
-        padding: const EdgeInsets.only(bottom: 10),
-        child: Container(
-            height: 24,
-            // padding: EdgeInsets.all(5),
-            decoration: BoxDecoration(
-                color: tableController.tableServerState ==
-                        TableModelServerState.sent
-                    ? Colors.green
-                    : tableController.tableServerState ==
-                            TableModelServerState.failed
-                        ? UiConstants.redAccent
-                        : tableController.tableServerState ==
-                                TableModelServerState.editedNotSent
-                            ? UiConstants.redAccent
-                            : tableController.tableServerState ==
-                                    TableModelServerState.editedSent
-                                ? Colors.green
-                                : UiConstants.informationTextColor,
-                borderRadius: BorderRadius.circular(5)),
-            child: Center(
-              widthFactor: 1.2,
-              child: Text(
-                tableController.tableServerState == TableModelServerState.sent
-                    ? "Table synced"
-                    : tableController.tableServerState ==
-                            TableModelServerState.failed
-                        ? "Table syncing failed"
-                        : tableController.tableServerState ==
-                                TableModelServerState.editedNotSent
-                            ? "Table edited, not synced"
-                            : tableController.tableServerState ==
-                                    TableModelServerState.editedSent
-                                ? "Table edited, synced"
-                                : "Table in sync with ELN",
-                style: Theme.of(context).textTheme.displayLarge!.copyWith(
-                    fontSize: 12,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.white),
-              ),
-            )),
-      ),
+      if (tableController.tableMode != TableMode.readMode)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 10),
+          child: Container(
+              height: 24,
+              // padding: EdgeInsets.all(5),
+              decoration: BoxDecoration(
+                  color: tableController.tableServerState ==
+                          TableModelServerState.sent
+                      ? Colors.green
+                      : tableController.tableServerState ==
+                              TableModelServerState.failed
+                          ? UiConstants.redAccent
+                          : tableController.tableServerState ==
+                                  TableModelServerState.editedNotSent
+                              ? UiConstants.redAccent
+                              : tableController.tableServerState ==
+                                      TableModelServerState.editedSent
+                                  ? Colors.green
+                                  : UiConstants.informationTextColor,
+                  borderRadius: BorderRadius.circular(5)),
+              child: Center(
+                widthFactor: 1.2,
+                child: Text(
+                  tableController.tableServerState == TableModelServerState.sent
+                      ? "Table synced"
+                      : tableController.tableServerState ==
+                              TableModelServerState.failed
+                          ? "Table syncing failed"
+                          : tableController.tableServerState ==
+                                  TableModelServerState.editedNotSent
+                              ? "Table edited, not synced"
+                              : tableController.tableServerState ==
+                                      TableModelServerState.editedSent
+                                  ? "Table edited, synced"
+                                  : "Table in sync with ELN",
+                  style: Theme.of(context).textTheme.displayLarge!.copyWith(
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.white),
+                ),
+              )),
+        ),
       DataTable(
           horizontalMargin: 0,
           headingRowHeight: 0,

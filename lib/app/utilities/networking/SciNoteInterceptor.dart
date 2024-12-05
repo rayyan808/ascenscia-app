@@ -6,20 +6,20 @@ import 'package:ascenscia/app/app_errors.dart';
 import 'package:ascenscia/app/data/api/notebook_api.dart';
 import 'package:ascenscia/app/data/api/notebooks/scinote/constants.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
+import 'package:ascenscia/main.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
-import 'package:get/get.dart' as GetX;
 
 class SciNoteInterceptor extends InterceptorsWrapper {
-  NotebookAPI notebookAPI = GetX.Get.find<NotebookAPI>();
+  NotebookAPI notebookAPI = getIt<NotebookAPI>();
   Dio retryDio = Dio(BaseOptions(
-      connectTimeout: new Duration(seconds: 60),
-      receiveTimeout: new Duration(seconds: 60)));
+      connectTimeout: new Duration(seconds: 20),
+      receiveTimeout: new Duration(seconds: 20)));
   Dio _dio = Dio(BaseOptions(
-      connectTimeout: new Duration(seconds: 60),
-      receiveTimeout: new Duration(seconds: 60)));
+      connectTimeout: new Duration(seconds: 20),
+      receiveTimeout: new Duration(seconds: 20)));
   bool retry = false;
-  SettingsService settingsService = GetX.Get.find<SettingsService>();
+  SettingsService settingsService = getIt<SettingsService>();
 
   @override
   void onError(DioException error, ErrorInterceptorHandler handler) async {}
@@ -28,7 +28,8 @@ class SciNoteInterceptor extends InterceptorsWrapper {
     this.rootURL = rootURL;
     _dio.interceptors.add(InterceptorsWrapper(onError: (error, handler) async {
       if (retry) {
-        handler.resolve(error.response!);
+        handler.resolve(
+            error.response ?? _createEmptyResponse(error.requestOptions));
         retry = false;
         return;
       }
@@ -68,7 +69,8 @@ class SciNoteInterceptor extends InterceptorsWrapper {
           if (error.response == null) {
             handler.resolve(new Response(requestOptions: RequestOptions()));
           } else {
-            handler.resolve(error.response!);
+            handler.resolve(
+                error.response ?? _createEmptyResponse(error.requestOptions));
           }
           return;
         }
@@ -76,7 +78,8 @@ class SciNoteInterceptor extends InterceptorsWrapper {
       if (error.response == null) {
         handler.resolve(new Response(requestOptions: RequestOptions()));
       } else {
-        handler.resolve(error.response!);
+        handler.resolve(
+            error.response ?? _createEmptyResponse(error.requestOptions));
       }
     }));
   }
@@ -191,5 +194,14 @@ class SciNoteInterceptor extends InterceptorsWrapper {
         throw Exception("There was a generic networking error $e");
       }
     }
+  }
+
+  Response _createEmptyResponse(RequestOptions requestOptions) {
+    return Response(
+      requestOptions: requestOptions,
+      statusCode:
+          500, // Indicate server error or define a status code as needed
+      data: {"message": "Unknown error occurred, no response available."},
+    );
   }
 }

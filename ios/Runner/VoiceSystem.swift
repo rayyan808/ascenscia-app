@@ -17,6 +17,8 @@ class VoiceSystem {
     var listeningForWakeword = false;
     var makingNote = false;
     var playingNote = false;
+    
+    var pipelineState = false;
     var noteProcessSpeaker: String = "";
     var noteProcessLanguage: String = "";
     var noteTakingProcess = 0;
@@ -88,10 +90,15 @@ class VoiceSystem {
         NotificationCenter.default.addObserver(self, selector: #selector(observeNoteTranscribe(_:)), name: .audioRecordedNotification, object: nil);
         
     }
-    
     /* Recieve notifications when system wishes to pause*/
     @objc
     func startPipeline(result: @escaping FlutterResult, luisAppID: String, audioCallback: @escaping (AVAudioPlayer, Bool) -> (), synthesisCallback: @escaping (SPXSpeechSynthesizer, SPXSpeechSynthesisEventArgs) -> ()) -> Void {
+            if(pipelineState){
+                print("Tried to start active pipeline")
+                result(false)
+                return
+            }
+            pipelineState = true
             print("Loading Azure Resources....")
             synthesisCompletedEventHandler = synthesisCallback
             audioPlayerDidFinishPlaying = audioCallback
@@ -111,7 +118,8 @@ class VoiceSystem {
     
     @objc
     func stopPipeline(result: @escaping FlutterResult) -> Void {
-        print("Turning off Wakeword, current val: " + listeningForWakeword.description);
+        print("Stopping Pipeline...");
+        pipelineState = false
         synthesisCompletedEventHandler = nil;
         audioPlayerDidFinishPlaying = nil;
         try! releaseAzure(result: result);

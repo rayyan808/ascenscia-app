@@ -1,12 +1,11 @@
 import 'package:ascenscia/app/modules/help/controllers/help_controller.dart';
 import 'package:ascenscia/app/ui_constants.dart';
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 
 class TableHelp extends StatelessWidget {
-  final HelpController controller = Get.find<HelpController>();
+  final HelpController helpController;
 
-  TableHelp({super.key});
+  TableHelp({super.key, required this.helpController});
 
   @override
   Widget build(BuildContext context) {
@@ -128,8 +127,7 @@ class TableHelp extends StatelessWidget {
                   textAlign: TextAlign.center,
                   text: TextSpan(children: [
                     TextSpan(
-                        text:
-                            'Skip X amount of cells by saying\n',
+                        text: 'Skip X amount of cells by saying\n',
                         style: Theme.of(context)
                             .textTheme
                             .displaySmall!
@@ -160,8 +158,7 @@ class TableHelp extends StatelessWidget {
                   textAlign: TextAlign.center,
                   text: TextSpan(children: [
                     TextSpan(
-                        text:
-                           'Proceed to to the adjacent row by saying\n',
+                        text: 'Proceed to to the adjacent row by saying\n',
                         style: Theme.of(context)
                             .textTheme
                             .displaySmall!
@@ -178,7 +175,7 @@ class TableHelp extends StatelessWidget {
                                 color: UiConstants.primaryColor)),
                     TextSpan(
                         text:
-                           '.. or proceed to to the adjacent column by saying\n',
+                            '.. or proceed to to the adjacent column by saying\n',
                         style: Theme.of(context)
                             .textTheme
                             .displaySmall!

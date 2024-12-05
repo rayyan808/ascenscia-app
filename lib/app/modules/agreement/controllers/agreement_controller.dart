@@ -1,26 +1,20 @@
-import 'package:ascenscia/app/routes/app_pages.dart';
+import 'package:ascenscia/app/routes/app_routes.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
-import 'package:get/get.dart';
+import 'package:ascenscia/main.dart';
+import 'package:flutter/widgets.dart';
 
-class AgreementController extends GetxController {
-  SettingsService settingsService = Get.find();
+class AgreementController {
+  SettingsService settingsService = getIt<SettingsService>();
+  late BuildContext context;
 
-  @override
-  void onInit() async {
-    super.onInit();
+  AgreementController(BuildContext context) {
+    this.context = context;
   }
-
-  @override
-  void onReady() {
-    super.onReady();
-  }
-
-  @override
-  void onClose() {}
 
   void agreed() async {
     settingsService.setAgreementSigned(true);
     settingsService.saveSettings();
-    Get.offAllNamed(Routes.ELEMENTALOGIN);
+    Navigator.restorablePushNamedAndRemoveUntil(
+        context, Routes.ELEMENTALOGIN, (route) => false);
   }
 }

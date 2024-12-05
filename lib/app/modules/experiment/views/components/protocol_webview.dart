@@ -1,13 +1,15 @@
-import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
+import 'package:ascenscia/app/modules/experiment/state/experiment_state.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/app/widgets/in_app_web_viewer.dart';
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 
 class WebViewer extends StatefulWidget {
-  final ExperimentController experimentController =
-      Get.find<ExperimentController>();
-  final SettingsService settingsService = Get.find<SettingsService>();
+  final RestorableExperimentState experimentState;
+  final SettingsService settingsService;
+
+  const WebViewer(
+      {required this.experimentState, required this.settingsService});
+
   @override
   _WebViewerState createState() => new _WebViewerState();
 }
@@ -32,7 +34,7 @@ class _WebViewerState extends State<WebViewer> {
               child: Stack(
                 children: [
                   InAppWebViewer(
-                      url: widget.experimentController.originalProtocolUrl,
+                      url: widget.experimentState.value.originalProtocolUrl,
                       headers: {
                         "Authorization":
                             widget.settingsService.currentSettings.accessToken

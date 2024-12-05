@@ -1,16 +1,13 @@
 import 'package:ascenscia/app/data/models/sample_model.dart';
-import 'package:ascenscia/app/data/models/state_model.dart';
 import 'package:ascenscia/app/modules/experiment/views/components/samples_card.dart';
 import 'package:ascenscia/app/widgets/advanced_transition.dart';
 import 'package:flutter/material.dart';
 
 class SamplesTab extends StatelessWidget {
   final List<SampleModel> samples;
-  final StateModel stateModel;
-  SamplesTab(
-      {required this.samples,
-        required this.stateModel,
-      });
+
+  SamplesTab({required this.samples});
+
   @override
   Widget build(BuildContext context) {
     if (samples.length > 0) {
@@ -29,8 +26,7 @@ class SamplesTab extends StatelessWidget {
                           itemBuilder: (context, index) {
                             return AdvancedTransition(
                                 child: SampleCard(
-                                    index: index,
-                                    sample: samples[index]));
+                                    index: index, sample: samples[index]));
                           }),
                     ),
                   ),
@@ -40,12 +36,10 @@ class SamplesTab extends StatelessWidget {
                 ],
               ),
             ),
-
           ),
         ],
       );
-    }
-      else{
+    } else {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.center,
         // mainAxisAlignment: MainAxisAlignment.center,
@@ -70,6 +64,5 @@ class SamplesTab extends StatelessWidget {
         ],
       );
     }
-
   }
 }

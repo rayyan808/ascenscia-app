@@ -1,6 +1,5 @@
 import 'package:ascenscia/app/widgets/cached_network_image.dart';
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 
 class CarouselCard extends StatelessWidget {
   @override
@@ -27,7 +26,7 @@ class CarouselCard extends StatelessWidget {
               ),
               Text(
                 "eLabJournal",
-                style: Theme.of(Get.context!).textTheme.displayMedium,
+                style: Theme.of(context).textTheme.displayMedium,
               ),
               SizedBox(
                 height: 10,

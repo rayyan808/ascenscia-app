@@ -1,8 +1,8 @@
 import 'package:ascenscia/app/ui_constants.dart';
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 
 class ErrorNetworkOverlay extends StatelessWidget {
+  // TODO: Remove widget as it is unused ???
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -43,18 +43,18 @@ class ErrorNetworkOverlay extends StatelessWidget {
                       Expanded(child: Container()),
                       Expanded(
                           child: ElevatedButton(
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: UiConstants.redAccent,
-                            ),
-                            onPressed: () {
-                              // TODO THIS GOES TO THE LOG IN SCREEN
-                              Get.back();
-                            },
-                            child: Text(
-                              "OK".toUpperCase(),
-                              style: Theme.of(context).textTheme.labelLarge,
-                            ),
-                          )),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: UiConstants.redAccent,
+                        ),
+                        onPressed: () {
+                          // TODO THIS GOES TO THE LOG IN SCREEN
+                          Navigator.pop(context);;
+                        },
+                        child: Text(
+                          "OK".toUpperCase(),
+                          style: Theme.of(context).textTheme.labelLarge,
+                        ),
+                      )),
                     ],
                   )
                 ],

@@ -1,17 +1,28 @@
 import 'dart:io';
+
 import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/data/models/note_model.dart';
 import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
+import 'package:ascenscia/app/modules/note/views/note_view.dart';
 import 'package:ascenscia/app/services/notes_service.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/app/ui_constants.dart';
+import 'package:ascenscia/main.dart';
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 
 class NoteCard extends StatefulWidget {
+  final ExperimentController experimentController;
+  final SettingsService settingsService;
+  final NotesService notesService = getIt<NotesService>();
   late final NoteModel note;
-  late final Function(NoteModel) onTap;
-  NoteCard({required this.note, required this.onTap});
+  final bool isSingleNote;
+
+  NoteCard({
+    required this.note,
+    required this.settingsService,
+    required this.experimentController,
+    this.isSingleNote = true,
+  });
 
   @override
   State<StatefulWidget> createState() {
@@ -19,23 +30,53 @@ class NoteCard extends StatefulWidget {
   }
 }
 
-class _NoteCardWithState extends State<NoteCard> {
-  bool _trancribingLoadingState = false;
-  ExperimentController controller = Get.find<ExperimentController>();
-  SettingsService settingsService = Get.find<SettingsService>();
-  NotesService notesService = Get.find<NotesService>();
+class _NoteCardWithState extends State<NoteCard> with RestorationMixin {
+  RestorableBool _trancribingLoadingState = RestorableBool(false);
+
+  late SettingsService settingsService;
+  NotesService notesService = getIt<NotesService>();
+
+  @override
+  String? get restorationId => 'note_card-${widget.note.hashCode}';
+
+  @override
+  void restoreState(RestorationBucket? oldBucket, bool initialRestore) {
+    registerForRestoration(
+        _trancribingLoadingState, 'transcribingLoadingState');
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    settingsService = widget.settingsService;
+  }
+
   @override
   Widget build(BuildContext context) {
     return InkWell(
         onLongPress: () {
-          controller.multiSelectedNote(widget.note);
+          if (notesService.getSelectingState() == SelectingState.multi) {
+             widget.experimentController.cancelMultiSelect();
+          } else{
+            notesService.setMultiSelectedNote(widget.note);
+          }
         },
         onTap: () {
-          if (controller.selectingState == SelectingState.multi) {
-            controller.multiSelectedNote(widget.note);
+          if (notesService.getSelectingState() == SelectingState.multi) {
+            notesService.setMultiSelectedNote(widget.note);
           } else {
-            if (!widget.note.isImage) {
-              widget.onTap.call(widget.note);
+            if (!widget.note.isImage && !widget.isSingleNote) {
+              Navigator.of(context).push(
+                MaterialPageRoute(
+                  fullscreenDialog: true,
+                  builder: ((context) {
+                    return NoteView(
+                      experimentController: widget.experimentController,
+                      noteModel: widget.note,
+                    );
+                  }),
+                ),
+              );
             }
           }
         },
@@ -88,11 +129,11 @@ class _NoteCardWithState extends State<NoteCard> {
                                             child: Text(
                                               settingsService.getAPI() ==
                                                       "LabOperator"
-                                                  ? "Note for step ${controller.currentStepLabOperator}.${controller.currentSubStep}"
+                                                  ? "Note for step ${notesService.experimentState.value.currentStepLabOperator}.${notesService.experimentState.value.currentSubStep}"
                                                   : settingsService.getAPI() ==
                                                           "SciNote"
-                                                      ? "Note for step ${widget.note.stepNumber + 1} in ${controller.protocolNamesList[widget.note.protocolNumber]}"
-                                                      : "Note for step ${widget.note.stepNumber + 1}, ${controller.protocolNamesList[widget.note.protocolNumber]}",
+                                                      ? "Note for step ${widget.note.stepNumber + 1} in ${widget.note.protocolName}"
+                                                      : "Note for step ${widget.note.stepNumber + 1}, ${widget.note.protocolName}",
                                               style: Theme.of(context)
                                                   .textTheme
                                                   .displayLarge!
@@ -191,10 +232,6 @@ class _NoteCardWithState extends State<NoteCard> {
   }
 
   Widget _getBody(BuildContext context) {
-    // if (widget.note.isImage){
-    //   debugPrint('found an image!');
-    //   return Image.file(File(widget.note.audioFile));
-    // }
     if (widget.note.transcriptState == NoteModelTranscriptState.waiting) {
       return SizedBox(
           width: double.infinity,
@@ -204,7 +241,7 @@ class _NoteCardWithState extends State<NoteCard> {
             ),
             onPressed: () {
               setState(() {
-                _trancribingLoadingState = true;
+                _trancribingLoadingState.value = true;
               });
               notesService.getNoteTranscript(widget.note);
             },

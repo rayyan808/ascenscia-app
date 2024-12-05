@@ -3,14 +3,14 @@ import 'package:ascenscia/app/modules/help/views/components/experiment_help.dart
 import 'package:ascenscia/app/modules/help/views/components/table_help.dart';
 import 'package:ascenscia/app/widgets/main_app_bar.dart';
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 
 import '../controllers/help_controller.dart';
 
-class HelpView extends GetView<HelpController> {
-  HelpController controller = Get.find<HelpController>();
+class HelpView extends StatelessWidget {
+
   @override
   Widget build(BuildContext context) {
+      HelpController helpController = HelpController(context);
     return Scaffold(
       appBar: MainAppBAar(
         title: Text(
@@ -21,14 +21,14 @@ class HelpView extends GetView<HelpController> {
           icon: Icon(Icons.arrow_back,
               color: Theme.of(context).colorScheme.secondary),
           onPressed: () async {
-            Get.back();
+            Navigator.pop(context);
           },
         ),
         actions: [],
       ),
-      body: controller.helpType == HelpType.experiment
-          ? ExperimentHelp()
-          : TableHelp(),
+      body: helpController.helpType == HelpType.experiment
+          ? ExperimentHelp(helpController: helpController)
+          : TableHelp(helpController: helpController),
     );
   }
 }

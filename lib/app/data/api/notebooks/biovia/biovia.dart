@@ -15,18 +15,17 @@ import 'package:ascenscia/app/services/network_service.dart';
 import 'package:ascenscia/app/services/notes_service.dart';
 import 'package:ascenscia/app/services/notification_service.dart';
 import 'package:ascenscia/app/services/timeline_service.dart';
+import 'package:ascenscia/main.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
-import 'package:get/get.dart';
 import 'package:sprintf/sprintf.dart';
 
-import '/app/app_api_url.dart';
 import '../../../models/experiment_model.dart';
 import '../../../models/protocol_model.dart';
 import '../../../models/sample_model.dart';
 
 class Biovia implements NotebookInterface {
-  NotificationService notificationService = Get.find<NotificationService>();
+  NotificationService notificationService = getIt<NotificationService>();
   /*=================== NOTEBOOK OVERRIDES =================*/
   @override
   late dynamic token;
@@ -143,8 +142,8 @@ class Biovia implements NotebookInterface {
         element['title'].toString().contains('Ascenscia Protocol'));
     var listedProcs = protocolSections.toList();
     if (listedProcs.length == 0) {
-      notificationService
-          .notifyClientError('This experiment is not formatted for Ascenscia');
+      // notificationService
+      //     .notifyClientError('This experiment is not formatted for Ascenscia');
       protocolList.add(new ProtocolModel(descriptions: [
         new ProtocolStepModel(textContent: "NO PROTOCOL FOUND")
       ]));
@@ -206,9 +205,9 @@ class Biovia implements NotebookInterface {
   int checkLengthNotesBiovia() {
     var count = 0;
     for (var note in notes) {
-       if (note.isUnsentTextNote()){
+      if (note.isUnsentTextNote()) {
         count++;
-       }  
+      }
     }
     return count;
   }

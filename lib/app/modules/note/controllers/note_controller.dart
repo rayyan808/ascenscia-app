@@ -1,11 +1,11 @@
 import 'dart:convert';
 import 'dart:io';
-
 import 'package:ascenscia/app/app_api_url.dart';
-import 'package:ascenscia/app/app_constants.dart';
 import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/data/models/note_model.dart';
 import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
+import 'package:ascenscia/app/modules/experiment/state/experiment_state.dart';
+import 'package:ascenscia/app/services/audio_service.dart';
 import 'package:ascenscia/app/services/elementa_service.dart';
 import 'package:ascenscia/app/services/network_service.dart';
 import 'package:ascenscia/app/services/notes_service.dart';
@@ -14,49 +14,51 @@ import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/app/services/timeline_service.dart';
 import 'package:ascenscia/app/ui_constants.dart';
 import 'package:ascenscia/app/widgets/confirm_dialog.dart';
+import 'package:ascenscia/main.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:get/get.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:sprintf/sprintf.dart';
 
-class NoteController extends GetxController {
-  NotesService notesService = Get.find<NotesService>();
-  SettingsService settingsService = Get.find<SettingsService>();
-  ElementaService elementaService = Get.find<ElementaService>();
-  TimelineService timelineService = Get.find<TimelineService>();
-  ExperimentController experimentController = Get.find<ExperimentController>();
+class NoteController extends ChangeNotifier {
+  NotesService notesService = getIt<NotesService>();
+  SettingsService settingsService = getIt<SettingsService>();
+  ElementaService elementaService = getIt<ElementaService>();
+  TimelineService timelineService = getIt<TimelineService>();
+  AudioService audioService = getIt<AudioService>();
   NoteState noteState = NoteState.normal;
-  NetworkService networkService = Get.find<NetworkService>();
-  NotificationService notificationService = Get.find<NotificationService>();
-  NoteState notePlayState = NoteState.normal;
-  int noteDuration = 0;
+  NetworkService networkService = getIt<NetworkService>();
+  NotificationService notificationService = getIt<NotificationService>();
+  PlaybackState notePlayState =  PlaybackState.ready;
   late NoteModel note;
   String newNoteDescrption = "";
-  int noteCurrentPlayBackTime = 0;
+  int noteDuration = 0;
   double percentageProgress = 0.0;
   String translationLanguage = '';
   bool showNotePlayControls = true;
   String? _documentsPath;
   String oldNoteDescription = "";
+  late ExperimentController experimentController;
+  late RestorableExperimentState experimentState;
   LoadingState loadingState = LoadingState.waiting;
-  @override
-  void onReady() {
-    AppConstants.audioChannel.setMethodCallHandler(audioPlayerCallback);
-    //@TODO: Add callback for error management
-    update();
-  }
+  late BuildContext context;
 
-  @override
-  void onInit() async {
-    note = Get.arguments as NoteModel;
+  NoteController(BuildContext context, NoteModel _note,
+      ExperimentController _experimentController) {
+    this.note = _note;
+    this.context = context;
+    this.experimentController = _experimentController;
+    this.experimentState = _experimentController.experimentState;
     if (note.isTextOnly == true) {
       showNotePlayControls = false;
-      update();
+      notifyListeners();
     }
     translationLanguage = settingsService.getTranslationLanguage();
     print(translationLanguage);
+    manageDirectory();
+  }
+
+  void manageDirectory() async {
     final Directory? directory = Platform.isAndroid
         ? await getExternalStorageDirectory()
         : await getApplicationDocumentsDirectory();
@@ -64,36 +66,54 @@ class NoteController extends GetxController {
     var filename = note.audioFile
         .substring(note.audioFile.lastIndexOf(Platform.pathSeparator));
     var absolutePath = _documentsPath! + Platform.pathSeparator + filename;
-    if (Platform.isAndroid) {
-      noteDuration = await AppConstants.audioChannel.invokeMethod("loadAudio",
-          absolutePath); //@TODO: LIRRY loadAudio needs to be called when the note dialog loads, loadAudio returns noteduration
-    } else {
-      noteDuration = await AppConstants.audioChannel
-          .invokeMethod("loadAudio", absolutePath.substring(1));
-    }
-    super.onInit();
+    absolutePath =
+        Platform.isAndroid ? absolutePath : absolutePath.substring(1);
+    loadNoteAudio(absolutePath);
   }
 
-  void deleteNote() async {
-    var result = await Get.dialog(ConfirmDialog(
-        title: DialogTitle.areYouSure,
-        content: DialogMessage.deleteNote,
-        cancelAction: DialogActions.cancel,
-        proceedAction: DialogActions.delete));
+  void loadNoteAudio(String absolutePath) async {
+    audioService.removeListener(handleAudioEvents);
+    audioService.addListener(handleAudioEvents);
+    noteDuration = await audioService.assignAudioForPlayback(absolutePath);
+  }
+
+  void handleAudioEvents() {
+    percentageProgress = audioService.currentAudio.percentageProgress;
+    notePlayState = audioService.currentAudio.state;
+    notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    audioService.removeListener(handleAudioEvents);
+    super.dispose();
+  }
+
+  void deleteNote(BuildContext context) async {
+    var result = await showDialog<bool>(
+      context: context,
+      builder: (BuildContext context) {
+        return ConfirmDialog(
+          title: DialogTitle.areYouSure,
+          content: DialogMessage.deleteNote,
+          cancelAction: DialogActions.cancel,
+          proceedAction: DialogActions.delete,
+        );
+      },
+    );
     if (result == true) {
       notesService.deleteNote(note);
       experimentController.saveableQueryExecuted(true);
+      notifyListeners();
     }
-    update();
-    Get.back();
+    Navigator.pop(context);
   }
 
   Future<bool> playNote() async {
     if (!note.isImage) {
       print("PLAYING NOTE @ ${note.audioFile}");
-      notePlayState = NoteState.playing;
-      AppConstants.audioChannel.invokeMethod("playAudio");
-      update();
+      notePlayState = PlaybackState.playing;
+      audioService.playAssignedAudio();
       return true;
     }
     return false;
@@ -101,18 +121,17 @@ class NoteController extends GetxController {
 
   Future<void> stopNote() async {
     if (!note.isImage) {
-      notePlayState = NoteState.paused;
+      notePlayState = PlaybackState.stopped;
       percentageProgress = 0.0;
-      update();
-      AppConstants.audioChannel.invokeMethod("stopAudio");
+      audioService.stopAssignedAudio();
+      notifyListeners();
     }
   }
 
   Future<void> pauseNote() async {
     if (!note.isImage) {
-      notePlayState = NoteState.paused;
-      update();
-      AppConstants.audioChannel.invokeMethod("pauseAudio");
+      notePlayState = PlaybackState.paused;
+      audioService.pauseAssignedAudio();
     }
   }
 
@@ -159,26 +178,25 @@ class NoteController extends GetxController {
       var jsonResponse = json.decode(utf8.decode(response.bodyBytes));
       var translation = jsonResponse['translations'][0]['text'];
       if (translation == null) {
-        notificationService.notifyClientError(
+        notificationService.notifyClientError(context,
             "Error translating: Incorrect response from translation serivce");
       } else {
         note.translation = "Translation : " + translation.toString();
         note.serverState = NoteModelServerState.editedNotSent;
         experimentController.saveableQueryExecuted(true);
-        update();
+        notifyListeners();
         elementaService.createEvent('translate_note', {});
       }
     } catch (e) {
       print(e.toString());
-      notificationService.notifyClientError("Error translating: $e");
+      notificationService.notifyClientError(context, "Error translating: $e");
     }
   }
 
   Future<void> protocolizeNote() async {
-    experimentController.protocolizingState = LoadingState.waiting;
-    experimentController.update();
+    experimentState.value.protocolizingState = LoadingState.waiting;
     noteState = NoteState.loading;
-    update();
+    notifyListeners();
     var data = {
       "model": "gpt-4-turbo",
       "messages": [
@@ -206,12 +224,12 @@ class NoteController extends GetxController {
     } catch (e) {
       throw Exception("Failed to generate protocol");
     } finally {
-      experimentController.protocolizingState = LoadingState.done;
+      experimentState.value.protocolizingState = LoadingState.done;
       experimentController.saveableQueryExecuted(true);
-      experimentController.update();
-      update();
-      Get.back();
-      notificationService.notifyClientSuccess(SnackBarMessage.noteProtocolized);
+      notifyListeners();
+      Navigator.pop(context);
+      notificationService.notifyClientSuccess(
+          context, SnackBarMessage.noteProtocolized);
     }
   }
 
@@ -223,39 +241,19 @@ class NoteController extends GetxController {
       experimentController.saveableQueryExecuted(true);
     }
     note.description = newNoteDescrption;
-    Get.back();
+    Navigator.pop(context);
   }
 
   void edit() {
     oldNoteDescription = note.description;
     newNoteDescrption = note.description;
     noteState = NoteState.edit;
-    update();
+    notifyListeners();
     elementaService.createEvent('edit_note', {});
   }
 
   int durationReadable(int durationRaw) {
     double rawSeconds = durationRaw / 1000;
     return rawSeconds.toInt();
-  }
-
-  Future<dynamic> audioPlayerCallback(MethodCall methodCall) async {
-    switch (methodCall.method) {
-      case "noteTimestamp":
-        noteCurrentPlayBackTime = methodCall.arguments;
-        percentageProgress = noteCurrentPlayBackTime / noteDuration;
-        update();
-        break;
-      case "audioFinished":
-        debugPrint('audio finshed');
-        noteCurrentPlayBackTime = 0;
-        percentageProgress = 0.0;
-        notePlayState = NoteState.normal;
-        update();
-        break;
-      default:
-        throw "Uncaught AudioPlayer MethodChannel method in flutter";
-    }
-    return;
   }
 }

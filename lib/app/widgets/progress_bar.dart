@@ -21,6 +21,9 @@ class ProgressBar extends StatelessWidget {
     return LayoutBuilder(builder: (_, constraints) {
       final constraintedWidth = constraints.maxWidth;
 
+      // Normalize the value to be between 0 and 1.
+      final normalizedValue = (maxValue != 0) ? (value / maxValue).clamp(0.0, 1.0) : 0.0;
+
       return Stack(
         alignment: Alignment.centerLeft,
         children: [
@@ -34,7 +37,7 @@ class ProgressBar extends StatelessWidget {
           ),
           AnimatedContainer(
             duration: Duration(milliseconds: 600),
-            width: value * constraintedWidth,
+            width: normalizedValue * constraintedWidth,
             height: height,
             decoration: BoxDecoration(
                 color: valueColor, borderRadius: BorderRadius.circular(10.0)),
