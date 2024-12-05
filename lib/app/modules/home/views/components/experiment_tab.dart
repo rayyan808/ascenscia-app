@@ -52,8 +52,7 @@ class _ExperimentTabState extends State<ExperimentTab> {
                 homeController.currentAPI == "ElabFTW" ||
                 homeController.currentAPI == "SciNote" ||
                 homeController.currentAPI == "LabFolder" ||
-                homeController.currentAPI == "LabGuru"
-                ) {
+                homeController.currentAPI == "LabGuru") {
               debugPrint('Reached end of the list. LOADING MORE EXPERIMENTS');
               widget.getExperiments(null);
             }
