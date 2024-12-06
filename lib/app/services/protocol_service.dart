@@ -70,7 +70,6 @@ class ProtocolAPIService {
         experimentState.value.selectedStep = methodCall.arguments;
         experimentController.saveableQueryExecuted(true);
         userStatsService.incrementProtocolStepsTaken();
-
         break;
     }
   }
@@ -97,7 +96,12 @@ class ProtocolAPIService {
       var intent = obj2!['prediction']['topIntent'];
       var entities = obj2!['prediction']['entities'];
 
+
+
       if (entities != null && entities.toString() != "{}") {
+        if (entities["ConcentrationUnit"] != null){
+            customEntity = entities["ConcentrationUnit"][0][0];
+        }
         if (entities["YesNo"] != null) {
           customEntity = entities["YesNo"][0];
         } else {
@@ -239,6 +243,40 @@ class ProtocolAPIService {
           experimentState.value.intentFilter = "";
           return;
         }
+        if (intent == "getNumberAndUnit") {
+          debugPrint("getNumberAndUnitFilter");
+          print(experimentState.value.lastIntent.toString());
+          if(experimentState.value.lastIntent.toString() == "makeDillutionStart"){
+            if(number == -1 || customEntity == "empty"){
+              speakSSML("Oops, i did not get that completely, what is the stock concentration?");
+            } else {
+               experimentState.value.calculationValues['stock concentration']['number'] = number;
+               experimentState.value.calculationValues['stock concentration']['unit'] = customEntity;
+               speakSSML("I got the stock solution of $number $customEntity, what is the desired concentration?");
+            }
+          }
+          if(experimentState.value.lastIntent.toString() == "stockConcentration"){
+            if(number == -1 || customEntity == "empty"){
+              speakSSML("Oops, i did not get that completely, what is the desired concentration?");
+            } else {
+              experimentState.value.calculationValues['desired concentration']['number'] = number;
+              experimentState.value.calculationValues['desired concentration']['unit'] = customEntity;
+              speakSSML("I got the desired concentration $number $customEntity, what is the final volume?");
+            }
+          }
+          if(experimentState.value.lastIntent.toString() == "desiredConcentration"){
+            if(number == -1 || customEntity == "empty"){
+              speakSSML("Oops, i did not get that completely, what is the final volume?");
+            } else {
+              experimentState.value.calculationValues['final volume']['number'] = number;
+              experimentState.value.calculationValues['final volume']['unit'] = customEntity;
+              String result = performDilutionCalculation(experimentState.value.calculationValues);
+              speakSSML(result);
+            }
+          }
+          experimentState.value.intentFilter = "";
+          return;
+        }
       }
     } else {
       print("No intent filter on, parsing intents for $intent");
@@ -364,6 +402,16 @@ class ProtocolAPIService {
           } else {
             speakTTS(AppConstants.invalid_timer_number[currentTTSLanguage]!);
           }
+          break;
+        case "makeDillutionStart":
+          speakTTS(await _performMakeDillutionStart());
+          break;
+        case "getNumberAndUnit":
+          
+          print(customEntity);
+          print(number);
+          
+          speakTTS(_performGetNumberAndUnit(customEntity, number.toString()));
           break;
         case "None":
           methodChannel.invokeMethod("None");
@@ -597,6 +645,82 @@ class ProtocolAPIService {
   Future<String> _performHelp() async {
     return "I can help you in a lot of ways.. First you have to start your experiment by saying Start Protocol.. Navigate your protocol with the commands Next Previous and Repeat.. You can also jump to a step by saying Jump to.. followed by the step you want to navigate to.. Make notes by saying Make a note... or Make a note on a certain step by saying make a step note..   You can always check the help section, which is on the top right of this screen. I hope you have a wonderful experiment!";
   }
+
+    /*======= HELP COMMAND =============*/
+  Future<String> _performMakeDillutionStart() async {
+    return "What is the stock concentration?";
+  }
+
+   /*======= HELP COMMAND =============*/
+  String _performGetNumberAndUnit(dynamic customEntity, String number) {
+    return "Ahmed is a little biatch, also i heard $number $customEntity";
+  }
+
+
+  // Function to perform the dilution calculation
+String performDilutionCalculation(Map<String, dynamic> calculationValues) {
+  print("got in here");
+  // Extract values from the Map
+  double stockConcentrationValue = calculationValues["stock concentration"]["number"].toDouble();
+  String stockConcentrationUnit = calculationValues["stock concentration"]["unit"];
+
+  double desiredConcentrationValue = calculationValues["desired concentration"]["number"].toDouble();
+  String desiredConcentrationUnit = calculationValues["desired concentration"]["unit"];
+
+  double finalVolumeValue = calculationValues["final volume"]["number"].toDouble();
+  String finalVolumeUnit = calculationValues["final volume"]["unit"];
+
+  // Convert concentrations to a base unit (e.g., micrograms per milliliter, µg/mL)
+  double stockConcentrationInUgPerMl = convertConcentrationToUgPerMl(stockConcentrationValue, stockConcentrationUnit);
+  double desiredConcentrationInUgPerMl = convertConcentrationToUgPerMl(desiredConcentrationValue, desiredConcentrationUnit);
+
+  // Convert final volume to milliliters (mL)
+  double finalVolumeInMl = convertVolumeToMl(finalVolumeValue, finalVolumeUnit);
+
+  // Perform the dilution calculation: V1 = (C2 * V2) / C1
+  double volumeOfStockSolutionInMl = (desiredConcentrationInUgPerMl * finalVolumeInMl) / stockConcentrationInUgPerMl;
+
+  // Calculate the volume of diluent needed
+  double volumeOfDiluentInMl = finalVolumeInMl - volumeOfStockSolutionInMl;
+
+  // Build the response string
+  String response =
+      "You need to use ${volumeOfStockSolutionInMl.toStringAsFixed(2)} mL of the stock solution and add ${volumeOfDiluentInMl.toStringAsFixed(2)} mL of diluent to reach a final volume of ${finalVolumeInMl.toStringAsFixed(2)} mL at the desired concentration.";
+
+  return response;
+}
+
+// Function to convert concentration units to micrograms per milliliter (µg/mL)
+double convertConcentrationToUgPerMl(double value, String unit) {
+  unit = unit.toLowerCase();
+
+  if (unit.contains("mg/ml") || unit.contains("milligrams per milliliter") || unit.contains("mg per ml")) {
+    return value * 1000; // Convert mg/mL to µg/mL
+  } else if (unit.contains("µg/ml") || unit.contains("ug/ml") || unit.contains("micrograms per milliliter") || unit.contains("mcg/ml")) {
+    return value; // Already in µg/mL
+  } else if (unit.contains("ng/ml") || unit.contains("nanograms per milliliter") || unit.contains("ng per ml")) {
+    return value / 1000; // Convert ng/mL to µg/mL
+  } else if (unit.contains("g/l") || unit.contains("grams per liter") || unit.contains("g per l")) {
+    return value * 1000; // Convert g/L to µg/mL
+  } else {
+    throw Exception("Unsupported concentration unit: $unit");
+  }
+}
+
+// Function to convert volume units to milliliters (mL)
+double convertVolumeToMl(double value, String unit) {
+  unit = unit.toLowerCase();
+
+  if (unit.contains("liter") && !unit.contains("milliliter")) {
+    return value * 1000; // Convert liters to mL
+  } else if (unit.contains("ml") || unit.contains("milliliters") || unit.contains("millilitres")) {
+    return value; // Already in mL
+  } else if (unit.contains("µl") || unit.contains("ul") || unit.contains("microliters") || unit.contains("microlitres")) {
+    return value / 1000; // Convert µL to mL
+  } else {
+    throw Exception("Unsupported volume unit: $unit");
+  }
+}
 
   Future<String> _performMakeAStepNote() async {
     String currentTTSLanguage = settingsService.getTTSLanguage();

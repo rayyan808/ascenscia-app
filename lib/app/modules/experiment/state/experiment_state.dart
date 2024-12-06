@@ -106,6 +106,19 @@ class ExperimentControllerState extends ChangeNotifier {
   String _currentStepID = "";
   String _currentStepLabOperator = "";
   int _currentSubStep = 0;
+  Map<String, dynamic> _calculationValues = {
+    "stock concentration" : {
+      "number" : 0, 
+      "unit" : "empty"
+    },
+    "desired concentration" : {
+      "number" : 0, 
+      "unit" : "empty"
+    },
+    "final volume" : {
+      "number" : 0, 
+      "unit" : "empty"
+    }};
 
   LoadingState _loadingState = LoadingState.waiting;
   LoadingState _sendToElnState = LoadingState.done;
@@ -166,6 +179,12 @@ class ExperimentControllerState extends ChangeNotifier {
   String get intentFilter => _intentFilter;
   set intentFilter(String value) {
     _intentFilter = value;
+    notifyListeners();
+  }
+
+  dynamic get calculationValues  => _calculationValues;
+  set calculationValues(dynamic value) {
+    _calculationValues = value;
     notifyListeners();
   }
 
@@ -377,6 +396,7 @@ class ExperimentControllerState extends ChangeNotifier {
 
   Map<String, dynamic> toJson() {
     return {
+      'calculationValues' : calculationValues,
       'tableModeActive' : tableModeActive,
       'selectedTableIndex' : selectedTableIndex,
       'selectedTableIsNormalTable': selectedTableIsNormalTable,
@@ -424,6 +444,7 @@ class ExperimentControllerState extends ChangeNotifier {
 
   static ExperimentControllerState fromJson(Map<String, dynamic> json) {
     return ExperimentControllerState()
+      ..calculationValues = json['calculationValues']
       ..tableModeActive = json['tableModeActive']!
       ..selectedTableIsNormalTable = json['selectedTableIsNormalTable']!
       ..selectedTableIndex = json['selectedTableIndex']!
