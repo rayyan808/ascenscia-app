@@ -98,6 +98,7 @@ class _ExperimentTabState extends State<ExperimentTab> {
                             if (homeController.currentAPI == 'RSpace' ||
                                 homeController.currentAPI == 'ElabJournal' ||
                                 homeController.currentAPI == 'LabFolder' ||
+                                homeController.currentAPI == 'ElabFTW' ||
                                 homeController.currentAPI == 'LabGuru') {
                               homeController.getExperiments(value);
                             } else {
