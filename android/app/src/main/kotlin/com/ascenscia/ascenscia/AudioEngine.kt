@@ -20,8 +20,8 @@ class AudioEngine {
     private var applicationContext: Context? = null
     private var audioChannel: MethodChannel? = null
     private var audioAttributes : AudioAttributes = AudioAttributes.Builder()
-        .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
-        .setUsage(AudioAttributes.USAGE_MEDIA)
+        .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+        .setUsage(AudioAttributes.USAGE_ASSISTANCE_ACCESSIBILITY)
         .build()
     companion object {
         val instance: AudioEngine by lazy(mode = LazyThreadSafetyMode.SYNCHRONIZED) {
@@ -82,6 +82,7 @@ class AudioEngine {
             .setAudioAttributes(audioAttributes)
             .setAcceptsDelayedFocusGain(false)
             .setOnAudioFocusChangeListener(audioFocusListener)
+            .setWillPauseWhenDucked(false)
             .build()
 
     private fun requestLoudspeaker(){
