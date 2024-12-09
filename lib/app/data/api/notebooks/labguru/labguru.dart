@@ -51,6 +51,7 @@ class LabGuru implements NotebookInterface {
   /*============= ELN Specific Parameters ==========*/
   Map<dynamic, String> projectRegister = {};
   dynamic currentProject;
+  String? queryParameters = null;
   late String username;
   late String password;
   @override
@@ -78,10 +79,39 @@ class LabGuru implements NotebookInterface {
 
   @override
   Future<ExperimentCollection> getExperiments([String? identifier]) async {
+    buildQuery();
+    if (queryParameters == null) {
+      return await allExperiments();
+    } else {
+      return await filterExperiments();
+    }
+  }
+
+  Future<ExperimentCollection> filterExperiments([String? identifier]) async {
     var response = await networkService.get(
-      sprintf(rootURL + LabGuruAPI.filterExperiments,[]),
+      sprintf(rootURL + LabGuruAPI.filterExperiments,
+          [token, currentPage, queryParameters]),
     );
 
+    if (response.statusCode == 401) {
+      return (await authenticate()
+          ? getExperiments()
+          : throw ELNSessionExpired());
+    }
+    if (experimentCollection == null) {
+      experimentCollection =
+          ExperimentCollection.fromLabGuruJson(response.data['data']);
+    } else {
+      experimentCollection!.addPage(
+          ExperimentCollection.fromLabGuruJson(response.data['data']).data);
+    }
+    return experimentCollection!;
+  }
+
+  Future<ExperimentCollection> allExperiments([String? identifier]) async {
+    var response = await networkService.get(
+      sprintf(rootURL + LabGuruAPI.experiments, [token, currentPage]),
+    );
 
     if (response.statusCode == 401) {
       return (await authenticate()
@@ -95,6 +125,7 @@ class LabGuru implements NotebookInterface {
       experimentCollection!
           .addPage(ExperimentCollection.fromLabGuruJson(response.data).data);
     }
+
     return experimentCollection!;
   }
 
@@ -166,9 +197,8 @@ class LabGuru implements NotebookInterface {
       List<dynamic> stepsData = json.decode(jsonData);
 
       List<ProtocolStepModel> protocolSteps = stepsData.map((item) {
-        print(item);
         var document = parse(item['title']);
-        var text = document.body!.text ?? '';
+        var text = document.body!.text;
 
         text
             .replaceAll("&amp;", "&")
@@ -456,47 +486,27 @@ class LabGuru implements NotebookInterface {
 
   @override
   Future<void> setQueryParameters(Map<dynamic, String> params) async {
-    if (params['project'] == 'Any') {
-      currentProject = params['projects'];
-    } else if (params['project'] != null) {
+    if (params['projects'] == 'Any' || params['projects'] == null) {
+      currentProject = null;
+    } else if (params['projects'] != null) {
+      print(params['projects']);
       currentProject = projectRegister.entries
-          .firstWhere((element) => element.value == params['project'],
+          .firstWhere((element) => element.value == params['projects'],
               orElse: null)
-          .key;
+          .value;
     }
-
-    // if (params['group'] != null && params['group'] != currentGroup) {
-    //   currentGroup = params['group'];
-    //   dynamic newGroupID = groupRegister.entries
-    //       .firstWhere((element) => element.value == currentGroup);
-    //   setActiveGroup(newGroupID);
-    // }
-    // if (params['project'] == 'Any') {
-    //   currentProject = null;
-    // } else if (params['project'] != null &&
-    //     params['project'] != currentProject) {
-    //   currentProject = projectRegister.entries
-    //       .firstWhere((element) => element.value == params['project'],
-    //           orElse: null)
-    //       .key;
-    // }
-    // await getStudies();
-    // if (params['study'] == 'Any') {
-    //   currentStudy = null;
-    // }
-    // if (params['study'] != null && params['study'] != currentStudy)
-    //   currentStudy = studyRegister.entries
-    //       .firstWhere((element) => element.value == params['study'],
-    //           orElse: null)
-    //       .key;
-    // experimentQuery =
-    //   sprintf(experimentQuery, [currentPage, currentProject, currentStudy]);
   }
 
-  // @override
-  // Future<void> setQueryParameters(Map<dynamic, String> params) {
-  //   throw ("UNIMPLEMENTED");
-  // }
+  void buildQuery() {
+    print('on pull buildQuery');
+    if (currentProject == null || currentProject == 'Any') {
+      queryParameters = null;
+    } else {
+      queryParameters =
+          'filter%5Blogic%5D=and&filter%5Bfilters%5D%5B0%5D%5Bfield%5D=project.title&filter%5Bfilters%5D%5B0%5D%5Boperator%5D=eq&filter%5Bfilters%5D%5B0%5D%5Bvalue%5D=$currentProject';
+    }
+    print("Using query: $queryParameters");
+  }
 
   @override
   void resetPageData() {
