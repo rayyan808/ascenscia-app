@@ -561,7 +561,7 @@ class VoiceService : Service() {
                 updateSpinnerUI(false)
                 logger.i(logTag, "Listening for Wakeword..")
                 keywordRecognizer!!.recognizeOnceAsync(wakewordModel)
-             //   audioEngine!!.releaseAudioFocus()
+                audioEngine!!.releaseAudioFocus()
             }
         }
     }

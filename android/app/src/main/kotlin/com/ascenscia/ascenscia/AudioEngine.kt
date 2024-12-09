@@ -20,8 +20,8 @@ class AudioEngine {
     private var applicationContext: Context? = null
     private var audioChannel: MethodChannel? = null
     private var audioAttributes : AudioAttributes = AudioAttributes.Builder()
-        .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
-        .setUsage(AudioAttributes.USAGE_MEDIA)
+        .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+        .setUsage(AudioAttributes.USAGE_ASSISTANCE_ACCESSIBILITY)
         .build()
     companion object {
         val instance: AudioEngine by lazy(mode = LazyThreadSafetyMode.SYNCHRONIZED) {
@@ -53,6 +53,7 @@ class AudioEngine {
         this.audioChannel = _audioChannel
         mediaPlayer?.setOnCompletionListener {
             logger.i(logTag, "[Audio Engine] Audio completion.")
+            releaseAudioFocus()
             this.audioChannel!!.invokeMethod("audioFinished", null)
 
         }
@@ -82,6 +83,7 @@ class AudioEngine {
             .setAudioAttributes(audioAttributes)
             .setAcceptsDelayedFocusGain(false)
             .setOnAudioFocusChangeListener(audioFocusListener)
+            .setWillPauseWhenDucked(false)
             .build()
 
     private fun requestLoudspeaker(){
@@ -136,7 +138,7 @@ class AudioEngine {
         }
     }
 
-    private fun releaseAudioFocus(){
+    fun releaseAudioFocus(){
         logger.i(logTag, "[Audio Engine] Releasing Audio Focus")
         val audioManager = applicationContext?.getSystemService(AUDIO_SERVICE) as AudioManager?
         audioManager?.abandonAudioFocusRequest(audioFocusRequest)
@@ -169,13 +171,15 @@ class AudioEngine {
         return mediaPlayer?.duration
     }
     private fun stopAudio(){
+        logger.i(logTag, "[Audio Engine] Stopping Audio.")
         mediaPlayer?.seekTo(0)
         mediaPlayer?.pause()
-        logger.i(logTag, "[Audio Engine] Stopping Audio.")
+        releaseAudioFocus()
     }
     private fun pauseAudio(){
-        mediaPlayer?.pause() //STATE ==> PAUSED
         logger.i(logTag, "[Audio Engine] Pausing Audio.")
+        mediaPlayer?.pause() //STATE ==> PAUSED
+        releaseAudioFocus()
     }
     private fun sendTimeStamp() {
         val pos = mediaPlayer?.currentPosition //duration in milliseconds
