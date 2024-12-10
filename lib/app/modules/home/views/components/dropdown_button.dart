@@ -37,7 +37,7 @@ class _DropDownButtonFilterState extends State<DropDownButtonFilter>
     homeController = widget.homeController;
     dropdownValue = RestorableString(widget.dropDownitems[0]);
 
-    if (widget.identifier == "team" || widget.identifier == "group") {
+    if (widget.identifier == "team" || widget.identifier == "group" || widget.identifier == "project") {
       homeController.dropDownLayerOne = widget.dropDownitems[0];
     } else if (widget.identifier == "project") {
       homeController.dropDownLayerTwo = widget.dropDownitems[0];
@@ -65,7 +65,9 @@ class _DropDownButtonFilterState extends State<DropDownButtonFilter>
                 if (newValue != null) {
                   dropdownValue.value = newValue;
                   if (widget.identifier == "team" ||
-                      widget.identifier == "group") {
+                      widget.identifier == "group" || 
+                      widget.identifier == "project"
+                      ) {
                     homeController.dropDownLayerOne = newValue;
                   } else if (widget.identifier == "project") {
                     homeController.dropDownLayerTwo = newValue;

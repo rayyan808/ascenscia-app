@@ -4,6 +4,7 @@ import 'package:ascenscia/app/data/models/experiment_model.dart';
 import 'package:ascenscia/app/modules/home/controllers/home_controller.dart';
 import 'package:ascenscia/app/modules/home/views/components/experiment_card.dart';
 import 'package:ascenscia/app/modules/home/views/components/filter_experiments_overlay.dart';
+import 'package:ascenscia/app/modules/home/views/components/filter_projects_overlay.dart';
 import 'package:ascenscia/app/modules/home/views/components/filter_teams_overlay.dart';
 import 'package:ascenscia/app/services/notification_service.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
@@ -74,6 +75,7 @@ class _ExperimentTabState extends State<ExperimentTab> {
     });
 
     Future<void> _pullRefresh() async {
+      await homeController.setQueryParameters({});
       homeController.resetPageData();
       widget.getExperiments(null);
     }
@@ -174,7 +176,8 @@ class _ExperimentTabState extends State<ExperimentTab> {
                   ),
                   Visibility(
                     visible: homeController.currentAPI == "ElabJournal" ||
-                            homeController.currentAPI == "SciNote"
+                            homeController.currentAPI == "SciNote" ||
+                            homeController.currentAPI == "LabGuru"
                         ? true
                         : false,
                     child: SizedBox(
@@ -183,7 +186,8 @@ class _ExperimentTabState extends State<ExperimentTab> {
                   ),
                   Visibility(
                     visible: homeController.currentAPI == "ElabJournal" ||
-                            homeController.currentAPI == "SciNote"
+                            homeController.currentAPI == "SciNote" ||
+                            homeController.currentAPI == "LabGuru"
                         ? true
                         : false,
                     child: Container(
@@ -199,39 +203,47 @@ class _ExperimentTabState extends State<ExperimentTab> {
                           // ],
                           color: Theme.of(context).colorScheme.surface,
                           borderRadius: BorderRadius.circular(10)),
-                      child: 
-                        IconButton(
-                          onPressed: () {
-                            if (homeController.currentAPI == "ElabJournal") {
-                              showDialog(
+                      child: IconButton(
+                        onPressed: () {
+                          if (homeController.currentAPI == "ElabJournal") {
+                            showDialog(
+                              context: context,
+                              builder: (BuildContext context) {
+                                return FilterExperimentsOverlay(
+                                  homeController: homeController,
+                                  notificationService: notificationService,
+                                  settingsService: settingsService,
+                                );
+                              },
+                            );
+                          } else if (homeController.currentAPI == "SciNote") {
+                            showDialog(
+                              context: context,
+                              builder: (BuildContext context) {
+                                return FilterTeamsOverlay(
+                                  homeController: homeController,
+                                );
+                              },
+                            );
+                          } else if (homeController.currentAPI == "LabGuru") {
+                            showDialog(
                                 context: context,
                                 builder: (BuildContext context) {
-                                  return FilterExperimentsOverlay(
+                                  return FilterProjectsOverlay(
                                     homeController: homeController,
                                     notificationService: notificationService,
                                     settingsService: settingsService,
                                   );
-                                },
-                              );
-                            } else if (homeController.currentAPI == "SciNote") {
-                              showDialog(
-                                context: context,
-                                builder: (BuildContext context) {
-                                  return FilterTeamsOverlay(
-                                    homeController: homeController,
-                                  );
-                                },
-                              );
-                            } else {
-                              print('No filters available for this connection');
-                            }
-                          },
-                          icon: Icon(
-                            Icons.filter_list,
-                            color: Theme.of(context).colorScheme.secondary,
-                          ),
+                                });
+                          } else {
+                            print('No filters available for this connection');
+                          }
+                        },
+                        icon: Icon(
+                          Icons.filter_list,
+                          color: Theme.of(context).colorScheme.secondary,
                         ),
-
+                      ),
                     ),
                   ),
                 ],

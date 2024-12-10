@@ -1,7 +1,6 @@
 import 'package:ascenscia/app/data/models/experiment_collection.dart';
 import 'package:ascenscia/app/modules/home/controllers/home_controller.dart';
 import 'package:ascenscia/app/modules/home/views/components/dropdown_button.dart';
-import 'package:ascenscia/app/modules/home/views/components/filter_experiments_overlay_projects_studies.dart';
 import 'package:ascenscia/app/services/notification_service.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:flutter/material.dart';
@@ -114,21 +113,10 @@ class _FilterProjectsOverlayState extends State<FilterProjectsOverlay> {
                           print('${projectList.length}');
                           await homeController.setQueryParameters(
                               {'projects': homeController.dropDownLayerOne});
+                              
                           homeController.resetPageData();
                           homeController.getExperiments(null);
                           Navigator.pop(context); // Close the current dialog
-                          // showDialog(
-                          //   context: context,
-                          //   builder: (BuildContext context) {
-                          //     return
-
-                          //     FilterExperimentsOverlayProjectsStudies(
-                          //       homeController: homeController,
-                          //       notificationService: notificationService,
-                          //       settingsService: settingsService,
-                          //     );
-                          //   },
-                          // );
                         },
                         child: Text(
                           "Next".toUpperCase(),
