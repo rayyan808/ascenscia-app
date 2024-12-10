@@ -868,7 +868,7 @@ final class SettingsTitle {
   static final String reactivation = "Reactivation";
   static final String voiceSpeed = "Voice speed";
   static final String bluetooth = "Bluetooth";
-  static final String bluetoothAdvanced = "Bluetooth Advanced";
+  static final String advancedSettings = "Advanced";
   static final String bluetoothMode = "BT Mode";
   static final String bluetoothProfile = "BT Profile";
   static final String darkMode = "Dark mode";
