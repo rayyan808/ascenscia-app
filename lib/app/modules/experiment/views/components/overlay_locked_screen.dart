@@ -59,14 +59,29 @@ class _LockedScreenOverlayWithState extends State<LockedScreenOverlay> {
                                   borderRadius: BorderRadius.circular(10),
                                   color: Colors.black),
                               child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.center,
+                                crossAxisAlignment: CrossAxisAlignment.start,
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
                                   SizedBox(
                                     height: 20,
                                   ),
+                                   Container(
+                                    width: 80,
+                                      padding: EdgeInsets.all(8),
+                                       decoration: BoxDecoration(
+                                        color: Colors.grey[850],
+                                        borderRadius: BorderRadius.circular(8)),
+                                      child: Center(
+                                        child: Text("Timers", style: Theme.of(context)
+                                                .textTheme
+                                                .displayLarge!
+                                                .copyWith(
+                                                    color: Colors.white,
+                                                    fontSize: 10),),
+                                      )),
+                                      SizedBox(height: 10,),
                                 Wrap(
-                                  alignment: WrapAlignment.center,
+                                  alignment: WrapAlignment.start,
                                   runSpacing: 8.0,
                                   children:
                                       timerController.timerState.value.timers
@@ -87,19 +102,66 @@ class _LockedScreenOverlayWithState extends State<LockedScreenOverlay> {
                                   SizedBox(
                                     height: 20,
                                   ),
+                                  Container(
+                                    width: 80,
+                                      padding: EdgeInsets.all(8),
+                                       decoration: BoxDecoration(
+                                        color: Colors.grey[850],
+                                        borderRadius: BorderRadius.circular(8)),
+                                      child: Center(
+                                        child: Text("Current step", style: Theme.of(context)
+                                                .textTheme
+                                                .displayLarge!
+                                                .copyWith(
+                                                    color: Colors.white,
+                                                    fontSize: 10),),
+                                      )),
+                                  SizedBox(height: 10,),
                                   experimentState.value.selectedStep != -1
                                       ? Text(
-                                          'Current step: ${experimentState.value.protocolModel.descriptions[experimentState.value.selectedStep].textContent}',
+                                          '${experimentState.value.protocolModel.descriptions[experimentState.value.selectedStep].textContent}',
                                           style: Theme.of(context)
                                               .textTheme
                                               .displayLarge!
                                               .copyWith(
                                                   color: Colors.grey,
-                                                  fontSize: 22),
+                                                  fontSize: 20),
                                         )
                                       : Container(),
-                                  SizedBox(
+                                   SizedBox(
                                     height: 20,
+                                  ),
+                                  Row(children: [
+                                    Container(
+                                      padding: EdgeInsets.all(8),
+                                       decoration: BoxDecoration(
+                                        color: Colors.grey[850],
+                                        borderRadius: BorderRadius.circular(8)),
+                                      child: Center(
+                                        child: Text("Assistant status", style: Theme.of(context)
+                                                .textTheme
+                                                .displayLarge!
+                                                .copyWith(
+                                                    color: Colors.white,
+                                                    fontSize: 10),),
+                                      )),
+                                    SizedBox( width:  5,),
+                                    Expanded(child: 
+                                    Text(experimentState.value.spinnerState?
+                                      experimentState.value.speechActive
+                                                    ? "Speaking"
+                                                    : experimentState
+                                                            .value.stopButton
+                                                        ? "Recording note"
+                                                        : "Listening" : "Ready for command", style: Theme.of(context)
+                                                .textTheme
+                                                .displayLarge!
+                                                .copyWith(
+                                                    color: Color.fromARGB(255, 226, 226, 226),
+                                                    fontSize: 14),)),
+                                  ],),
+                                  SizedBox(
+                                    height: 40,
                                   ),
                                   SlideAction(
                                     onSubmit: () async {
@@ -107,7 +169,6 @@ class _LockedScreenOverlayWithState extends State<LockedScreenOverlay> {
                                           false;
                                       Wakelock.disable();
                                       Navigator.pop(context);
-                                      ;
                                     },
                                     elevation: 0,
                                     textStyle: Theme.of(context)
@@ -126,19 +187,10 @@ class _LockedScreenOverlayWithState extends State<LockedScreenOverlay> {
                                   SizedBox(
                                     height: 20,
                                   ),
-                                  Text(
-                                    "Tip: lower your screen brightness to save more battery",
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .displayLarge!
-                                        .copyWith(
-                                            color: Colors.grey,
-                                            fontSize: 12,
-                                            fontStyle: FontStyle.italic),
-                                  ),
                                 ],
                               ),
                             ),
+                            
                           ],
                         ),
                       ),
