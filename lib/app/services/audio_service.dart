@@ -2,7 +2,6 @@ import 'package:ascenscia/app/app_enum.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-
 class AudioFile extends ChangeNotifier {
   int _currentPlaybackTime = 0;
   double _percentageProgress = 0.0;
@@ -69,6 +68,21 @@ class AudioService {
     if (currentAudio.state != PlaybackState.playing) {
       int audioDuration =
           await audioChannel.invokeMethod("loadAudio", absolutePath);
+      currentAudio.state = PlaybackState.loaded;
+      currentAudio.currentPlaybackTime = 0;
+      currentAudio.duration = audioDuration;
+      return audioDuration;
+    } else {
+      print("[Audio Service] Deallocating previous media..");
+      stopAssignedAudio();
+      return assignAudioForPlayback(absolutePath);
+    }
+  }
+
+  Future<int> assignAssetAudioForPlayback(String absolutePath) async {
+    if (currentAudio.state != PlaybackState.playing) {
+      int audioDuration =
+          await audioChannel.invokeMethod("loadFlutterAudio", absolutePath);
       currentAudio.state = PlaybackState.loaded;
       currentAudio.currentPlaybackTime = 0;
       currentAudio.duration = audioDuration;
