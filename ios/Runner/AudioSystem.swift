@@ -69,24 +69,34 @@ class AudioSystem : NSObject, AVAudioPlayerDelegate {
     func audioFileDidFinishPlaying(_ player: AVAudioPlayer, successfully flag: Bool){
         print("[Audio System] Audio File from MethodChannel: Playback finished")
     }
+    private func setupAudio(url: URL) -> Int {
+        print("Setting up AVPlayer with url: " + url.absoluteString)
+        do {
+            audioPlayer = try AVAudioPlayer.init(contentsOf: url);
+            let duration = audioPlayer!.duration;
+            audioPlayer!.delegate = self;
+            audioPlayer!.prepareToPlay();
+            return Int(duration)
+        } catch let error {
+            print("Error during Play Note: " + error.localizedDescription);
+            return 0
+        }
     
+    }
     /*========================= PLAYBACK CHANNEL API =========================*/
     func methodChannelHandler(call: FlutterMethodCall, result: @escaping FlutterResult) {
         switch call.method {
+        case "loadAssetAudio":
+            let fileName = call.arguments as! String;
+            print("Parsing URL from Flutter: " + fileName);
+            let url : URL = URL(fileURLWithPath: Bundle.main.path(forResource: fileName, ofType: nil)!, isDirectory: false);
+            result(setupAudio(url: url))
+            break;
         case "loadAudio":
             let x = call.arguments as! String;
             print("Parsing URL from Flutter: " + x);
             let url : URL = URL(fileURLWithPath: x, isDirectory: false);
-            print("Setting up AVPlayer with url: " + url.absoluteString)
-            do {
-                audioPlayer = try AVAudioPlayer.init(contentsOf: url);
-                let duration = audioPlayer!.duration;
-                audioPlayer!.delegate = self;
-                audioPlayer!.prepareToPlay();
-                result(Int(duration));
-            } catch let error {
-                print("Error during Play Note: " + error.localizedDescription);
-            }
+            result(setupAudio(url: url))
             break;
         case "playAudio":
             playingAudio = true;

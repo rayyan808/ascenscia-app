@@ -105,6 +105,13 @@ import Network
                 }
             voiceSystem?.voiceAssistantMode = "protocolMode";
             break;
+        case "isInternetAvailable":
+            var status = call.arguments as! Bool
+            voiceSystem?.isInternetAvailable = status
+            if(!status){
+                voiceSystem?.stopPipeline(result: result)
+            }
+            break;
         case "stopProtocolMode":
             print("Stop Protocol Mode called..")
             voiceSystem?.stopPipeline(result: result)

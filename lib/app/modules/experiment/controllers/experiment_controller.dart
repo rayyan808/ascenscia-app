@@ -85,30 +85,31 @@ class ExperimentController extends ChangeNotifier {
         .listen((InternetStatus status) async {
       switch (status) {
         case InternetStatus.connected:
+          print("INTERNET CONNECTED");
           if (experimentState.value.loadingState == LoadingState.noInternet) {
-            await startProtocolMode();
-            notificationService.notifyClientSuccess(
-                context, "Internet connected!");
+            experimentState.value.loadingState = LoadingState.done;
+            update();
             platformService.setIsInternetAvailable(true);
+            await startProtocolMode();
             if (experimentState.value.selectedIndex == 0 ||
                 experimentState.value.selectedIndex == 1) {
-              notificationService.playLocalAudio('audio/internetrestored.wav');
+              audioService.assignAssetAudioForPlayback('internetrestored.wav');
+              audioService.playAssignedAudio();
             }
-            experimentState.value.loadingState = LoadingState.done;
-            notifyListeners();
           }
           break;
         case InternetStatus.disconnected:
-          platformService.setIsInternetAvailable(false);
-          experimentState.value.loadingState = LoadingState.noInternet;
-          notificationService.notifyClientError(
-              context, "Internet failed. Auto-saving progress!");
-          saveExperiment();
-          await stopProtocolMode();
-          notifyListeners();
+          print("INTERNET DISCONNECTED");
+
           if (experimentState.value.selectedIndex == 0 ||
               experimentState.value.selectedIndex == 1) {
-            notificationService.playLocalAudio('audio/nointernet.wav');
+            platformService.setIsInternetAvailable(false);
+            experimentState.value.loadingState = LoadingState.noInternet;
+            update();
+
+            saveExperiment();
+            audioService.assignAssetAudioForPlayback('nointernet.wav');
+            audioService.playAssignedAudio();
           }
           break;
       }
@@ -207,7 +208,8 @@ class ExperimentController extends ChangeNotifier {
   openProtocolStepTable() async {
     print("OPEN PROTOCOLSTEPTABLE");
     print(experimentState.value.selectedStep);
-    experimentState.value.selectedTableIndex = experimentState.value.selectedStep;
+    experimentState.value.selectedTableIndex =
+        experimentState.value.selectedStep;
     experimentState.value.selectedTableIsNormalTable = false;
     changeTab(5);
   }
@@ -477,7 +479,7 @@ class ExperimentController extends ChangeNotifier {
 
   Future<bool> _exitExperiment() async {
     // WAS IN TABLE MODE
-    if(experimentState.value.selectedIndex == 5){
+    if (experimentState.value.selectedIndex == 5) {
       await platformService.stopTableMode();
     }
     await stopProtocolMode();
@@ -528,9 +530,9 @@ class ExperimentController extends ChangeNotifier {
     Index 4 => Original protocol (not always there)
     Index 5 => Table */
   Future<void> changeTab(int index) async {
-    if(experimentState.value.tableModeActive == true && index != 5){
-        await platformService.stopTableMode();
-        experimentState.value.tableModeActive = false;
+    if (experimentState.value.tableModeActive == true && index != 5) {
+      await platformService.stopTableMode();
+      experimentState.value.tableModeActive = false;
     }
     if (experimentState.value.selectedIndex == 2 &&
         index != experimentState.value.selectedIndex) {
@@ -571,7 +573,7 @@ class ExperimentController extends ChangeNotifier {
       await stopProtocolMode();
       experimentState.value.isMultiView = true;
       notifyListeners();
-    } else if(experimentState.value.selectedIndex == 5){
+    } else if (experimentState.value.selectedIndex == 5) {
       await stopProtocolMode();
       //TURN OFF PROTOCOL MODE
       notifyListeners();

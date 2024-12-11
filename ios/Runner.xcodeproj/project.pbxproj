@@ -16,6 +16,8 @@
 		227FE8E82BF78B6300167E67 /* AudioSystem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 227FE8E72BF78B6300167E67 /* AudioSystem.swift */; };
 		228914B02BF403E800E6693A /* MethodChannelProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = 228914AF2BF403E800E6693A /* MethodChannelProtocol.swift */; };
 		228914B22BF4E3B100E6693A /* UIFlutterChannel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 228914B12BF4E3B100E6693A /* UIFlutterChannel.swift */; };
+		2295047F2D099C05002A9E7E /* internetrestored.wav in Resources */ = {isa = PBXBuildFile; fileRef = 2295047D2D099C05002A9E7E /* internetrestored.wav */; };
+		229504802D099C05002A9E7E /* nointernet.wav in Resources */ = {isa = PBXBuildFile; fileRef = 2295047E2D099C05002A9E7E /* nointernet.wav */; };
 		22D35FE02BECF49200E3A607 /* ProtocolMode.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22D35FDF2BECF49200E3A607 /* ProtocolMode.swift */; };
 		22D35FE22BECFCAF00E3A607 /* VoiceSystemImplementer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22D35FE12BECFCAF00E3A607 /* VoiceSystemImplementer.swift */; };
 		22D35FE62BED12C600E3A607 /* VoiceSystemConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22D35FE52BED12C600E3A607 /* VoiceSystemConfig.swift */; };
@@ -72,6 +74,8 @@
 		227FE8E72BF78B6300167E67 /* AudioSystem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioSystem.swift; sourceTree = "<group>"; };
 		228914AF2BF403E800E6693A /* MethodChannelProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MethodChannelProtocol.swift; sourceTree = "<group>"; };
 		228914B12BF4E3B100E6693A /* UIFlutterChannel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UIFlutterChannel.swift; sourceTree = "<group>"; };
+		2295047D2D099C05002A9E7E /* internetrestored.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; name = internetrestored.wav; path = ../assets/audio/internetrestored.wav; sourceTree = "<group>"; };
+		2295047E2D099C05002A9E7E /* nointernet.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; name = nointernet.wav; path = ../assets/audio/nointernet.wav; sourceTree = "<group>"; };
 		22D35FDF2BECF49200E3A607 /* ProtocolMode.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProtocolMode.swift; sourceTree = "<group>"; };
 		22D35FE12BECFCAF00E3A607 /* VoiceSystemImplementer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceSystemImplementer.swift; sourceTree = "<group>"; };
 		22D35FE52BED12C600E3A607 /* VoiceSystemConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceSystemConfig.swift; sourceTree = "<group>"; };
@@ -150,6 +154,8 @@
 		97C146E51CF9000F007C117D = {
 			isa = PBXGroup;
 			children = (
+				2295047D2D099C05002A9E7E /* internetrestored.wav */,
+				2295047E2D099C05002A9E7E /* nointernet.wav */,
 				CEA6A1CC2C81D60D0083691E /* sophianew.table */,
 				FFB41A5226FD7E4700372379 /* negative-beep.wav */,
 				FFB41A5326FD7E4900372379 /* positive-beep.wav */,
@@ -291,6 +297,8 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				2295047F2D099C05002A9E7E /* internetrestored.wav in Resources */,
+				229504802D099C05002A9E7E /* nointernet.wav in Resources */,
 				223919532B23266B007D0A8E /* stop_tts_wakeword.table in Resources */,
 				FF9CD5572865E448008F8E3C /* heyelly.table in Resources */,
 				97C147011CF9000F007C117D /* LaunchScreen.storyboard in Resources */,

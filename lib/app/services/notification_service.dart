@@ -77,18 +77,8 @@ class NotificationService {
       overlay.insert(overlayEntry!);
     }
 
-    
     Future.delayed(const Duration(seconds: 2), () {
       overlayEntry?.remove();
-    });
-  }
-
-  // Method to play local audio
-  Future<void> playLocalAudio(String path) async {
-    final player = AudioPlayer();
-    await player.play(AssetSource(path));
-    player.onPlayerComplete.listen((_) {
-      player.dispose();
     });
   }
 }

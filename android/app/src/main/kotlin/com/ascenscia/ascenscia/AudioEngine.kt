@@ -2,6 +2,7 @@ package com.ascenscia.ascenscia
 
 import android.content.Context
 import android.content.Context.AUDIO_SERVICE
+import android.content.res.AssetFileDescriptor
 import android.media.AudioAttributes
 import android.media.AudioDeviceInfo
 import android.media.AudioFocusRequest
@@ -10,7 +11,11 @@ import android.media.AudioManager.OnAudioFocusChangeListener
 import android.media.MediaPlayer
 import android.net.Uri
 import io.flutter.plugin.common.MethodChannel
+import java.io.File
+import java.io.FileOutputStream
 import kotlin.concurrent.fixedRateTimer
+import android.content.res.AssetManager
+import java.io.InputStream
 
 class AudioEngine {
     private var logTag = "Audio Engine"
@@ -19,7 +24,9 @@ class AudioEngine {
     private var bluetoothManager : BluetoothManager? = null
     private var applicationContext: Context? = null
     private var audioChannel: MethodChannel? = null
+    private var context: Context? = null
     private var audioAttributes : AudioAttributes = AudioAttributes.Builder()
+
         .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
         .setUsage(AudioAttributes.USAGE_ASSISTANCE_ACCESSIBILITY)
         .build()
@@ -32,12 +39,23 @@ class AudioEngine {
         this.applicationContext = _applicationContext
         this.bluetoothManager = _bluetoothManager
         this.mediaPlayer = MediaPlayer()
+        this.context = _applicationContext
         _audioChannel.setMethodCallHandler { call, result ->
             when (call.method) {
                 "loadAudio" -> {
                     logger.i(logTag, "LOADING AUDIO..")
                     val uri = Uri.parse(call.arguments as String)
                     result.success(loadAudio(uri))
+                }
+                "loadAssetAudio" -> {
+                    val fileName = call.arguments as String
+                    logger.i(logTag, "LOADING ASSET AUDIO ${fileName}")
+                    try {
+                        val wavFilePath = copyAssetToInternalStorage(fileName)
+                        loadAudio(wavFilePath)
+                    } catch (e: Throwable){
+                        result.error("Audio Read Error", call.arguments as String,"loadFlutterAudio failed")
+                    }
                 }
                 "playAudio" -> { //Possible States => STOPPED, PLAYING, PAUSED
                     playAudio()
@@ -92,6 +110,29 @@ class AudioEngine {
             audioManager?.mode = AudioManager.MODE_NORMAL
             audioManager?.isSpeakerphoneOn = true
         }
+    }
+
+    private fun copyAssetToInternalStorage(assetName: String): Uri {
+        val assetManager: AssetManager = context!!.assets
+        val outFile = File(context?.filesDir, assetName)
+    
+        if (!outFile.exists()) {
+            val inputStream: InputStream = assetManager.open(assetName)
+            val outputStream = FileOutputStream(outFile)
+    
+            val buffer = ByteArray(1024)
+            var length: Int
+    
+            while (inputStream.read(buffer).also { length = it } > 0) {
+                outputStream.write(buffer, 0, length)
+            }
+    
+            outputStream.flush()
+            outputStream.close()
+            inputStream.close()
+        }
+    
+        return Uri.fromFile(outFile)
     }
 
     fun requestAudioFocus(){
@@ -170,6 +211,19 @@ class AudioEngine {
         logger.i(logTag, "[Audio Engine] Loading Audio..")
         return mediaPlayer?.duration
     }
+    private fun loadAudio(descriptor: AssetFileDescriptor): Int? {
+        descriptor.close()
+        requestAudioFocus()
+        mediaPlayer?.reset()
+        mediaPlayer!!.setDataSource(
+            descriptor.fileDescriptor,
+            descriptor.startOffset,
+            descriptor.length
+        )
+        mediaPlayer?.prepare()
+        logger.i(logTag, "[Audio Engine] Loading Audio..")
+        return mediaPlayer?.duration
+    }
     private fun stopAudio(){
         logger.i(logTag, "[Audio Engine] Stopping Audio.")
         mediaPlayer?.seekTo(0)
@@ -245,4 +299,30 @@ class AudioEngine {
             return null
         }
     }
+
+    fun getUriForFlutterAsset(assetPath: String): Uri? {
+        return try {
+            // Open the asset using AssetManager
+            val assetManager = context!!.assets
+            val inputStream = assetManager.open(assetPath)
+
+            // Create a file in the cache directory
+            val file = File(context!!.cacheDir, assetPath.substringAfterLast("/"))
+            val outputStream = FileOutputStream(file)
+
+            // Copy the asset contents to the file
+            inputStream.use { input ->
+                outputStream.use { output ->
+                    input.copyTo(output)
+                }
+            }
+
+            // Return the URI for the file
+            Uri.fromFile(file)
+        } catch (e: Exception) {
+            e.printStackTrace()
+            null
+        }
+    }
+
 }
