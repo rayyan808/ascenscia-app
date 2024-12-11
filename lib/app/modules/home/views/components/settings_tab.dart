@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:ascenscia/app/app_constants.dart';
 import 'package:ascenscia/app/modules/home/controllers/home_controller.dart';
 import 'package:ascenscia/app/modules/home/views/components/settings_dropdown_tile.dart';
 import 'package:ascenscia/app/modules/home/views/components/settings_group.dart';
@@ -42,6 +43,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
   @override
   Widget build(BuildContext context) {
     final themeProvider = Provider.of<ThemeProvider>(context);
+    String version = Platform.isAndroid ? AppConstants.APP_VERSION_ANDROID : AppConstants.APP_VERSION_IOS;
 
     return Scaffold(
       backgroundColor: Theme.of(context).colorScheme.background,
@@ -54,7 +56,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
             ),
             Center(
               child: Text(
-                "Version number: ${homeController.version}",
+                "Version number: $version",
                 style: Theme.of(context).textTheme.labelLarge!.copyWith(
                       color: Theme.of(context).colorScheme.secondary,
                     ),
@@ -84,7 +86,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
                       Platform.isAndroid ? buildBTConnect() : Container(),
                       buildPrivateModeSettings(),
                       buildVoiceSettings(),
-                      buildBTAdvancedSettings(),
+                      buildAdvancedSettings(),
                       buildDarkMode(themeProvider),
                       buildTermsOfService(),
                       kDebugMode ? buildDeveloperSettings() : Container(),
@@ -358,14 +360,14 @@ class _SettingsTabWithState extends State<SettingsTab> {
         },
       );
 
-  Widget buildBTAdvancedSettings() => SettingsSimpleTile(
-      title: SettingsTitle.bluetoothAdvanced,
+  Widget buildAdvancedSettings() => SettingsSimpleTile(
+      title: SettingsTitle.advancedSettings,
       leading: Icon(
-        Icons.bluetooth,
+        Icons.settings,
         color: Theme.of(context).iconTheme.color,
       ),
       child: SettingsScreen(
-        title: SettingsTitle.bluetoothAdvanced,
+        title: SettingsTitle.advancedSettings,
         children: <Widget>[
           buildBTAudio(),
           buildBTProfile(),

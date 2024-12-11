@@ -168,6 +168,7 @@ class ElnLoginView extends StatelessWidget {
                 formItems: [
                   FormItem(
                       hintText: ElnHintText.connectionUrl,
+                      initialValue: "https://",
                       onChanged: (value) {
                         elnLoginController.inputURL =
                             value!.removeAllWhitespace;
