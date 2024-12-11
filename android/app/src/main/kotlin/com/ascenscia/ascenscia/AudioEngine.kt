@@ -2,7 +2,7 @@ package com.ascenscia.ascenscia
 
 import android.content.Context
 import android.content.Context.AUDIO_SERVICE
-import android.content.res.AssetManager
+import android.content.res.AssetFileDescriptor
 import android.media.AudioAttributes
 import android.media.AudioDeviceInfo
 import android.media.AudioFocusRequest
@@ -14,6 +14,7 @@ import io.flutter.plugin.common.MethodChannel
 import java.io.File
 import java.io.FileOutputStream
 import kotlin.concurrent.fixedRateTimer
+
 
 class AudioEngine {
     private var logTag = "Audio Engine"
@@ -45,13 +46,14 @@ class AudioEngine {
                     val uri = Uri.parse(call.arguments as String)
                     result.success(loadAudio(uri))
                 }
-                "loadFlutterAudio" -> {
-                    logger.i(logTag, "LOADING AUDIO..")
-                    val uri = getUriForFlutterAsset(call.arguments as String)
-                    if(uri == null) {
+                "loadAssetAudio" -> {
+                    val fileName = call.arguments as String
+                    logger.i(logTag, "LOADING ASSET AUDIO ${fileName}")
+                    try {
+                        val descriptor = context!!.assets.openFd(fileName)
+                        loadAudio(descriptor)
+                    } catch (e: Throwable){
                         result.error("Audio Read Error", call.arguments as String,"loadFlutterAudio failed")
-                    } else {
-                        result.success(loadAudio(uri))
                     }
                 }
                 "playAudio" -> { //Possible States => STOPPED, PLAYING, PAUSED
@@ -182,6 +184,19 @@ class AudioEngine {
         mediaPlayer?.reset() //STATE ==> IDLE
         mediaPlayer?.setDataSource(uri.path) //IDLE ==> INITIALIZED
         mediaPlayer?.prepare() //INITIALIZED ==> PREPARED
+        logger.i(logTag, "[Audio Engine] Loading Audio..")
+        return mediaPlayer?.duration
+    }
+    private fun loadAudio(descriptor: AssetFileDescriptor): Int? {
+        descriptor.close()
+        requestAudioFocus()
+        mediaPlayer?.reset()
+        mediaPlayer!!.setDataSource(
+            descriptor.fileDescriptor,
+            descriptor.startOffset,
+            descriptor.length
+        )
+        mediaPlayer?.prepare()
         logger.i(logTag, "[Audio Engine] Loading Audio..")
         return mediaPlayer?.duration
     }

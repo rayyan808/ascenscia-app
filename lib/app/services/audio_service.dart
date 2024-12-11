@@ -79,10 +79,10 @@ class AudioService {
     }
   }
 
-  Future<int> assignAssetAudioForPlayback(String absolutePath) async {
+  Future<int> assignAssetAudioForPlayback(String fileName) async {
     if (currentAudio.state != PlaybackState.playing) {
       int audioDuration =
-          await audioChannel.invokeMethod("loadFlutterAudio", absolutePath);
+          await audioChannel.invokeMethod("loadAssetAudio", fileName);
       currentAudio.state = PlaybackState.loaded;
       currentAudio.currentPlaybackTime = 0;
       currentAudio.duration = audioDuration;
@@ -90,7 +90,7 @@ class AudioService {
     } else {
       print("[Audio Service] Deallocating previous media..");
       stopAssignedAudio();
-      return assignAudioForPlayback(absolutePath);
+      return assignAudioForPlayback(fileName);
     }
   }
 

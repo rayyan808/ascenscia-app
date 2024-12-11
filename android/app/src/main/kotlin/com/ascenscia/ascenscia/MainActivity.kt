@@ -273,6 +273,9 @@ class MainActivity: FlutterActivity() {
             }
             else if(call.method == "isInternetAvailable"){
                 IS_INTERNET_AVAILABLE = call.arguments as Boolean
+                if(!IS_INTERNET_AVAILABLE){
+                    voiceService?.stopPipeline()
+                }
             }
             else if(call.method == "setNoteCutoff"){
                 NOTE_CUTOFF = call.arguments as Int
