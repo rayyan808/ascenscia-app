@@ -55,7 +55,7 @@ class MicrophoneStream : PullAudioInputStreamCallback() {
             lock.withLock {
                 recorder?.stop()
                 recorder?.release()
-                recorder = null
+             //   recorder = null
             }
         } catch (e: IllegalStateException) {
             throw RuntimeException("Illegal State while closing Microphone Stream ==> ${e.localizedMessage} ${e.stackTraceToString()}")
