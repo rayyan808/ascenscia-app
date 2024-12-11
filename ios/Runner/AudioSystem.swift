@@ -69,7 +69,7 @@ class AudioSystem : NSObject, AVAudioPlayerDelegate {
     func audioFileDidFinishPlaying(_ player: AVAudioPlayer, successfully flag: Bool){
         print("[Audio System] Audio File from MethodChannel: Playback finished")
     }
-    private func setupAudio(url: URL): Int {
+    private func setupAudio(url: URL) -> Int {
         print("Setting up AVPlayer with url: " + url.absoluteString)
         do {
             audioPlayer = try AVAudioPlayer.init(contentsOf: url);
@@ -79,15 +79,17 @@ class AudioSystem : NSObject, AVAudioPlayerDelegate {
             return Int(duration)
         } catch let error {
             print("Error during Play Note: " + error.localizedDescription);
+            return 0
         }
+    
     }
     /*========================= PLAYBACK CHANNEL API =========================*/
     func methodChannelHandler(call: FlutterMethodCall, result: @escaping FlutterResult) {
         switch call.method {
-        case "loadFlutterAudio":
-            let flutterFilePath = call.arguments as! String;
-            print("Parsing URL from Flutter: " + flutterFilePath);
-            let url : URL = URL(fileURLWithPath: Bundle.main.path(forResource: flutterFilePath, ofType: nil)!, isDirectory: false);
+        case "loadAssetAudio":
+            let fileName = call.arguments as! String;
+            print("Parsing URL from Flutter: " + fileName);
+            let url : URL = URL(fileURLWithPath: Bundle.main.path(forResource: fileName, ofType: nil)!, isDirectory: false);
             result(setupAudio(url: url))
             break;
         case "loadAudio":

@@ -35,7 +35,6 @@ class VoiceSystem {
     var stopNoteModel: SPXKeywordRecognitionModel? = nil;
     var stopTTSModel: SPXKeywordRecognitionModel? = nil;
     
-    var connectionStatus: Bool = true
     private var transcriptionResult : FlutterResult? = nil;
     var luisAppID : String = "";
     
@@ -235,7 +234,7 @@ class VoiceSystem {
             break;
         case SPXResultReason.recognizedKeyword:
             if(listeningForWakeword == true && ttsActive == false){
-                if(connectionStatus){
+                if(isInternetAvailable){
                     print("Wakeword Activated.");
                     listeningForWakeword = false;
                     print("voiceassistant mode");
@@ -249,6 +248,7 @@ class VoiceSystem {
                     //speakText(inputText: "How can I help?");
                     triggerIntentRecognition();
                 } else {
+                    print("No Internet available. Cannot continue pipeline")
                     if(voiceAssistantMode == "tableMode"){
                         flutterUIChannel.updateSpinnerTable(value: false);
                     } else {
@@ -307,6 +307,9 @@ class VoiceSystem {
             });
            
             listeningForIntent = false
+            flutterUIChannel.updateSpinner(value: false)
+            flutterUIChannel.updateSpinnerTable(value: false)
+            flutterUIChannel.updateStopNoteButton(value: false)
         } catch let error {
             result(false)
             throw RuntimeError("Error during release of Azure resources..: " + error.localizedDescription);
@@ -314,46 +317,51 @@ class VoiceSystem {
     }
     
     func speakText(inputText: String) {
-        
-        toggleTTSActive(v: true)
-        lastSpoken = inputText;
-        speechSynthesisConfig!.speechSynthesisLanguage = voiceSystemConfig.CURRENT_TTS_LANGUAGE;
-        speechSynthesisConfig!.speechSynthesisVoiceName = voiceSystemConfig.TTS_SPEAKER;
-        synthesizer = try! SPXSpeechSynthesizer(speechSynthesisConfig!);
-        synthesizer?.addSynthesisCompletedEventHandler(synthesisCompletedEventHandler!);
-        print(voiceSystemConfig.CURRENT_TTS_LANGUAGE)
-        print(voiceSystemConfig.TTS_SPEAKER)
-           
-        try! self.stopTTSRecognizer?.recognizeOnceAsync(self.stopTTSInvoked, keywordModel: self.stopTTSModel!);
-        print("Stop TTS Recognizer started");
-        print("startSpeakingText: " + inputText);
-        let result = try! self.synthesizer?.startSpeakingText(inputText)
-        if result!.reason == SPXResultReason.canceled
-        {
-            let cancellationDetails = try! SPXSpeechSynthesisCancellationDetails(fromCanceledSynthesisResult: result!)
-            print("cancelled, detail: \(cancellationDetails.errorDetails!) ")
+        if(isInternetAvailable){
+            toggleTTSActive(v: true)
+            lastSpoken = inputText;
+            speechSynthesisConfig!.speechSynthesisLanguage = voiceSystemConfig.CURRENT_TTS_LANGUAGE;
+            speechSynthesisConfig!.speechSynthesisVoiceName = voiceSystemConfig.TTS_SPEAKER;
+            synthesizer = try! SPXSpeechSynthesizer(speechSynthesisConfig!);
+            synthesizer?.addSynthesisCompletedEventHandler(synthesisCompletedEventHandler!);
+            print(voiceSystemConfig.CURRENT_TTS_LANGUAGE)
+            print(voiceSystemConfig.TTS_SPEAKER)
+               
+            try! self.stopTTSRecognizer?.recognizeOnceAsync(self.stopTTSInvoked, keywordModel: self.stopTTSModel!);
+            print("Stop TTS Recognizer started");
+            print("startSpeakingText: " + inputText);
+            let result = try! self.synthesizer?.startSpeakingText(inputText)
+            if result!.reason == SPXResultReason.canceled
+            {
+                let cancellationDetails = try! SPXSpeechSynthesisCancellationDetails(fromCanceledSynthesisResult: result!)
+                print("cancelled, detail: \(cancellationDetails.errorDetails!) ")
+            }
         }
+        
     }
     
     func speakTextSSML(ssmlText: String, rawText: String){
         print("[VoiceSystem] Speaking: " + rawText);
-        toggleTTSActive(v: true)
-        lastSpoken = rawText;
-        speechSynthesisConfig!.speechSynthesisLanguage = voiceSystemConfig.CURRENT_SSML_LANGUAGE
-        print(voiceSystemConfig.CURRENT_SSML_LANGUAGE)
-        synthesizer = try! SPXSpeechSynthesizer(speechSynthesisConfig!);
-        synthesizer?.addSynthesisCompletedEventHandler(synthesisCompletedEventHandler!);
-        
-        synthesizer?.addSynthesisCanceledEventHandler({(_,eventArgs: SPXSpeechSynthesisEventArgs) -> () in
-            print("SSML Failed!")
-            let cancellationDetails = try! SPXSpeechSynthesisCancellationDetails(fromCanceledSynthesisResult: eventArgs.result)
-            print("cancelled, detail: \(cancellationDetails.errorDetails!) ")
-            print("Error Code: \(cancellationDetails.errorCode)")
-            self.speakText(inputText: rawText)
-        })
-        try! self.stopTTSRecognizer?.recognizeOnceAsync(self.stopTTSInvoked, keywordModel: self.stopTTSModel!);
-        print("Stop TTS Recognizer started");
-        try! self.synthesizer?.startSpeakingSsml(ssmlText)
+        if(isInternetAvailable){
+            
+            toggleTTSActive(v: true)
+            lastSpoken = rawText;
+            speechSynthesisConfig!.speechSynthesisLanguage = voiceSystemConfig.CURRENT_SSML_LANGUAGE
+            print(voiceSystemConfig.CURRENT_SSML_LANGUAGE)
+            synthesizer = try! SPXSpeechSynthesizer(speechSynthesisConfig!);
+            synthesizer?.addSynthesisCompletedEventHandler(synthesisCompletedEventHandler!);
+            
+            synthesizer?.addSynthesisCanceledEventHandler({(_,eventArgs: SPXSpeechSynthesisEventArgs) -> () in
+                print("SSML Failed!")
+                let cancellationDetails = try! SPXSpeechSynthesisCancellationDetails(fromCanceledSynthesisResult: eventArgs.result)
+                print("cancelled, detail: \(cancellationDetails.errorDetails!) ")
+                print("Error Code: \(cancellationDetails.errorCode)")
+                self.speakText(inputText: rawText)
+            })
+            try! self.stopTTSRecognizer?.recognizeOnceAsync(self.stopTTSInvoked, keywordModel: self.stopTTSModel!);
+            print("Stop TTS Recognizer started");
+            try! self.synthesizer?.startSpeakingSsml(ssmlText)
+        }
      
     }
     func stopTTSInvoked(result: SPXKeywordRecognitionResult) -> Void {
@@ -405,12 +413,14 @@ class VoiceSystem {
            
    }
     func overrideIntent(callback: @escaping (AVAudioPlayer, Bool) -> ()){
-        intentOverride = false
-        playBleep = PipelineState.listenForWakeword;
-        print("Playing Negative Beep..");
-        
-        audioSystem.playBleep(positive: false, callback: callback)
-        lastSpoken = "";
+        if(isInternetAvailable){
+            intentOverride = false
+            playBleep = PipelineState.listenForWakeword;
+            print("Playing Negative Beep..");
+            
+            audioSystem.playBleep(positive: false, callback: callback)
+            lastSpoken = "";
+        }
     }
     
     

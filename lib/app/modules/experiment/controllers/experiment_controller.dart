@@ -85,32 +85,30 @@ class ExperimentController extends ChangeNotifier {
         .listen((InternetStatus status) async {
       switch (status) {
         case InternetStatus.connected:
+          print("INTERNET CONNECTED");
           if (experimentState.value.loadingState == LoadingState.noInternet) {
-            await startProtocolMode();
-            notificationService.notifyClientSuccess(
-                context, "Internet connected!");
+            experimentState.value.loadingState = LoadingState.done;
+            update();
             platformService.setIsInternetAvailable(true);
+            await startProtocolMode();
             if (experimentState.value.selectedIndex == 0 ||
                 experimentState.value.selectedIndex == 1) {
-              audioService
-                  .assignAssetAudioForPlayback('audio/internetrestored.wav');
+              audioService.assignAssetAudioForPlayback('internetrestored.wav');
               audioService.playAssignedAudio();
             }
-            experimentState.value.loadingState = LoadingState.done;
-            notifyListeners();
           }
           break;
         case InternetStatus.disconnected:
-          platformService.setIsInternetAvailable(false);
-          experimentState.value.loadingState = LoadingState.noInternet;
-          notificationService.notifyClientError(
-              context, "Internet failed. Auto-saving progress!");
-          saveExperiment();
-          await stopProtocolMode();
-          notifyListeners();
+          print("INTERNET DISCONNECTED");
+
           if (experimentState.value.selectedIndex == 0 ||
               experimentState.value.selectedIndex == 1) {
-            audioService.assignAssetAudioForPlayback('audio/nointernet.wav');
+            platformService.setIsInternetAvailable(false);
+            experimentState.value.loadingState = LoadingState.noInternet;
+            update();
+
+            saveExperiment();
+            audioService.assignAssetAudioForPlayback('nointernet.wav');
             audioService.playAssignedAudio();
           }
           break;

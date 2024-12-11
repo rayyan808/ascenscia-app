@@ -118,7 +118,7 @@ extension VoiceSystem {
             result(true)
             break;
         case "overrideWakeword":
-            if(connectionStatus && ttsActive == false){
+            if(isInternetAvailable && ttsActive == false){
                 print("Manually overriding wakeword..");
                  if(listeningForWakeword == true){
                     print("Stopping wakeword...");

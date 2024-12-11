@@ -55,7 +55,7 @@ var playbackChannel: FlutterMethodChannel? = nil;
 var platformChannel: FlutterMethodChannel? = nil;
 /* Any class should be able to communicate with the user at a given instance. Hence,
  Global usage. */
-
+var IS_INTERNET_AVAILABLE = true
 //public class VADConfig {
 var SAMPLE_RATE: Double = 48000
 var GAP_LIMIT: Int = 3 //How many 1's needed to break a silenceCount streak

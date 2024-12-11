@@ -146,6 +146,8 @@ class VoiceService : Service() {
     fun stopVoiceAssisant(): Boolean {
             isRunning = false
             pipelineState = false
+            updateSpinnerUI(false)
+            updateStopButtonUI(false)
             val released = releaseAzure()
             logger.i(logTag, "[Voice Service] Stopping Foreground Service")
             stopForeground(STOP_FOREGROUND_REMOVE)
@@ -681,7 +683,7 @@ class VoiceService : Service() {
     /*============================== TEXT-TO-SPEECH PROTOCOL ===========================*/
         private var speechQueue : ArrayDeque<String> =  ArrayDeque()
         fun speakSSML(s: String) {
-            if(speechActive || recordingAudio){
+            if(speechActive || recordingAudio || !IS_INTERNET_AVAILABLE){
                 logger.i(logTag, "[Speak SSML] Adding $s to Speech Queue..")
                 speechQueue.add(s)
                 return
@@ -711,7 +713,7 @@ class VoiceService : Service() {
         }
 
         private fun speakText(s: String) {
-            if(speechActive || recordingAudio){
+            if(speechActive || recordingAudio || !IS_INTERNET_AVAILABLE){
                 logger.i(logTag, "[Speak Text] Adding $s to Speech Queue..")
                 speechQueue.add(s)
                 return
