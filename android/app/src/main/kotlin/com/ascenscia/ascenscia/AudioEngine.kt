@@ -14,7 +14,8 @@ import io.flutter.plugin.common.MethodChannel
 import java.io.File
 import java.io.FileOutputStream
 import kotlin.concurrent.fixedRateTimer
-
+import android.content.res.AssetManager
+import java.io.InputStream
 
 class AudioEngine {
     private var logTag = "Audio Engine"
@@ -50,8 +51,8 @@ class AudioEngine {
                     val fileName = call.arguments as String
                     logger.i(logTag, "LOADING ASSET AUDIO ${fileName}")
                     try {
-                        val descriptor = context!!.assets.openFd(fileName)
-                        loadAudio(descriptor)
+                        val wavFilePath = copyAssetToInternalStorage(fileName)
+                        loadAudio(wavFilePath)
                     } catch (e: Throwable){
                         result.error("Audio Read Error", call.arguments as String,"loadFlutterAudio failed")
                     }
@@ -109,6 +110,29 @@ class AudioEngine {
             audioManager?.mode = AudioManager.MODE_NORMAL
             audioManager?.isSpeakerphoneOn = true
         }
+    }
+
+    private fun copyAssetToInternalStorage(assetName: String): Uri {
+        val assetManager: AssetManager = context!!.assets
+        val outFile = File(context?.filesDir, assetName)
+    
+        if (!outFile.exists()) {
+            val inputStream: InputStream = assetManager.open(assetName)
+            val outputStream = FileOutputStream(outFile)
+    
+            val buffer = ByteArray(1024)
+            var length: Int
+    
+            while (inputStream.read(buffer).also { length = it } > 0) {
+                outputStream.write(buffer, 0, length)
+            }
+    
+            outputStream.flush()
+            outputStream.close()
+            inputStream.close()
+        }
+    
+        return Uri.fromFile(outFile)
     }
 
     fun requestAudioFocus(){
