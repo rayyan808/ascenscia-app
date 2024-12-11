@@ -2,7 +2,7 @@ class LabGuruAPI {
   static final String defaultURL = "https://my.labguru.com/";
   static final String login = "api/v1/sessions";
   static final String projects = "api/v1/projects?token=%s";
-  static String experiments = "api/v1/experiments?token=%s&page=%s";
+  static String experiments = "api/v1/experiments?token=%s&page=%s&page_size=20";
   static String experiment = "api/v1/experiments/%s?token=%s";
   static String protocols = "api/v1/protocols/%s?token=%s";
   static String steps = "api/v1/experiments/%s/elements?token=%s&element_type=steps";
