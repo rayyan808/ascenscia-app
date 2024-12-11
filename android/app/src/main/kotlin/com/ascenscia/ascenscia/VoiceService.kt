@@ -787,7 +787,7 @@ class VoiceService : Service() {
                     speakText(speechQueue.removeFirst())
                 } else {
                     playBleep = PipelineState.listenForWakeword
-                    verifyMicrophoneStream()
+                    //verifyMicrophoneStream()
                 }
                 return
             }
