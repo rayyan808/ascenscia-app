@@ -515,18 +515,13 @@ class HomeController extends ChangeNotifier {
   }
 
   void setDarkMode(bool darkMode) {
-    //Get.changeTheme(!darkMode ? appMainTheme : appDarkTheme);
     settingsService.setDarkMode(darkMode);
   }
 
   void getExperiments(String? query) async {
-    notebookAPI.loadAPI(settingsService.getAPI(),
-        settingsService.getSavedRootURL(), settingsService.getAccessToken());
     loadingExperimentsForNewPage = true;
     loadingState = LoadingState.waiting;
     try {
-      // if (await InternetConnection().hasInternetAccess == false)
-      //   throw NoInternetException();
       finalExperimentCollection = query == null
           ? await notebookAPI.getAll()
           : await notebookAPI.searchAllExperiments(query);

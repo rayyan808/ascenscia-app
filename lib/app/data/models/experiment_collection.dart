@@ -135,7 +135,6 @@ class ExperimentCollection {
             projectData['name'], projectData['id'], projectData['id'],
             studyID: projectData['uuid']));
       } else {
-        print(projectData);
         data.add(new ExperimentModel.fromLabGuruJson(
             projectData['title'], projectData['id'], projectData['id'],
             studyID: projectData['uuid']));

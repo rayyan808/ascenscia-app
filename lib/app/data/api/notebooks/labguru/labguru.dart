@@ -155,21 +155,21 @@ class LabGuru implements NotebookInterface {
 
   /* Obtain and store the users available projects */
   Future<bool> getProjects() async {
-    var projects = (await networkService
-            .get(sprintf(rootURL + LabGuruAPI.projects, [token])))
-        .data;
+    try {
+      var projects = (await networkService
+              .get(sprintf(rootURL + LabGuruAPI.projects, [token])))
+          .data;
 
-    print('projects $projects');
-    projectRegister = {};
-    for (var p in projects) {
-      print('project $p');
-      projectRegister.addAll({p['id']: p['title']});
+      projectRegister = {};
+      for (var p in projects) {
+        projectRegister.addAll({p['id']: p['title']});
+      }
+
+      experimentCollection?.projects = projectRegister;
+      return projectRegister.entries.length > 0;
+    } catch (e) {
+      throw e;
     }
-
-    print('projectRegister $projectRegister');
-    experimentCollection?.projects = projectRegister;
-
-    return projectRegister.entries.length > 0;
   }
 
   @override
@@ -498,7 +498,6 @@ class LabGuru implements NotebookInterface {
   }
 
   void buildQuery() {
-    print('on pull buildQuery');
     if (currentProject == null || currentProject == 'Any') {
       queryParameters = null;
     } else {
