@@ -68,6 +68,10 @@ class AudioSystem : NSObject, AVAudioPlayerDelegate {
     }
     func audioFileDidFinishPlaying(_ player: AVAudioPlayer, successfully flag: Bool){
         print("[Audio System] Audio File from MethodChannel: Playback finished")
+         DispatchQueue.main.async {
+            self.audioChannel.invokeMethod("audioFinished", arguments: nil)
+            print("Note finished playing.");
+        }
     }
     private func setupAudio(url: URL) -> Int {
         print("Setting up AVPlayer with url: " + url.absoluteString)
@@ -102,11 +106,11 @@ class AudioSystem : NSObject, AVAudioPlayerDelegate {
             playingAudio = true;
             playAudio(audioPlayer!, callback: audioFileDidFinishPlaying);
             var time : Int = 0;
-                timer = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true) { [weak self] timer in
+                timer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] timer in
                     if(self?.audioPlayer?.isPlaying != nil && self?.audioPlayer?.isPlaying == true){
                         time += 1;
                         DispatchQueue.main.async {
-                            playbackChannel?.invokeMethod("audioTimestamp", arguments: time);
+                            self?.audioChannel.invokeMethod("noteTimestamp", arguments: time);
                         }
                     } else {
                         if let timer = self?.timer {
