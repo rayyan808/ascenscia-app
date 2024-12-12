@@ -154,6 +154,7 @@ void initializeEnvironmentVariables() {
         dotenv.env['LABOPERATOR_CLIENT_ID']!.toString();
     EnvironmentVariables.labOperatorClientSecret =
         dotenv.env['LABOPERATOR_CLIENT_SECRET']!.toString();
+    EnvironmentVariables.azureOcrKey = dotenv.env['AZURE_OCR_KEY']!.toString();
   } catch (e) {
     print(
         "Failed to load environment varibles. Check the .env file. Aborting..");

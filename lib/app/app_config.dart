@@ -63,6 +63,7 @@ class EnvironmentVariables {
   static String deepLToken = "UNINITIALIZED_TOKEN";
   static String labOperatorClientID = "UNINITIALIZED_CLIENT_ID";
   static String labOperatorClientSecret = "UNINITIALIZED_CLIENT_SECRET";
+  static String azureOcrKey = "UNINITIALIZED OCR KEY";
 }
 
 class LoadingConfig {

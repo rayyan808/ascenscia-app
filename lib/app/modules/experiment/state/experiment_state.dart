@@ -110,7 +110,7 @@ class ExperimentControllerState extends ChangeNotifier {
   LoadingState _loadingState = LoadingState.waiting;
   LoadingState _sendToElnState = LoadingState.done;
   LoadingState _transcriptionState = LoadingState.waiting;
-  LoadingState _summarizingState = LoadingState.done;
+  LoadingState _genericNotesLoadingState = LoadingState.done;
   SelectingState _selectingState = SelectingState.single;
   LoadingState _protocolizingState = LoadingState.waiting;
   bool _spinnerState = false;
@@ -333,9 +333,9 @@ class ExperimentControllerState extends ChangeNotifier {
     notifyListeners();
   }
 
-  LoadingState get summarizingState => _summarizingState;
-  set summarizingState(LoadingState value) {
-    _summarizingState = value;
+  LoadingState get genericNotesLoadingState => _genericNotesLoadingState;
+  set genericNotesLoadingState(LoadingState value) {
+    _genericNotesLoadingState = value;
     notifyListeners();
   }
 
@@ -413,7 +413,7 @@ class ExperimentControllerState extends ChangeNotifier {
       'loadingState': loadingState.index,
       'sendToElnState': sendToElnState.index,
       'transcriptionState': transcriptionState.index,
-      'summarizingState': summarizingState.index,
+      'genericNotesLoadingState': genericNotesLoadingState.index,
       'selectingState': selectingState.index,
       'protocolizingState': protocolizingState.index,
       'spinnerState': spinnerState,
@@ -462,7 +462,7 @@ class ExperimentControllerState extends ChangeNotifier {
       ..loadingState = LoadingState.values[json['loadingState']!]
       ..sendToElnState = LoadingState.values[json['sendToElnState']!]
       ..transcriptionState = LoadingState.values[json['transcriptionState']!]
-      ..summarizingState = LoadingState.values[json['summarizingState']!]
+      ..genericNotesLoadingState = LoadingState.values[json['genericNotesLoadingState']!]
       ..selectingState = SelectingState.values[json['selectingState']!]
       ..protocolizingState = LoadingState.values[json['protocolizingState']!]
       ..spinnerState = json['spinnerState']!

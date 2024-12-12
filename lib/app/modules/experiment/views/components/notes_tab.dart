@@ -7,6 +7,7 @@ import 'package:ascenscia/app/modules/experiment/views/components/transcribing_n
 import 'package:ascenscia/app/services/notes_service.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/app/ui_constants.dart';
+import 'package:ascenscia/app/widgets/app_state_handler.dart';
 import 'package:ascenscia/app/widgets/confirm_dialog.dart';
 import 'package:ascenscia/main.dart';
 import 'package:flutter/material.dart';
@@ -23,7 +24,7 @@ class NotesTab extends StatelessWidget {
   final LoadingState transcriptionState;
   final SelectingState selectingState;
   final LoadingState sendToElnState;
-  final LoadingState summarizingState;
+  final LoadingState genericNotesLoadingState;
   final LoadingState protocolizingState;
 
   NotesTab(
@@ -32,7 +33,7 @@ class NotesTab extends StatelessWidget {
       required this.onTranscribeAllNotes,
       required this.transcriptionState,
       required this.selectingState,
-      required this.summarizingState,
+      required this.genericNotesLoadingState,
       required this.protocolizingState,
       required this.cancelMultiSelect,
       required this.experimentController,
@@ -57,29 +58,29 @@ class NotesTab extends StatelessWidget {
                 child: TranscribingNotesOverlay(
                     experimentController: experimentController),
               );
-            } else if (summarizingState == LoadingState.waiting) {
+            } else if (genericNotesLoadingState == LoadingState.waiting) {
               return Container(
-                child: SummarizingNotesOverlay(),
+                child: NotesLoadingOverlay(text: 'Working some magic..')
               );
             } else {
               return Column(
-                children: [
-                  Expanded(
-                    child: Padding(
-                      padding: EdgeInsets.all(20),
-                      child: buildChild(context),
+                  children: [
+                    Expanded(
+                      child: Padding(
+                        padding: EdgeInsets.all(20),
+                        child: buildChild(context),
+                      ),
                     ),
-                  ),
-                  SizedBox(height: 10),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      _getMultiSelectButtons(context),
-                      SizedBox(width: 10),
-                    ],
-                  ),
-                  SizedBox(height: 20),
-                ],
+                    SizedBox(height: 10),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        _getMultiSelectButtons(context),
+                        SizedBox(width: 10),
+                      ],
+                    ),
+                    SizedBox(height: 20),
+                  ],
               );
             }
           },

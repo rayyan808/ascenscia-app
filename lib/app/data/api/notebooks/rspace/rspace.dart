@@ -244,7 +244,6 @@ class RSpace implements NotebookInterface {
         if (element.localName == 'table') {
           // Handle tables
           tableCount++;
-          stepText.writeln("step includes a table"); // Log table presence
           var rawTableMatrix = getTableData(element);
           protocolStep.tableData = TableModel(
             matrix: rawTableMatrix,

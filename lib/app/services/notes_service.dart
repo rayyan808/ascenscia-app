@@ -166,7 +166,7 @@ class NotesService extends ChangeNotifier {
   }
 
   Future<void> summarizeNotes() async {
-    experimentState.value.summarizingState = LoadingState.waiting;
+    experimentState.value.genericNotesLoadingState = LoadingState.waiting;
 
     var notedescriptions = "";
     for (var note in notes) {
@@ -196,7 +196,7 @@ class NotesService extends ChangeNotifier {
     } catch (e) {
       throw Exception("Failed to summarize");
     } finally {
-      experimentState.value.summarizingState = LoadingState.done;
+      experimentState.value.genericNotesLoadingState = LoadingState.done;
       experimentController.saveableQueryExecuted(true);
     }
   }

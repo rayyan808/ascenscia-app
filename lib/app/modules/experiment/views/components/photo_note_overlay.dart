@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:ascenscia/app/ui_constants.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
@@ -16,6 +17,7 @@ class PhotoNoteOverlay extends StatefulWidget {
 class _PhotoNoteOverlayWithState extends State<PhotoNoteOverlay> {
   File? image;
   String caption = "No caption";
+  bool addOCRTextNote = false;
 
   Future pickImage(ImageSource source) async {
     try {
@@ -99,6 +101,32 @@ class _PhotoNoteOverlayWithState extends State<PhotoNoteOverlay> {
                                     caption = value;
                                   },
                                 ),
+                                SizedBox(height: 10,),
+                                Row(children: [
+                                   Checkbox(value: addOCRTextNote,
+                                    fillColor: MaterialStateProperty.resolveWith((states) {
+                                      if (!states.contains(MaterialState.selected)) {
+                                        return Colors.white;
+                                      }
+                                      return null;
+                                    }),
+                                    activeColor: UiConstants.successColor,
+                                     onChanged: (value) {
+                                          setState(() {
+                                            addOCRTextNote = value ?? false;
+                                          });
+                                        },
+                                  ),
+                                  Expanded(
+                                      child: Text(
+                                        "Scan photo for text and add a note",
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .bodyMedium!
+                                            .copyWith(color: Colors.white),
+                                      ),
+                                    ),
+                                ],),
                                 SizedBox(
                                   height: 20,
                                 ),
@@ -112,7 +140,7 @@ class _PhotoNoteOverlayWithState extends State<PhotoNoteOverlay> {
                                               .shadow,
                                           shadowColor: Colors.transparent),
                                       onPressed: () {
-                                        Navigator.pop(context);;
+                                        Navigator.pop(context, "fail");
                                       },
                                       child: Text(
                                         "Cancel".toUpperCase(),
@@ -133,7 +161,7 @@ class _PhotoNoteOverlayWithState extends State<PhotoNoteOverlay> {
                                               .colorScheme
                                               .primary),
                                       onPressed: () {
-                                        Navigator.pop(context, [image!.path, caption]);
+                                        Navigator.pop(context, [image!.path, caption, addOCRTextNote]);
                                       },
                                       child: Text(
                                         "Use".toUpperCase(),

@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:lottie/lottie.dart';
 
-class SummarizingNotesOverlay extends StatelessWidget {
+class NotesLoadingOverlay extends StatelessWidget {
+  final String text;
+
+  NotesLoadingOverlay({required this.text});
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -11,7 +15,7 @@ class SummarizingNotesOverlay extends StatelessWidget {
         height: double.infinity,
         padding: const EdgeInsets.all(20.0),
         child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-          Text('Summarizing notes',
+          Text(text,
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.displayLarge),
           SizedBox(

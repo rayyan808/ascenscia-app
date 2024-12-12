@@ -216,12 +216,14 @@ class NoteController extends ChangeNotifier {
     try {
       var response = await networkService.postOpenAIRequest(data);
       var jsonResponse = json.decode(response.body);
+      print(jsonResponse);
       var protocol =
           jsonResponse["choices"][0]["message"]["content"].toString().trim();
       notesService.notes
           .add(NoteModel.fromText("PROTOCOLIZED NOTE: $protocol"));
       experimentController.saveableQueryExecuted(true);
     } catch (e) {
+      print(e);
       throw Exception("Failed to generate protocol");
     } finally {
       experimentState.value.protocolizingState = LoadingState.done;

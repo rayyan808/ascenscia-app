@@ -1012,7 +1012,7 @@ class _ExperimentViewWithState extends State<ExperimentView>
           sendToElnState: experimentState.value.sendToElnState,
           transcriptionState: experimentState.value.transcriptionState,
           selectingState: experimentState.value.selectingState,
-          summarizingState: experimentState.value.summarizingState,
+          genericNotesLoadingState: experimentState.value.genericNotesLoadingState,
           protocolizingState: experimentState.value.protocolizingState,
           cancelMultiSelect: experimentController.cancelMultiSelect,
           experimentController: experimentController,

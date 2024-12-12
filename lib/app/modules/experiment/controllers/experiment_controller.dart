@@ -2,7 +2,9 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:core';
 import 'dart:io' as io;
+import 'dart:io';
 import 'dart:math';
+import 'package:http/http.dart' as http;
 
 import 'package:ascenscia/app/app_config.dart';
 import 'package:ascenscia/app/app_constants.dart';
@@ -633,7 +635,6 @@ class ExperimentController extends ChangeNotifier {
     var timelineJson = timelineService.events.map((e) {
       return e.toJson();
     }).toList();
-
     await box.write("${AppConstants.expirementStorage}-$experimentReference", {
       "protocolStep": experimentState.value.selectedStep,
       "notes": notesJson,
@@ -774,11 +775,84 @@ class ExperimentController extends ChangeNotifier {
             "CURRENT PROTOCOL ID! ${experimentState.value.protocolModel.id};");
       }
       notesService.notes.add(imageNote);
+      // CHECK FOR OCR NOTE
+      if(response[2] == true){
+        experimentState.value.genericNotesLoadingState = LoadingState.waiting;
+        notifyListeners();
+        debugPrint("Scanning for text with OCR..");
+        var rawOcr = await analyzeImageWithAzure(response[0]);
+        if(rawOcr['data'] != ''){
+            print(rawOcr['data']);
+            var ocrNote = NoteModel.fromText(rawOcr['data']);
+            ocrNote.isOcrNote = true;
+            notesService.notes.add(ocrNote);
+        }
+      }
     }
     timelineService.photoTaken();
     elementaService.createEvent('photo_note', {});
+    experimentState.value.genericNotesLoadingState = LoadingState.done;
     update();
   }
+
+  Future<Map<String, dynamic>> analyzeImageWithAzure(String filePath) async {
+  String apiKey = EnvironmentVariables.azureOcrKey;
+  String endpoint = 'https://elementa-ocr.cognitiveservices.azure.com/'; // Replace with your endpoint
+  String ocrUrl = '$endpoint/computervision/imageanalysis:analyze?api-version=2024-02-01&features=read,'; // Ensure the API version matches your Azure setup
+
+  try {
+    final file = File(filePath);
+    final bytes = await file.readAsBytes();
+    final response = await http.post(
+      Uri.parse(ocrUrl),
+      headers: {
+        'Content-Type': 'application/octet-stream', // Binary image data
+        'Ocp-Apim-Subscription-Key': apiKey, // Azure Vision API Key
+      },
+      body: bytes,
+    );
+
+    if (response.statusCode == 200) {
+      final Map<String, dynamic> result = jsonDecode(response.body);
+      var cleanText = extractAllText(result);
+      return {
+        'success': true,
+        'data': cleanText,
+      };
+    } else {
+      print('Error: ${response.statusCode} - ${response.body}');
+      return {
+        'success': false,
+        'message': 'Error: ${response.statusCode} - ${response.body}',
+      };
+    }
+  } catch (e) {
+    print('Error during Vision API call: $e');
+    return {
+      'success': false,
+      'message': 'Exception: $e',
+    };
+  }
+}
+
+String extractAllText(Map<String, dynamic> azureResponse) {
+  // Check if the readResult exists
+  if (!azureResponse.containsKey('readResult') ||
+      azureResponse['readResult'] == null ||
+      !azureResponse['readResult'].containsKey('blocks')) {
+    return '';
+  }
+  // Extract blocks from the readResult
+  final blocks = azureResponse['readResult']['blocks'] as List;
+
+  // Flatten lines and join all text
+  final allText = blocks.expand((block) {
+    final lines = block['lines'] as List;
+    return lines.map((line) => line['text']);
+  }).join(' ');
+
+  return allText;
+}
 
   Future<bool?> showConfirmGoBackDialog(BuildContext context) async {
     return await showDialog<bool>(

@@ -147,6 +147,35 @@ class _NoteCardWithState extends State<NoteCard> with RestorationMixin {
                                     ),
                                   )
                                 : Container(),
+                                widget.note.isOcrNote == true
+                                ? Container(
+                                    margin: EdgeInsets.only(right: 0),
+                                    child: Padding(
+                                      padding:
+                                          const EdgeInsets.only(bottom: 10),
+                                      child: Container(
+                                          padding: EdgeInsets.all(5),
+                                          decoration: BoxDecoration(
+                                              color: UiConstants.secondaryColor,
+                                              borderRadius:
+                                                  BorderRadius.circular(5)),
+                                          child: Center(
+                                            widthFactor: 1.5,
+                                            child: Text(
+                                              "Photo-to-text note",
+                                              style: Theme.of(context)
+                                                  .textTheme
+                                                  .displayLarge!
+                                                  .copyWith(
+                                                      fontSize: 12,
+                                                      fontWeight:
+                                                          FontWeight.bold,
+                                                      color: Colors.white),
+                                            ),
+                                          )),
+                                    ),
+                                  )
+                                : Container(),
                             Padding(
                               padding: const EdgeInsets.only(bottom: 10),
                               child: Container(

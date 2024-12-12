@@ -15,6 +15,7 @@ class NoteModel {
   bool isMultiSelected = false;
   bool isStepNote = false;
   bool isTextOnly = false;
+  bool isOcrNote = false;
   int stepNumber = 0;
   int protocolNumber = -1;
   int labOperatorStepID = 0;
@@ -32,6 +33,7 @@ class NoteModel {
       this.translation = "",
       this.isSelected = false,
       this.isStepNote = false,
+      this.isOcrNote = false,
       this.protocolID = "",
       this.imageCaption = "",
       this.isMultiSelected = false,
@@ -59,6 +61,7 @@ class NoteModel {
     audioLength = json['audioLength'];
     isSelected = json['isSelected'];
     isStepNote = json['isStepNote'];
+    isOcrNote = json['isOcrNote'] != null ? json['isOcrNote'] : false;
     stepDescription = json['stepDescription'];
     transcriptState = (json['transcriptState'] != null
         ? NoteModelTranscriptState.values.elementAt(json['transcriptState'])
@@ -81,6 +84,7 @@ class NoteModel {
     audioLength = json['audioLength'];
     isSelected = false; //@TODO: add isSelected to native object
     isStepNote = json['isStepNote'];
+    isOcrNote = json['isOcrNote'];
     stepDescription = description;
     id = json['id'];
     timeStamp = json['timeStamp'];
@@ -101,7 +105,7 @@ class NoteModel {
     isTextOnly = true;
     transcriptState = NoteModelTranscriptState.done;
     serverState = NoteModelServerState.unsent;
-    timeStamp = DateTime.now().toString().substring(0, 16).replaceAll("T", " ");
+    timeStamp = DateTime.now().toString();
   }
   Map<String, dynamic> toJson() {
     return {
@@ -115,6 +119,7 @@ class NoteModel {
       "labOperatorStepID": labOperatorStepID,
       "isSelected": isSelected,
       "isStepNote": isStepNote,
+      "isOcrNote" : isOcrNote,
       "protocolID" : protocolID,
       "imageCaption": imageCaption,
       "isImage": isImage,
@@ -143,6 +148,7 @@ class NoteModel {
       "isImage": isImage,
       "isTextOnly": isTextOnly,
       "isStepNote": isStepNote,
+      "isOcrNote" : isOcrNote,
       "id": id,
       "timeStamp": timeStamp,
     };
