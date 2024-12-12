@@ -187,6 +187,15 @@ class SciNote implements NotebookInterface {
   @override
   Future<ExperimentCollection> getExperiments() async {
     print("Getting Experiments (tasks) from SCINOTE");
+    if(teamRegister.isEmpty){
+      await getTeams();
+    } 
+    if(projectRegister.isEmpty){
+      await getProjects();
+    }
+    if(sciNoteExperimentRegister.isEmpty){
+      await getSciNoteExperiments();
+    }
     buildExperimentQuery(false);
     var res = await apiService.get(
         experimentQuery + "?page[number]=$currentPage&page[size]=10",
