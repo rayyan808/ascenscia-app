@@ -1032,64 +1032,75 @@ class _ExperimentViewWithState extends State<ExperimentView>
     }
   }
 
-  _timer(TimerModel timerModel) {
-    return Builder(
-        builder: (context) => Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                GestureDetector(
-                  onLongPress: () {
-                    if (!experimentState.value.speechActive &&
-                        !experimentState.value.spinnerState) {
-                      timerController.setTimerExpansion(timerModel);
-                    }
-                  },
-                  child: AnimatedContainer(
-                    duration: Duration(milliseconds: 200),
-                    padding: EdgeInsets.fromLTRB(10, 5, 10, 5),
-                    margin: EdgeInsets.fromLTRB(0, 0, 5, 0),
-                    decoration: BoxDecoration(
-                        color: timerModel.expanded
-                            ? UiConstants.redAccent
-                            : Theme.of(context).colorScheme.primary,
-                        borderRadius: BorderRadius.circular(10)),
-                    child: Row(children: [
-                      timerModel.expanded
-                          ? GestureDetector(
-                              onTap: () => {
-                                    timerController.cancelTimer(timerModel),
-                                  },
-                              child: Icon(
-                                Icons.cancel,
-                                color: Colors.white,
-                              ))
-                          : Container(),
-                      timerModel.expanded
-                          ? SizedBox(
-                              width: 5,
-                            )
-                          : Container(),
-                      Column(children: [
-                        Container(
-                            child: Text(
-                          "Timer ${timerModel.name}",
-                          style: Theme.of(context)
-                              .textTheme
-                              .bodyMedium!
-                              .copyWith(color: Colors.white),
-                        )),
-                        Container(
-                          child: Text(timerModel.formatTime(),
-                              style: GoogleFonts.openSans(
-                                  color: Colors.white,
-                                  fontSize: 20,
-                                  fontWeight: FontWeight.w600)),
+ _timer(TimerModel timerModel) {
+      bool isNotNumeric(String name) {
+        return int.tryParse(name) == null;
+      }
+      return Builder(
+      builder: (controller) => Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          GestureDetector(
+            onLongPress: () {
+              if (!experimentState.value.speechActive &&
+                  !experimentState.value.spinnerState) {
+                timerController.setTimerExpansion(timerModel);
+              }
+            },
+            child: AnimatedContainer(
+              duration: Duration(milliseconds: 200),
+              padding: EdgeInsets.fromLTRB(10, 5, 10, 5),
+              margin: EdgeInsets.fromLTRB(0, 0, 5, 0),
+              decoration: BoxDecoration(
+                  color: timerModel.expanded
+                      ? UiConstants.redAccent
+                      : Theme.of(context).colorScheme.primary,
+                  borderRadius: BorderRadius.circular(10)),
+              child: Row(
+                children: [
+                  timerModel.expanded
+                      ? GestureDetector(
+                          onTap: () => {
+                                timerController.cancelTimer(timerModel),
+                              },
+                          child: Icon(
+                            Icons.cancel,
+                            color: Colors.white,
+                          ))
+                      : Container(),
+                  timerModel.expanded
+                      ? SizedBox(
+                          width: 5,
                         )
-                      ]),
-                    ]),
+                      : Container(),
+                  Column(
+                    children: [
+                      Container(
+                        constraints: BoxConstraints(maxWidth: 60), // Set the maximum width
+                          child: Text(
+                        isNotNumeric(timerModel.name) ? "${timerModel.name}\n" : "Timer ${timerModel.name} \n",
+                        overflow: TextOverflow.ellipsis,
+                        maxLines: 2,
+                        style: Theme.of(context)
+                            .textTheme
+                            .bodySmall!
+                            .copyWith(color: Colors.white),
+                      )),
+                      Container(
+                        child: Text(timerModel.formatTime(),
+                            style: GoogleFonts.openSans(
+                                color: Colors.white,
+                                fontSize: 20,
+                                fontWeight: FontWeight.w600)),
+                      )
+                    ],
                   ),
-                )
-              ],
-            ));
+                ],
+              ),
+            ),
+          )
+        ],
+      ),
+    );
   }
 }

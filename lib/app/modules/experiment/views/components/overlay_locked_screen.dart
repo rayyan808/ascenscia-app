@@ -90,11 +90,10 @@ class _LockedScreenOverlayWithState extends State<LockedScreenOverlay> {
                                             (timer) => ConstrainedBox(
                                               constraints: BoxConstraints(
                                                 minWidth: 60,
-                                                maxWidth: 120,
+                                                maxWidth: 140,
                                               ),
-                                              child: IntrinsicWidth(
-                                                child: _timer(timer),
-                                              ),
+                                              child: IntrinsicWidth(child: _timer(timer)),
+                            
                                             ),
                                           )
                                           .toList(),
@@ -202,6 +201,10 @@ class _LockedScreenOverlayWithState extends State<LockedScreenOverlay> {
   }
 
   _timer(TimerModel timerModel) {
+    bool isNotNumeric(String name) {
+      return int.tryParse(name) == null;
+    }
+
     return Builder(
       builder: (controller) => Row(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -242,11 +245,14 @@ class _LockedScreenOverlayWithState extends State<LockedScreenOverlay> {
                   Column(
                     children: [
                       Container(
+                        constraints: BoxConstraints(maxWidth: 60), // Set the maximum width
                           child: Text(
-                        "Timer ${timerModel.name}",
+                        isNotNumeric(timerModel.name) ? "${timerModel.name}\n" : "Timer ${timerModel.name} \n",
+                        overflow: TextOverflow.ellipsis,
+                        maxLines: 2,
                         style: Theme.of(context)
                             .textTheme
-                            .bodyMedium!
+                            .bodySmall!
                             .copyWith(color: Colors.white),
                       )),
                       Container(

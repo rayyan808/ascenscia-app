@@ -101,12 +101,14 @@ class ProtocolAPIService {
         if (entities["YesNo"] != null) {
           customEntity = entities["YesNo"][0];
         } else {
+          if(entities["number"] != null){
           if (entities["number"].length == 1) {
             number = entities == null || entities.isEmpty
                 ? {}
                 : entities["number"][0];
           }
           if (entities["number"].length == 2) {
+            
             number = entities == null || entities.isEmpty
                 ? {}
                 : entities["number"][0];
@@ -114,6 +116,10 @@ class ProtocolAPIService {
                 ? {}
                 : entities["number"][1];
           }
+        }
+        }
+        if (entities["TimerName"] != null) {
+          customEntity = cleanTimerString(entities["TimerName"][0]);
         }
       }
       handleIntentResponse(intent, number, secondNumber, customEntity);
@@ -157,7 +163,10 @@ class ProtocolAPIService {
           "sampleSearch": "find sample 1", "where is sample 5"
           "setTimer": "set a timer for 2 minutes", "start a timer for 5 minutes"
           "setTimerSeconds": "set a timer for 20 seconds"
+          "setTimerSecondsWithName": "set a timer for 20 seconds named {TimerName}", "set a timer for 20 seconds called {TimerName}"
+          "setTimerWithName": "set a timer for 20 minutes called {TimerName}", "set a timer for 20 minutes and 20 seconds named {TimerName}"
           "stopTimer": "stop timer 1", "cancel timer 3"
+          "cancelTimerByName": "cancel timer {TimerName}
           "jump": "jump to step 4", "jump to 10"
           "confirmYesNo": "yes", "no"
           "switchProtocol": "switch to protocol 3"
@@ -167,7 +176,7 @@ class ProtocolAPIService {
             "command": "[COMMAND OR NONE]",
             "number": "[FIRST NUMBER OR NONE]",
             "secondNumber": "[SECOND NUMBER OR NONE]",
-            "confirm": "[YES/NO OR NONE]"
+            "customEntity": "[YES/NO, TIMERNAME OR EMPTY]"
           }
           If unsure, return "None" as command. Support all languages.
           Respond with the JSON data only, and ensure no extra text, code blocks, or formatting characters are included.
@@ -205,8 +214,8 @@ class ProtocolAPIService {
         if (jsonCommand['secondNumber'].toString().toLowerCase() != "none") {
           secondNumber = int.parse(jsonCommand['secondNumber']);
         }
-        if (jsonCommand['confirm'].toString().toLowerCase() != "none") {
-          customEntity = jsonCommand['confirm'];
+        if (jsonCommand['customEntity'].toString().toLowerCase() != "none") {
+          customEntity = jsonCommand['customEntity'];
         }
 
         handleIntentResponse(
@@ -324,9 +333,10 @@ class ProtocolAPIService {
           speakTTS(await _performMakeAStepNote());
           break;
         case "setTimer":
-          var timerResult;
-          var outputString;
-          if (secondNumber != null && secondNumber != -1) {
+          if(number != null && number != -1){
+            var timerResult;
+            var outputString;
+            if (secondNumber != null && secondNumber != -1) {
             outputString = " $number minutes and $secondNumber seconds";
             timelineService.timerSet(outputString);
             timerResult = timerController.setTimer(number, secondNumber);
@@ -340,23 +350,78 @@ class ProtocolAPIService {
                   AppConstants.starting_timer[currentTTSLanguage]!,
                   [outputString]))
               : speakTTS(
-                  AppConstants.maximum_timers_reached[currentTTSLanguage]!);
+                  AppConstants.maximum_timers_reached[currentTTSLanguage]!);  
+          } else {
+            speakTTS(
+                  AppConstants.sorry_i_didnt_get_that[currentTTSLanguage]!);
+          }
+          break; 
+        case "setTimerWithName":
+          if(number != null || number != -1){
+            var timerResult;
+            var outputString;
+            if(customEntity != "empty"){
+              if (secondNumber != null && secondNumber != -1) {
+                outputString = " $number minutes and $secondNumber seconds";
+                timelineService.timerSet(outputString);
+                timerResult = timerController.setTimer(number, secondNumber, cleanTimerString(customEntity));
+              } else {
+                outputString = " $number minutes";
+                timelineService.timerSet(outputString);
+                timerResult = timerController.setTimer(number, 0, cleanTimerString(customEntity));
+              }
+              timerResult
+                  ? speakTTS(sprintf(
+                      AppConstants.starting_timer[currentTTSLanguage]!,
+                      [outputString]))
+                  : speakTTS(
+                      AppConstants.maximum_timers_reached[currentTTSLanguage]!);
+              }else {
+              speakTTS(
+                    AppConstants.name_not_recognized[currentTTSLanguage]!);
+            }
+          } else {
+            speakTTS(
+                  AppConstants.sorry_i_didnt_get_that[currentTTSLanguage]!);
+            
+          }
           break;
         case "setTimerSeconds":
-          var timerResult = timerController.setTimer(null, number!);
-          timerResult
+          if(number != null || number != -1){
+            var timerResult = timerController.setTimer(null, number!);
+            timerResult
               ? speakTTS(sprintf(
                   AppConstants.starting_timer[currentTTSLanguage]!,
                   ["$number seconds"]))
               : speakTTS(
                   AppConstants.maximum_timers_reached[currentTTSLanguage]!);
+          } else{
+             speakTTS(
+                  AppConstants.sorry_i_didnt_get_that[currentTTSLanguage]!);
+          }   
+          break;
+        case "setTimerSecondsWithName":
+        if(number != null || number != -1){
+          if(customEntity != "empty"){
+             var timerResult = timerController.setTimer(null, number!, cleanTimerString(customEntity));
+          timerResult ? speakTTS(sprintf(AppConstants.starting_timer[currentTTSLanguage]!,["$number seconds"]))
+              : speakTTS(
+                  AppConstants.maximum_timers_reached[currentTTSLanguage]!);
+          } else{
+            speakTTS(
+                  AppConstants.name_not_recognized[currentTTSLanguage]!);
+          }
+           } else {
+            speakTTS(
+                  AppConstants.sorry_i_didnt_get_that[currentTTSLanguage]!);
+          }
           break;
         case "timerUpdate":
           speakTTS(timerController.getTimerUpdates(currentTTSLanguage));
           break;
         case "stopTimer":
           var model = timerController.timerState.value.timers
-              .firstWhereOrNull((m) => m.index == number);
+              .firstWhereOrNull((m) => m.name == number.toString() && m.active == true);
           if (model != null) {
             speakTTS(sprintf(
                 AppConstants.timer_cancelled[currentTTSLanguage]!, [number]));
@@ -365,6 +430,28 @@ class ProtocolAPIService {
             speakTTS(AppConstants.invalid_timer_number[currentTTSLanguage]!);
           }
           break;
+           case "cancelTimerByName":
+           if(customEntity != null || customEntity != "empty"){
+           var closestMatch = timerController.cancelTimerByName(cleanTimerString(customEntity), timerController.timerState.value.timers);
+           debugPrint("CLOSEST MATCH $closestMatch");
+           if(closestMatch != "failed"){
+            var model = timerController.timerState.value.timers
+              .firstWhereOrNull((m) => m.name == closestMatch && m.active == true);
+            if (model != null) {
+            speakTTS(sprintf(
+                AppConstants.timer_cancelled[currentTTSLanguage]!, [closestMatch]));
+            timerController.cancelTimer(model);
+            } else {
+              speakTTS(AppConstants.invalid_timer_number[currentTTSLanguage]!);
+            }
+            } else{
+              speakTTS(
+                    AppConstants.name_not_recognized[currentTTSLanguage]!);
+            } } else {
+              speakTTS(
+                    AppConstants.name_not_recognized[currentTTSLanguage]!);
+           }
+           break;
         case "None":
           methodChannel.invokeMethod("None");
           break;
@@ -655,6 +742,20 @@ class ProtocolAPIService {
       }
     }
     return false;
+  }
+
+  String cleanTimerString(String input){
+    String rawString = input;
+    if(rawString.endsWith(".") || rawString.endsWith("?")){
+      rawString = rawString.substring(0, rawString.length - 1);
+    }
+    if(rawString.startsWith(" ")){
+      rawString = rawString.substring(1, rawString.length);
+    }
+    if(rawString.contains(".")){
+      rawString = rawString.replaceAll(".", " ");
+    }
+    return rawString.toLowerCase();
   }
 
   /* Notifies Intent Recognizer to only accept _intent */

@@ -271,6 +271,20 @@ class AppConstants {
     "fr-FR": "Minuterie %s annulée"
   };
 
+  static final Map<String, String> sorry_i_didnt_get_that = {
+  "en-US": "Sorry, I didn't get that",
+  "es-ES": "Perdón, no lo entendí", 
+  "de-DE": "Entschuldigung, das habe ich nicht verstanden.",
+  "fr-FR": "Désolé, je n'ai pas compris.",
+  };
+
+  static final Map<String, String> name_not_recognized = {
+    "en-US": "Sorry, I didn't get that name",
+    "es-ES": "Lo siento, no entendí ese nombre",
+    "de-DE": "Entschuldigung, ich habe den Namen nicht verstanden",
+    "fr-FR": "Désolé, je n'ai pas compris ce nom"
+  };
+
   static final Map<String, String> starting_timer = {
     "en-US": "Starting timer for %s",
     "es-ES": "Inicio del temporizador durante %s",

@@ -67,6 +67,7 @@ class TimerController extends ChangeNotifier {
         model.active = false;
         model.expanded = false;
         model.timeLeft = 0;
+        model.name = "";
       }
       return model;
     }).toList();
@@ -75,7 +76,7 @@ class TimerController extends ChangeNotifier {
     notifyListeners();
   }
 
-  bool setTimer(int? minutes, int seconds) {
+  bool setTimer(int? minutes, int seconds, [String? name]) {
     debugPrint("setTimer: $minutes $seconds");
     if (minutes != null) seconds += minutes * 60;
 
@@ -83,6 +84,11 @@ class TimerController extends ChangeNotifier {
         .firstWhereOrNull((model) => model.timeLeft == 0);
     if (timerModel == null) {
       return false;
+    }
+    if(name != null){
+      timerModel.name = name;
+    } else{
+      timerModel.name = timerModel.index.toString();
     }
     _startTimer(timerModel, seconds, minutes != null);
     return true;
@@ -138,4 +144,78 @@ class TimerController extends ChangeNotifier {
       activateSingletonTimer();
     }
   }
+
+
+int levenshtein(String s1, String s2) {
+  int len1 = s1.length;
+  int len2 = s2.length;
+  // Create a 2D list for storing distances
+  List<List<int>> dp = List.generate(
+    len1 + 1,
+    (_) => List<int>.filled(len2 + 1, 0),
+  );
+  // Initialize the base cases
+  for (int i = 0; i <= len1; i++) {
+    dp[i][0] = i;
+  }
+  for (int j = 0; j <= len2; j++) {
+    dp[0][j] = j;
+  }
+  // Fill the table
+  for (int i = 1; i <= len1; i++) {
+    for (int j = 1; j <= len2; j++) {
+      if (s1[i - 1] == s2[j - 1]) {
+        dp[i][j] = dp[i - 1][j - 1]; // No cost for matching characters
+      } else {
+        dp[i][j] = 1 +
+            [
+              dp[i - 1][j], // Deletion
+              dp[i][j - 1], // Insertion
+              dp[i - 1][j - 1], // Substitution
+            ].reduce((a, b) => a < b ? a : b); // Take the minimum
+      }
+    }
+  }
+  return dp[len1][len2];
+}
+
+double calculateSimilarity(String s1, String s2) {
+  int len1 = s1.length;
+  int len2 = s2.length;
+  int maxLen = len1 > len2 ? len1 : len2;
+  if (maxLen == 0) return 100.0; // Handle edge case where both strings are empty
+  int distance = levenshtein(s1, s2);
+  return ((1 - (distance / maxLen)) * 100).clamp(0.0, 100.0);
+}
+
+
+String findClosestMatch(String input, List<String> candidates) {
+  String closestMatch = "";
+  double highestSimilarity = 0;
+  double treshold = 70.0;
+
+  for (String candidate in candidates) {
+    double similarity  = calculateSimilarity(input.toLowerCase(), candidate.toLowerCase());
+    if (similarity > highestSimilarity) {
+      highestSimilarity = similarity;
+      closestMatch = candidate;
+    }
+  }
+
+  if(highestSimilarity >= treshold){
+    debugPrint("high enough!");
+    print(closestMatch);
+    return closestMatch;
+  } else{
+    debugPrint("not high enough");
+    return "failed";
+  }
+}
+
+String cancelTimerByName(String inputName, List<TimerModel> timers) {
+  List<String> activeTimerNames = timerState.value.timers
+    .where((timer) => timer.active).map((timer) => timer.name).toList();
+  String closestMatch = findClosestMatch(inputName, activeTimerNames);
+  return closestMatch;
+}
 }
