@@ -259,12 +259,20 @@ class _ExperimentTabWithState extends State<ExperimentTab>
                                       mainAxisAlignment:
                                           MainAxisAlignment.center,
                                       children: [
-                                        Text(
+                                        Container(
+                                        constraints: BoxConstraints(
+                                          maxHeight: 400, // Maximum height before scrolling starts
+                                        ),
+                                        child: SingleChildScrollView(
+                                          child: Text(
                                           '${widget.protocol.descriptions[widget.selectedProtocolStep].textContent}',
                                           style: Theme.of(context)
                                               .textTheme
                                               .displayLarge!
                                               .copyWith(fontSize: 20),
+                                        ))
+                              
+                                        
                                         ),
                                         widget
                                                     .protocol

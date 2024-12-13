@@ -117,7 +117,12 @@ class _LockedScreenOverlayWithState extends State<LockedScreenOverlay> {
                                       )),
                                   SizedBox(height: 10,),
                                   experimentState.value.selectedStep != -1
-                                      ? Text(
+                                      ? Container(
+                                        constraints: BoxConstraints(
+                                          maxHeight: 400, // Maximum height before scrolling starts
+                                        ),
+                                        child: SingleChildScrollView(
+                                          child: Text(
                                           '${experimentState.value.protocolModel.descriptions[experimentState.value.selectedStep].textContent}',
                                           style: Theme.of(context)
                                               .textTheme
@@ -125,7 +130,7 @@ class _LockedScreenOverlayWithState extends State<LockedScreenOverlay> {
                                               .copyWith(
                                                   color: Colors.grey,
                                                   fontSize: 20),
-                                        )
+                                        )))
                                       : Container(),
                                    SizedBox(
                                     height: 20,
