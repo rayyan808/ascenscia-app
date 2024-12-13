@@ -357,19 +357,20 @@ class SciNote implements NotebookInterface {
           protSteps.add(ProtocolStepModel(
               textContent: "$protocolStepHeader: $cleanedString"));
           stepIDs.add(stepID);
-
-          // FOR EACH PROTOCOL, TAKE THE ID AND GET THE CHECKLISTS OF THAT STEP ID
-          var prot = ProtocolModel(descriptions: protSteps);
-          prot.stepIDs = stepIDs;
-          prot.id = protocolID;
-          prot.name = protocolName;
-          protocolList.add(prot);
         } catch (e) {
           steps.add("error loading step");
           stepIDs.add(stepID);
         }
+        
       }
     }
+
+    // FOR EACH PROTOCOL, TAKE THE ID AND GET THE CHECKLISTS OF THAT STEP ID
+      var prot = ProtocolModel(descriptions: protSteps);
+      prot.stepIDs = stepIDs;
+      prot.id = protocolID;
+      prot.name = protocolName;
+      protocolList.add(prot);
 
     if (protocolList.isEmpty) {
       protocolList.add(new ProtocolModel(descriptions: [
@@ -530,7 +531,7 @@ class SciNote implements NotebookInterface {
 
     // GET ALL THE IMAGE NOTES, SEND THEM TO THE ATTACHEMENTS ENPOINT WITH THE PROTOCOL STEP ID
 
-    /* for (var note in photoNotes) {
+    for (var note in photoNotes) {
       var uploaded = await createImageNote(note, experimentModel);
       if (uploaded) {
         note.serverState = NoteModelServerState.sent;
@@ -538,7 +539,7 @@ class SciNote implements NotebookInterface {
         note.serverState = NoteModelServerState.failed;
         controller.add(note);
       }
-    }*/
+    }
 
     for (var note in textNotes) {
       if (note.isStepNote) {
@@ -563,6 +564,7 @@ class SciNote implements NotebookInterface {
 
   Future<bool> createStepNote(
       NoteModel note, ExperimentModel experimentModel) async {
+        print(experimentModel.protocols.length);
     var statusCode;
     String postUrl = buildProtocolQuery(
         false,
@@ -571,13 +573,15 @@ class SciNote implements NotebookInterface {
         false,
         false,
         experimentModel,
-        protocolID,
+        experimentModel.protocols[0].id,
         note.protocolID); // WE NEED TO QUERY TO A SPECIFIC STEP TO SEND THE STEPNOTE COMMENT
+    print(postUrl);
     String requestUrl = postUrl +
         "/" +
         experimentModel.protocols[0].stepIDs[note.stepNumber] +
         "/" +
         SciNoteApi.stepNote;
+    print(requestUrl);
     var data = '''{"data": {
             "type": "step_texts",
               "attributes": {
@@ -650,11 +654,9 @@ class SciNote implements NotebookInterface {
     return statusCode == 201;
   }
 
-/*
+
   Future<bool> createImageNote(
       NoteModel note, ExperimentModel experimentModel) async {
-    ExperimentController experimentController =
-        Get.find<ExperimentController>();
     var statusCode;
     String postUrl = buildProtocolQuery(
         true,
@@ -663,14 +665,14 @@ class SciNote implements NotebookInterface {
         false,
         false,
         experimentModel,
-        protocolID,
-        note.protocolID); // WE NEED TO QUERY TO A SPECIFIC STEP TO SEND THE IMAGE TO
+        experimentModel.protocols[0].id,
+        note.stepNumber); // WE NEED TO QUERY TO A SPECIFIC STEP TO SEND THE IMAGE TO
     List<int> postData = File(note.audioFile).readAsBytesSync();
     print("POSTING AT " +
         postUrl +
         "/" +
         experimentModel
-            .protocols[0].stepIDs[experimentController.selectedStep] +
+            .protocols[0].stepIDs[0] +
         "/" +
         SciNoteApi.images);
     var encoded = base64.encode(postData);
@@ -684,13 +686,8 @@ class SciNote implements NotebookInterface {
           }}''';
     try {
       var stepToSendTo = "";
-      if (experimentController.selectedStep == -1) {
-        stepToSendTo =
+      stepToSendTo =
             experimentModel.protocols[0].stepIDs[0]; // SEND TO THE FIRST STEP
-      } else {
-        stepToSendTo = experimentModel.protocols[0].stepIDs[
-            experimentController.selectedStep]; // SEND TO THE FIRST STEP
-      }
       var uploadStatus = await apiService.post(
           postUrl + "/" + stepToSendTo.toString() + "/" + SciNoteApi.images,
           body: data,
@@ -701,7 +698,7 @@ class SciNote implements NotebookInterface {
     }
     return statusCode == 201;
   }
-*/
+
   @override
   Future<void> setQueryParameters(Map<dynamic, String> params) async {
     if (params['team'] != null && params['team'] != currentTeam) {
