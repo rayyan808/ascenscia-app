@@ -484,7 +484,7 @@ class ExperimentController extends ChangeNotifier {
     if (experimentState.value.selectedIndex == 5) {
       await platformService.stopTableMode();
     }
-    await stopProtocolMode();
+    await stopProtocolMode(true);
     releaseExperimentResources();
     onClose();
     Navigator.restorablePushNamedAndRemoveUntil(
@@ -593,7 +593,7 @@ class ExperimentController extends ChangeNotifier {
     experimentState.value.loadingState = LoadingState.done;
   }
 
-  Future<void> stopProtocolMode() async {
+  Future<void> stopProtocolMode([bool? leaveExperiment]) async {
     if (experimentState.value.voiceModeActive) {
       debugPrint("Stopping Voice Assisant..");
       experimentState.value.loadingState = LoadingState.waiting;
@@ -605,8 +605,12 @@ class ExperimentController extends ChangeNotifier {
             context, "Voice System failed, try restarting.");
         print("[Experiment Controller] stopProtocolMode failed");
       } else {
+        if(leaveExperiment != null && leaveExperiment == true){
+         debugPrint('not notifying voice mode, leaving experiment');
+        } else {
         notificationService.notifyClientError(
             context, "Voice mode turned off!");
+        }
       }
 
       experimentState.value.voiceModeActive = false;
