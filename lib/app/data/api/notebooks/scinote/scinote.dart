@@ -564,7 +564,6 @@ class SciNote implements NotebookInterface {
 
   Future<bool> createStepNote(
       NoteModel note, ExperimentModel experimentModel) async {
-        print(experimentModel.protocols.length);
     var statusCode;
     String postUrl = buildProtocolQuery(
         false,
@@ -575,13 +574,13 @@ class SciNote implements NotebookInterface {
         experimentModel,
         experimentModel.protocols[0].id,
         note.protocolID); // WE NEED TO QUERY TO A SPECIFIC STEP TO SEND THE STEPNOTE COMMENT
-    print(postUrl);
+
     String requestUrl = postUrl +
         "/" +
         experimentModel.protocols[0].stepIDs[note.stepNumber] +
         "/" +
         SciNoteApi.stepNote;
-    print(requestUrl);
+
     var data = '''{"data": {
             "type": "step_texts",
               "attributes": {
@@ -685,8 +684,7 @@ class SciNote implements NotebookInterface {
             "type": "attachments"
           }}''';
     try {
-      var stepToSendTo = "";
-      stepToSendTo =
+      String stepToSendTo =
             experimentModel.protocols[0].stepIDs[0]; // SEND TO THE FIRST STEP
       var uploadStatus = await apiService.post(
           postUrl + "/" + stepToSendTo.toString() + "/" + SciNoteApi.images,
