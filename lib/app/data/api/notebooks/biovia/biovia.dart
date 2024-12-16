@@ -357,4 +357,9 @@ class Biovia implements NotebookInterface {
   Future<List<Map<dynamic, dynamic>>> getOriginalHtmlSteps(experimentID) async {
     return [];
   }
+
+  @override
+  void refreshPageData() {
+    return;
+  }
 }

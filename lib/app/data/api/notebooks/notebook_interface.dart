@@ -40,4 +40,5 @@ abstract class NotebookInterface {
   }
 
   void resetPageData();
+  void refreshPageData(); 
 }

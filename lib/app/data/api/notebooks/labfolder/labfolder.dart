@@ -400,4 +400,9 @@ class LabFolder implements NotebookInterface {
   void resetPageData() {
     throw ("UNIMPLEMENTED");
   }
+
+  @override
+  void refreshPageData() {
+    return;
+  }
 }

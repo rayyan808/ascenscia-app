@@ -859,4 +859,9 @@ class RSpace implements NotebookInterface {
     }
     return count;
   }
+
+   @override
+  void refreshPageData() {
+    return;
+  }
 }

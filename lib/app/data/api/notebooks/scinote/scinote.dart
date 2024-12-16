@@ -1,6 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io';
+
 import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/app_errors.dart';
 import 'package:ascenscia/app/data/api/notebooks/notebook_interface.dart';
@@ -12,14 +12,12 @@ import 'package:ascenscia/app/data/models/protocol_model.dart';
 import 'package:ascenscia/app/data/models/protocol_step_model.dart';
 import 'package:ascenscia/app/data/models/sample_model.dart';
 import 'package:ascenscia/app/data/models/table_model.dart';
-import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
 import 'package:ascenscia/app/services/elementa_service.dart';
 import 'package:ascenscia/app/services/network_service.dart';
 import 'package:ascenscia/app/services/notes_service.dart';
 import 'package:ascenscia/app/services/timeline_service.dart';
 import 'package:ascenscia/app/utilities/networking/SciNoteInterceptor.dart';
 import 'package:flutter/foundation.dart';
-import 'package:get/get.dart';
 import 'package:sprintf/sprintf.dart';
 
 class SciNote implements NotebookInterface {
@@ -187,13 +185,13 @@ class SciNote implements NotebookInterface {
   @override
   Future<ExperimentCollection> getExperiments() async {
     print("Getting Experiments (tasks) from SCINOTE");
-    if(teamRegister.isEmpty){
+    if (teamRegister.isEmpty) {
       await getTeams();
-    } 
-    if(projectRegister.isEmpty){
+    }
+    if (projectRegister.isEmpty) {
       await getProjects();
     }
-    if(sciNoteExperimentRegister.isEmpty){
+    if (sciNoteExperimentRegister.isEmpty) {
       await getSciNoteExperiments();
     }
     buildExperimentQuery(false);
@@ -727,5 +725,10 @@ class SciNote implements NotebookInterface {
           .value;
       await setActiveSciNoteExperiment(currentSciNoteExperiment);
     }
+  }
+
+  @override
+  void refreshPageData() {
+    return;
   }
 }

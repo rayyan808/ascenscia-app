@@ -3,8 +3,7 @@ import 'package:ascenscia/app/data/models/experiment_collection.dart';
 import 'package:ascenscia/app/data/models/experiment_model.dart';
 import 'package:ascenscia/app/modules/home/controllers/home_controller.dart';
 import 'package:ascenscia/app/modules/home/views/components/experiment_card.dart';
-import 'package:ascenscia/app/modules/home/views/components/filter_experiments_overlay.dart';
-import 'package:ascenscia/app/modules/home/views/components/filter_teams_overlay.dart';
+import 'package:ascenscia/app/modules/home/views/nested_filter_overlay.dart';
 import 'package:ascenscia/app/services/notification_service.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/app/widgets/advanced_transition.dart';
@@ -74,8 +73,9 @@ class _ExperimentTabState extends State<ExperimentTab> {
     });
 
     Future<void> _pullRefresh() async {
+      homeController.refreshPageData();
       homeController.resetPageData();
-      widget.getExperiments(null);
+      homeController.getExperiments(null);
     }
 
     return Container(
@@ -175,7 +175,8 @@ class _ExperimentTabState extends State<ExperimentTab> {
                   ),
                   Visibility(
                     visible: homeController.currentAPI == "ElabJournal" ||
-                            homeController.currentAPI == "SciNote"
+                            homeController.currentAPI == "SciNote" ||
+                            homeController.currentAPI == "LabGuru"
                         ? true
                         : false,
                     child: SizedBox(
@@ -184,55 +185,73 @@ class _ExperimentTabState extends State<ExperimentTab> {
                   ),
                   Visibility(
                     visible: homeController.currentAPI == "ElabJournal" ||
-                            homeController.currentAPI == "SciNote"
+                            homeController.currentAPI == "SciNote" ||
+                            homeController.currentAPI == "LabGuru"
                         ? true
                         : false,
                     child: Container(
                       width: 50,
                       height: 60,
                       decoration: BoxDecoration(
-                          // boxShadow: [
-                          //   BoxShadow(
-                          //       color: Theme.of(context).colorScheme.shadow,
-                          //       blurRadius: 1,
-                          //       spreadRadius: 1,
-                          //       offset: Offset(1, 1))
-                          // ],
                           color: Theme.of(context).colorScheme.surface,
                           borderRadius: BorderRadius.circular(10)),
-                      child: 
-                        IconButton(
-                          onPressed: () {
-                            if (homeController.currentAPI == "ElabJournal") {
-                              showDialog(
-                                context: context,
-                                builder: (BuildContext context) {
-                                  return FilterExperimentsOverlay(
-                                    homeController: homeController,
-                                    notificationService: notificationService,
-                                    settingsService: settingsService,
-                                  );
-                                },
-                              );
-                            } else if (homeController.currentAPI == "SciNote") {
-                              showDialog(
-                                context: context,
-                                builder: (BuildContext context) {
-                                  return FilterTeamsOverlay(
-                                    homeController: homeController,
-                                  );
-                                },
-                              );
-                            } else {
-                              print('No filters available for this connection');
-                            }
-                          },
-                          icon: Icon(
-                            Icons.filter_list,
-                            color: Theme.of(context).colorScheme.secondary,
-                          ),
+                      child: IconButton(
+                        onPressed: () {
+                          if (homeController.currentAPI == "ElabJournal") {
+                            showDialog(
+                              context: context,
+                              builder: (BuildContext context) {
+                                return NestedFilterOverlay(
+                                  homeController: homeController,
+                                  notificationService: notificationService,
+                                  settingsService: settingsService,
+                                  filters: [
+                                    FilterType.group,
+                                    FilterType.project,
+                                    FilterType.study
+                                  ],
+                                );
+                              },
+                            );
+                          } else if (homeController.currentAPI == "SciNote") {
+                            showDialog(
+                              context: context,
+                              builder: (BuildContext context) {
+                                return NestedFilterOverlay(
+                                  homeController: homeController,
+                                  notificationService: notificationService,
+                                  settingsService: settingsService,
+                                  filters: [
+                                    FilterType.team,
+                                    FilterType.project,
+                                    FilterType.experiment
+                                  ],
+                                );
+                              },
+                            );
+                          } else if (homeController.currentAPI == "LabGuru") {
+                            showDialog(
+                              context: context,
+                              builder: (BuildContext context) {
+                                return NestedFilterOverlay(
+                                  homeController: homeController,
+                                  notificationService: notificationService,
+                                  settingsService: settingsService,
+                                  filters: [
+                                    FilterType.project,
+                                  ],
+                                );
+                              },
+                            );
+                          } else {
+                            print('No filters available for this connection');
+                          }
+                        },
+                        icon: Icon(
+                          Icons.filter_list,
+                          color: Theme.of(context).colorScheme.secondary,
                         ),
-
+                      ),
                     ),
                   ),
                 ],
@@ -250,7 +269,7 @@ class _ExperimentTabState extends State<ExperimentTab> {
                   child: RefreshIndicator(
                     onRefresh: _pullRefresh,
                     child: ListView.builder(
-                        physics: ClampingScrollPhysics(),
+                        physics: AlwaysScrollableScrollPhysics(),
                         controller: _scrollController,
                         itemCount: experimentCollection.data.length + 1,
                         itemBuilder: (context, index) {

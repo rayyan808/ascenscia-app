@@ -28,7 +28,8 @@ class LabGuru implements NotebookInterface {
   @override
   late dynamic token;
   @override
-  ExperimentCollection? experimentCollection;
+  ExperimentCollection? experimentCollection =
+      ExperimentCollection.fromExperimentList([]);
   @override
   int currentPage = 1;
   @override
@@ -47,6 +48,9 @@ class LabGuru implements NotebookInterface {
       StreamController<NoteModel>.broadcast();
   /*==============================*/
   /*============= ELN Specific Parameters ==========*/
+  Map<dynamic, String> projectRegister = {};
+  dynamic currentProject;
+  String? queryParameters = null;
   late String username;
   late String password;
   @override
@@ -58,6 +62,8 @@ class LabGuru implements NotebookInterface {
       var response = await networkService.get(
         sprintf(rootURL + LabGuruAPI.projects, [token]),
       );
+
+      await getProjects();
 
       if (response.statusCode == 200) {
         return true;
@@ -72,6 +78,38 @@ class LabGuru implements NotebookInterface {
 
   @override
   Future<ExperimentCollection> getExperiments([String? identifier]) async {
+    await getProjects();
+    buildQuery();
+
+    if (queryParameters == null) {
+      return await allExperiments();
+    } else {
+      return await filterExperiments();
+    }
+  }
+
+  Future<ExperimentCollection> filterExperiments([String? identifier]) async {
+    var response = await networkService.get(
+      sprintf(rootURL + LabGuruAPI.filterExperiments,
+          [token, currentPage, queryParameters]),
+    );
+
+    if (response.statusCode == 401) {
+      return (await authenticate()
+          ? getExperiments()
+          : throw ELNSessionExpired());
+    }
+    if (experimentCollection == null) {
+      experimentCollection =
+          ExperimentCollection.fromLabGuruJson(response.data['data']);
+    } else {
+      experimentCollection!.addPage(
+          ExperimentCollection.fromLabGuruJson(response.data['data']).data);
+    }
+    return experimentCollection!;
+  }
+
+  Future<ExperimentCollection> allExperiments([String? identifier]) async {
     var response = await networkService.get(
       sprintf(rootURL + LabGuruAPI.experiments, [token, currentPage]),
     );
@@ -140,9 +178,8 @@ class LabGuru implements NotebookInterface {
       List<dynamic> stepsData = json.decode(jsonData);
 
       List<ProtocolStepModel> protocolSteps = stepsData.map((item) {
-        print(item);
         var document = parse(item['title']);
-        var text = document.body!.text ?? '';
+        var text = document.body!.text;
 
         text
             .replaceAll("&amp;", "&")
@@ -166,6 +203,23 @@ class LabGuru implements NotebookInterface {
       protocolList.add(y);
     }
     return protocolList;
+  }
+
+  Future<bool> getProjects() async {
+    try {
+      var projects = (await networkService
+              .get(sprintf(rootURL + LabGuruAPI.projects, [token])))
+          .data;
+      projectRegister = {};
+      for (var p in projects) {
+        projectRegister.addAll({p['id']: p['title']});
+      }
+
+      experimentCollection?.projects = projectRegister;
+      return projectRegister.entries.isNotEmpty;
+    } catch (e) {
+      throw e;
+    }
   }
 
   @override
@@ -223,15 +277,16 @@ class LabGuru implements NotebookInterface {
             ''' \n <p><strong><span style="color: #e03e2d;"> Ascenscia step note taken at ${note.timeStamp.substring(0, 17).replaceAll("T", " ")} ${note.description} ${note.translation} </span></strong></p>''';
 
         updatedSteps = updateJsonTitle(updatedSteps, note.stepNumber, content);
-        updatedHTMLSteps = json.decode(updatedSteps);
 
         await createStepNote(experimentID, updatedSteps).then((value) {
-          if (note.serverState == NoteModelServerState.editedNotSent) {
-            note.serverState = NoteModelServerState.editedSent;
-            controller.add(note);
-          } else {
-            note.serverState = NoteModelServerState.sent;
-            controller.add(note);
+          if (value) {
+            if (note.serverState == NoteModelServerState.editedNotSent) {
+              note.serverState = NoteModelServerState.editedSent;
+              controller.add(note);
+            } else {
+              note.serverState = NoteModelServerState.sent;
+              controller.add(note);
+            }
           }
         }).catchError((onError) {
           note.serverState = NoteModelServerState.failed;
@@ -314,8 +369,10 @@ class LabGuru implements NotebookInterface {
     });
 
     try {
-      var response = await networkService
-          .put(sprintf(rootURL + LabGuruAPI.elements, [elementId]), body: data);
+      var response = await networkService.put(
+          sprintf(rootURL + LabGuruAPI.elements, [elementId]),
+          body: data,
+          headers: {"Content-Type": "application/json"});
       if (response.statusCode != 200) {
         return false;
       } else {
@@ -428,14 +485,37 @@ class LabGuru implements NotebookInterface {
     elementaService.createEvent(eventName, params);
   }
 
-  @override
-  Future<void> setQueryParameters(Map<dynamic, String> params) {
-    throw ("UNIMPLEMENTED");
+  Future<void> setQueryParameters(Map<dynamic, String> params) async {
+    if (params['project'] == 'Any' || params['project'] == null) {
+      currentProject = null;
+    } else if (params['project'] != null &&
+        params['project'] != currentProject) {
+      currentProject = projectRegister.entries
+          .firstWhere((element) => element.value == params['project'],
+              orElse: null)
+          .value;
+    }
+  }
+
+  void buildQuery() {
+    if (currentProject == null || currentProject == 'Any') {
+      queryParameters = null;
+    } else {
+      queryParameters =
+          'filter%5Blogic%5D=and&filter%5Bfilters%5D%5B0%5D%5Bfield%5D=project.title&filter%5Bfilters%5D%5B0%5D%5Boperator%5D=eq&filter%5Bfilters%5D%5B0%5D%5Bvalue%5D=$currentProject';
+    }
   }
 
   @override
   void resetPageData() {
     currentPage = 1;
     experimentCollection?.data = [];
+  }
+
+  @override
+  void refreshPageData() {
+    currentProject = null;
+    queryParameters = null;
+    experimentCollection!.projects = {};
   }
 }

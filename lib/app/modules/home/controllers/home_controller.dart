@@ -79,11 +79,6 @@ class HomeController extends ChangeNotifier {
   String bluetoothProfile = "Normal";
   bool bluetoothManagerBooted = false;
 
-  // FILTERING (ELAB AND SCINOTE ONLY)
-  String dropDownLayerOne = "";
-  String dropDownLayerTwo = "";
-  String dropDownLayerThree = "";
-
 /*This function handles the Callback between Native Code and Dart  */
   Future<dynamic> bluetoothMethodCallHandler(MethodCall methodCall) async {
     switch (methodCall.method) {
@@ -205,6 +200,7 @@ class HomeController extends ChangeNotifier {
       bluetoothAvailable = await platformService.startBluetoothManager();
       bluetoothManagerBooted = true;
     }
+    resetPageData();
     getExperiments(null);
   }
 
@@ -520,13 +516,9 @@ class HomeController extends ChangeNotifier {
   }
 
   void getExperiments(String? query) async {
-    notebookAPI.loadAPI(settingsService.getAPI(),
-        settingsService.getSavedRootURL(), settingsService.getAccessToken());
     loadingExperimentsForNewPage = true;
     loadingState = LoadingState.waiting;
     try {
-      // if (await InternetConnection().hasInternetAccess == false)
-      //   throw NoInternetException();
       finalExperimentCollection = query == null
           ? await notebookAPI.getAll()
           : await notebookAPI.searchAllExperiments(query);
@@ -568,6 +560,12 @@ class HomeController extends ChangeNotifier {
     currentExperimentCollectionLength = 0;
     hasMoreExperiments = true;
     notebookAPI.resetPageData();
+    notifyListeners();
+  }
+
+
+  void refreshPageData() {
+    notebookAPI.refreshPageData();
     notifyListeners();
   }
 

@@ -70,3 +70,5 @@ enum DeviceType {
     return shortestSide < 550 ? DeviceType.phone : DeviceType.tablet;
   }
 }
+
+enum FilterType { group, team, project, study, experiment }

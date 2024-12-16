@@ -104,8 +104,6 @@ class ElabJournal implements NotebookInterface {
 
   /* Obtain and store the users available projects */
   Future<bool> getProjects() async {
-    //var query = ElabJournalAPI.projects;
-    //if(currentStudy != null) query += sprintf("&projectID=%s",[currentStudy]);
     var projects = (await networkService.get(
             sprintf(rootURL + ElabJournalAPI.projects, []),
             headers: {'Authorization': token}))
@@ -156,7 +154,7 @@ class ElabJournal implements NotebookInterface {
     print("ASSIGNING NEW ACTIVE GROUP AS ${group.key}");
     var activationResponse = (await networkService.put(
         sprintf(rootURL + ElabJournalAPI.activeGroups, []),
-        body: group.key,
+        body: group.key.toString(),
         headers: {'Authorization': token}));
     if (activationResponse.statusCode == 204) {
       print(
@@ -596,13 +594,16 @@ class ElabJournal implements NotebookInterface {
   }
 
   @override
-  Future<void> setQueryParameters(Map<dynamic, String> params) async {
-    if (params['group'] != null && params['group'] != currentGroup) {
+  Future<void> setQueryParameters(Map<dynamic, String?> params) async {
+    if (params['group'] == 'Any') {
+      currentGroup = null;
+    } else if (params['group'] != null && params['group'] != currentGroup) {
       currentGroup = params['group'];
       dynamic newGroupID = groupRegister.entries
           .firstWhere((element) => element.value == currentGroup);
-      setActiveGroup(newGroupID);
+      await setActiveGroup(newGroupID);
     }
+
     if (params['project'] == 'Any') {
       currentProject = null;
     } else if (params['project'] != null &&
@@ -612,17 +613,17 @@ class ElabJournal implements NotebookInterface {
               orElse: null)
           .key;
     }
-    await getStudies();
+
     if (params['study'] == 'Any') {
       currentStudy = null;
-    }
-    if (params['study'] != null && params['study'] != currentStudy)
+    } else if (params['study'] != null && params['study'] != currentStudy) {
       currentStudy = studyRegister.entries
           .firstWhere((element) => element.value == params['study'],
               orElse: null)
           .key;
-    // experimentQuery =
-    //   sprintf(experimentQuery, [currentPage, currentProject, currentStudy]);
+    }
+    await getStudies();
+    await getProjects();
   }
 
   Future<bool> updateTable() async {
@@ -714,5 +715,12 @@ class ElabJournal implements NotebookInterface {
     } else {
       return "";
     }
+  }
+
+  @override
+  void refreshPageData() {
+    currentGroup = null;
+    currentProject = null;
+    currentStudy = null;
   }
 }

@@ -264,4 +264,9 @@ class LabOperator implements NotebookInterface {
     currentPage = 0;
     experimentCollection?.data = [];
   }
+
+  @override
+  void refreshPageData() {
+    return;
+  }
 }

@@ -201,6 +201,10 @@ class NotebookAPI {
     }
   }
 
+  void refreshPageData() {
+    notebookInterface.refreshPageData();
+  }
+
   void resetPageData() async {
     notebookInterface.resetPageData();
     // await notebookInterface.setQueryParameters({'page': 'true'});
