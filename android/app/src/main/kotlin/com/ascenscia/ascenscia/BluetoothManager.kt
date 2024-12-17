@@ -6,6 +6,7 @@ import android.bluetooth.BluetoothManager
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.media.AudioDeviceInfo
 import android.media.AudioManager
 import android.util.Log
@@ -25,7 +26,9 @@ class BluetoothManager(ctx: Context) : BroadcastReceiver() {
         startObservers()
         this.applicationContext = ctx
     }
-
+    fun dispose(){
+        unregisterBluetoothReceiver()
+    }
     override fun onReceive(context: Context, intent: Intent) {
         when (intent.action) {
             BluetoothHeadset.ACTION_AUDIO_STATE_CHANGED -> {
@@ -42,8 +45,14 @@ class BluetoothManager(ctx: Context) : BroadcastReceiver() {
                     }
                     BluetoothHeadset.STATE_AUDIO_DISCONNECTED -> {
                         logger.i(logTag, "[Broadcast Receiver] Disconnected from BT Headset")
-                        if (connectingAudioToBT) attemptAudioConnection()
-                        if(bluetoothConnected) resetBluetoothDevice()
+                        if (connectingAudioToBT) {
+                            attemptAudioConnection()
+                        } else if(bluetoothConnected) {
+                            resetBluetoothDevice()
+                        } else {
+                            unregisterBluetoothReceiver()
+                            registerBluetoothReceiver()
+                        }
                     }
                 }
             }
@@ -166,6 +175,24 @@ class BluetoothManager(ctx: Context) : BroadcastReceiver() {
             }
         } catch (e: UninitializedPropertyAccessException){
             Log.e(logTag, "Bluetooth not initialized..")
+        }
+    }
+    private fun registerBluetoothReceiver() {
+        val intentFilter = IntentFilter().apply {
+            addAction(BluetoothHeadset.ACTION_AUDIO_STATE_CHANGED)
+            addAction(BluetoothAdapter.ACTION_CONNECTION_STATE_CHANGED)
+            addAction(BluetoothHeadset.ACTION_CONNECTION_STATE_CHANGED)
+        }
+        applicationContext?.registerReceiver(this, intentFilter)
+        logger.i(logTag, "Bluetooth BroadcastReceiver registered.")
+    }
+
+    private fun unregisterBluetoothReceiver() {
+        try {
+            applicationContext?.unregisterReceiver(this)
+            logger.i(logTag, "Bluetooth BroadcastReceiver unregistered.")
+        } catch (e: IllegalArgumentException) {
+            logger.e(logTag, "Receiver was not registered: ${e.message}")
         }
     }
 }

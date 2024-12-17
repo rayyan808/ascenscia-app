@@ -1,15 +1,10 @@
 package com.ascenscia.ascenscia
 
-import android.app.ActivityManager
-import android.bluetooth.BluetoothAdapter
-import android.bluetooth.BluetoothDevice
-import android.bluetooth.BluetoothHeadset
 import android.content.*
 import android.net.Uri
 import android.os.Bundle
 import android.os.IBinder
 import android.provider.Settings
-import android.speech.tts.Voice
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -188,7 +183,6 @@ class MainActivity: FlutterActivity() {
     }
 
     override fun onStart() {
-       // registerReceiver(bluetoothManager)
         audioEngine.setup(context, bluetoothManager, audioChannel);
         super.onStart()
     }
@@ -196,8 +190,8 @@ class MainActivity: FlutterActivity() {
         unregisterReceiver(bluetoothManager)
         voiceService?.stopVoiceAssisant()
         audioEngine.release()
-        noteManager?.stop()
-
+        noteManager.stop()
+        bluetoothManager.dispose()
         super.onDestroy()
     }
 
@@ -304,12 +298,6 @@ class MainActivity: FlutterActivity() {
                 result.notImplemented()
             }
         }
-        /*============ Broadcast Recievers ======*/
-        var bluetoothFilters : IntentFilter = IntentFilter(BluetoothAdapter.ACTION_CONNECTION_STATE_CHANGED)
-        bluetoothFilters.addAction(BluetoothAdapter.ACTION_STATE_CHANGED)
-        bluetoothFilters.addAction(BluetoothHeadset.ACTION_AUDIO_STATE_CHANGED)
-        bluetoothFilters.addAction(BluetoothDevice.ACTION_ACL_CONNECTED)
-        registerReceiver(bluetoothManager, bluetoothFilters)
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
