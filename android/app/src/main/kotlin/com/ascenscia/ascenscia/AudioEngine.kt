@@ -277,7 +277,7 @@ class AudioEngine {
             if (inputDevices.isNotEmpty()) {
                 val activeDevice = btInputDevice ?: inputDevices[0]
 
-                if (btInputDevice != null) {
+                if (btInputDevice != null && bluetoothConnected) {
                     logger.i(logTag, "Bluetooth input device detected: ${btInputDevice.productName}")
                     return btInputDevice
                 } else if (usbHeadsetInput != null){
