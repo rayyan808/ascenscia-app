@@ -43,7 +43,7 @@ class BluetoothManager(ctx: Context) : BroadcastReceiver() {
                     BluetoothHeadset.STATE_AUDIO_DISCONNECTED -> {
                         logger.i(logTag, "[Broadcast Receiver] Disconnected from BT Headset")
                         if (connectingAudioToBT) attemptAudioConnection()
-                        resetBluetoothDevice()
+                        if(bluetoothConnected) resetBluetoothDevice()
                     }
                 }
             }
@@ -90,7 +90,18 @@ class BluetoothManager(ctx: Context) : BroadcastReceiver() {
         val audioManager = applicationContext?.getSystemService(Context.AUDIO_SERVICE) as AudioManager
         bluetoothConnected = false
         audioManager.clearCommunicationDevice()
-        logger.i(logTag, "[BluetoothManager] Audio routing reset to default.")
+        val defaultDevice = audioManager.availableCommunicationDevices
+            .firstOrNull { it.type == AudioDeviceInfo.TYPE_BUILTIN_SPEAKER }
+
+        if (defaultDevice != null) {
+            audioManager.setCommunicationDevice(defaultDevice)
+            logger.i(logTag, "[BluetoothManager] Audio routed to built-in speaker: ${defaultDevice.productName}")
+        } else {
+            logger.e(logTag, "[BluetoothManager] Failed to find built-in speaker device.")
+        }
+        audioManager.mode = AudioManager.MODE_NORMAL
+
+        logger.i(logTag, "[BluetoothManager] Audio routing reset to loudspeaker and phone microphone.")
     }
 
     @SuppressLint("MissingPermission")
@@ -116,7 +127,7 @@ class BluetoothManager(ctx: Context) : BroadcastReceiver() {
         }
 
         override fun onServiceDisconnected(profile: Int) {
-            if (profile == BluetoothProfile.HEADSET) {
+            if (profile == BluetoothProfile.HEADSET && bluetoothConnected) {
                 resetBluetoothDevice()
                 bluetoothHeadset = null
                 logger.i(logTag, "Bluetooth headset disconnected")
