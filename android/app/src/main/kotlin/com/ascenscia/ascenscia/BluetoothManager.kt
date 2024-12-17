@@ -116,12 +116,25 @@ class BluetoothManager(ctx: Context) : BroadcastReceiver() {
         override fun onServiceConnected(profile: Int, proxy: BluetoothProfile) {
             if (profile == BluetoothProfile.HEADSET) {
                 bluetoothHeadset = proxy as BluetoothHeadset
-                if (bluetoothHeadset?.connectedDevices?.isNotEmpty() == true) {
-                    currentDevice = bluetoothHeadset?.connectedDevices?.get(0)
+
+                val connectedDevices = bluetoothHeadset?.connectedDevices
+
+                if (!connectedDevices.isNullOrEmpty()) {
+                    currentDevice = connectedDevices[0]
                     logger.i(logTag, "Bluetooth headset connected: ${currentDevice?.name}")
                     setupBluetoothDevice()
                 } else {
-                    logger.i(logTag, "No connected Bluetooth headset found.")
+                    val bondedDevices = bluetoothAdapter?.bondedDevices?.filter {
+                        bluetoothHeadset?.getConnectionState(it) == BluetoothHeadset.STATE_CONNECTED
+                    }
+
+                    if (!bondedDevices.isNullOrEmpty()) {
+                        currentDevice = bondedDevices[0]
+                        logger.i(logTag, "Reconnecting to bonded Bluetooth headset: ${currentDevice?.name}")
+                        setupBluetoothDevice()
+                    } else {
+                        logger.i(logTag, "No connected Bluetooth headset found.")
+                    }
                 }
             }
         }
