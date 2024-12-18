@@ -373,6 +373,7 @@ class HomeController extends ChangeNotifier {
     var luisAppID = LuisAppIDs().languageAppIDs[encoding]!;
     settingsService.setLuisAppID(luisAppID);
     settingsService.saveSettings();
+    getVoiceInputLanguage();
   }
 
   void getVoiceInputLanguage() {
