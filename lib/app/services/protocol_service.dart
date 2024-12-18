@@ -477,7 +477,7 @@ class ProtocolAPIService {
       return;
     }
     if (index > -1 && index <= protocols.length) {
-      speakTTS("Switching to ${protocols[index]}");
+      speakTTS("Switching to ${protocols[index].name}");
       experimentController.switchProtocols(index);
     } else {
       speakTTS(AppConstants
