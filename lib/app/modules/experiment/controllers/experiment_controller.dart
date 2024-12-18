@@ -738,6 +738,7 @@ class ExperimentController extends ChangeNotifier {
               : showDialog(
                   context: context,
                   builder: (context) => ConfirmEln(experimentController: this));
+          saveableQueryExecuted(true);            
         } else {
           print("Failed to upload..");
         }
