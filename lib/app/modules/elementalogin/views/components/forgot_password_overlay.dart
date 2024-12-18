@@ -18,14 +18,13 @@ class ForgotPasswordOverlay extends StatefulWidget {
   }
 }
 
-class _ForgotPasswordOverlayWithState extends State<ForgotPasswordOverlay>
-    with RestorationMixin {
-  RestorableString recoveryEmail = RestorableString('');
-  RestorableString recoveryOrganization = RestorableString('');
-  RestorableString recoveryUrl = RestorableString(AppConfig.ascensciaRootUrl);
+class _ForgotPasswordOverlayWithState extends State<ForgotPasswordOverlay> {
+  String recoveryEmail = '';
+  String recoveryOrganization = '';
+  String recoveryUrl = AppConfig.ascensciaRootUrl;
 
   Color emailBorderColor = UiConstants.primaryColor;
-  RestorableBool safeToSend = RestorableBool(false);
+  bool safeToSend = false;
 
   late ElementaLoginController elementaLoginController;
   late NotificationService notificationService;
@@ -35,17 +34,6 @@ class _ForgotPasswordOverlayWithState extends State<ForgotPasswordOverlay>
     super.initState();
     elementaLoginController = widget.elementaLoginController;
     notificationService = widget.notificationService;
-  }
-
-  @override
-  String? get restorationId => 'elementa_login_view';
-
-  @override
-  void restoreState(RestorationBucket? oldBucket, bool initialRestore) {
-    registerForRestoration(recoveryEmail, 'recoveryEmail');
-    registerForRestoration(recoveryOrganization, 'recoveryOrganization');
-    registerForRestoration(recoveryUrl, 'recoveryURL');
-    registerForRestoration(safeToSend, 'safeToSend');
   }
 
   @override
@@ -143,7 +131,7 @@ class _ForgotPasswordOverlayWithState extends State<ForgotPasswordOverlay>
                                       height: 20,
                                     ),
                                     TextFormField(
-                                      initialValue: recoveryEmail.value,
+                                      initialValue: recoveryEmail,
                                       validator: validateEmail,
                                       textInputAction: TextInputAction.next,
                                       decoration: InputDecoration(
@@ -165,12 +153,12 @@ class _ForgotPasswordOverlayWithState extends State<ForgotPasswordOverlay>
                                           if (validateEmail(value) != null) {
                                             emailBorderColor =
                                                 Color(0xFFE91e63);
-                                            safeToSend.value = false;
+                                            safeToSend = false;
                                           } else {
                                             emailBorderColor =
                                                 Colors.grey.shade300;
-                                            recoveryEmail.value = value;
-                                            safeToSend.value = true;
+                                            recoveryEmail = value;
+                                            safeToSend = true;
                                           }
                                         });
                                       },
@@ -179,7 +167,7 @@ class _ForgotPasswordOverlayWithState extends State<ForgotPasswordOverlay>
                                       height: 10,
                                     ),
                                     TextFormField(
-                                      initialValue: recoveryOrganization.value,
+                                      initialValue: recoveryOrganization,
                                       textInputAction: TextInputAction.next,
                                       decoration: InputDecoration(
                                           hintText: "Organization",
@@ -187,14 +175,14 @@ class _ForgotPasswordOverlayWithState extends State<ForgotPasswordOverlay>
                                               .inputDecorationTheme
                                               .fillColor),
                                       onChanged: (value) {
-                                        recoveryOrganization.value = value;
+                                        recoveryOrganization = value;
                                       },
                                     ),
                                     SizedBox(
                                       height: 10,
                                     ),
                                     TextFormField(
-                                      initialValue: recoveryUrl.value,
+                                      initialValue: recoveryUrl,
                                       textInputAction: TextInputAction.done,
                                       decoration: InputDecoration(
                                           hintText: "Url",
@@ -202,7 +190,7 @@ class _ForgotPasswordOverlayWithState extends State<ForgotPasswordOverlay>
                                               .inputDecorationTheme
                                               .fillColor),
                                       onChanged: (value) {
-                                        recoveryUrl.value = value;
+                                        recoveryUrl = value;
                                       },
                                     ),
                                     SizedBox(
@@ -240,20 +228,20 @@ class _ForgotPasswordOverlayWithState extends State<ForgotPasswordOverlay>
                                           onPressed: () {
                                             setState(() {
                                               if (recoveryEmail == "") {
-                                                safeToSend.value = false;
+                                                safeToSend = false;
                                               }
                                             });
                                             if (safeToSend == true &&
                                                 recoveryOrganization != "") {
-                                              /*  elementaLoginController
+                                              elementaLoginController
                                                   .resetPassword(
-                                                      recoveryEmail.value,
-                                                      recoveryOrganization
-                                                          .value,
-                                                      recoveryUrl.value);*/
+                                                      recoveryEmail,
+                                                      recoveryOrganization,
+                                                      recoveryUrl);
                                             } else {
                                               notificationService.notifyClientError(
-                                                  context, "Please fill your email and organisation before you submit");
+                                                  context,
+                                                  "Please fill your email and organisation before you submit");
                                             }
                                           },
                                           child: Text(
