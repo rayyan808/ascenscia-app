@@ -581,7 +581,7 @@ class HomeController extends ChangeNotifier {
     //if(filter.length > 2){
     // Go over each experiment and compare the name with the filter. If its a match add it to the list
     finalExperimentCollection.data.forEach((experimentModel) {
-      if (!experimentModel.name.toLowerCase().contains(filter)) {
+      if (!experimentModel.name.toLowerCase().contains(filter.toLowerCase())) {
         experimentModel.visible = false;
       } else {
         experimentModel.visible = true;
