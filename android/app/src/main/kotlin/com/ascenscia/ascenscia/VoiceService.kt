@@ -811,6 +811,7 @@ class VoiceService : Service() {
         logger.i(logTag, this.playBleep.toString())
         //synthesizer?.close()
     //    audioEngine?.releaseAudioFocus()
+        logger.i(logTag, "COMPARING..");
         toggleSpeechActive(false)
         when {
             nuetralPhrases.any { lastSpoken.matches(Regex(it)) } -> {
@@ -820,7 +821,7 @@ class VoiceService : Service() {
                     speakText(speechQueue.removeFirst())
                 } else {
                     playBleep = PipelineState.listenForWakeword
-                    verifyMicrophoneStream()
+                    //verifyMicrophoneStream()
                 }
                 return
             }

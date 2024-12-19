@@ -299,9 +299,6 @@ class _ExperimentViewWithState extends State<ExperimentView>
                                                                   .value
                                                                   .selectedIndex !=
                                                               0) {
-                                                            experimentState
-                                                                .value
-                                                                .selectedIndex = 0;
                                                             experimentController
                                                                 .changeTab(0);
                                                           }
@@ -356,8 +353,6 @@ class _ExperimentViewWithState extends State<ExperimentView>
                                                 onTap: () {
                                                   if (!experimentState
                                                       .value.spinnerState) {
-                                                    experimentState.value
-                                                        .selectedIndex = index;
                                                     experimentController
                                                         .changeTab(index);
                                                     refresh();
@@ -425,8 +420,6 @@ class _ExperimentViewWithState extends State<ExperimentView>
                                               // Handle tap on item
                                               if (!experimentState
                                                   .value.spinnerState) {
-                                                experimentState.value
-                                                    .selectedIndex = index;
                                                 experimentController
                                                     .changeTab(index);
                                                 refresh();
@@ -637,8 +630,6 @@ class _ExperimentViewWithState extends State<ExperimentView>
                                             onTap: () {
                                               if (!experimentState
                                                   .value.spinnerState) {
-                                                experimentState.value
-                                                    .selectedIndex = index;
                                                 experimentController
                                                     .changeTab(index);
                                                 refresh();

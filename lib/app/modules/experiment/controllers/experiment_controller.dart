@@ -216,6 +216,37 @@ class ExperimentController extends ChangeNotifier {
     changeTab(5);
   }
 
+  Future<bool> disablePipeline() async {
+    //Stop Pipeline
+    //Set wakeword to untriggerable
+    //Start Pipeline (To maintain hold on OS Resource Priority)
+    var result = false;
+    var stopped = await stopProtocolMode();
+    if (stopped) {
+      String nonTriggerableWakeword = ""; //@TODO: Lirry add the value here
+      var wakewordDisabled = await voiceService.invokeMethod(
+          "setWakeword", nonTriggerableWakeword);
+      if (wakewordDisabled) {
+        result = await startProtocolMode();
+      }
+    }
+    return result;
+  }
+
+  Future<bool> enablePipeline() async {
+    //Stop Pipeline
+    //Set wakeword to Triggerable
+    //Start Pipeline
+    var result = false;
+    var stopped = await stopProtocolMode();
+    var wakewordEnabled = await voiceService.invokeMethod(
+        "setWakeword", settingsService.getWakeword());
+    if (wakewordEnabled) {
+      result = await startProtocolMode();
+    }
+    return result;
+  }
+
   getSamples() async {
     try {
       debugPrint("Loading experimentState.value.samples from Notebook API");
@@ -532,6 +563,7 @@ class ExperimentController extends ChangeNotifier {
     Index 4 => Original protocol (not always there)
     Index 5 => Table */
   Future<void> changeTab(int index) async {
+    int previousIndex = experimentState.value.selectedIndex;
     if (experimentState.value.tableModeActive == true && index != 5) {
       await platformService.stopTableMode();
       experimentState.value.tableModeActive = false;
@@ -545,18 +577,19 @@ class ExperimentController extends ChangeNotifier {
     experimentState.value.selectedIndex = index;
     notifyListeners();
     if (experimentState.value.selectedIndex == 0) {
-      await startProtocolMode();
-      print("GOT THIS!");
+      if(previousIndex != 1){
+        // was already enabled
+        await enablePipeline();
+      }
       notifyListeners();
-      //@TODO: Add callback/result.succcess callbacks for confirmation + Throw
     } else if (experimentState.value.selectedIndex == 2) {
       experimentState.value.isMultiView = true;
       notifyListeners();
-
       notesService.untranscribedNotesAmount =
           experimentState.value.untranscribedNotesBadge;
       experimentState.value.untranscribedNotesBadge = 0;
-      await stopProtocolMode();
+      //await stopProtocolMode();
+      await disablePipeline();
       experimentState.value.notesAreTranscribed =
           await notesService.checkIfNotesAreTranscribed();
       if (experimentState.value.notesAreTranscribed == false) {
@@ -568,32 +601,39 @@ class ExperimentController extends ChangeNotifier {
       }
       //@TODO: Add callback/result.succcess callbacks for confirmation + Throw
     } else if (experimentState.value.selectedIndex == 1) {
-      await startProtocolMode();
+      if(previousIndex != 0){
+        // was already enabled
+        await enablePipeline();
+      }
       experimentState.value.isMultiView = true;
       notifyListeners();
     } else if (experimentState.value.selectedIndex == 3) {
-      await stopProtocolMode();
+      //await stopProtocolMode();
+      await disablePipeline();
       experimentState.value.isMultiView = true;
       notifyListeners();
     } else if (experimentState.value.selectedIndex == 5) {
-      await stopProtocolMode();
-      //TURN OFF PROTOCOL MODE
+      //await stopProtocolMode();
+      await disablePipeline();
       notifyListeners();
     }
   }
 
-  Future<void> startProtocolMode() async {
+  Future<bool> startProtocolMode() async {
     debugPrint("Starting Voice Assistant..");
     experimentState.value.loadingState = LoadingState.waiting;
 
     setupLanguageValues();
-    await platformService.startProtocolMode(settingsService.getLuisAppID());
+    var res =
+        await platformService.startProtocolMode(settingsService.getLuisAppID());
     notificationService.notifyClientSuccess(context, "Voice mode turned on!");
     experimentState.value.voiceModeActive = true;
     experimentState.value.loadingState = LoadingState.done;
+    return res;
   }
 
-  Future<void> stopProtocolMode([bool? leaveExperiment]) async {
+  Future<bool> stopProtocolMode([bool? leaveExperiment]) async {
+    var result = false;
     if (experimentState.value.voiceModeActive) {
       debugPrint("Stopping Voice Assisant..");
       experimentState.value.loadingState = LoadingState.waiting;
@@ -605,17 +645,18 @@ class ExperimentController extends ChangeNotifier {
             context, "Voice System failed, try restarting.");
         print("[Experiment Controller] stopProtocolMode failed");
       } else {
-        if(leaveExperiment != null && leaveExperiment == true){
-         debugPrint('not notifying voice mode, leaving experiment');
+        if (leaveExperiment != null && leaveExperiment == true) {
+          debugPrint('not notifying voice mode, leaving experiment');
         } else {
-        notificationService.notifyClientError(
-            context, "Voice mode turned off!");
+          notificationService.notifyClientError(
+              context, "Voice mode turned off!");
         }
       }
 
       experimentState.value.voiceModeActive = false;
       experimentState.value.loadingState = LoadingState.done;
     }
+    return result;
   }
 
   Future<void> voiceAssistantSwitcher(bool turnOn) async {
@@ -738,7 +779,7 @@ class ExperimentController extends ChangeNotifier {
               : showDialog(
                   context: context,
                   builder: (context) => ConfirmEln(experimentController: this));
-          saveableQueryExecuted(true);            
+          saveableQueryExecuted(true);
         } else {
           print("Failed to upload..");
         }
@@ -781,16 +822,16 @@ class ExperimentController extends ChangeNotifier {
       }
       notesService.notes.add(imageNote);
       // CHECK FOR OCR NOTE
-      if(response[2] == true){
+      if (response[2] == true) {
         experimentState.value.genericNotesLoadingState = LoadingState.waiting;
         notifyListeners();
         debugPrint("Scanning for text with OCR..");
         var rawOcr = await analyzeImageWithAzure(response[0]);
-        if(rawOcr['data'] != ''){
-            print(rawOcr['data']);
-            var ocrNote = NoteModel.fromText(rawOcr['data']);
-            ocrNote.isOcrNote = true;
-            notesService.notes.add(ocrNote);
+        if (rawOcr['data'] != '') {
+          print(rawOcr['data']);
+          var ocrNote = NoteModel.fromText(rawOcr['data']);
+          ocrNote.isOcrNote = true;
+          notesService.notes.add(ocrNote);
         }
       }
     }
@@ -801,63 +842,65 @@ class ExperimentController extends ChangeNotifier {
   }
 
   Future<Map<String, dynamic>> analyzeImageWithAzure(String filePath) async {
-  String apiKey = EnvironmentVariables.azureOcrKey;
-  String endpoint = 'https://elementa-ocr.cognitiveservices.azure.com/'; // Replace with your endpoint
-  String ocrUrl = '$endpoint/computervision/imageanalysis:analyze?api-version=2024-02-01&features=read,'; // Ensure the API version matches your Azure setup
+    String apiKey = EnvironmentVariables.azureOcrKey;
+    String endpoint =
+        'https://elementa-ocr.cognitiveservices.azure.com/'; // Replace with your endpoint
+    String ocrUrl =
+        '$endpoint/computervision/imageanalysis:analyze?api-version=2024-02-01&features=read,'; // Ensure the API version matches your Azure setup
 
-  try {
-    final file = File(filePath);
-    final bytes = await file.readAsBytes();
-    final response = await http.post(
-      Uri.parse(ocrUrl),
-      headers: {
-        'Content-Type': 'application/octet-stream', // Binary image data
-        'Ocp-Apim-Subscription-Key': apiKey, // Azure Vision API Key
-      },
-      body: bytes,
-    );
+    try {
+      final file = File(filePath);
+      final bytes = await file.readAsBytes();
+      final response = await http.post(
+        Uri.parse(ocrUrl),
+        headers: {
+          'Content-Type': 'application/octet-stream', // Binary image data
+          'Ocp-Apim-Subscription-Key': apiKey, // Azure Vision API Key
+        },
+        body: bytes,
+      );
 
-    if (response.statusCode == 200) {
-      final Map<String, dynamic> result = jsonDecode(response.body);
-      var cleanText = extractAllText(result);
-      return {
-        'success': true,
-        'data': cleanText,
-      };
-    } else {
-      print('Error: ${response.statusCode} - ${response.body}');
+      if (response.statusCode == 200) {
+        final Map<String, dynamic> result = jsonDecode(response.body);
+        var cleanText = extractAllText(result);
+        return {
+          'success': true,
+          'data': cleanText,
+        };
+      } else {
+        print('Error: ${response.statusCode} - ${response.body}');
+        return {
+          'success': false,
+          'message': 'Error: ${response.statusCode} - ${response.body}',
+        };
+      }
+    } catch (e) {
+      print('Error during Vision API call: $e');
       return {
         'success': false,
-        'message': 'Error: ${response.statusCode} - ${response.body}',
+        'message': 'Exception: $e',
       };
     }
-  } catch (e) {
-    print('Error during Vision API call: $e');
-    return {
-      'success': false,
-      'message': 'Exception: $e',
-    };
   }
-}
 
-String extractAllText(Map<String, dynamic> azureResponse) {
-  // Check if the readResult exists
-  if (!azureResponse.containsKey('readResult') ||
-      azureResponse['readResult'] == null ||
-      !azureResponse['readResult'].containsKey('blocks')) {
-    return '';
+  String extractAllText(Map<String, dynamic> azureResponse) {
+    // Check if the readResult exists
+    if (!azureResponse.containsKey('readResult') ||
+        azureResponse['readResult'] == null ||
+        !azureResponse['readResult'].containsKey('blocks')) {
+      return '';
+    }
+    // Extract blocks from the readResult
+    final blocks = azureResponse['readResult']['blocks'] as List;
+
+    // Flatten lines and join all text
+    final allText = blocks.expand((block) {
+      final lines = block['lines'] as List;
+      return lines.map((line) => line['text']);
+    }).join(' ');
+
+    return allText;
   }
-  // Extract blocks from the readResult
-  final blocks = azureResponse['readResult']['blocks'] as List;
-
-  // Flatten lines and join all text
-  final allText = blocks.expand((block) {
-    final lines = block['lines'] as List;
-    return lines.map((line) => line['text']);
-  }).join(' ');
-
-  return allText;
-}
 
   Future<bool?> showConfirmGoBackDialog(BuildContext context) async {
     return await showDialog<bool>(

@@ -293,7 +293,7 @@ class TableController extends ChangeNotifier {
       debugPrint("[Table Controller] Wakeword Cancelled: $wakewordCancelled");
       await startTableMode();
       if(!experimentState.value.selectedTableIsNormalTable){
-        tableService.speakTTS("First row" + currentCellStatus().toString());
+        tableService.speakTTS("First row " + currentCellStatus().toString());
       }
     }
     tabsTitle(selectedIndex);

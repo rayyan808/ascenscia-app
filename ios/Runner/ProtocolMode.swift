@@ -59,7 +59,7 @@ class ProtocolMode : VoiceSystemImplementer {
     }
     func speakTextSSML(inputText: String) {
         var cleanText = cleanUpTextForSSML(inputText:inputText)
-        var ssml = voiceSystem.formatIntoSSML(text: inputText)
+        var ssml = voiceSystem.formatIntoSSML(text: cleanText)
         print(ssml);
         print("[Protocol Mode] Calling Voice System to Speak: " + inputText)
         voiceSystem.speakTextSSML(ssmlText: ssml, rawText: inputText)

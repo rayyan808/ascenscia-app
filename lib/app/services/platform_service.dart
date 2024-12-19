@@ -21,11 +21,12 @@ class PlatformService {
     return stopped;
   }
 
-  Future<void> startProtocolMode(String luisAppID) async {
+  Future<bool> startProtocolMode(String luisAppID) async {
     //If android, the service should be started first
-     var result = await platformChannel
+    var result = await platformChannel
         .invokeMethod("startProtocolMode", {"luisAppID": luisAppID});
     print("START PROTOCOL MODE RETURNED $result");
+    return result;
   }
 
   Future<void> startTableMode(String luisAppID) async {
