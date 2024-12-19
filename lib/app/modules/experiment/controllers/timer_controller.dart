@@ -76,8 +76,9 @@ class TimerController extends ChangeNotifier {
     notifyListeners();
   }
 
-  bool setTimer(int? minutes, int seconds, [String? name]) {
-    debugPrint("setTimer: $minutes $seconds");
+  bool setTimer(int? hours, int? minutes, int seconds, [String? name]) {
+    debugPrint("setTimer: $hours $minutes $seconds");
+    if (hours != null) seconds += hours * 3600;
     if (minutes != null) seconds += minutes * 60;
 
     TimerModel? timerModel = timerState.value.timers
@@ -85,10 +86,15 @@ class TimerController extends ChangeNotifier {
     if (timerModel == null) {
       return false;
     }
-    if(name != null){
-      timerModel.name = name;
-    } else{
+
+    if(name == null){
       timerModel.name = timerModel.index.toString();
+    } else{
+      if(name == ""){
+        timerModel.name = timerModel.index.toString();
+      } else{
+        timerModel.name = name;
+      }
     }
     _startTimer(timerModel, seconds, minutes != null);
     return true;
