@@ -151,7 +151,9 @@ class _LockedScreenOverlayWithState extends State<LockedScreenOverlay> {
                                       )),
                                     SizedBox( width:  5,),
                                     Expanded(child: 
-                                    Text(experimentState.value.spinnerState?
+                                    Text(
+                                      experimentState.value.connectingToBTAttempt? "Connecting to headset" :
+                                      experimentState.value.spinnerState?
                                       experimentState.value.speechActive
                                                     ? "Speaking"
                                                     : experimentState

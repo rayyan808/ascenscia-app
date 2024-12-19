@@ -28,7 +28,7 @@ class MainActivity: FlutterActivity() {
     private var serviceSetupResult : MethodChannel.Result? = null
     private val logTag = javaClass.simpleName
     private val permissionManager : PermissionManager = PermissionManager(this.context, this)
-    private var bluetoothManager : BluetoothManager = BluetoothManager(this.context)
+    private var bluetoothManager : BluetoothManager? = null;
     /*====================== METHOD CHANNELS =========================*/
     lateinit var voiceChannel: MethodChannel
     lateinit var audioChannel: MethodChannel
@@ -87,7 +87,7 @@ class MainActivity: FlutterActivity() {
             uiChannel
         )
         audioEngine = AudioEngine.instance
-        audioEngine?.setup(applicationContext, bluetoothManager, audioChannel);
+        audioEngine?.setup(applicationContext, bluetoothManager!!, audioChannel);
         noteManager = NoteManager.instance
         voiceService!!.setupAudioChain()
         voiceService!!.toggleUIAttachement(true)
@@ -142,7 +142,7 @@ class MainActivity: FlutterActivity() {
             MethodChannel(flutterEngine.dartExecutor.binaryMessenger, BLUETOOTH_CHANNEL)
         audioChannel =
             MethodChannel(flutterEngine.dartExecutor.binaryMessenger, AUDIO_CHANNEL)
-
+        bluetoothManager = BluetoothManager(this.context, this.uiChannel)
         logger.i(logTag, "Flutter Engine Configured")
         startObservers()
     }
@@ -189,7 +189,7 @@ class MainActivity: FlutterActivity() {
 
     override fun onStart() {
        // registerReceiver(bluetoothManager)
-        audioEngine.setup(context, bluetoothManager, audioChannel);
+        audioEngine.setup(context, bluetoothManager!!, audioChannel);
         super.onStart()
     }
     override fun onDestroy() {
@@ -263,7 +263,7 @@ class MainActivity: FlutterActivity() {
             }
             else if(call.method == "startBluetoothManager"){
                 logger.i(logTag, "Flutter invoked startBluetoothManager")
-                result.success(bluetoothManager.configureAdapter(applicationContext))
+                result.success(bluetoothManager!!.configureAdapter(applicationContext))
             }
             else if(call.method == "cancelWakeword"){
                 voiceService!!.cancelWakeword(result)
@@ -305,10 +305,12 @@ class MainActivity: FlutterActivity() {
             }
         }
         /*============ Broadcast Recievers ======*/
-        var bluetoothFilters : IntentFilter = IntentFilter(BluetoothAdapter.ACTION_CONNECTION_STATE_CHANGED)
+        var bluetoothFilters = IntentFilter(BluetoothAdapter.ACTION_CONNECTION_STATE_CHANGED)
         bluetoothFilters.addAction(BluetoothAdapter.ACTION_STATE_CHANGED)
         bluetoothFilters.addAction(BluetoothHeadset.ACTION_AUDIO_STATE_CHANGED)
         bluetoothFilters.addAction(BluetoothDevice.ACTION_ACL_CONNECTED)
+        bluetoothFilters.addAction(BluetoothDevice.ACTION_ACL_DISCONNECTED) // Track disconnection
+        bluetoothFilters.addAction(BluetoothDevice.ACTION_BOND_STATE_CHANGED) // Bonding events
         registerReceiver(bluetoothManager, bluetoothFilters)
     }
 

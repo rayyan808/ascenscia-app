@@ -832,7 +832,29 @@ class _ExperimentViewWithState extends State<ExperimentView>
                                                     .displaySmall!
                                                     .copyWith(fontSize: 10))),
                                       ])
-                                    : Container(),
+                                    :  experimentState.value.connectingToBTAttempt ?  Column(children: [
+                                        Center(
+                                            child: Text(
+                                                "Connecting to headset..",
+                                                style: Theme.of(context)
+                                                    .textTheme
+                                                    .displaySmall!
+                                                    .copyWith(fontSize: 12))),
+                                        Row(
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.center,
+                                            children: [
+                                              GestureDetector(
+                                                  onLongPress: () => {},
+                                                  child: SizedBox(
+                                                      height: 100,
+                                                      child: Lottie.asset(
+                                                          'assets/lottie/sound_wave_2.json',
+                                                          fit: BoxFit.fitWidth,
+                                                          frameRate:
+                                                              FrameRate.max)))
+                                            ]),
+                                      ]) : Container(),
                               ]),
                             ),
                           ),
@@ -929,7 +951,7 @@ class _ExperimentViewWithState extends State<ExperimentView>
             padding: const EdgeInsets.only(bottom: 20.0),
             child: Visibility(
               visible:
-                  experimentState.value.spinnerState == true ? false : true,
+                  experimentState.value.spinnerState == true || experimentState.value.connectingToBTAttempt == true  ? false : true,
               child: experimentState.value.selectedIndex == 2
                   ? FloatingActionButton(
                       backgroundColor: Theme.of(context).colorScheme.surface,
