@@ -34,7 +34,7 @@ class TimelineService {
           jumpComplete(value);
           break;
         case "startProtocol":
-          protocolStarted();
+          protocolStarted("");
           break;
         case "sampleSearch":
           sampleSearched(int.parse(value));
@@ -48,11 +48,11 @@ class TimelineService {
     return DateTime.now();
   }
 
-  void protocolStarted() {
+  void protocolStarted(String protocolName) {
     //@TODO: Implement Stub
     events.add(new TimelineEventModel(
         timeStamp: getISOTime(),
-        eventString: "Protocol started.",
+        eventString: "Protocol: $protocolName started.",
         eventType: TIMELINE_EVENT_TYPE.INTENT.name,
         eventIcon: Icons.check,
         eventColor: Colors.green,
@@ -100,13 +100,23 @@ class TimelineService {
         id: 1));
   }
 
-  void stepComplete(int origin, int dest) {
+  void stepComplete(int origin, int dest, String protocolName) {
     events.add(new TimelineEventModel(
         timeStamp: getISOTime(),
-        eventString: "You traversed from $origin to $dest",
+        eventString: "You traversed from $origin to $dest in $protocolName",
         eventType: TIMELINE_EVENT_TYPE.INTENT.name,
         eventIcon: Icons.check,
         eventColor: Colors.lightGreen,
+        id: 1));
+  }
+
+  void switchProtocol(String protocolName) {
+    events.add(new TimelineEventModel(
+        timeStamp: getISOTime(),
+        eventString: "Switched to $protocolName",
+        eventType: TIMELINE_EVENT_TYPE.INTENT.name,
+        eventIcon: Icons.switch_left,
+        eventColor: Color.fromARGB(255, 17, 37, 75),
         id: 1));
   }
 

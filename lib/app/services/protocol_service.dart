@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:ascenscia/app/app_config.dart';
 import 'package:ascenscia/app/app_constants.dart';
 import 'package:ascenscia/app/config/protocol_config.dart';
+import 'package:ascenscia/app/data/models/protocol_model.dart';
 import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
 import 'package:ascenscia/app/modules/experiment/controllers/timer_controller.dart';
 import 'package:ascenscia/app/modules/experiment/state/experiment_state.dart';
@@ -531,6 +532,7 @@ class ProtocolAPIService {
       return;
     }
     if (index > -1 && index <= protocols.length) {
+      timelineService.switchProtocol(protocols[index].name);
       speakTTS("Switching to ${protocols[index].name}");
       experimentController.switchProtocols(index);
     } else {
@@ -593,7 +595,7 @@ class ProtocolAPIService {
     experimentState.value.selectedStep = 0;
 
     if (experimentState.value.protocolModel.descriptions.isNotEmpty) {
-      timelineService.protocolStarted();
+      timelineService.protocolStarted(experimentState.value.experimentModel.protocols[experimentState.value.protocolIndex].name);
       var speakText = experimentState.value.protocolModel
           .descriptions[experimentState.value.selectedStep].textContent;
       var hasTable = checkForProtocolStepTable();
@@ -633,8 +635,9 @@ class ProtocolAPIService {
       }
       experimentState.value.selectedStep = slotValue - 1;
       userStatsService.incrementProtocolStepsTaken();
+      var protocolName = experimentState.value.experimentModel.protocols[experimentState.value.protocolIndex].name;
       timelineService.stepComplete(
-          old + 1, experimentState.value.selectedStep + 1);
+          old + 1, experimentState.value.selectedStep + 1, protocolName);
       if (experimentState.value.isMultiView == true) {
         experimentController.scrollToStep();
       }
@@ -671,8 +674,9 @@ class ProtocolAPIService {
           .toString());
       return;
     } else {
+       var protocolName = experimentState.value.experimentModel.protocols[experimentState.value.protocolIndex].name;
       timelineService.stepComplete(experimentState.value.selectedStep,
-          experimentState.value.selectedStep + 1);
+          experimentState.value.selectedStep + 1, protocolName);
       if (experimentState.value.isMultiView == true) {
         experimentController.scrollToStep();
       }
@@ -705,8 +709,9 @@ class ProtocolAPIService {
     } else {
       experimentState.value.selectedStep--;
       userStatsService.incrementProtocolStepsTaken();
+       var protocolName = experimentState.value.experimentModel.protocols[experimentState.value.protocolIndex].name;
       timelineService.stepComplete((experimentState.value.selectedStep + 1) + 1,
-          experimentState.value.selectedStep + 1);
+          experimentState.value.selectedStep + 1, protocolName);
       if (experimentState.value.isMultiView == true) {
         experimentController.scrollToStep();
       }
