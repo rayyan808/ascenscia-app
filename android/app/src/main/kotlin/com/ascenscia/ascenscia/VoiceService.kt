@@ -647,27 +647,34 @@ class VoiceService : Service() {
     private fun getTextFromWav(audioPath: String, result: MethodChannel.Result) {
         var currentNoteTranscriptConcat = ""
         val audioConfig: AudioConfig = AudioConfig.fromWavFileInput(audioPath)
+        var isResultSubmitted = false
+    
         try {
             val noteRecognizer = SpeechRecognizer(speechRecognitionConfig!!, sourceLanguageConfig, audioConfig)
-            // val phraseList: PhraseListGrammar = PhraseListGrammar.fromRecognizer(noteRecognizer)
-            // for (s in abbreviationsList) {
-            //     phraseList.addPhrase(s)
-            // }
+    
             noteRecognizer.recognized.addEventListener { _, e ->
                 currentNoteTranscriptConcat += e.result.text
             }
+    
             noteRecognizer.speechEndDetected.addEventListener { _, _ ->
                 logger.i(logTag, "Speech end has been detected. Total concat: $currentNoteTranscriptConcat")
+                
                 runOnUiThread {
-                   result.success(currentNoteTranscriptConcat)
+                    if (!isResultSubmitted) {
+                        isResultSubmitted = true
+                        result.success(currentNoteTranscriptConcat.ifEmpty { "No transcription available" })
+                    }
                 }
-             }
+            }
             noteRecognizer.startContinuousRecognitionAsync()
-        } catch(error: Error) {
-            logger.i(logTag,"[AzureManager:getText] Runtime Error: " + error.localizedMessage)
+        } catch (error: Error) {
+            logger.e(logTag, "[getTextFromWav] Error: ${error.localizedMessage}")
+            if (!isResultSubmitted) {
+                isResultSubmitted = true
+                result.success("Error: Failed to transcribe audio")
+            }
         }
     }
-
 
     private fun createSynthesizer(){
         synthesizer = SpeechSynthesizer(speechSynthesisConfig)
