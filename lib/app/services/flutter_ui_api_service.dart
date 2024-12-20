@@ -50,6 +50,11 @@ class FlutterUIService {
         // tableController.spinnerState = toggleVal;
         // tableController.update();
         break;
+      case "connectingToBTAttempt":
+        var toggleVal = methodCall.arguments as bool;
+        print("SHOULD SET THE BT THING TO $toggleVal");
+        experimentState.value.connectingToBTAttempt = toggleVal;
+        break;
       case "toggleSpinnerTable":
         var toggleVal = methodCall.arguments as bool;
         tableController.spinnerState = toggleVal;

@@ -117,6 +117,7 @@ class ExperimentControllerState extends ChangeNotifier {
   bool _stopButton = false;
   bool _speechActive = false;
   bool _tableModeActive = false;
+  bool _connectingToBTAttempt = false;
 
   /*=============== GETTERS AND SETTERS ===========*/
   bool get wasStepNote => _wasStepNote;
@@ -357,6 +358,12 @@ class ExperimentControllerState extends ChangeNotifier {
     notifyListeners();
   }
 
+  bool get connectingToBTAttempt => _connectingToBTAttempt;
+  set connectingToBTAttempt(bool value) {
+    _connectingToBTAttempt = value;
+    notifyListeners();
+  }
+
   bool get stopButton => _stopButton;
   set stopButton(bool value) {
     _stopButton = value;
@@ -419,6 +426,7 @@ class ExperimentControllerState extends ChangeNotifier {
       'spinnerState': spinnerState,
       'stopButton': stopButton,
       'speechActive': speechActive,
+      'connectingToBTAttempt' : connectingToBTAttempt
     };
   }
 
@@ -467,6 +475,7 @@ class ExperimentControllerState extends ChangeNotifier {
       ..protocolizingState = LoadingState.values[json['protocolizingState']!]
       ..spinnerState = json['spinnerState']!
       ..stopButton = json['stopButton']!
-      ..speechActive = json['speechActive']!;
+      ..speechActive = json['speechActive']!
+      ..connectingToBTAttempt = json['connectingToBTAttempt']!;
   }
 }

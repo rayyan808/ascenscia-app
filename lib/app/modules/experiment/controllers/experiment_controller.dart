@@ -88,35 +88,42 @@ class ExperimentController extends ChangeNotifier {
       switch (status) {
         case InternetStatus.connected:
           print("INTERNET CONNECTED");
-          if (experimentState.value.loadingState == LoadingState.noInternet) {
-            experimentState.value.loadingState = LoadingState.done;
-            update();
-            platformService.setIsInternetAvailable(true);
-            await startProtocolMode();
-            if (experimentState.value.selectedIndex == 0 ||
-                experimentState.value.selectedIndex == 1) {
-              audioService.assignAssetAudioForPlayback('internetrestored.wav');
-              audioService.playAssignedAudio();
-            }
-          }
+          _handleInternetConnected();
           break;
         case InternetStatus.disconnected:
           print("INTERNET DISCONNECTED");
-
-          if (experimentState.value.selectedIndex == 0 ||
-              experimentState.value.selectedIndex == 1) {
-            platformService.setIsInternetAvailable(false);
-            experimentState.value.loadingState = LoadingState.noInternet;
-            update();
-
-            saveExperiment();
-            audioService.assignAssetAudioForPlayback('nointernet.wav');
-            audioService.playAssignedAudio();
-          }
+          _handleInternetDisconnected();
           break;
       }
     });
     /*===============================================*/
+  }
+  Future<void> _handleInternetConnected() async {
+    if (experimentState.value.loadingState == LoadingState.noInternet) {
+      experimentState.value.loadingState = LoadingState.done;
+
+      notifyListeners();
+    }
+    platformService.setIsInternetAvailable(true);
+    await startProtocolMode();
+    if (experimentState.value.selectedIndex == 0 ||
+        experimentState.value.selectedIndex == 1) {
+      audioService.assignAssetAudioForPlayback('internetrestored.wav');
+      audioService.playAssignedAudio();
+    }
+  }
+
+  Future<void> _handleInternetDisconnected() async {
+    experimentState.value.loadingState = LoadingState.noInternet;
+    notifyListeners();
+    if (experimentState.value.selectedIndex == 0 ||
+        experimentState.value.selectedIndex == 1) {
+      saveExperiment();
+      audioService.assignAssetAudioForPlayback('nointernet.wav');
+      audioService.playAssignedAudio();
+    }
+    platformService.setIsInternetAvailable(false);
+    await stopProtocolMode();
   }
 
   void setupLanguageValues() {
@@ -636,8 +643,6 @@ class ExperimentController extends ChangeNotifier {
     var result = false;
     if (experimentState.value.voiceModeActive) {
       debugPrint("Stopping Voice Assisant..");
-      experimentState.value.loadingState = LoadingState.waiting;
-
       var result = await platformService.stopProtocolMode();
 
       if (!result) {
@@ -654,7 +659,6 @@ class ExperimentController extends ChangeNotifier {
       }
 
       experimentState.value.voiceModeActive = false;
-      experimentState.value.loadingState = LoadingState.done;
     }
     return result;
   }

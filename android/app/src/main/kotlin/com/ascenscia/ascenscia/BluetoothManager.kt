@@ -9,8 +9,11 @@ import android.content.Intent
 import android.media.AudioDeviceInfo
 import android.media.AudioManager
 import android.util.Log
+import android.os.Handler
+import android.os.Looper
+import io.flutter.plugin.common.MethodChannel
 
-class BluetoothManager(ctx: Context) : BroadcastReceiver() {
+class BluetoothManager(ctx: Context, uiChannel: MethodChannel) : BroadcastReceiver() {
     private val logTag = javaClass.simpleName
 
     private var connectingAudioToBT: Boolean = false
@@ -19,15 +22,35 @@ class BluetoothManager(ctx: Context) : BroadcastReceiver() {
     private var currentDevice: BluetoothDevice? = null
     private var bluetoothAdapter: BluetoothAdapter? = null
     private var applicationContext: Context? = null
+    var uiChannel: MethodChannel? = null
+
 
     init {
         configureAdapter(ctx)
         startObservers()
         this.applicationContext = ctx
+        this.uiChannel = uiChannel
     }
 
     override fun onReceive(context: Context, intent: Intent) {
         when (intent.action) {
+            BluetoothDevice.ACTION_ACL_CONNECTED -> {
+                val device: BluetoothDevice? = intent.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE)
+                device?.let {
+                    Log.d("BluetoothReceiver", "Device Connected: ${it.name} - ${it.address}")
+                     // Let the user know its waiting.
+                    runOnUiThread {
+                            uiChannel!!.invokeMethod("connectingToBTAttempt", true)
+                    }
+                    Handler(Looper.getMainLooper()).postDelayed({
+                        attemptAudioConnection() // Ensure device is ready before handling audio
+                        activateBluetoothSco()
+                        runOnUiThread {
+                            uiChannel!!.invokeMethod("connectingToBTAttempt", false)
+                        }
+                    }, 5000) // Delay by 5 second
+                }
+            }
             BluetoothHeadset.ACTION_AUDIO_STATE_CHANGED -> {
                 when (intent.getIntExtra(BluetoothHeadset.EXTRA_STATE, -1)) {
                     BluetoothHeadset.STATE_AUDIO_CONNECTING -> {
@@ -43,7 +66,7 @@ class BluetoothManager(ctx: Context) : BroadcastReceiver() {
                     BluetoothHeadset.STATE_AUDIO_DISCONNECTED -> {
                         logger.i(logTag, "[Broadcast Receiver] Disconnected from BT Headset")
                         if (connectingAudioToBT) attemptAudioConnection()
-                        resetBluetoothDevice()
+                        if(bluetoothConnected) resetBluetoothDevice()
                     }
                 }
             }
@@ -74,6 +97,7 @@ class BluetoothManager(ctx: Context) : BroadcastReceiver() {
         val devices = audioManager.availableCommunicationDevices
 
         val btDevice = devices.firstOrNull { it.type == AudioDeviceInfo.TYPE_BLUETOOTH_SCO }
+        logger.i(logTag, "Bluetooth SCO... ${btDevice}");
         return if (btDevice != null) {
             audioManager.setCommunicationDevice(btDevice)
             audioManager.mode = AudioManager.MODE_IN_COMMUNICATION
@@ -89,8 +113,20 @@ class BluetoothManager(ctx: Context) : BroadcastReceiver() {
         logger.i(logTag, "[BluetoothManager] Resetting audio routing.")
         val audioManager = applicationContext?.getSystemService(Context.AUDIO_SERVICE) as AudioManager
         bluetoothConnected = false
+        connectingAudioToBT = false
+        currentDevice = null  // Clear current device reference
         audioManager.clearCommunicationDevice()
-        logger.i(logTag, "[BluetoothManager] Audio routing reset to default.")
+        val defaultDevice = audioManager.availableCommunicationDevices
+            .firstOrNull { it.type == AudioDeviceInfo.TYPE_BUILTIN_SPEAKER }
+        if (defaultDevice != null) {
+            audioManager.setCommunicationDevice(defaultDevice)
+            logger.i(logTag, "[BluetoothManager] Audio routed to built-in speaker: ${defaultDevice.productName}")
+        } else {
+            logger.e(logTag, "[BluetoothManager] Failed to find built-in speaker device.")
+        }
+        audioManager.mode = AudioManager.MODE_NORMAL
+    
+        logger.i(logTag, "[BluetoothManager] Audio routing reset to loudspeaker and phone microphone.")
     }
 
     @SuppressLint("MissingPermission")
@@ -105,18 +141,31 @@ class BluetoothManager(ctx: Context) : BroadcastReceiver() {
         override fun onServiceConnected(profile: Int, proxy: BluetoothProfile) {
             if (profile == BluetoothProfile.HEADSET) {
                 bluetoothHeadset = proxy as BluetoothHeadset
-                if (bluetoothHeadset?.connectedDevices?.isNotEmpty() == true) {
-                    currentDevice = bluetoothHeadset?.connectedDevices?.get(0)
+
+                val connectedDevices = bluetoothHeadset?.connectedDevices
+
+                if (!connectedDevices.isNullOrEmpty()) {
+                    currentDevice = connectedDevices[0]
                     logger.i(logTag, "Bluetooth headset connected: ${currentDevice?.name}")
                     setupBluetoothDevice()
                 } else {
-                    logger.i(logTag, "No connected Bluetooth headset found.")
+                    val bondedDevices = bluetoothAdapter?.bondedDevices?.filter {
+                        bluetoothHeadset?.getConnectionState(it) == BluetoothHeadset.STATE_CONNECTED
+                    }
+
+                    if (!bondedDevices.isNullOrEmpty()) {
+                        currentDevice = bondedDevices[0]
+                        logger.i(logTag, "Reconnecting to bonded Bluetooth headset: ${currentDevice?.name}")
+                        setupBluetoothDevice()
+                    } else {
+                        logger.i(logTag, "No connected Bluetooth headset found.")
+                    }
                 }
             }
         }
 
         override fun onServiceDisconnected(profile: Int) {
-            if (profile == BluetoothProfile.HEADSET) {
+            if (profile == BluetoothProfile.HEADSET && bluetoothConnected) {
                 resetBluetoothDevice()
                 bluetoothHeadset = null
                 logger.i(logTag, "Bluetooth headset disconnected")

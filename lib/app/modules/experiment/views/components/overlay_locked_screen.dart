@@ -1,3 +1,4 @@
+import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/data/models/timer_model.dart';
 import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
 import 'package:ascenscia/app/modules/experiment/controllers/timer_controller.dart';
@@ -151,7 +152,10 @@ class _LockedScreenOverlayWithState extends State<LockedScreenOverlay> {
                                       )),
                                     SizedBox( width:  5,),
                                     Expanded(child: 
-                                    Text(experimentState.value.spinnerState?
+                                    Text(
+                                      experimentState.value.loadingState == LoadingState.noInternet ? "Error: no internet" :
+                                      experimentState.value.connectingToBTAttempt? "Connecting to headset" :
+                                      experimentState.value.spinnerState?
                                       experimentState.value.speechActive
                                                     ? "Speaking"
                                                     : experimentState
