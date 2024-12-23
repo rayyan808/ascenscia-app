@@ -258,44 +258,49 @@ class ElabJournal implements NotebookInterface {
         headers: {'Authorization': token});
     var sections = response.data["data"] as List;
     var protocolSections =
-        sections.where((element) => element['sectionType'] == "PROCEDURE");
+        sections.where((element) => element['sectionType'] == "PROCEDURE" || element['sectionHeader'].toString().startsWith("Ascenscia Protocol"));
     var listedProcs = protocolSections.toList();
     // sort protocols based on elab order
     listedProcs
         .sort((a, b) => (a['order'] as int).compareTo(b['order'] as int));
 
-    // IF THERE ARE NO PROCEDURE SECTIONS
-
+    // IF THERE ARE NO PROCEDURE OR ASCENSCIA PROTOCOL SECTIONS
     if (listedProcs.length == 0) {
       ProtocolModel y = ProtocolModel(
           descriptions: [ProtocolStepModel(textContent: "NO PROTOCOL FOUND")]);
       protocolList.add(y);
       return protocolList;
     }
+
     for (var element in listedProcs) {
       // var element = listedProcs[i];
       var expJournalID = element["expJournalID"];
       var response = await networkService.get(
           sprintf(rootURL + ElabJournalAPI.sectionContent, [expJournalID]),
           headers: {'Authorization': token});
-      // CHECK FOR CALULATED VALUES AND GET ORIGINAL PROTOCOL FOR VALUES
-
-      // var checkIfContainsCalculatedValues =
-      //     response.data.toString().contains('protVar');
-      // if (checkIfContainsCalculatedValues) {
-      //   var protVersionID = response.data["meta"][0]['val'];
-      //   await getCalculatedValuesProtocol(protVersionID);
-      // }
-
-      // PARSING TEXT PROTOCOL FOR VOICE ASSISTANT
-
+      
       if (response.data["contents"] != null) {
-        List<ProtocolStepModel> protocolStepList =
+        // CHECK IF THE NAME WAS "ASCENSCIA PROTOCOL" -> ARROW SYSTEM
+        if(element["sectionHeader"].toString().startsWith("Ascenscia Protocol")){
+          var contents = response.data["contents"]
+            .replaceAll('&#9658;', '►') // Decode black right-pointing triangle
+            .replaceAll('&#9830;', '♦')
+            .replaceAll('&diams;', '♦'); // Decode black diamond
+           List<ProtocolStepModel> protocolStepList = convertForArrows(contents, true);
+             ProtocolModel y = ProtocolModel(descriptions: protocolStepList);
+             var expName = element['sectionHeader'].toString().split("-");
+            y.name = expName[1];
+            y.containerID = response.data["contents"]; // ORIGINAL PROTOCOL HTML
+            y.expJournalID = element['expJournalID'].toString();
+            protocolList.add(y);
+        } else{
+            List<ProtocolStepModel> protocolStepList =
             await convert(response.data["contents"]);
-        ProtocolModel y = ProtocolModel(descriptions: protocolStepList);
-        y.name = element['sectionHeader'];
-        y.expJournalID = element['expJournalID'].toString();
-        protocolList.add(y);
+            ProtocolModel y = ProtocolModel(descriptions: protocolStepList);
+            y.name = element['sectionHeader'];
+            y.expJournalID = element['expJournalID'].toString();
+            protocolList.add(y);
+        }
       }
     }
     return protocolList;
@@ -340,7 +345,6 @@ class ElabJournal implements NotebookInterface {
               }
             } catch (e) {
               print("Error fetching sample: $e");
-              // Continue to the next sample if there is an error fetching this one
             }
           }
         }
@@ -488,69 +492,149 @@ class ElabJournal implements NotebookInterface {
     return listOfLists;
   }
 
-  Future<void> sendNotesToServer(ExperimentModel experimentModel) async {
-    dynamic experimentID = experimentModel.experimentID;
-    DateTime currentDate = DateTime.now();
-    String dayMonthYear =
-        '${currentDate.year}-${currentDate.month}-${currentDate.day}';
+Future<void> sendNotesToServer(ExperimentModel experimentModel) async {
+  dynamic experimentID = experimentModel.experimentID;
+  DateTime currentDate = DateTime.now();
+  String dayMonthYear =
+      '${currentDate.year}-${currentDate.month}-${currentDate.day}';
 
-    Map<String, String> noteCategories = {"General Ascenscia Notes": ""};
+  // Map to categorize notes by protocol or general category
+  Map<String, String> noteCategories = {"General Ascenscia Notes": ""};
 
-    experimentModel.protocols.forEach((element) {
-      noteCategories[element.name] = "";
-    });
+  experimentModel.protocols.forEach((element) {
+    noteCategories[element.name] = "";
+  });
 
-    var photoNotes = notes
-        .where((n) => n.isImage && n.serverState != NoteModelServerState.sent);
-    var textNotes = notes
-        .where((n) => !n.isImage && n.serverState != NoteModelServerState.sent);
+  // Separate notes into photo and text categories
+  var photoNotes = notes
+      .where((n) => n.isImage && n.serverState != NoteModelServerState.sent);
+  var textNotes = notes
+      .where((n) => !n.isImage && n.serverState != NoteModelServerState.sent);
 
-    for (var note in photoNotes) {
-      var uploaded = await createImageNote(note, experimentID);
-      if (uploaded) {
-        note.serverState = NoteModelServerState.sent;
-      } else {
-        note.serverState = NoteModelServerState.failed;
-        controller.add(note);
-      }
+  
+  // Categorize text notes into appropriate protocol or general section
+  for (var note in textNotes) {
+    if (note.isStepNote) {
+      noteCategories[note.protocolName] =
+          noteCategories[note.protocolName]! + note.htmlFormatting();
+    } else {
+      noteCategories['General Ascenscia Notes'] =
+          noteCategories['General Ascenscia Notes']! + note.htmlFormatting();
     }
-
-    for (var note in textNotes) {
-      if (note.isStepNote) {
-        noteCategories[note.protocolName] =
-            noteCategories[note.protocolName]! + note.htmlFormatting();
-      } else {
-        noteCategories['General Ascenscia Notes'] =
-            noteCategories['General Ascenscia Notes']! + note.htmlFormatting();
-      }
-    }
-
-    var aggregatedNotes = noteCategories.entries.toList();
-    for (var i = 0; i < aggregatedNotes.length; i++) {
-      var noteValue = aggregatedNotes[i].value;
-      if (noteValue.isNotEmpty) {
-        var keyValue = aggregatedNotes[i].key;
-        var uploaded = await createNote(experimentID, noteValue,
-            "Ascenscia Notes for $keyValue at $dayMonthYear");
-        textNotes
-            .where((n) =>
-                n.protocolName == keyValue ||
-                keyValue == "General Ascenscia Notes")
-            .forEach((n) {
-          n.serverState = uploaded
-              ? NoteModelServerState.sent
-              : NoteModelServerState.failed;
-          if (uploaded) {
-            timelineService.noteSent();
-          } else {
-            controller.add(n);
-          }
-        });
-      }
-    }
-    elementaService.createEvent('send_to_eln', {});
-    return;
   }
+
+  // Handle photo notes
+  for (var note in photoNotes) {
+    var uploaded = await createImageNote(note, experimentID);
+    if (uploaded) {
+      note.serverState = NoteModelServerState.sent;
+    } else {
+      note.serverState = NoteModelServerState.failed;
+      controller.add(note);
+    }
+  }
+
+  // handle general notes
+  // Process and send general notes first
+  var generalNotes = noteCategories['General Ascenscia Notes'];
+  if (generalNotes != null && generalNotes.isNotEmpty) {
+    print("Sending general notes...");
+    bool generalNotesUploaded = await createNote(
+        experimentID, generalNotes, "Ascenscia General Notes at $dayMonthYear");
+
+    if (generalNotesUploaded) {
+      print("General notes uploaded successfully.");
+      textNotes
+          .where((n) => !n.isStepNote)
+          .forEach((n) => n.serverState = NoteModelServerState.sent);
+    } else {
+      print("Failed to upload general notes.");
+      textNotes
+          .where((n) => !n.isStepNote)
+          .forEach((n) => n.serverState = NoteModelServerState.failed);
+    }
+  }
+
+  var aggregatedNotes = noteCategories.entries.toList();
+  for (var i = 0; i < aggregatedNotes.length; i++) {
+    var noteValue = aggregatedNotes[i].value;
+    if (noteValue.isNotEmpty) {
+      var keyValue = aggregatedNotes[i].key;
+      // Check if the protocol uses arrow style or another style
+      for (var protocol in experimentModel.protocols) {
+        if (protocol.name == keyValue) {
+          if (protocol.containerID != null) {
+            // Arrow-style handling
+            print("Arrow-style protocol detected: ${protocol.name}");
+            // get original html steps
+            var response = await networkService.get(
+              sprintf(rootURL + ElabJournalAPI.sectionContent, [protocol.expJournalID]),
+              headers: {'Authorization': token});
+            var contents = response.data["contents"]
+            .replaceAll('&#9658;', '►') // Decode black right-pointing triangle
+            .replaceAll('&#9830;', '♦')
+            .replaceAll('&diams;', '♦'); // Decode black diamond
+            List<ProtocolStepModel> protocolSteps =
+                convertForArrows(contents); // Use arrow-style parser
+            // Append the notes back into the protocol steps
+            for (var stepNote in textNotes.where(
+                (note) => note.isStepNote && note.protocolName == keyValue)) {
+              int stepIndex = stepNote.stepNumber;
+              if (stepIndex < protocolSteps.length) {
+                protocolSteps[stepIndex].textContent +=
+                    stepNote.htmlElabJournalArrowsFormatting(); // Add note to step
+              }
+            }
+            // Convert steps back to string for server submission
+            String updatedContent = protocolSteps
+                .map((step) => '► ${step.textContent}')
+                .join('\n') +
+                '♦';
+            updatedContent = updatedContent.replaceAll('►', '&#9658;').replaceAll('♦', '&diams;');
+
+            // Send updated protocol back to server
+            var uploaded = await createArrowStepNotes(
+                protocol.expJournalID, updatedContent, "Updated Protocol for $keyValue");
+            textNotes
+                .where((n) =>
+                    n.protocolName == keyValue)
+                .forEach((n) {
+              n.serverState = uploaded
+                  ? NoteModelServerState.sent
+                  : NoteModelServerState.failed;
+              if (uploaded) {
+                timelineService.noteSent();
+              } else {
+                controller.add(n);
+              }});
+          } else {
+            // Non-arrow-style handling
+            print("Non-arrow-style protocol detected: ${protocol.name}");
+            var uploaded = await createNote(experimentID, noteValue,
+                "Ascenscia Notes for $keyValue at $dayMonthYear");
+            textNotes
+                .where((n) =>
+                    n.protocolName == keyValue)
+                .forEach((n) {
+              n.serverState = uploaded
+                  ? NoteModelServerState.sent
+                  : NoteModelServerState.failed;
+              if (uploaded) {
+                timelineService.noteSent();
+              } else {
+                controller.add(n);
+              }
+            });
+          }
+        }
+      }
+    }
+  }
+
+  // Send completion event
+  elementaService.createEvent('send_to_eln', {});
+  return;
+}
 
   Future<bool> createNote(
       experimentID, descriptions, String sectionHeader) async {
@@ -560,6 +644,17 @@ class ElabJournal implements NotebookInterface {
         headers: {'Authorization': token});
     var expJournalID = response.data;
     response = await networkService.put(
+        sprintf(rootURL + ElabJournalAPI.sectionContent, [expJournalID]),
+        body: {"contents": descriptions.toString()},
+        headers: {'Authorization': token});
+    return response.statusCode == 200 ||
+        response.statusCode == 201 ||
+        response.statusCode == 204;
+  }
+
+ Future<bool> createArrowStepNotes(
+      expJournalID, descriptions, String sectionHeader) async {
+    var response = await networkService.put(
         sprintf(rootURL + ElabJournalAPI.sectionContent, [expJournalID]),
         body: {"contents": descriptions.toString()},
         headers: {'Authorization': token});
@@ -648,6 +743,56 @@ class ElabJournal implements NotebookInterface {
     experimentCollection!.studies = {};
     experimentCollection!.data = [];
   }
+
+
+List<ProtocolStepModel> convertForArrows(String content, [bool? removeHTMLFormatting]) {
+  // Extract the relevant portion between the first '►' and the last '♦'
+  int startIndex = content.indexOf('►');
+  int endIndex = content.lastIndexOf('♦');
+
+  // Ensure the start and end markers existr
+  if (startIndex == -1 || endIndex == -1 || startIndex >= endIndex) {
+    // Return an empty list if the format is invalid
+    return [ProtocolStepModel(textContent: "Protocol parsing failed: Missing markers.")];
+  }
+
+  // Slice the content to include only the relevant portion
+  String relevantContent = content.substring(startIndex, endIndex);
+  String cleanedContent = "";
+
+  // When loading in the protoocol, ignore the step notes, for sending notes do not ignore
+  if (removeHTMLFormatting != null) {
+    Document document = parse(relevantContent);
+    document.body?.querySelectorAll('div.note').forEach((element) {
+      element.remove();
+    });
+    cleanedContent = document.body?.innerHtml ?? "";
+    } else{
+    cleanedContent = relevantContent;
+  }
+
+  // Split the cleaned content by '►' to identify steps
+  List<String> sections = cleanedContent.split('►');
+  List<ProtocolStepModel> protocolSteps = [];
+
+  for (var section in sections) {
+    if (section.trim().isEmpty) continue;
+
+    String finalText;
+    if (removeHTMLFormatting == true) {
+      // Remove all HTML tags and clean up the text
+      finalText = section.replaceAll(RegExp(r'<[^>]*>'), '').trim();
+    } else {
+      // Keep the raw HTML
+      finalText = section.trim();
+    }
+
+    protocolSteps.add(ProtocolStepModel(textContent: finalText));
+  }
+
+  return protocolSteps;
+}
+
 
   Future<List<ProtocolStepModel>> convert(contents) async {
     var document = parse(contents);

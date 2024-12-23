@@ -187,6 +187,30 @@ class NoteModel {
     return noteDescription;
   }
 
+  htmlElabJournalArrowsFormatting() {
+    String noteDescription = "";
+    noteDescription += "<div class=\"note\" style=\"color: #e03e2d;\">";
+    if (isStepNote) {
+      noteDescription += "<b>Step note taken for ";
+      noteDescription += "step ";
+      noteDescription += "${stepNumber + 1}";
+      noteDescription += "$stepDescription<br>";
+    }
+    noteDescription +=
+        "<b>Taken at: </b> ${timeStamp.substring(0, 16).replaceAll("T", " ")}<br>";
+    noteDescription += "<b>Note: </b> ";
+    noteDescription += "$description <br>";
+    translation != ""
+        ? noteDescription += "$translation<br>"
+        : noteDescription += "";
+    noteDescription += "<br>";
+    noteDescription += "</div>";
+
+    print(noteDescription);
+
+    return noteDescription;
+  }
+
   elabFTWFormatting() {
     String noteDescription = "";
     noteDescription +=
