@@ -12,6 +12,11 @@ class PlatformService {
     return await platformChannel.invokeMethod("startService");
   }
 
+  Future<bool> stopService() async {
+    debugPrint("Stopping Android Service..");
+    return await platformChannel.invokeMethod("stopService");
+  }
+
   Future<bool> cancelWakeword() async {
     return await platformChannel.invokeMethod("cancelWakeword");
   }

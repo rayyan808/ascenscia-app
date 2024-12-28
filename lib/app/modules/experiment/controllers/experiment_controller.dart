@@ -577,7 +577,7 @@ class ExperimentController extends ChangeNotifier {
     experimentState.value.selectedIndex = index;
     notifyListeners();
     if (experimentState.value.selectedIndex == 0) {
-      if(previousIndex != 1){
+      if (previousIndex != 1) {
         // was already enabled
         await enablePipeline();
       }
@@ -601,7 +601,7 @@ class ExperimentController extends ChangeNotifier {
       }
       //@TODO: Add callback/result.succcess callbacks for confirmation + Throw
     } else if (experimentState.value.selectedIndex == 1) {
-      if(previousIndex != 0){
+      if (previousIndex != 0) {
         // was already enabled
         await enablePipeline();
       }
@@ -757,8 +757,13 @@ class ExperimentController extends ChangeNotifier {
         duration: Duration(milliseconds: 400));
   }
 
-  void manuallyStopIntentRecognizer() {
+  void manuallyStopIntentRecognizer() async {
     ActivityService.activityChannel.invokeMethod("stopASR");
+    experimentState.value.selectedIndex == 5
+        ? await platformService.stopTableMode()
+        : await stopProtocolMode(true);
+    await platformService.stopService();
+    debugPrint("Pipeline and Voice Service nuked!");
   }
 
   void sendToEln() async {

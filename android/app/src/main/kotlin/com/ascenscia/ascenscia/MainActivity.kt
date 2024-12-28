@@ -66,17 +66,20 @@ class MainActivity: FlutterActivity() {
     /**
      * Used to unbind and stop our service class
      */
-    private fun safeUnbindService() {
+    private fun safeUnbindService() : Boolean {
         if (voiceServiceBound) {
             try {
                 unbindService(serviceConnection)
                 voiceServiceBound = false
                 logger.i(logTag, "Service unbound successfully.")
+                return true
             } catch (e: IllegalArgumentException) {
                 logger.e(logTag, "Service not registered: ${e.message}")
+                return false
             }
         } else {
             logger.e(logTag, "Attempted to unbind a service that was not bound.")
+            return false
         }
     }
     private fun initializeService(){
@@ -237,7 +240,11 @@ class MainActivity: FlutterActivity() {
                 }
 
 
-            } else if(call.method == "startTableMode"){
+            }  else if(call.method == "stopService") {
+                voiceAssisantActivated = false
+                result.success(safeUnbindService())
+                //  stopService()
+            }   else if(call.method == "startTableMode"){
                 logger.i(logTag, "[Platform Method Handler] Calling Start Pipeline on Table Mode")
                 voiceService!!.startPipeline(
                     result,
@@ -295,10 +302,6 @@ class MainActivity: FlutterActivity() {
                 val res = permissionManager.checkAllPermissions()
                 notifyPermissionCheck(res)
                 result.success(res)
-            } else if(call.method == "stopService") {
-                voiceAssisantActivated = false
-                safeUnbindService()
-              //  stopService()
             } else {
                 logger.i(logTag, "Method not implemented")
                 result.notImplemented()
