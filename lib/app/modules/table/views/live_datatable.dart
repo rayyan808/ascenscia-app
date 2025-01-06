@@ -84,7 +84,7 @@ class _LiveDatatableState extends State<LiveDatatable> {
           horizontalMargin: 0,
           headingRowHeight: 0,
           columnSpacing: 0,
-          border: TableBorder.all(width: 1.0, color: Colors.black),
+          border: TableBorder.all(width: 1.0, color: Theme.of(context).colorScheme.onBackground),
           columns: _headers
               .asMap()
               .entries
@@ -110,7 +110,7 @@ class _LiveDatatableState extends State<LiveDatatable> {
                                     color: tableController.currentGuidanceCells
                                             .contains(index)
                                         ? Colors.white
-                                        : Colors.black),
+                                        : Theme.of(context).colorScheme.onBackground),
                                 keyboardType: tableController.isAutoMode
                                     ? TextInputType.none
                                     : TextInputType.text,
@@ -152,6 +152,6 @@ class _LiveDatatableState extends State<LiveDatatable> {
                 ? UiConstants.primaryColor
                 : tableController.guidanceCells.contains(index)
                     ? UiConstants.primaryColor.withOpacity(0.4)
-                    : Colors.white70;
+                    : Theme.of(context).colorScheme.onSecondary;
   }
 }

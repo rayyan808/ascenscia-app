@@ -37,54 +37,62 @@ class _SelectionDatatableState extends State<SelectionDatatable> {
 
   @override
   Widget build(BuildContext context) {
-    return
-    ChangeNotifierProvider.value(
-      value: tableController,
-      child: Consumer<TableController>(builder: (context, tableController, _) {
-    return DataTable(
-        horizontalMargin: 0,
-        headingRowHeight: 0,
-        columnSpacing: 0,
-        border: TableBorder.all(width: 1.0, color: Colors.black),
-        columns: _headers
-            .asMap()
-            .entries
-            .map((e) => DataColumn(label: Container()))
-            .toList(),
-        rows: _table
-            .asMap()
-            .entries
-            .map((row) => DataRow(
-                    cells: row.value.asMap().entries.map((c) {
-                  // Based on i * 4 + j
-                  int index = row.key * row.value.length + c.key;
-                  return DataCell(
-                    onTap: () {
-                      widget.onTap != null ? widget.onTap!(index) : null;
-                    },
-                    onLongPress: () {
-                      widget.onLongPress != null
-                          ? widget.onLongPress!(index, c.key)
-                          : null;
-                    },
-                    SizedBox.expand(
-                      child: Container(
-                          padding: const EdgeInsets.symmetric(
-                              vertical: 10, horizontal: 20),
-                          child: Text(c.value,
-                              style: TextStyle(color: Colors.black)),
-                          color: checkColors(widget.cellType, index)),
-                    ),
-                  );
-                }).toList()))
-            .toList());
-}));}
+    return ChangeNotifierProvider.value(
+        value: tableController,
+        child:
+            Consumer<TableController>(builder: (context, tableController, _) {
+          return DataTable(
+              horizontalMargin: 0,
+              headingRowHeight: 0,
+              columnSpacing: 0,
+              border: TableBorder.all(
+                  width: 1.0,
+                  color: Theme.of(context).colorScheme.onBackground),
+              columns: _headers
+                  .asMap()
+                  .entries
+                  .map((e) => DataColumn(label: Container()))
+                  .toList(),
+              rows: _table
+                  .asMap()
+                  .entries
+                  .map((row) => DataRow(
+                          cells: row.value.asMap().entries.map((c) {
+                        // Based on i * 4 + j
+                        int index = row.key * row.value.length + c.key;
+                        return DataCell(
+                          onTap: () {
+                            widget.onTap != null ? widget.onTap!(index) : null;
+                          },
+                          onLongPress: () {
+                            widget.onLongPress != null
+                                ? widget.onLongPress!(index, c.key)
+                                : null;
+                          },
+                          SizedBox.expand(
+                            child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                    vertical: 10, horizontal: 20),
+                                child: Text(
+                                  c.value,
+                                  style: TextStyle(
+                                      color: Theme.of(context)
+                                          .colorScheme
+                                          .onBackground),
+                                ),
+                                color: checkColors(widget.cellType, index)),
+                          ),
+                        );
+                      }).toList()))
+                  .toList());
+        }));
+  }
 
   Color checkColors(CellType? cellType, int index) {
     return tableController.fillingCells.contains(index)
         ? Color.fromARGB(100, 97, 212, 178)
         : tableController.guidanceCells.contains(index)
             ? UiConstants.primaryColor.withOpacity(0.4)
-            : Colors.white70;
+            : Theme.of(context).colorScheme.onSecondary;
   }
 }
