@@ -3,7 +3,6 @@ import 'package:ascenscia/app/data/models/table_model.dart';
 import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
 import 'package:ascenscia/app/services/platform_service.dart';
 import 'package:ascenscia/app/ui_constants.dart';
-import 'package:ascenscia/app/utilities/hex_color.dart';
 import 'package:flutter/material.dart';
 
 class ProtocolCardTable extends StatefulWidget {
@@ -69,20 +68,38 @@ class _ProtocolCardTableState extends State<ProtocolCardTable> {
                               scrollDirection:
                                   Axis.vertical, // Vertical scrolling
                               child: DataTable(
-                                border: TableBorder.all(color: Colors.black),
-                                headingRowColor: MaterialStateProperty.all(
-                                    HexColor("#f7f7f7")),
-                                dataRowColor:
-                                    MaterialStateProperty.all(Colors.white),
+                                border: TableBorder.all(color: Theme.of(context).colorScheme
+                                                    .onBackground),
+                                headingRowColor:
+                                    MaterialStateProperty.resolveWith(
+                                        (states) => Theme.of(context)
+                                            .colorScheme
+                                            .onSecondary),
+                                dataRowColor: MaterialStateProperty.resolveWith(
+                                    (states) => Theme.of(context)
+                                        .colorScheme
+                                        .onSecondary),
                                 columns: headers
-                                    .map((header) =>
-                                        DataColumn(label: Text(header)))
+                                    .map((header) => DataColumn(
+                                          label: Text(header),
+                                        ))
                                     .toList(),
                                 rows: rows
                                     .map(
                                       (row) => DataRow(
+                                        color:
+                                            MaterialStateProperty.resolveWith(
+                                                (states) => Theme.of(context)
+                                                    .colorScheme
+                                                    .onSecondary),
                                         cells: row
-                                            .map((cell) => DataCell(Text(cell)))
+                                            .map((cell) => DataCell(Text(
+                                                  cell,
+                                                  style: TextStyle(
+                                                      color: Theme.of(context)
+                                                          .colorScheme
+                                                          .onBackground),
+                                                )))
                                             .toList(),
                                       ),
                                     )
@@ -130,7 +147,8 @@ class _ProtocolCardTableState extends State<ProtocolCardTable> {
                             .copyWith(
                                 fontSize: 12,
                                 fontWeight: FontWeight.bold,
-                                color: Colors.white),
+                                color:
+                                    Theme.of(context).colorScheme.background),
                       ),
                     )),
               ),
