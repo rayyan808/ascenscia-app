@@ -79,6 +79,15 @@ class ProtocolMode : VoiceSystemImplementer {
                 print(err?.localizedDescription ?? "Error object has no message to show")
             }
         });
+        if(voiceSystem.speechCancelled == true){
+            print("SPEECH WAS CANCELLED")
+            voiceSystem.speechCancelled = false;
+            voiceSystem.playBleep = PipelineState.listenForWakeword;
+            audioSystem.playBleep(positive: false, callback: audioPlayerDidFinishPlaying)
+            voiceSystem.lastSpoken = "";
+            flutterUIChannel.updateSpinner(value: false)
+            return;
+        }
         if(voiceSystem.lastSpoken == protocolModeConfig.make_a_note || voiceSystem.lastSpoken == protocolModeConfig.make_a_step_note){
             voiceSystem.playBleep = PipelineState.recordAudio
             audioSystem.playBleep(positive: true, callback: audioPlayerDidFinishPlaying)

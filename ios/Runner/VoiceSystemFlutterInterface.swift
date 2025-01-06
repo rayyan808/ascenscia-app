@@ -28,6 +28,7 @@ extension VoiceSystem {
             catchWakeword = call.arguments as! Bool
             break;
         case "stopTTS":
+            self.speechCancelled = true;
             try! synthesizer?.stopSpeaking()
             flutterUIChannel.updateSpinner(value: false)
             flutterUIChannel.updateSpinnerTable(value: false)

@@ -40,6 +40,7 @@ class VoiceSystem {
     
     //Voice System Interface Variables
     var catchWakeword : Bool  = false
+    var speechCancelled : Bool  = false
     var playBleep = PipelineState.listenForWakeword;
     var healthyCancel = true
     private var listeningForIntent = false
