@@ -42,7 +42,7 @@ class HomeController extends ChangeNotifier {
   BluetoothService bluetoothService = getIt<BluetoothService>();
   PlatformService platformService = getIt<PlatformService>();
   ElementaService elementaService = getIt<ElementaService>();
-  NotebookAPI notebookAPI = getIt<NotebookAPI>();
+  late NotebookAPI notebookAPI;
   ExperimentCollection finalExperimentCollection =
       ExperimentCollection.fromExperimentList([]);
 
@@ -108,7 +108,10 @@ class HomeController extends ChangeNotifier {
   }*/
   HomeController(BuildContext context) {
     this.context = context;
+    notebookAPI = getIt<NotebookAPI>();
     currentAPI = settingsService.getAPI();
+    notebookAPI.loadAPI(currentAPI, settingsService.getSavedRootURL(),
+        settingsService.getAccessToken());
     /*================== Internet Listener Stream =============================*/
     listener =
         InternetConnection().onStatusChange.listen((InternetStatus status) {
@@ -116,8 +119,8 @@ class HomeController extends ChangeNotifier {
         case InternetStatus.connected:
           if (loadingState == LoadingState.noInternet)
             //notificationService.notifyClientSuccess(
-                //context, "Internet connected!");
-          loadingState = LoadingState.done;
+            //context, "Internet connected!");
+            loadingState = LoadingState.done;
           break;
         case InternetStatus.disconnected:
           loadingState = LoadingState.noInternet;
@@ -563,7 +566,6 @@ class HomeController extends ChangeNotifier {
     notebookAPI.resetPageData();
     notifyListeners();
   }
-
 
   void refreshPageData() {
     notebookAPI.refreshPageData();

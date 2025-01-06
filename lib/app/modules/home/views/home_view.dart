@@ -24,6 +24,7 @@ class _HomeViewWithState extends State<HomeView> with RestorationMixin {
   SettingsService settingsService = getIt<SettingsService>();
   NotificationService notificationService = getIt<NotificationService>();
   UserStatsService userStatsService = getIt<UserStatsService>();
+  late HomeController homeController;
   RestorableInt currentIndex = RestorableInt(1);
   List drawerIcons = [Icons.science, Icons.settings, Icons.account_circle];
   List drawerTitles = ["Experiments", "Settings", "Profile"];
@@ -33,11 +34,11 @@ class _HomeViewWithState extends State<HomeView> with RestorationMixin {
   @override
   void restoreState(RestorationBucket? oldBucket, bool initialRestore) {
     registerForRestoration(currentIndex, 'currentIndex');
+    homeController = HomeController(context);
   }
 
   @override
   Widget build(BuildContext context) {
-    HomeController homeController = HomeController(context);
     return ListenableBuilder(
         listenable: homeController,
         builder: (BuildContext context, Widget? child) {
