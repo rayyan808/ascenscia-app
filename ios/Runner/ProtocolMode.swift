@@ -80,7 +80,6 @@ class ProtocolMode : VoiceSystemImplementer {
             }
         });
         if(voiceSystem.speechCancelled == true){
-            print("SPEECH WAS CANCELLED")
             voiceSystem.speechCancelled = false;
             voiceSystem.playBleep = PipelineState.listenForWakeword;
             audioSystem.playBleep(positive: false, callback: audioPlayerDidFinishPlaying)

@@ -754,7 +754,6 @@ class VoiceService : Service() {
     
         if(speechCancelled == true){
             speechCancelled = false
-            logger.i(logTag, "[Voice Service] Speech was cancelled, returning")
             this.playBleep = PipelineState.listenForWakeword
             lastSpoken = ""
             playBleep(false)
