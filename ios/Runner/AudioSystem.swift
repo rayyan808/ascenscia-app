@@ -55,7 +55,11 @@ class AudioSystem : NSObject, AVAudioPlayerDelegate {
             print("[AudioManager (Thread: " + Thread.current.description + "] Playing Audio.. ");
     }
     func playBleep(positive: Bool, callback: @escaping (AVAudioPlayer, Bool) -> ()){
-        playAudio(positive ? positiveBeep! : negativeBeep!, callback: callback)
+        let audioPlayer : AVAudioPlayer = positive ? positiveBeep! : negativeBeep!
+        currentCallbackFunction = callback
+        audioPlayer.play();
+        playingAudio = true
+            print("[AudioManager (Thread: " + Thread.current.description + "] Playing Beep.. ");
     }
     
     func audioPlayerDidFinishPlaying(_ player: AVAudioPlayer, successfully flag: Bool){
@@ -65,6 +69,17 @@ class AudioSystem : NSObject, AVAudioPlayerDelegate {
         } else {
             print("[Audio System] Playback finished with no callback assigned")
         }
+    }
+    func setAudioDucking(value: Bool){
+        print("setAudioDucking( \(value) )")
+       
+            do {
+                try AVAudioSession.sharedInstance().setActive(value, options: .notifyOthersOnDeactivation)
+            } catch let error {
+                print(error.localizedDescription)
+                setAudioDucking(value: value)
+            }
+        
     }
     func audioFileDidFinishPlaying(_ player: AVAudioPlayer, successfully flag: Bool){
         print("[Audio System] Audio File from MethodChannel: Playback finished")
@@ -80,6 +95,7 @@ class AudioSystem : NSObject, AVAudioPlayerDelegate {
             let duration = audioPlayer!.duration;
             audioPlayer!.delegate = self;
             audioPlayer!.prepareToPlay();
+            setAudioDucking(value: false) //prepareToPlay will duck us
             return Int(duration)
         } catch let error {
             print("Error during Play Note: " + error.localizedDescription);
@@ -122,6 +138,7 @@ class AudioSystem : NSObject, AVAudioPlayerDelegate {
             break;
         case "stopAudio":
             if(audioPlayer?.isPlaying != nil && audioPlayer?.isPlaying == true){
+                setAudioDucking(value: false)
                 audioPlayer?.stop();
                 audioPlayer?.currentTime = 0; //AVAudioPlayer doesn't reset seek on stop
                 playingAudio = false
@@ -129,6 +146,7 @@ class AudioSystem : NSObject, AVAudioPlayerDelegate {
             break;
         case "pauseAudio":
             if(audioPlayer?.isPlaying != nil && audioPlayer?.isPlaying == true){
+                setAudioDucking(value: false)
                 audioPlayer?.pause();
                 playingAudio = false
             }

@@ -152,6 +152,7 @@ class VoiceSystem {
                     listeningForWakeword = true;
                     do {
                         print("Listening for Wakeword..");
+                        audioSystem.setAudioDucking(value: false)
                         try self.wakewordRecognizer?.recognizeOnceAsync(self.wakewordActivated, keywordModel: self.wakewordModel!)
                         flutterResult(true)
                         
@@ -237,6 +238,7 @@ class VoiceSystem {
             if(listeningForWakeword == true && ttsActive == false){
                 if(isInternetAvailable){
                     print("Wakeword Activated.");
+                    audioSystem.setAudioDucking(value: true)
                     listeningForWakeword = false;
                     print("voiceassistant mode");
                     print(voiceAssistantMode);
@@ -344,7 +346,6 @@ class VoiceSystem {
     func speakTextSSML(ssmlText: String, rawText: String){
         print("[VoiceSystem] Speaking: " + rawText);
         if(isInternetAvailable){
-            
             toggleTTSActive(v: true)
             lastSpoken = rawText;
             speechSynthesisConfig!.speechSynthesisLanguage = voiceSystemConfig.CURRENT_SSML_LANGUAGE

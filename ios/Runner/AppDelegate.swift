@@ -65,7 +65,7 @@ import Network
                                                    AVAudioSession.CategoryOptions.duckOthers,
                                             AVAudioSession.CategoryOptions.allowBluetooth, AVAudioSession.CategoryOptions.allowAirPlay])
             
-            try AVAudioSession.sharedInstance().setActive(true, options: AVAudioSession.SetActiveOptions.notifyOthersOnDeactivation)
+            try AVAudioSession.sharedInstance().setActive(false, options: AVAudioSession.SetActiveOptions.notifyOthersOnDeactivation)
             
         } catch let error as NSError {
             print("Error during AudioSession setup:" + error.localizedDescription)
