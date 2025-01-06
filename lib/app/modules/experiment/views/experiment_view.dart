@@ -761,10 +761,14 @@ class _ExperimentViewWithState extends State<ExperimentView>
                                           )
                                           .toList(),
                                 ),
-                                                                              SizedBox(width: 100 , child: ElevatedButton(onPressed: () { 
-                                                // NUKE LOGIC HERE
-                                               },
-                                              child: Text("nuke") ),),
+                                SizedBox(
+                                  width: 100,
+                                  child: ElevatedButton(
+                                      onPressed: () {
+                                        experimentController.nuke();
+                                      },
+                                      child: Text("nuke")),
+                                ),
                                 Expanded(
                                     child: AnimatedSwitcher(
                                   duration: Duration(milliseconds: 300),
@@ -789,7 +793,6 @@ class _ExperimentViewWithState extends State<ExperimentView>
                                         Row(
                                             mainAxisAlignment:
                                                 MainAxisAlignment.center,
-                                            
                                             children: [
                                               GestureDetector(
                                                   onLongPress: () => {

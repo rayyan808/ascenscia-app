@@ -755,6 +755,9 @@ class ExperimentController extends ChangeNotifier {
 
   void manuallyStopIntentRecognizer() async {
     ActivityService.activityChannel.invokeMethod("stopASR");
+  }
+
+  void nuke() async {
     experimentState.value.selectedIndex == 5
         ? await platformService.stopTableMode()
         : await stopProtocolMode(true);
