@@ -7,6 +7,7 @@ import 'package:ascenscia/app/data/models/table_model.dart';
 import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
 import 'package:ascenscia/app/modules/experiment/state/experiment_state.dart';
 import 'package:ascenscia/app/modules/experiment/views/components/protocol_card.dart';
+import 'package:ascenscia/app/modules/experiment/views/components/protocol_card_timer.dart';
 import 'package:ascenscia/app/services/platform_service.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/app/ui_constants.dart';
@@ -260,20 +261,42 @@ class _ExperimentTabWithState extends State<ExperimentTab>
                                           MainAxisAlignment.center,
                                       children: [
                                         Container(
-                                        constraints: BoxConstraints(
-                                          maxHeight: 400, // Maximum height before scrolling starts
-                                        ),
-                                        child: SingleChildScrollView(
-                                          child: Text(
-                                          '${widget.protocol.descriptions[widget.selectedProtocolStep].textContent}',
-                                          style: Theme.of(context)
-                                              .textTheme
-                                              .displayLarge!
-                                              .copyWith(fontSize: 20),
-                                        ))
-                              
-                                        
-                                        ),
+                                            constraints: BoxConstraints(
+                                              maxHeight:
+                                                  400, // Maximum height before scrolling starts
+                                            ),
+                                            child: SingleChildScrollView(
+                                                child: Column(
+                                              children: [
+                                                Text(
+                                                  '${widget.protocol.descriptions[widget.selectedProtocolStep].textContent}',
+                                                  style: Theme.of(context)
+                                                      .textTheme
+                                                      .displayLarge!
+                                                      .copyWith(fontSize: 20),
+                                                ),
+                                                (widget
+                                                                .protocol
+                                                                .descriptions[widget
+                                                                    .selectedProtocolStep]
+                                                                .timerData !=
+                                                            null &&
+                                                        widget
+                                                                .protocol
+                                                                .descriptions[widget
+                                                                    .selectedProtocolStep]
+                                                                .timerData!
+                                                                .timeLeft >
+                                                            0)
+                                                    ? ProtocolCardTimer(
+                                                        timerModel: widget
+                                                            .protocol
+                                                            .descriptions[widget
+                                                                .selectedProtocolStep]
+                                                            .timerData!)
+                                                    : Container(),
+                                              ],
+                                            ))),
                                         widget
                                                     .protocol
                                                     .descriptions[widget
