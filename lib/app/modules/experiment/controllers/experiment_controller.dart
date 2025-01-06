@@ -645,12 +645,8 @@ class ExperimentController extends ChangeNotifier {
             context, "Voice System failed, try restarting.");
         print("[Experiment Controller] stopProtocolMode failed");
       } else {
-        if (leaveExperiment != null && leaveExperiment == true) {
-          debugPrint('not notifying voice mode, leaving experiment');
-        } else {
-          notificationService.notifyClientError(
-              context, "Voice mode turned off!");
-        }
+        notificationService.notifyClientError(
+            context, "Voice mode turned off!");
       }
 
       experimentState.value.voiceModeActive = false;
@@ -762,8 +758,13 @@ class ExperimentController extends ChangeNotifier {
     experimentState.value.selectedIndex == 5
         ? await platformService.stopTableMode()
         : await stopProtocolMode(true);
-    await platformService.stopService();
+    if (Platform.isAndroid) await platformService.stopService();
     debugPrint("Pipeline and Voice Service nuked!");
+    if (Platform.isAndroid) await platformService.startService();
+    experimentState.value.selectedIndex == 5
+        ? await platformService.startTableMode()
+        : await startProtocolMode();
+    debugPrint("Pipeline and Voice Service rebuilt!");
   }
 
   void sendToEln() async {

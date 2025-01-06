@@ -90,7 +90,7 @@ class MainActivity: FlutterActivity() {
             uiChannel
         )
         audioEngine = AudioEngine.instance
-        audioEngine?.setup(applicationContext, bluetoothManager, audioChannel);
+        audioEngine.setup(applicationContext, bluetoothManager, audioChannel);
         noteManager = NoteManager.instance
         voiceService!!.setupAudioChain()
         voiceService!!.toggleUIAttachement(true)

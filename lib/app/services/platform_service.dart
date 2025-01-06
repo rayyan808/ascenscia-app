@@ -34,11 +34,11 @@ class PlatformService {
     return result;
   }
 
-  Future<void> startTableMode(String luisAppID) async {
+  Future<void> startTableMode() async {
     //If android, the service should be started first
     debugPrint("[Platform Service] Calling Start Table Mode..");
-    await platformChannel
-        .invokeMethod("startTableMode", {"luisAppID": luisAppID});
+    await platformChannel.invokeMethod("startTableMode",
+        {"luisAppID": "519cf9a1-6394-40ae-aa20-a3ab11009b2d"});
   }
 
   Future<bool> stopTableMode() async {
