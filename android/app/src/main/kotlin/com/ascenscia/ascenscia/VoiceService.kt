@@ -111,6 +111,7 @@ class VoiceService : Service() {
     private var negativeBeep: MediaItem? = null
     private var isWakewordActive: Boolean = false
     private var wakewordOverride : Boolean = false
+    private var speechCancelled : Boolean = false
     private var pendingSpinnerUpdateValue : Boolean? = null
     private var pendingStopButtonUpdateValue : Boolean = false
     var voiceAssistantMode : String = "protocolMode"
@@ -264,6 +265,7 @@ class VoiceService : Service() {
             catchWakeword = call.arguments as Boolean
             logger.i(logTag, "catch wakeword $catchWakeword")
         } else if (call.method == "stopTTS") {
+            speechCancelled = true
             synthesizer!!.StopSpeakingAsync().get()
         } else if (call.method == "setSSMLLanguage") {
             val str = call.arguments as String
@@ -748,6 +750,14 @@ class VoiceService : Service() {
        // synthesizer?.close()
       //  audioEngine?.releaseAudioFocus()
         toggleSpeechActive(false)
+    
+        if(speechCancelled == true){
+            speechCancelled = false
+            this.playBleep = PipelineState.listenForWakeword
+            lastSpoken = ""
+            playBleep(false)
+            return
+        }
         logger.i(logTag, "COMPARING..");
         when {
 
