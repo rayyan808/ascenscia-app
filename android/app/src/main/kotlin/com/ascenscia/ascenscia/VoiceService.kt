@@ -265,7 +265,6 @@ class VoiceService : Service() {
             catchWakeword = call.arguments as Boolean
             logger.i(logTag, "catch wakeword $catchWakeword")
         } else if (call.method == "stopTTS") {
-            logger.i(logTag, "[VOICE SERVICE] Cancelling TTS")
             speechCancelled = true
             synthesizer!!.StopSpeakingAsync().get()
         } else if (call.method == "setSSMLLanguage") {
