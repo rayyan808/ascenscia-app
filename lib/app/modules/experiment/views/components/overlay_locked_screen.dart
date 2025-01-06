@@ -137,48 +137,57 @@ class _LockedScreenOverlayWithState extends State<LockedScreenOverlay> {
                                                 400, // Maximum height before scrolling starts
                                           ),
                                           child: SingleChildScrollView(
-                                              child: Column(
-                                            children: [
-                                              Text(
-                                                '${experimentState.value.protocolModel.descriptions[experimentState.value.selectedStep].textContent}',
-                                                style: Theme.of(context)
-                                                    .textTheme
-                                                    .displayLarge!
-                                                    .copyWith(
-                                                        color: Colors.grey,
-                                                        fontSize: 20),
-                                              ),
-                                              (experimentState
-                                                              .value
-                                                              .protocolModel
-                                                              .descriptions[
-                                                                  experimentState
-                                                                      .value
-                                                                      .selectedStep]
-                                                              .timerData !=
-                                                          null &&
-                                                      experimentState
-                                                              .value
-                                                              .protocolModel
-                                                              .descriptions[
-                                                                  experimentState
-                                                                      .value
-                                                                      .selectedStep]
-                                                              .timerData!
-                                                              .timeLeft >
-                                                          0)
-                                                  ? ProtocolCardTimer(
-                                                      timerModel: experimentState
-                                                          .value
-                                                          .protocolModel
-                                                          .descriptions[
-                                                              experimentState
-                                                                  .value
-                                                                  .selectedStep]
-                                                          .timerData!)
-                                                  : Container()
-                                            ],
-                                          )))
+                                            child: Column(
+                                              crossAxisAlignment:
+                                                  CrossAxisAlignment.start,
+                                              children: [
+                                                Text(
+                                                  '${experimentState.value.protocolModel.descriptions[experimentState.value.selectedStep].textContent}',
+                                                  style: Theme.of(context)
+                                                      .textTheme
+                                                      .displayLarge!
+                                                      .copyWith(
+                                                          color: Colors.grey,
+                                                          fontSize: 20),
+                                                ),
+                                                SizedBox(
+                                                  height: 20,
+                                                ),
+                                                (experimentState
+                                                                .value
+                                                                .protocolModel
+                                                                .descriptions[
+                                                                    experimentState
+                                                                        .value
+                                                                        .selectedStep]
+                                                                .timerData !=
+                                                            null &&
+                                                        experimentState
+                                                                .value
+                                                                .protocolModel
+                                                                .descriptions[
+                                                                    experimentState
+                                                                        .value
+                                                                        .selectedStep]
+                                                                .timerData!
+                                                                .timeLeft >
+                                                            0)
+                                                    ? _timer(
+                                                        experimentState
+                                                            .value
+                                                            .protocolModel
+                                                            .descriptions[
+                                                                experimentState
+                                                                    .value
+                                                                    .selectedStep]
+                                                            .timerData!,
+                                                        stepTimerName:
+                                                            "Step timer \n")
+                                                    : Container()
+                                              ],
+                                            ),
+                                          ),
+                                        )
                                       : Container(),
                                   SizedBox(
                                     height: 20,
@@ -273,14 +282,13 @@ class _LockedScreenOverlayWithState extends State<LockedScreenOverlay> {
     );
   }
 
-  _timer(TimerModel timerModel) {
+  _timer(TimerModel timerModel, {String? stepTimerName}) {
     bool isNotNumeric(String name) {
       return int.tryParse(name) == null;
     }
 
     return Builder(
       builder: (controller) => Row(
-        mainAxisAlignment: MainAxisAlignment.center,
         children: [
           GestureDetector(
             onLongPress: () {
@@ -321,9 +329,11 @@ class _LockedScreenOverlayWithState extends State<LockedScreenOverlay> {
                           constraints: BoxConstraints(
                               maxWidth: 60), // Set the maximum width
                           child: Text(
-                            isNotNumeric(timerModel.name)
-                                ? "${timerModel.name}\n"
-                                : "Timer ${timerModel.name} \n",
+                            stepTimerName != null
+                                ? "$stepTimerName"
+                                : isNotNumeric(timerModel.name)
+                                    ? "${timerModel.name}\n"
+                                    : "Timer ${timerModel.name} \n",
                             overflow: TextOverflow.ellipsis,
                             maxLines: 2,
                             style: Theme.of(context)

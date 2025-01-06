@@ -39,6 +39,10 @@ class ProtocolCard extends StatelessWidget {
                   : Colors.transparent,
               borderRadius: BorderRadius.circular(10)),
           child: Column(
+            crossAxisAlignment:
+                MediaQuery.of(context).orientation == Orientation.portrait
+                    ? CrossAxisAlignment.center
+                    : CrossAxisAlignment.start,
             children: [
               Row(
                 children: [
@@ -79,8 +83,10 @@ class ProtocolCard extends StatelessWidget {
               ),
               (protocolStep.timerData != null &&
                       protocolStep.timerData!.timeLeft > 0)
-                  ? ProtocolCardTimer(
-                      timerModel: protocolStep.timerData!)
+                  ? Container(
+                      margin: EdgeInsets.all(16.0),
+                      child: ProtocolCardTimer(
+                          timerModel: protocolStep.timerData!))
                   : Container(),
               protocolStep.tableData != null
                   ? ProtocolCardTable(

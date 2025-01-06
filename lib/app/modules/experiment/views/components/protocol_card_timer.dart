@@ -9,12 +9,10 @@ class ProtocolCardTimer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-
-    print(timerModel.timeLeft);
-
-
-    return Padding(
-      padding: const EdgeInsets.all(16.0),
+    return Container(
+      width: 200,
+      padding: const EdgeInsets.symmetric(
+        vertical: 16.0),
       child: Column(
         children: [
           GestureDetector(
@@ -29,10 +27,8 @@ class ProtocolCardTimer extends StatelessWidget {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-
                   Center(
-                    child: Text(
-                        timerModel.formatTime(),
+                    child: Text(timerModel.formatTime(),
                         style: GoogleFonts.openSans(
                             color: Colors.white,
                             fontSize: 20,

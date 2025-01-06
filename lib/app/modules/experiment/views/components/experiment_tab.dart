@@ -267,6 +267,7 @@ class _ExperimentTabWithState extends State<ExperimentTab>
                                             ),
                                             child: SingleChildScrollView(
                                                 child: Column(
+                                                  crossAxisAlignment: CrossAxisAlignment.start,
                                               children: [
                                                 Text(
                                                   '${widget.protocol.descriptions[widget.selectedProtocolStep].textContent}',
