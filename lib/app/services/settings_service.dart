@@ -156,6 +156,7 @@ class SettingsService {
 
   void setSpeakProtocolSteps(bool val) {
     this.currentSettings.notSpeakProtocolSteps = val;
+    box.write('notSpeakProtocolSteps', val);
   }
 
   void setAPI(String apiName) {
