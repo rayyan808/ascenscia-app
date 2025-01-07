@@ -657,15 +657,7 @@ class VoiceService : Service() {
             //     phraseList.addPhrase(s)
             // }
             noteRecognizer.recognized.addEventListener { _, e ->
-                val jsonResult = e.result.properties.getProperty(PropertyId.SpeechServiceResponse_JsonResult)
-                val jsonObject = JSONObject(jsonResult)
-                val nBestArray = jsonObject.getJSONArray("NBest")
-                val itnText = if (nBestArray.length() > 0) {
-                    nBestArray.getJSONObject(0).getString("ITN")
-                } else {
-                    ""
-                }
-                currentNoteTranscriptConcat += itnText
+                currentNoteTranscriptConcat += e.result.text
             }
             noteRecognizer.speechEndDetected.addEventListener { _, _ ->
                 logger.i(logTag, "Speech end has been detected. Total concat: $currentNoteTranscriptConcat")
