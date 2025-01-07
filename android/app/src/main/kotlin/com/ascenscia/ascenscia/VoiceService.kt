@@ -643,6 +643,13 @@ class VoiceService : Service() {
             incorrectClosure -> {
                 disposeKeywordRecognizer()
             }
+            wakewordOverride -> {
+                /*User switched screen off after override
+                listeningForIntents = true
+                verifyMicrophoneStream()*/
+                wakewordOverride = false
+                keywordActivated()
+            }
             else -> {
                 verifyMicrophoneStream()
             }
