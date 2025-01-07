@@ -535,6 +535,7 @@ class VoiceService : Service() {
             wakewordModel =
                 KeywordRecognitionModel.fromFile(copyAssetToCacheAndGetFilePath("ascenscia.table")!!.path)
             speechRecognitionConfig!!.enableAudioLogging()
+            speechRecognitionConfig!!.outputFormat = OutputFormat.Detailed
             verifyMicrophoneStream()
             pipelineState = true
 
@@ -937,11 +938,20 @@ class VoiceService : Service() {
     }
     fun handleIntentSpeechRecognized_ProtocolMode(event: SpeechRecognitionEventArgs){
         val result = event.result
-        if(result.text == null || result.text == ""){
+        val jsonResult = result.properties.getProperty(PropertyId.SpeechServiceResponse_JsonResult)
+        val jsonObject = JSONObject(jsonResult)
+        println(jsonObject)
+        val nBestArray = jsonObject.getJSONArray("NBest")
+        val itnText = if (nBestArray.length() > 0) {
+            nBestArray.getJSONObject(0).getString("ITN")
+        } else {
+            ""
+        }
+        if(result.text == null || itnText == ""){
             logger.e(logTag, "[HandleIntentSpeechRecognized] Result text was empty, calling noIntentFound")
             noIntentFound()
         } else {
-            callLuisAPI_ProtocolMode(result.text)
+            callLuisAPI_ProtocolMode(itnText)
         }
     }
     fun handleIntentSpeechRecognized_TableMode(event: SpeechRecognitionEventArgs){
