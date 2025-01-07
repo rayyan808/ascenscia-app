@@ -33,7 +33,6 @@ import java.util.*
 import java.util.concurrent.Executors
 import kotlin.collections.ArrayDeque
 
-
 class VoiceService : Service() {
 
     inner class MyBinder : Binder() {
@@ -708,7 +707,6 @@ class VoiceService : Service() {
                     </voice>
                 </speak>
                 """
-            toggleSpeechActive(true)
             currentSpeech = s
             speechSynthesisConfig?.speechSynthesisLanguage = CURRENT_TTS_LANGUAGE
             speechSynthesisConfig?.speechSynthesisVoiceName = SSML_SPEAKER
@@ -716,6 +714,8 @@ class VoiceService : Service() {
             createSynthesizer()
             //android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_AUDIO)
             synthesizer?.SpeakSsmlAsync(ssml)
+
+            toggleSpeechActive(true)
 
         }
 
@@ -729,28 +729,27 @@ class VoiceService : Service() {
                 return
             }
             logger.i(logTag, "[Speak Text] REQUESTING AUDIO FOCUS")
-            toggleSpeechActive(true)
+
             logCurrentContext()
             audioEngine?.requestAudioFocus()
-
-            toggleSpeechActive(true)
             currentSpeech = s
             speechSynthesisConfig?.speechSynthesisLanguage = CURRENT_TTS_LANGUAGE
             speechSynthesisConfig?.speechSynthesisVoiceName = TTS_SPEAKER
             createSynthesizer()
             //android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_AUDIO)
             synthesizer?.SpeakTextAsync(s)
+            toggleSpeechActive(true)
 
     }
     private val executor = Executors.newSingleThreadExecutor()
     private var playBleep : PipelineState = PipelineState.listenForWakeword
     private var currentSpeech = ""
     fun synthesisCompletedEventHandler_ProtocolMode() {
+        toggleSpeechActive(false)
         lastSpoken = currentSpeech
         logger.i(logTag, this.playBleep.toString())
        // synthesizer?.close()
       //  audioEngine?.releaseAudioFocus()
-        toggleSpeechActive(false)
     
         if(speechCancelled == true){
             speechCancelled = false
@@ -824,13 +823,14 @@ class VoiceService : Service() {
     }
     val tableModeConfig = TableModeConfig()
     fun synthesisCompletedEventHandler_TableMode() {
+
+        toggleSpeechActive(false)
         lastSpoken = currentSpeech
         logger.i(logTag, lastSpoken)
         logger.i(logTag, this.playBleep.toString())
         //synthesizer?.close()
     //    audioEngine?.releaseAudioFocus()
         logger.i(logTag, "COMPARING..");
-        toggleSpeechActive(false)
         when {
             nuetralPhrases.any { lastSpoken.matches(Regex(it)) } -> {
                 logger.i(logTag, "[VOICE SERVICE] Nuetral Phrase Spoken, check speech queue")
@@ -894,15 +894,14 @@ class VoiceService : Service() {
         }
     return
     }
-    /* Manually finish the Note taking process
-    * @TODO: Link the function with an appropiate user input */
+
     private fun manuallyStopNote() {
         noteManager?.requestStopNote()
     }
     /*==================== INTENT RECOGNITION ===============================*/
     private fun handleIntentCancelled(e: SpeechRecognitionCanceledEventArgs){
         logger.i(logTag, "Intent Recognizer was cancelled. ${e.errorCode} ${e.errorDetails}")
-        updateSpinnerUI(false)
+        //updateSpinnerUI(false) TODO: Do we need it here?
         logCurrentContext()
         noIntentFound()
     }
