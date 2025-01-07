@@ -564,9 +564,10 @@ class VoiceService : Service() {
                 updateSpinnerUI(true)
             } else if(playBleep == PipelineState.listenForWakeword) {
                 intentRecognizer!!.stopContinuousRecognitionAsync().get()
-                updateSpinnerUI(false)
+
                 logger.i(logTag, "Listening for Wakeword..")
                 keywordRecognizer!!.recognizeOnceAsync(wakewordModel)
+                updateSpinnerUI(false)
                 audioEngine!!.releaseAudioFocus()
             }
         }
