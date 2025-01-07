@@ -901,6 +901,7 @@ class VoiceService : Service() {
     /*==================== INTENT RECOGNITION ===============================*/
     private fun handleIntentCancelled(e: SpeechRecognitionCanceledEventArgs){
         logger.i(logTag, "Intent Recognizer was cancelled. ${e.errorCode} ${e.errorDetails}")
+        updateSpinnerUI(false)
         logCurrentContext()
         noIntentFound()
     }
