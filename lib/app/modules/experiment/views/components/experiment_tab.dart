@@ -327,16 +327,25 @@ class _ExperimentTabWithState extends State<ExperimentTab>
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Flexible(
-            child: Text(
-              '${widget.experimentModel.name} (${widget.protocol.name})',
-              softWrap: true,
-              style: GoogleFonts.openSans(
-                color: Colors.white,
-                fontSize: 16,
-                fontWeight: FontWeight.w500,
-              ),
-            ),
-          ),
+            child: Text.rich(
+                      TextSpan(
+                        children: [
+                            TextSpan(
+                              text: ' ${widget.experimentModel.name} (${widget.protocol.name}) ',
+                              style: GoogleFonts.openSans(
+                                      color: Colors.white,
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                      ),
+                                      if (widget.settingsService.notSpeakProtocolSteps())
+                                    WidgetSpan(
+                                      child: Icon(Icons.volume_off, size: 16.0, color: Colors.white,),
+                                    ),
+                                    ],
+                                  ), 
+                                )
+                         ),
         ],
       ),
     );
