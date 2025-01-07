@@ -13,6 +13,7 @@ class SettingsService {
   late SettingsModel currentSettings = new SettingsModel(
       isDataPrivate: false,
       darkMode: false,
+      muteProtocolSteps: false,
       elementaUsername: "",
       elementaToken: "",
       elementaOrganization: "",
@@ -112,7 +113,7 @@ class SettingsService {
     this.currentSettings.organizationName = box.read('organizationName') != null
         ? box.read('organizationName')
         : "";
-
+    this.currentSettings.muteProtocolSteps = box.read('muteProtocolSteps') ?? false;
     return this.currentSettings;
   }
 
@@ -137,6 +138,10 @@ class SettingsService {
     return this.currentSettings.agreementSigned;
   }
 
+  bool muteProtocolSteps() {
+    return this.currentSettings.muteProtocolSteps;
+  }
+
   void setLockscreenOverlay(bool val) {
     this.currentSettings.showLockscreenOverlay = val;
   }
@@ -147,6 +152,11 @@ class SettingsService {
 
   void setAgreementSigned(bool val) {
     this.currentSettings.agreementSigned = val;
+  }
+
+  void setSpeakProtocolSteps(bool val) {
+    this.currentSettings.muteProtocolSteps = val;
+    box.write('muteProtocolSteps', val);
   }
 
   void setAPI(String apiName) {
@@ -368,6 +378,7 @@ class SettingsService {
     box.write('voiceCutOffTime', this.currentSettings.voiceCutOffTime);
     box.write('voiceReactivation', this.currentSettings.voiceReactivation);
     box.write('bluetoothProfile', this.currentSettings.bluetoothProfile);
+    box.write('muteProtocolSteps', this.currentSettings.muteProtocolSteps);
     saveCredentials();
   }
 

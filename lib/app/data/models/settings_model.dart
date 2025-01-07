@@ -4,6 +4,7 @@ class SettingsModel {
   bool agreementSigned = false;
   bool showLockscreenOverlay = false;
   bool onPremiseMode = false;
+  bool muteProtocolSteps = false;
   String luisAppID = "";
   String accessToken = "empty";
   String refreshToken = "";
@@ -41,6 +42,7 @@ class SettingsModel {
       required this.elementaToken,
       required this.elementaUrl,
       required this.accessToken,
+      required this.muteProtocolSteps,
       required this.rootURL,
       required this.currentAPI,
       required this.wakeword,
@@ -69,6 +71,7 @@ class SettingsModel {
       required this.ttsSpeaker});
 
   SettingsModel.fromJson(Map<String, dynamic> json) {
+    this.muteProtocolSteps = json['muteProtocolSteps'];
     this.elnOrganization = json['elnOrganization'];
     this.applicationID = json['applicationID'];
     this.secret = json['secret'];
@@ -103,6 +106,7 @@ class SettingsModel {
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = new Map<String, dynamic>();
     data['elnOrganization'] = this.elnOrganization;
+    data['muteProtocolSteps'] = this.muteProtocolSteps;
     data['applicationID'] = this.applicationID;
     data['secret'] = this.secret;
     data['elementaUsername'] = this.elementaUsername;

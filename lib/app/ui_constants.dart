@@ -876,6 +876,7 @@ final class SettingsTitle {
   static final String darkMode = "Dark mode";
   static final String tutorial = "Tutorial";
   static final String termsOfService = "Terms of Service";
+  static final String muteProtocolSteps = "Silent protocol";
 }
 
 final class SettingsSubtitle {
@@ -900,6 +901,7 @@ final class SettingsSubtitle {
   static final String voiceSpeed = "How fast Ascenscia reads protocol steps";
   static final String bluetoothSettings = "Mode, profile";
   static final String bluetoothAdvanced = "Advanced";
+  static final String muteProtocolSteps = "Don't speak out the protocol steps";
 
   // Generic
   static final String available = "Available";

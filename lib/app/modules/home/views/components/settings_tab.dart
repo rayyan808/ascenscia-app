@@ -289,6 +289,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
           buildVADCuttoff(),
           buildVADReactivation(),
           buildVoiceSpeed(),
+          buildSpeakProtocolSteps(),
         ],
       ));
 
@@ -357,6 +358,17 @@ class _SettingsTabWithState extends State<SettingsTab> {
         onChanged: (value) {
           homeController.setVoiceSpeed(value);
           print('Voice speed set to : $value');
+        },
+      );
+
+   Widget buildSpeakProtocolSteps() => SettingsSwitchTile(
+        title: SettingsTitle.muteProtocolSteps,
+        subtitle: SettingsSubtitle.muteProtocolSteps,
+        value: settingsService.muteProtocolSteps(),
+        onChanged: (bool value) {
+          setState(() {
+            homeController.setSpeakProtocolSteps(value);
+          });
         },
       );
 
