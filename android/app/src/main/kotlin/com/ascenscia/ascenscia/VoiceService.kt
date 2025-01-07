@@ -1139,7 +1139,15 @@ class VoiceService : Service() {
     var emptyVoiceInputCounter = 0
 
     private fun handleShortSpeechRecognized(speechRecognitionEventArgs: SpeechRecognitionEventArgs){
-        val cellInput = speechRecognitionEventArgs.result.text
+        val jsonResult = speechRecognitionEventArgs.result.properties.getProperty(PropertyId.SpeechServiceResponse_JsonResult)
+        val jsonObject = JSONObject(jsonResult)
+        println(jsonObject)
+        val nBestArray = jsonObject.getJSONArray("NBest")
+        val cellInput = if (nBestArray.length() > 0) {
+            nBestArray.getJSONObject(0).getString("ITN")
+        } else {
+            ""
+        }
         recordingAudio = false
         if(cellInput == null || cellInput == ""){
             if(emptyVoiceInputCounter == 0){
