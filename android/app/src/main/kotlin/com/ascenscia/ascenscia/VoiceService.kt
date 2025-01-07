@@ -561,6 +561,7 @@ class VoiceService : Service() {
                 listeningForIntents = false
                 logger.i(logTag,"Listening for Intents..")
                 intentRecognizer!!.recognizeOnceAsync()
+                updateSpinnerUI(true)
             } else if(playBleep == PipelineState.listenForWakeword) {
                 intentRecognizer!!.stopContinuousRecognitionAsync().get()
                 updateSpinnerUI(false)
@@ -616,7 +617,6 @@ class VoiceService : Service() {
     }
     private fun keywordActivated() {
             isWakewordActive = false
-            updateSpinnerUI(true)
             playBleep = PipelineState.listenForIntent
             playBleep(true)
     }
