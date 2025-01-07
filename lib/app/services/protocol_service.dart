@@ -603,7 +603,7 @@ class ProtocolAPIService {
         speakText +=
             ("... This step contains a table, do you want to open it in table mode?");
       }
-      if(!settingsService.notSpeakProtocolSteps()){
+      if(!settingsService.muteProtocolSteps()){
         speakSSML(speakText);
       } else{
         speakSSML("");
@@ -653,7 +653,7 @@ class ProtocolAPIService {
         speakText +=
             ("... This step contains a table, do you want to open it in table mode?");
       }
-      if(!settingsService.notSpeakProtocolSteps()){
+      if(!settingsService.muteProtocolSteps()){
         speakSSML(speakText);
       } else{
         speakSSML("");
@@ -696,7 +696,7 @@ class ProtocolAPIService {
         speakText +=
             ("... This step contains a table, do you want to open it in table mode?");
       }
-      if(!settingsService.notSpeakProtocolSteps()){
+      if(!settingsService.muteProtocolSteps()){
         speakSSML(speakText);
       } else{
         speakSSML("");
@@ -736,7 +736,7 @@ class ProtocolAPIService {
             ("... This step contains a table, do you want to open it in table mode?");
       }
     }
-    if(!settingsService.notSpeakProtocolSteps()){
+    if(!settingsService.muteProtocolSteps()){
         speakSSML(speakText);
       } else{
         speakSSML("");
@@ -758,7 +758,7 @@ class ProtocolAPIService {
       speakText +=
           ("... This step contains a table, do you want to open it in table mode?");
     }
-    if(!settingsService.notSpeakProtocolSteps()){
+    if(!settingsService.muteProtocolSteps()){
         speakSSML(speakText);
       } else{
         speakSSML("");

@@ -362,9 +362,9 @@ class _SettingsTabWithState extends State<SettingsTab> {
       );
 
    Widget buildSpeakProtocolSteps() => SettingsSwitchTile(
-        title: SettingsTitle.notSpeakProtocolSteps,
-        subtitle: SettingsSubtitle.notSpeakProtocolSteps,
-        value: settingsService.notSpeakProtocolSteps(),
+        title: SettingsTitle.muteProtocolSteps,
+        subtitle: SettingsSubtitle.muteProtocolSteps,
+        value: settingsService.muteProtocolSteps(),
         onChanged: (bool value) {
           setState(() {
             homeController.setSpeakProtocolSteps(value);

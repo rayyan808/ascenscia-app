@@ -338,7 +338,7 @@ class _ExperimentTabWithState extends State<ExperimentTab>
                                       fontWeight: FontWeight.w500,
                                     ),
                                       ),
-                                      if (widget.settingsService.notSpeakProtocolSteps())
+                                      if (widget.settingsService.muteProtocolSteps())
                                     WidgetSpan(
                                       child: Icon(Icons.volume_off, size: 16.0, color: Colors.white,),
                                     ),
