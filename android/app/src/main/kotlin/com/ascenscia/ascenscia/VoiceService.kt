@@ -365,6 +365,7 @@ class VoiceService : Service() {
             logger.i(logTag, "FLUTTER INVOKED OVERRIDE WAKEWORD")
             logCurrentContext()
             wakewordOverride = true
+            keywordRecognizer!!.stopRecognitionAsync()
             keywordActivated()
         } else if (call.method == "stopNote") {
             logger.i(logTag, "[Voice Service] Stopping Note..")
