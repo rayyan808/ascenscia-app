@@ -207,6 +207,7 @@ class VoiceService : Service() {
             } else if(intent == "startWakeword"){
                 playBleep = PipelineState.listenForWakeword
                 keywordRecognizer!!.recognizeOnceAsync(wakewordModel)
+                isWakewordActive = true
               //  audioEngine!!.releaseAudioFocus()
             }
     }
@@ -362,11 +363,18 @@ class VoiceService : Service() {
             val file = File(path)
             result.success(file.delete())
         } else if (call.method == "overrideWakeword") {
-            logger.i(logTag, "FLUTTER INVOKED OVERRIDE WAKEWORD")
-            logCurrentContext()
-            wakewordOverride = true
-            keywordRecognizer!!.stopRecognitionAsync()
-            keywordActivated()
+            if(IS_INTERNET_AVAILABLE && !speechActive){
+                if(isWakewordActive){
+                    logger.i(logTag, "FLUTTER INVOKED OVERRIDE WAKEWORD")
+                    keywordRecognizer!!.stopRecognitionAsync()
+                    intentRecognizer!!.recognizeOnceAsync()
+                    updateSpinnerUI(true)
+                    isWakewordActive = false
+                    wakewordOverride = true
+                } else {
+                    logger.e(logTag, "WAKEWORD NOT ACTIVE")
+                }
+            }
         } else if (call.method == "stopNote") {
             logger.i(logTag, "[Voice Service] Stopping Note..")
             manuallyStopNote()
@@ -567,6 +575,7 @@ class VoiceService : Service() {
 
                 logger.i(logTag, "Listening for Wakeword..")
                 keywordRecognizer!!.recognizeOnceAsync(wakewordModel)
+                isWakewordActive = true
                 updateSpinnerUI(false)
                 audioEngine!!.releaseAudioFocus()
             }
@@ -633,11 +642,6 @@ class VoiceService : Service() {
         when {
             incorrectClosure -> {
                 disposeKeywordRecognizer()
-            }
-            wakewordOverride -> {
-                //User switched screen off after override
-                listeningForIntents = true
-                verifyMicrophoneStream()
             }
             else -> {
                 verifyMicrophoneStream()
