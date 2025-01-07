@@ -603,7 +603,11 @@ class ProtocolAPIService {
         speakText +=
             ("... This step contains a table, do you want to open it in table mode?");
       }
-      speakSSML(speakText);
+      if(!settingsService.notSpeakProtocolSteps()){
+        speakSSML(speakText);
+      } else{
+        speakSSML("");
+      }
     } else {
       // REFACTOR TO CONTROLLER
       print("Something wrong");
@@ -649,7 +653,11 @@ class ProtocolAPIService {
         speakText +=
             ("... This step contains a table, do you want to open it in table mode?");
       }
-      speakSSML(speakText);
+      if(!settingsService.notSpeakProtocolSteps()){
+        speakSSML(speakText);
+      } else{
+        speakSSML("");
+      }
     }
   }
 
@@ -688,7 +696,11 @@ class ProtocolAPIService {
         speakText +=
             ("... This step contains a table, do you want to open it in table mode?");
       }
-      speakSSML(speakText);
+      if(!settingsService.notSpeakProtocolSteps()){
+        speakSSML(speakText);
+      } else{
+        speakSSML("");
+      }
     }
   }
 
@@ -724,7 +736,11 @@ class ProtocolAPIService {
             ("... This step contains a table, do you want to open it in table mode?");
       }
     }
-    speakSSML(speakText);
+    if(!settingsService.notSpeakProtocolSteps()){
+        speakSSML(speakText);
+      } else{
+        speakSSML("");
+      }
   }
 
   /*======= REPEAT STEP IN PROTOCOL =============*/
@@ -742,7 +758,11 @@ class ProtocolAPIService {
       speakText +=
           ("... This step contains a table, do you want to open it in table mode?");
     }
-    speakSSML(speakText);
+    if(!settingsService.notSpeakProtocolSteps()){
+        speakSSML(speakText);
+      } else{
+        speakSSML("");
+      }
   }
 
   /*======= HELP COMMAND =============*/

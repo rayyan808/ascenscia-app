@@ -334,6 +334,10 @@ class HomeController extends ChangeNotifier {
     voiceReactivation = settingsService.getVoiceReactivation();
   }
 
+  void setSpeakProtocolSteps(value){
+    settingsService.setSpeakProtocolSteps(value);
+  }
+
   void setVoiceSpeed(int index) {
     switch (index) {
       case 2:
