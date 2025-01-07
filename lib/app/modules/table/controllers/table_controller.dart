@@ -629,9 +629,9 @@ class TableController extends ChangeNotifier {
   }
 
   String cleanInputLocally(String input) {
-    if (input.contains("microliter") || input.contains("microliters") || input.contains("micro liter")) {
+    if (input.contains("microliter") || input.contains("microliters") || input.contains("micro liter") || input.contains("microlitre")) {
       input =
-          input.replaceAll("microliters", "μl").replaceAll("microliter", "μl").replaceAll("mirco liter", "μl");
+          input.replaceAll("microliters", "μl").replaceAll("microliter", "μl").replaceAll("mirco liter", "μl").replaceAll("mircolitre", "μl");
     }
     if (input.contains("microgram") || input.contains("micrograms") ||  input.contains("micro gram")) {
       input =

@@ -103,6 +103,7 @@ extension VoiceSystem {
                     speechSynthesisConfig = try SPXSpeechConfiguration(subscription: subscriptionKey, region: region)
                 }
                 speechRecognitionConfig!.speechRecognitionLanguage = voiceSystemConfig.VOICE_INPUT_LANGUAGE;
+                speechRecognitionConfig!.outputFormat = SPXOutputFormat.detailed
                 self.speechRecognitionConfig!.setPropertyTo(sttLogFilePath!.absoluteString, by: SPXPropertyId.speechLogFilename)
                 self.speechSynthesisConfig!.setPropertyTo(ttsLogFilePath!.absoluteString, by: SPXPropertyId.speechLogFilename)
             } catch let error {

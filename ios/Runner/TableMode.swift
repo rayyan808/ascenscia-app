@@ -153,7 +153,20 @@ class TableMode : VoiceSystemImplementer {
     }
     
     func speechRecognitionHandler(recognizer: SPXSpeechRecognizer, result: SPXSpeechRecognitionEventArgs){
-        var cellInput = result.result.text
+        var cellInput: String?
+        if let jsonResult = result.result.properties?.getPropertyBy(SPXPropertyId.speechServiceResponseJsonResult) {
+                if let data = jsonResult.data(using: .utf8) {
+                    do {
+                        if let json = try JSONSerialization.jsonObject(with: data, options: []) as? [String: Any],
+                           let nBest = json["NBest"] as? [[String: Any]],
+                           let itn = nBest.first?["ITN"] as? String {
+                            cellInput = itn;
+                        }
+                    } catch {
+                        print("Error parsing JSON: \(error)")
+                    }
+                }
+            }
         //Call Flutter with Cell input
         print("Detected cell value \(cellInput ?? "NO SPEECH INPUT RECOGNIZED")")
         if(cellInput == nil || cellInput == ""){
