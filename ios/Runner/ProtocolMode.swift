@@ -78,6 +78,7 @@ class ProtocolMode : VoiceSystemImplementer {
                 print(err ?? "Error object was null")
                 print(err?.localizedDescription ?? "Error object has no message to show")
             }
+            self.audioSystem.configureAudioSessionForRecording()
         });
         if(voiceSystem.speechCancelled == true){
             voiceSystem.speechCancelled = false;

@@ -90,8 +90,17 @@ class TableMode : VoiceSystemImplementer {
         voiceSystem.toggleTTSActive(v: false)
         try! voiceSystem.synthesizer?.stopSpeaking();
         print("Stopping Stop TTS Recognizer..")
-        try! voiceSystem.stopTTSRecognizer?.stopRecognitionAsync({(bool: Bool,err: Error?) -> Void in print(err?.localizedDescription ?? "Stop TTS Recognition had no localized description")});
-
+        try? voiceSystem.stopTTSRecognizer?.stopRecognitionAsync({(bool: Bool,err: Error?) -> Void in
+            if(bool){
+                print("Stop TTS Recognizer was stopped successfully")
+            } else {
+                print("Stop TTS Recognizer FAILED to stop")
+                print(err ?? "Error object was null")
+                print(err?.localizedDescription ?? "Error object has no message to show")
+            }
+            self.audioSystem.configureAudioSessionForRecording()
+        });
+        
         
         if((voiceSystem.lastSpoken.range(of: tableModeConfig.input_cell_phrase)) != nil){
             voiceSystem.playBleep = PipelineState.recordSpeech
