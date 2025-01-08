@@ -1035,6 +1035,7 @@ class _ExperimentViewWithState extends State<ExperimentView>
     // print(experimentState.value.protocolModel);
     if (experimentState.value.selectedIndex == 0)
       return ExperimentTab(
+        timerController: timerController,
         api: experimentState.value.currentAPI,
         emptyProtocol: experimentState.value.emptyProtocol,
         experimentModel: experimentState.value.experimentModel,

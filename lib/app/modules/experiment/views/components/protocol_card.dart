@@ -1,5 +1,7 @@
 import 'package:ascenscia/app/data/models/protocol_step_model.dart';
 import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
+import 'package:ascenscia/app/modules/experiment/controllers/timer_controller.dart';
+import 'package:ascenscia/app/modules/experiment/views/components/enriched_text_widget.dart';
 import 'package:ascenscia/app/modules/experiment/views/components/protocol_card_table.dart';
 import 'package:ascenscia/app/services/platform_service.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
@@ -14,6 +16,7 @@ class ProtocolCard extends StatefulWidget {
   final ExperimentController experimentController;
   final SettingsService settingsService;
   final PlatformService platformService;
+  final TimerController timerController;
 
   ProtocolCard({
     required this.activeIndex,
@@ -23,6 +26,7 @@ class ProtocolCard extends StatefulWidget {
     required this.experimentController,
     required this.settingsService,
     required this.platformService,
+    required this.timerController
   });
 
   @override
@@ -164,15 +168,7 @@ class _ProtocolCardState extends State<ProtocolCard> {
           _buildTag(context, "Step ${widget.index + 1}"),
           const SizedBox(height: 5),
           // Step Description
-          Text(
-            widget.settingsService.getAPI() == "LabOperator"
-                ? widget.protocolStep.textContent.split(":")[0]
-                : widget.protocolStep.textContent,
-            style: Theme.of(context).textTheme.bodyText2!.copyWith(fontSize: 14),
-            maxLines: 5, // Limit lines for better wrapping
-            overflow: TextOverflow.ellipsis, // Truncate overflowing text
-          ),
-          const SizedBox(height: 10),
+          EnrichedTextWidget(timerController: widget.timerController, text: widget.protocolStep.textContent),
           // Optional Table
           if (widget.protocolStep.tableData != null)
             Column(

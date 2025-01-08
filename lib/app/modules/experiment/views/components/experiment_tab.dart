@@ -5,6 +5,7 @@ import 'package:ascenscia/app/data/models/experiment_model.dart';
 import 'package:ascenscia/app/data/models/protocol_model.dart';
 import 'package:ascenscia/app/data/models/table_model.dart';
 import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
+import 'package:ascenscia/app/modules/experiment/controllers/timer_controller.dart';
 import 'package:ascenscia/app/modules/experiment/state/experiment_state.dart';
 import 'package:ascenscia/app/modules/experiment/views/components/protocol_card.dart';
 import 'package:ascenscia/app/services/platform_service.dart';
@@ -27,6 +28,7 @@ class ExperimentTab extends StatefulWidget {
   final ExperimentModel experimentModel;
   final SettingsService settingsService;
   final PlatformService platformService;
+  final TimerController timerController;
 
   ExperimentTab({
     required this.protocol,
@@ -39,6 +41,7 @@ class ExperimentTab extends StatefulWidget {
     required this.experimentModel,
     required this.settingsService,
     required this.platformService,
+    required this.timerController,
   });
 
   @override
@@ -200,6 +203,7 @@ class _ExperimentTabWithState extends State<ExperimentTab>
                             itemCount: widget.protocol.descriptions.length,
                             itemBuilder: (context, index) {
                               return ProtocolCard(
+                                timerController: widget.timerController,
                                 activeIndex: widget.selectedProtocolStep,
                                 isActive: index == widget.selectedProtocolStep,
                                 protocolStep:
