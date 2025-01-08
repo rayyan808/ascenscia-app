@@ -5,7 +5,9 @@ import 'package:ascenscia/app/modules/experiment/views/components/enriched_text_
 import 'package:ascenscia/app/modules/experiment/views/components/protocol_card_table.dart';
 import 'package:ascenscia/app/services/platform_service.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
+import 'package:ascenscia/app/ui_constants.dart';
 import 'package:flutter/material.dart';
+import 'package:get/utils.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 class ProtocolCard extends StatefulWidget {
@@ -44,13 +46,23 @@ class _ProtocolCardState extends State<ProtocolCard> {
     _isExpanded = !isBefore(widget.index, widget.activeIndex);
   }
 
-    @override
+   @override
   void didUpdateWidget(covariant ProtocolCard oldWidget) {
     super.didUpdateWidget(oldWidget);
+
     // Check if the activeIndex has changed
+    if (oldWidget.activeIndex != widget.activeIndex) {
       setState(() {
-       _isExpanded = !isBefore(widget.index, widget.activeIndex);
+        // Collapse this step if it's no longer the active one
+        if (widget.index != widget.activeIndex) {
+          _isExpanded = false;
+        }
+        // Expand this step if it becomes the active one
+        if (widget.index == widget.activeIndex) {
+          _isExpanded = true;
+        }
       });
+    }
   }
 
   @override
@@ -71,7 +83,7 @@ class _ProtocolCardState extends State<ProtocolCard> {
                 color: widget.isActive
                     ? Theme.of(context).primaryColor
                     : isBefore(widget.index, widget.activeIndex)
-                        ? Colors.green
+                        ? UiConstants.successColor
                         : Theme.of(context).colorScheme.secondary,
               ),
               const SizedBox(width: 10), // Space between line and content
@@ -120,7 +132,7 @@ class _ProtocolCardState extends State<ProtocolCard> {
             color: widget.isActive
                 ? Theme.of(context).colorScheme.primary
                 : isBefore(widget.index, widget.activeIndex)
-                    ? Colors.green
+                    ? UiConstants.successColor
                     : Theme.of(context).colorScheme.secondary,
           ),
           child: Row(
@@ -164,6 +176,7 @@ class _ProtocolCardState extends State<ProtocolCard> {
       padding: const EdgeInsets.all(10),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
         children: [
           _buildTag(context, "Step ${widget.index + 1}"),
           const SizedBox(height: 5),
