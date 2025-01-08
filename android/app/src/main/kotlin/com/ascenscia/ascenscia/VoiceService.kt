@@ -86,7 +86,7 @@ class VoiceService : Service() {
     private lateinit var firebaseAnalytics: FirebaseAnalytics
     /*=============== ELEMENTA =======================*/
     private var catchWakeword : Boolean = false
-    var awaitingMicrophoneStreamReboot : Boolean = false
+    var awaitingMicrophoneStreamReboot : Boolean = true
     private var noteManager : NoteManager? = null
     private var labOperatorMode : Boolean = false
     private var noProtocolMode : Boolean = false
@@ -179,16 +179,14 @@ class VoiceService : Service() {
     private fun verifyMicrophoneStream() {
         logCurrentContext()
         logger.i(logTag, "Dumping and rebuilding pipeline")
-        if(awaitingMicrophoneStreamReboot){
-            logger.i(logTag, "Previous recorder was on UI Thread, Re-creating for background mode")
-            refreshMicrophoneStream()
-        } else {
+        if(!wakewordOverride && awaitingMicrophoneStreamReboot) {
             logger.i(logTag, "Previous recorder is now invalid, recreating microphone")
             microphoneStream?.close()
             microphoneStream = null
             microphoneStream = MicrophoneStream.instance
             microphoneStream?.initMic(audioEngine?.setupMicrophoneInput())
             microphoneStream?.start()
+            awaitingMicrophoneStreamReboot = false
         }
         refreshAudioSetup()
         triggerPipeline()
@@ -265,8 +263,11 @@ class VoiceService : Service() {
             catchWakeword = call.arguments as Boolean
             logger.i(logTag, "catch wakeword $catchWakeword")
         } else if (call.method == "stopTTS") {
-            speechCancelled = true
-            synthesizer!!.StopSpeakingAsync().get()
+            if(speechActive){
+                speechCancelled = true
+                synthesizer?.StopSpeakingAsync()
+                toggleSpeechActive(false)
+            }
         } else if (call.method == "setSSMLLanguage") {
             val str = call.arguments as String
             CURRENT_SSML_LANGUAGE = str
@@ -366,11 +367,10 @@ class VoiceService : Service() {
             if(IS_INTERNET_AVAILABLE && !speechActive){
                 if(isWakewordActive){
                     logger.i(logTag, "FLUTTER INVOKED OVERRIDE WAKEWORD")
-                    keywordRecognizer!!.stopRecognitionAsync()
-                    intentRecognizer!!.recognizeOnceAsync()
-                    updateSpinnerUI(true)
-                    isWakewordActive = false
+                    disposeKeywordRecognizer()
+
                     wakewordOverride = true
+                    keywordActivated()
                 } else {
                     logger.e(logTag, "WAKEWORD NOT ACTIVE")
                 }
@@ -471,11 +471,16 @@ class VoiceService : Service() {
         return@EventHandler
     }
     private val speechCancelledEventListener = EventHandler { _: Any?, e: SpeechSynthesisEventArgs ->
+            toggleSpeechActive(false)
             logger.e(logTag, "[Speech Synthesizer] Speech Cancelled Event. ")
             logger.e(logTag, e.result.reason.toString())
             logger.e(logTag, e.result.resultId)
             logger.e(logTag, e.result.audioLength.toString())
             logger.e(logTag, e.result.audioDuration.toString())
+            speechCancelled = false
+            this.playBleep = PipelineState.listenForWakeword
+            lastSpoken = ""
+            playBleep(false)
             return@EventHandler
     }
     private fun initializeIntentRecognizer(){
@@ -566,6 +571,7 @@ class VoiceService : Service() {
         } else {
             logger.i(logTag, "Pipeline State: $playBleep")
             if(playBleep == PipelineState.listenForIntent){
+                wakewordOverride = false
                 listeningForIntents = false
                 logger.i(logTag,"Listening for Intents..")
                 intentRecognizer!!.recognizeOnceAsync()
@@ -647,8 +653,7 @@ class VoiceService : Service() {
                 /*User switched screen off after override
                 listeningForIntents = true
                 verifyMicrophoneStream()*/
-                wakewordOverride = false
-                keywordActivated()
+
             }
             else -> {
                 verifyMicrophoneStream()
@@ -804,6 +809,7 @@ class VoiceService : Service() {
                 return
             }
             negativePhrases.contains(lastSpoken) -> {
+                awaitingMicrophoneStreamReboot = true
                 this.playBleep = PipelineState.listenForWakeword
                 lastSpoken = ""
                 playBleep(false)
@@ -919,7 +925,7 @@ class VoiceService : Service() {
     }
     private fun disposeKeywordRecognizer(){
         logger.i(logTag, "[Keyword Recognizer] Stopping..")
-        keywordRecognizer?.stopRecognitionAsync()
+        keywordRecognizer!!.stopRecognitionAsync().get()
         logger.i(logTag, "[Keyword Recognizer] Removing Event Listeners..")
         keywordRecognizer!!.recognized.removeEventListener(keywordRecognizedEventListener)
         keywordRecognizer!!.canceled.removeEventListener(keywordCancelledEventListener)
