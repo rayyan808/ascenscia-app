@@ -6,87 +6,196 @@ import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-class ProtocolCard extends StatelessWidget {
+class ProtocolCard extends StatefulWidget {
   final int index;
+  final int activeIndex;
   final ProtocolStepModel protocolStep;
   final bool isActive;
   final ExperimentController experimentController;
   final SettingsService settingsService;
   final PlatformService platformService;
 
-  ProtocolCard(
-      {required this.index,
-      required this.protocolStep,
-      required this.isActive,
-      required this.experimentController,
-      required this.settingsService,
-      required this.platformService});
+  ProtocolCard({
+    required this.activeIndex,
+    required this.index,
+    required this.protocolStep,
+    required this.isActive,
+    required this.experimentController,
+    required this.settingsService,
+    required this.platformService,
+  });
+
+  @override
+  _ProtocolCardState createState() => _ProtocolCardState();
+}
+
+class _ProtocolCardState extends State<ProtocolCard> {
+  late bool _isExpanded; // Dynamically initialized in initState
+  bool _expandTable = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // Steps after the active step are expanded by default
+    _isExpanded = !isBefore(widget.index, widget.activeIndex);
+  }
+
+    @override
+  void didUpdateWidget(covariant ProtocolCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // Check if the activeIndex has changed
+      setState(() {
+       _isExpanded = !isBefore(widget.index, widget.activeIndex);
+      });
+  }
 
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
       onLongPress: () => {
-        experimentController.onLongPressProtocolStep(index),
+        widget.experimentController.onLongPressProtocolStep(widget.index),
       },
       child: Padding(
-        padding: const EdgeInsets.only(bottom: 10),
-        child: Container(
-          padding: EdgeInsets.all(10),
-          decoration: BoxDecoration(
-              color: isActive
-                  ? Theme.of(context).disabledColor
-                  : Colors.transparent,
-              borderRadius: BorderRadius.circular(10)),
-          child: Column(
+        padding: const EdgeInsets.only(bottom: 5),
+        child: IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Row(
-                children: [
-                  Container(
-                    height: 28,
-                    width: 28,
-                    decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(13),
-                        color: isActive
-                            ? Theme.of(context).colorScheme.primary
-                            : Theme.of(context).colorScheme.secondary),
-                    child: Center(
-                        child: Text(
-                            settingsService.getAPI() == "LabOperator"
-                                ? protocolStep.textContent.split(":")[1]
-                                : "${index + 1}",
-                            style: GoogleFonts.openSans(
-                                color: isActive
-                                    ? Colors.white
-                                    : Theme.of(context).colorScheme.background,
-                                fontWeight: FontWeight.w400,
-                                fontSize: 16))),
-                  ),
-                  SizedBox(
-                    width: 10,
-                  ),
-                  Expanded(
-                    child: Text(
-                        settingsService.getAPI() == "LabOperator"
-                            ? protocolStep.textContent.split(":")[0]
-                            : protocolStep.textContent,
-                        style: Theme.of(context)
-                            .textTheme
-                            .displayLarge!
-                            .copyWith(fontSize: 16)),
-                  )
-                ],
+              // Vertical Line
+              Container(
+                width: 5,
+                color: widget.isActive
+                    ? Theme.of(context).primaryColor
+                    : isBefore(widget.index, widget.activeIndex)
+                        ? Colors.green
+                        : Theme.of(context).colorScheme.secondary,
               ),
-              protocolStep.tableData != null
-                  ? ProtocolCardTable(
-                      tableModel: protocolStep.tableData,
-                      isActive: isActive,
-                      experimentController: experimentController,
-                      platformService: platformService)
-                  : Container()
+              const SizedBox(width: 10), // Space between line and content
+              // Step Content
+              Expanded(
+                child: _isExpanded || widget.isActive
+                    ? _buildExpandedContent(context)
+                    : _buildCollapsedContent(context),
+              ),
+              // Dropdown Icon Button
+              if (!widget.isActive)
+                isBefore(widget.index, widget.activeIndex) ?
+                IconButton(
+                  icon: Icon(
+                    _isExpanded ? Icons.expand_less : Icons.expand_more,
+                    color: Theme.of(context).iconTheme.color,
+                  ),
+                  onPressed: () {
+                    setState(() {
+                      _isExpanded = !_isExpanded;
+                    });
+                  },
+                ) : Container(),
             ],
           ),
         ),
       ),
     );
   }
+
+  Widget _buildCollapsedContent(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 10),
+      child: _buildTag(context, "Step ${widget.index + 1}"),
+    );
+  }
+
+  Widget _buildTag(BuildContext context, String text, [bool? showDropdown]) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Container(
+          padding: const EdgeInsets.all(5),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(3),
+            color: widget.isActive
+                ? Theme.of(context).colorScheme.primary
+                : isBefore(widget.index, widget.activeIndex)
+                    ? Colors.green
+                    : Theme.of(context).colorScheme.secondary,
+          ),
+          child: Row(
+            children: [
+              Text(
+                text,
+                style: GoogleFonts.openSans(
+                  color: widget.isActive || isBefore(widget.index, widget.activeIndex)
+                      ? Colors.white
+                      : Theme.of(context).colorScheme.background,
+                  fontWeight: FontWeight.w400,
+                  fontSize: 16,
+                ),
+              ),
+              if (isBefore(widget.index, widget.activeIndex)) ...[
+                const SizedBox(width: 2),
+                const Icon(Icons.check, color: Colors.white, size: 16),
+              ],
+              if (showDropdown == true)
+                GestureDetector(
+                  child: Icon(
+                    _expandTable ? Icons.expand_less : Icons.expand_more,
+                    color: Colors.white,
+                    size: 16,
+                  ),
+                  onTap: () {
+                    setState(() {
+                      _expandTable = !_expandTable;
+                    });
+                  },
+                ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildExpandedContent(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(10),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _buildTag(context, "Step ${widget.index + 1}"),
+          const SizedBox(height: 5),
+          // Step Description
+          Text(
+            widget.settingsService.getAPI() == "LabOperator"
+                ? widget.protocolStep.textContent.split(":")[0]
+                : widget.protocolStep.textContent,
+            style: Theme.of(context).textTheme.bodyText2!.copyWith(fontSize: 14),
+            maxLines: 5, // Limit lines for better wrapping
+            overflow: TextOverflow.ellipsis, // Truncate overflowing text
+          ),
+          const SizedBox(height: 10),
+          // Optional Table
+          if (widget.protocolStep.tableData != null)
+            Column(
+              children: [
+                _buildTag(context, "Table", true),
+                const SizedBox(height: 5),
+                _expandTable
+                    ? ProtocolCardTable(
+                        tableModel: widget.protocolStep.tableData,
+                        isActive: widget.isActive,
+                        experimentController: widget.experimentController,
+                        platformService: widget.platformService,
+                      )
+                    : Container(),
+              ],
+            ),
+        ],
+      ),
+    );
+  }
+
+  bool isBefore(int index, int activeIndex) {
+    return index < activeIndex;
+  }
 }
+

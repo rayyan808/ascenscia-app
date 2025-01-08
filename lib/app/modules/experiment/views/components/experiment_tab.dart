@@ -181,7 +181,7 @@ class _ExperimentTabWithState extends State<ExperimentTab>
                     state: widget.loadingState,
                     onRetry: widget.getProtocols,
                     child: Container(
-                      padding: EdgeInsets.all(20),
+                      padding: EdgeInsets.all(6),
                       decoration: BoxDecoration(
                         color: Theme.of(context).colorScheme.surface,
                         borderRadius: BorderRadius.only(
@@ -200,6 +200,7 @@ class _ExperimentTabWithState extends State<ExperimentTab>
                             itemCount: widget.protocol.descriptions.length,
                             itemBuilder: (context, index) {
                               return ProtocolCard(
+                                activeIndex: widget.selectedProtocolStep,
                                 isActive: index == widget.selectedProtocolStep,
                                 protocolStep:
                                     widget.protocol.descriptions[index],

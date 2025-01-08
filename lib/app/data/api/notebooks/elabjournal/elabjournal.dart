@@ -799,7 +799,7 @@ List<ProtocolStepModel> convertForArrows(String content, [bool? removeHTMLFormat
     var steps = document.getElementsByClassName("step");
     List<ProtocolStepModel> protocolSteps = [];
     steps.forEach((element) {
-      ProtocolStepModel protocolStep = new ProtocolStepModel(textContent: "");
+      ProtocolStepModel protocolStep = new ProtocolStepModel(textContent:"");
 
       try {
         // Find the table
@@ -843,6 +843,9 @@ List<ProtocolStepModel> convertForArrows(String content, [bool? removeHTMLFormat
         string = string.replaceAll("&gt;", ">");
         string = string.replaceAll("&lt;", "<");
         protocolStep.textContent = string;
+        if(protocolStep.textContent.startsWith(" ")){
+          protocolStep.textContent = protocolStep.textContent.substring(1);
+        }
         protocolSteps.add(protocolStep);
         // }
       }
