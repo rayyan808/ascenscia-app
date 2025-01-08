@@ -1,13 +1,12 @@
 import 'package:ascenscia/app/data/models/protocol_step_model.dart';
 import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
 import 'package:ascenscia/app/modules/experiment/controllers/timer_controller.dart';
-import 'package:ascenscia/app/modules/experiment/views/components/enriched_text_widget.dart';
+import 'package:ascenscia/app/modules/experiment/views/components/enriched_text.dart';
 import 'package:ascenscia/app/modules/experiment/views/components/protocol_card_table.dart';
 import 'package:ascenscia/app/services/platform_service.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/app/ui_constants.dart';
 import 'package:flutter/material.dart';
-import 'package:get/utils.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 class ProtocolCard extends StatefulWidget {
@@ -175,13 +174,14 @@ class _ProtocolCardState extends State<ProtocolCard> {
     return Container(
       padding: const EdgeInsets.all(10),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _buildTag(context, "Step ${widget.index + 1}"),
           const SizedBox(height: 5),
           // Step Description
-          EnrichedTextWidget(timerController: widget.timerController, text: widget.protocolStep.textContent),
+          // TODO: find better way to determine widget.index + 1
+          EnrichedTextWidget(timerController: widget.timerController, text: widget.protocolStep.textContent, protocolStepIndex: int.tryParse('${widget.index + 1}') ?? 0,),
           // Optional Table
           if (widget.protocolStep.tableData != null)
             Column(

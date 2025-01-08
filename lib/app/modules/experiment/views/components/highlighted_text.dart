@@ -1,72 +1,16 @@
 import 'package:ascenscia/app/modules/experiment/controllers/timer_controller.dart';
 import 'package:flutter/material.dart';
 
-class EnrichedTextWidget extends StatelessWidget {
+class HighlightedTextWidget extends StatelessWidget {
   final TimerController timerController;
   final String text;
+  final int protocolStep;
 
-  EnrichedTextWidget({required this.timerController, required this.text});
-
-  final RegExp timeUnitRegex = RegExp(
-      r'\b-?\d+(\.\d+)?(?:-\d+(\.\d+)?)?\s?(?:second|s|seconds|sec|secs|minute|minutes|min|mins|hour|hours|hr|hrs|day|days|d|week|weeks|wk|wks|month|months|mo|mos|year|years|yr|yrs|min)\b');
-
-  @override
-  Widget build(BuildContext context) {
-    final textSpans = <InlineSpan>[];
-
-    text.splitMapJoin(
-      timeUnitRegex,
-      onMatch: (match) {
-        final matchedText = match.group(0)!;
-
-        textSpans.add(
-          WidgetSpan(
-            alignment: PlaceholderAlignment.middle,
-            style: Theme.of(context)
-                .textTheme
-                .displayLarge!
-                .copyWith(fontSize: 16),
-            child: ConstrainedBox(
-              constraints: BoxConstraints(minWidth: 50),
-              child: HighlightedWidget(
-                text: matchedText,
-                timerController: timerController,
-              ),
-            ),
-          ),
-        );
-        return matchedText;
-      },
-      onNonMatch: (nonMatch) {
-        textSpans.add(
-          TextSpan(
-              text: nonMatch,
-              style: Theme.of(context)
-                  .textTheme
-                  .displayLarge!
-                  .copyWith(fontSize: 14, height: 1.6)),
-        );
-        return nonMatch;
-      },
-    );
-
-    return RichText(
-      text: TextSpan(
-        children: textSpans,
-        style: Theme.of(context)
-            .textTheme
-            .displayLarge!
-            .copyWith(fontSize: 16, height: 1.6),
-      ),
-    );
-  }
-}
-
-class HighlightedWidget extends StatelessWidget {
-  final TimerController timerController;
-  final String text;
-  const HighlightedWidget(
-      {super.key, required this.text, required this.timerController});
+  const HighlightedTextWidget(
+      {super.key,
+      required this.timerController,
+      required this.text,
+      required this.protocolStep});
 
   @override
   Widget build(BuildContext context) {
@@ -77,7 +21,8 @@ class HighlightedWidget extends StatelessWidget {
         final timelist = parseTimeStringToList(text);
 
         if (timelist != null && timelist.isNotEmpty) {
-          timerController.setTimer(timelist[0], timelist[1], timelist[2]);
+          timerController.setTimer(timelist[0], timelist[1], timelist[2],
+              'Timer for step $protocolStep');
         }
       },
       child: Container(
@@ -152,7 +97,7 @@ List<int>? parseTimeStringToList(String timeString) {
 }
 
 IconData _getRelevantIcon(String text) {
-  if (text.contains('min') || text.contains('sec') || text.contains('hour')) {
+  if (text.contains('min') || text.contains('sec') || text.contains('hour') || text.contains('h')) {
     return Icons.timer; // Time
   }
   return Icons.info; // Default fallback
