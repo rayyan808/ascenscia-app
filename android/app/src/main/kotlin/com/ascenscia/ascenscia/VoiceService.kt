@@ -695,17 +695,14 @@ class VoiceService : Service() {
         synthesizer!!.SynthesisCanceled.addEventListener(speechCancelledEventListener)
     }
     fun logCurrentContext() {
-        val currentThreadName = Thread.currentThread().name
+       /* val currentThreadName = Thread.currentThread().name
         val currentClassName = this::class.java.simpleName
-        logger.i("ContextLog", "Current class: $currentClassName, Current thread: $currentThreadName")
+        logger.i("ContextLog", "Current class: $currentClassName, Current thread: $currentThreadName")*/
     }
 
     /*============================== TEXT-TO-SPEECH PROTOCOL ===========================*/
         private var speechQueue : ArrayDeque<String> =  ArrayDeque()
         fun speakSSML(s: String) {
-            logger.i(logTag, "[Speak SSML] recordingAudio $recordingAudio")
-            logger.i(logTag, "[Speak SSML] speechActive $speechActive ")
-            logger.i(logTag, "[Speak SSML] IS_INTERNET_AVAILABLE $IS_INTERNET_AVAILABLE")
             if(speechActive || recordingAudio || !IS_INTERNET_AVAILABLE){
                 logger.i(logTag, "[Speak SSML] Adding $s to Speech Queue..")
                 speechQueue.add(s)
