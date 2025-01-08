@@ -924,34 +924,27 @@ class VoiceService : Service() {
         noIntentFound()
     }
     private fun disposeKeywordRecognizer(){
-        logger.i(logTag, "[Keyword Recognizer] Stopping..")
+        logger.i(logTag, "[Keyword Recognizer] Disposing..")
         keywordRecognizer!!.stopRecognitionAsync().get()
-        logger.i(logTag, "[Keyword Recognizer] Removing Event Listeners..")
         keywordRecognizer!!.recognized.removeEventListener(keywordRecognizedEventListener)
         keywordRecognizer!!.canceled.removeEventListener(keywordCancelledEventListener)
-        logger.i(logTag, "[Keyword Recognizer] Closing..")
         keywordRecognizer?.close()
         keywordRecognizer = null
     }
     private fun disposeSynthesizer(){
-        logger.i(logTag, "[Speech Synthesizer] Stopping..")
+        logger.i(logTag, "[Speech Synthesizer] Disposing..")
         synthesizer?.StopSpeakingAsync()?.get()
-        logger.i(logTag, "[Speech Synthesizer] Removing Event Listeners..")
         synthesizer?.SynthesisCanceled?.removeEventListener(speechCancelledEventListener)
         synthesizer?.SynthesisCompleted?.removeEventListener(speechCompletedEventListener)
-        logger.i(logTag, "[Speech Synthesizer] Closing..")
         synthesizer?.close()
         synthesizer = null
     }
     private fun disposeIntentRecognizer(){
-        logger.e(logTag, "Stopping Recognition")
+        logger.e(logTag, "[Intent Recognizer] Disposing..")
         intentRecognizer?.stopContinuousRecognitionAsync()?.get()
-        logger.i(logTag, "[Intent Recognizer] Removing Event Listeners..")
         intentRecognizer?.recognized?.removeEventListener(recognizedEventListener)
         intentRecognizer?.canceled?.removeEventListener(canceledEventListener)
-        logger.e(logTag, "Closing Recognition")
         intentRecognizer?.close()
-        logger.e(logTag, "Nullifying Recognition")
         intentRecognizer = null
     }
     fun handleIntentSpeechRecognized_ProtocolMode(event: SpeechRecognitionEventArgs){
