@@ -1,26 +1,38 @@
 import 'package:ascenscia/app/modules/experiment/controllers/timer_controller.dart';
-import 'package:ascenscia/app/modules/experiment/views/components/highlighted_text.dart';
+import 'package:ascenscia/app/modules/experiment/views/components/highlighted_text/highlighted_factory.dart';
 import 'package:flutter/material.dart';
 
-class EnrichedTextWidget extends StatelessWidget {
+class EnrichedText extends StatelessWidget {
   final TimerController timerController;
   final String text;
   final int protocolStepIndex;
 
-  EnrichedTextWidget(
+  EnrichedText(
       {required this.timerController,
       required this.text,
       required this.protocolStepIndex});
 
-  final RegExp timeUnitRegex = RegExp(
-      r'\b-?\d+(\.\d+)?(?:-\d+(\.\d+)?)?\s?(?:second|s|seconds|sec|secs|minute|minutes|min|mins|hour|hours|hr|hrs|h|day|days|d|week|weeks|wk|wks|month|months|mo|mos|year|years|yr|yrs|min)\b');
+  final RegExp timeUnitRegExp = RegExp(
+      r'\b-?\d+(\.\d+)?(?:-\d+(\.\d+)?)?\s?(?:second|s|seconds|sec|secs|minute|minutes|min|mins|hour|hours|hr|hrs|h)\b');
+
+  final RegExp liquidRegExp = RegExp(
+      r'\b-?\d+(\.\d+)?(?:-\d+(\.\d+)?)?\s?(?:l|liter|ml|milliliter|μL|microliter|gal|gallon|fl oz|fluid ounce)\b');
+
+  final RegExp temperatureRegExp = RegExp(
+      r'\b-?\d+(\.\d+)?(?:-\d+(\.\d+)?)?\s?(?:(°C|celsius|centigrade)|(°F|fahrenheit))\b');
+
+  final RegExp massRegExp = RegExp(
+      r'\b-?\d+(\.\d+)?(?:-\d+(\.\d+)?)?\s?(?:(kg|kilogram|g|gram|mg|milligram|μg|microgram|t|tonne|metric ton))\b');
+
+  final RegExp phRegExp = RegExp(r'-?pH\s?\[?\d+\]?');
 
   @override
   Widget build(BuildContext context) {
     final textSpans = <InlineSpan>[];
 
     text.splitMapJoin(
-      timeUnitRegex,
+      RegExp(
+          '(${timeUnitRegExp.pattern})|(${liquidRegExp.pattern})|(${temperatureRegExp.pattern})|(${massRegExp.pattern})'),
       onMatch: (match) {
         final matchedText = match.group(0)!;
 
@@ -33,11 +45,17 @@ class EnrichedTextWidget extends StatelessWidget {
                 .copyWith(fontSize: 16),
             child: ConstrainedBox(
               constraints: BoxConstraints(minWidth: 50),
-              child: HighlightedTextWidget(
-                timerController: timerController,
-                text: matchedText,
-                protocolStep: protocolStepIndex,
-              ),
+              child: HighLightFactory.create(
+                  label: matchedText,
+                  context: context,
+                  onLongPress: () {
+                    List<int>? timerList = parseTimeStringToList(text);
+
+                    if (timerList != null && timerList.isNotEmpty) {
+                      timerController.setTimer(timerList[0], timerList[1],
+                          timerList[2], 'Timer for step $protocolStepIndex');
+                    }
+                  }),
             ),
           ),
         );
@@ -66,6 +84,44 @@ class EnrichedTextWidget extends StatelessWidget {
       ),
     );
   }
+
+  List<int>? parseTimeStringToList(String timeString) {
+    try {
+      final matches = RegExp(
+              r'(\d+)\s*(s|sec|secs|seconds|m|min|mins|minutes|h|hr|hour|hours)')
+          .allMatches(timeString);
+
+      List<int> timeUnits = [0, 0, 0]; // [hours, minutes, seconds]
+
+      for (var match in matches) {
+        final value = int.parse(match.group(1)!);
+        final unit = match.group(2)!.toLowerCase();
+
+        switch (unit) {
+          case 's':
+          case 'sec':
+          case 'secs':
+          case 'seconds':
+            timeUnits[2] = value;
+            break;
+          case 'm':
+          case 'min':
+          case 'mins':
+          case 'minutes':
+            timeUnits[1] = value;
+            break;
+          case 'h':
+          case 'hr':
+          case 'hour':
+          case 'hours':
+            timeUnits[0] = value;
+            break;
+        }
+      }
+
+      return timeUnits;
+    } catch (e) {
+      return null;
+    }
+  }
 }
-
-
