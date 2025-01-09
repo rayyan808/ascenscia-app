@@ -11,34 +11,35 @@ class HighLightFactory {
     required String label,
     void Function()? onTap,
     void Function()? onLongPress,
+    bool isSingleView = false,
     required BuildContext context,
     Color? color,
     IconData? icon,
   }) {
     final category = determineCategory(label);
+
     switch (category) {
       case HighlightCategory.timer:
         return HighlightedTimer(
           label: label,
           onLongPress: onLongPress,
           context: context,
+          isSingleView: isSingleView,
         );
       case HighlightCategory.temperature:
         return HighlightedTemperature(
           label: label,
+          isSingleView: isSingleView,
         );
       case HighlightCategory.liquidAmount:
         return HighlightedLiquid(
           label: label,
+          isSingleView: isSingleView,
         );
       case HighlightCategory.mass:
-        return HighlightedMass(
-          label: label,
-        );
+        return HighlightedMass(label: label, isSingleView: isSingleView);
       case HighlightCategory.other:
-        return HighlightedText(
-          label: label,
-        );
+        return HighlightedText(label: label, isSingleView: isSingleView);
     }
   }
 
@@ -50,10 +51,10 @@ class HighLightFactory {
         r'\b-?\d+(\.\d+)?(?:-\d+(\.\d+)?)?\s?(?:(°C|celsius|centigrade)|(°F|fahrenheit))\b');
 
     final RegExp liquidRegExp = RegExp(
-    r'\b-?\d+(\.\d+)?(?:-\d+(\.\d+)?)?\s?(?:l|liter|liters|ml|milliliter|milliliters|μl|μL|µL|µl|microliter|microliters|gal|gallon|gallons|fl oz|fluid ounce|fluid ounces)\b');
+        r'\b-?\d+(\.\d+)?(?:-\d+(\.\d+)?)?\s?(?:l|liter|liters|ml|milliliter|milliliters|μl|μL|µL|µl|microliter|microliters|gal|gallon|gallons|fl oz|fluid ounce|fluid ounces)\b');
 
     final RegExp massRegExp = RegExp(
-    r'\b-?\d+(\.\d+)?(?:-\d+(\.\d+)?)?\s?(?:kg|kilogram|kilograms|g|gram|grams|mg|milligram|milligrams|μg|µg|microgram|micrograms|t|tonne|tonnes|metric ton|metric tons)\b');
+        r'\b-?\d+(\.\d+)?(?:-\d+(\.\d+)?)?\s?(?:kg|kilogram|kilograms|g|gram|grams|mg|milligram|milligrams|μg|µg|microgram|micrograms|t|tonne|tonnes|metric ton|metric tons)\b');
 
     if (text.contains(timeUnitRegExp)) {
       return HighlightCategory.timer;

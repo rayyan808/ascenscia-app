@@ -5,12 +5,17 @@ import 'package:flutter/material.dart';
 class EnrichedText extends StatelessWidget {
   final TimerController timerController;
   final String text;
-  final int protocolStepIndex;
+  final int? protocolStepIndex;
+  final bool isSingleView;
+  final bool isLockedScreen;
 
-  EnrichedText(
-      {required this.timerController,
-      required this.text,
-      required this.protocolStepIndex});
+  EnrichedText({
+    required this.timerController,
+    required this.text,
+    this.protocolStepIndex,
+    this.isSingleView = false,
+    this.isLockedScreen = false,
+  });
 
   final RegExp timeUnitRegExp = RegExp(
       r'\b-?\d+(\.\d+)?(?:-\d+(\.\d+)?)?\s?(?:second|s|seconds|sec|secs|minute|minutes|min|mins|hour|hours|hr|hrs|h)\b');
@@ -19,10 +24,10 @@ class EnrichedText extends StatelessWidget {
       r'\b-?\d+(\.\d+)?(?:-\d+(\.\d+)?)?\s?(?:(°C|celsius|centigrade)|(°F|fahrenheit))\b');
 
   final RegExp liquidRegExp = RegExp(
-    r'\b-?\d+(\.\d+)?(?:-\d+(\.\d+)?)?\s?(?:l|liter|liters|ml|milliliter|milliliters|μl|μL|µL|µl|microliter|microliters|gal|gallon|gallons|fl oz|fluid ounce|fluid ounces)\b');
+      r'\b-?\d+(\.\d+)?(?:-\d+(\.\d+)?)?\s?(?:l|liter|ml|milliliter|μL|μl|microliter|gal|gallon|fl oz|fluid ounce)\b');
 
   final RegExp massRegExp = RegExp(
-    r'\b-?\d+(\.\d+)?(?:-\d+(\.\d+)?)?\s?(?:kg|kilogram|kilograms|g|gram|grams|mg|milligram|milligrams|μg|µg|microgram|micrograms|t|tonne|tonnes|metric ton|metric tons)\b');
+      r'\b-?\d+(\.\d+)?(?:-\d+(\.\d+)?)?\s?(?:(kg|kilogram|g|gram|mg|milligram|μg|microgram|t|tonne|metric ton))\b');
 
   @override
   Widget build(BuildContext context) {
@@ -33,19 +38,24 @@ class EnrichedText extends StatelessWidget {
           '(${timeUnitRegExp.pattern})|(${liquidRegExp.pattern})|(${temperatureRegExp.pattern})|(${massRegExp.pattern})'),
       onMatch: (match) {
         final matchedText = match.group(0)!;
-
         textSpans.add(
           WidgetSpan(
             alignment: PlaceholderAlignment.middle,
-            style: Theme.of(context)
-                .textTheme
-                .displayLarge!
-                .copyWith(fontSize: 16),
+            style: isSingleView
+                ? Theme.of(context)
+                    .textTheme
+                    .displayLarge!
+                    .copyWith(fontSize: 20)
+                : Theme.of(context)
+                    .textTheme
+                    .displayLarge!
+                    .copyWith(fontSize: 14),
             child: ConstrainedBox(
               constraints: BoxConstraints(minWidth: 50),
               child: HighLightFactory.create(
                   label: matchedText,
                   context: context,
+                  isSingleView: isSingleView,
                   onLongPress: () {
                     List<int>? timerList = parseTimeStringToList(text);
 
@@ -62,11 +72,17 @@ class EnrichedText extends StatelessWidget {
       onNonMatch: (nonMatch) {
         textSpans.add(
           TextSpan(
-              text: nonMatch,
-              style: Theme.of(context)
-                  .textTheme
-                  .displayLarge!
-                  .copyWith(fontSize: 14, height: 1.6)),
+            text: nonMatch,
+            style: isSingleView
+                ? Theme.of(context).textTheme.displayLarge!.copyWith(
+                    fontSize: 20,
+                    height: 2.0,
+                    color: isLockedScreen ? Colors.grey : null)
+                : Theme.of(context)
+                    .textTheme
+                    .displayLarge!
+                    .copyWith(fontSize: 14, height: 1.6),
+          ),
         );
         return nonMatch;
       },
@@ -75,10 +91,9 @@ class EnrichedText extends StatelessWidget {
     return RichText(
       text: TextSpan(
         children: textSpans,
-        style: Theme.of(context)
-            .textTheme
-            .displayLarge!
-            .copyWith(fontSize: 16, height: 1.6),
+        style: isSingleView
+            ? Theme.of(context).textTheme.displayLarge!.copyWith(fontSize: 20)
+            : Theme.of(context).textTheme.displayLarge!.copyWith(fontSize: 14),
       ),
     );
   }

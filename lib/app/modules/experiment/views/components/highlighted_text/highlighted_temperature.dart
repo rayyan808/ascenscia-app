@@ -4,9 +4,11 @@ import 'package:flutter/material.dart';
 class HighlightedTemperature extends HighlightedText {
   HighlightedTemperature({
     required String label,
+    required isSingleView,
   }) : super(
           label: label,
           icon: Icons.thermostat,
           color: Color(0xFF4CAF50),
+          isSingleView: isSingleView,
         );
 }

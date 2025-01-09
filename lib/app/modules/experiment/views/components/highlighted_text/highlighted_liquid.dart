@@ -4,9 +4,11 @@ import 'package:flutter/material.dart';
 class HighlightedLiquid extends HighlightedText {
   HighlightedLiquid({
     required String label,
+    required bool isSingleView,
   }) : super(
           label: label,
           icon: Icons.water_drop,
           color: Color(0xFF4A90E2),
+          isSingleView: isSingleView,
         );
 }

@@ -6,10 +6,12 @@ class HighlightedTimer extends HighlightedText {
     required String label,
     Function()? onLongPress,
     required BuildContext context,
+    required bool isSingleView,
   }) : super(
           label: label,
           icon: Icons.timer,
           color: Theme.of(context).colorScheme.primary,
           onLongPress: onLongPress,
+          isSingleView: isSingleView,
         );
 }

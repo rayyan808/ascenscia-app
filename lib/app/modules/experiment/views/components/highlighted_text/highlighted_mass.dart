@@ -4,9 +4,11 @@ import 'package:flutter/material.dart';
 class HighlightedMass extends HighlightedText {
   HighlightedMass({
     required String label,
+    required bool isSingleView,
   }) : super(
           label: label,
           icon: Icons.scale,
           color: Color(0xFFFFA726),
+          isSingleView: isSingleView
         );
 }
