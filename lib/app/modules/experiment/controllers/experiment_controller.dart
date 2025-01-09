@@ -755,10 +755,12 @@ class ExperimentController extends ChangeNotifier {
     notifyListeners();
   }
 
-  void scrollToStep() {
-    itemScrollController.scrollTo(
-        index: experimentState.value.selectedStep,
-        duration: Duration(milliseconds: 400));
+  void scrollToStep() async {
+    await Future.delayed(Duration(milliseconds: 100), () {
+      itemScrollController.scrollTo(
+          index: experimentState.value.selectedStep,
+          duration: Duration(milliseconds: 300));
+    });
   }
 
   void manuallyStopIntentRecognizer() {
