@@ -245,13 +245,13 @@ class AudioEngine {
     }
 
     private fun logAudioDeviceInfo(device: AudioDeviceInfo) {
-        /*logger.i(logTag, "DEVICE NAME: ${device.productName}")
+        logger.i(logTag, "DEVICE NAME: ${device.productName}")
         logger.i(logTag, "Device type: ${getDeviceTypeString(device.type)}")
         logger.i(logTag, "Device ID: ${device.id}")
         logger.i(logTag, "Device address: ${device.address}")
         // Log additional details
         logger.i(logTag, "Device isSource: ${device.isSource}")  // Whether it's an input device
-        logger.i(logTag, "Device isSink: ${device.isSink}")      // Whether it's an output device*/
+        logger.i(logTag, "Device isSink: ${device.isSink}")      // Whether it's an output device
     }
 
     private fun getDeviceTypeString(deviceType: Int): String {
