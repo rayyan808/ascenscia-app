@@ -108,9 +108,9 @@ import Network
         case "isInternetAvailable":
             var status = call.arguments as! Bool
             voiceSystem?.isInternetAvailable = status
-            if(!status){
+           /* if(!status){
                 voiceSystem?.stopPipeline(result: result)
-            }
+            }*/
             break;
         case "stopProtocolMode":
             print("Stop Protocol Mode called..")

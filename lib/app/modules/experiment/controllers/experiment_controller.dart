@@ -105,7 +105,7 @@ class ExperimentController extends ChangeNotifier {
       notifyListeners();
     }
     platformService.setIsInternetAvailable(true);
-    await startProtocolMode();
+    await enablePipeline();
     if (experimentState.value.selectedIndex == 0 ||
         experimentState.value.selectedIndex == 1) {
       audioService.assignAssetAudioForPlayback('internetrestored.wav');
@@ -123,7 +123,7 @@ class ExperimentController extends ChangeNotifier {
       audioService.playAssignedAudio();
     }
     platformService.setIsInternetAvailable(false);
-    await stopProtocolMode();
+    await disablePipeline();
   }
 
   void setupLanguageValues() {
@@ -224,6 +224,7 @@ class ExperimentController extends ChangeNotifier {
   }
 
   Future<bool> disablePipeline() async {
+    print("Disabling pipeline...");
     //Stop Pipeline
     //Set wakeword to untriggerable
     //Start Pipeline (To maintain hold on OS Resource Priority)
@@ -584,7 +585,7 @@ class ExperimentController extends ChangeNotifier {
     experimentState.value.selectedIndex = index;
     notifyListeners();
     if (experimentState.value.selectedIndex == 0) {
-      if(previousIndex != 1){
+      if (previousIndex != 1) {
         // was already enabled
         await enablePipeline();
       }
@@ -608,7 +609,7 @@ class ExperimentController extends ChangeNotifier {
       }
       //@TODO: Add callback/result.succcess callbacks for confirmation + Throw
     } else if (experimentState.value.selectedIndex == 1) {
-      if(previousIndex != 0){
+      if (previousIndex != 0) {
         // was already enabled
         await enablePipeline();
       }
@@ -640,7 +641,6 @@ class ExperimentController extends ChangeNotifier {
   }
 
   Future<bool> stopProtocolMode([bool? leaveExperiment]) async {
-    var result = false;
     if (experimentState.value.voiceModeActive) {
       debugPrint("Stopping Voice Assisant..");
       var result = await platformService.stopProtocolMode();
@@ -650,17 +650,16 @@ class ExperimentController extends ChangeNotifier {
             context, "Voice System failed, try restarting.");
         print("[Experiment Controller] stopProtocolMode failed");
       } else {
-        if (leaveExperiment != null && leaveExperiment == true) {
-          debugPrint('not notifying voice mode, leaving experiment');
-        } else {
-          notificationService.notifyClientError(
-              context, "Voice mode turned off!");
-        }
+        notificationService.notifyClientError(
+            context, "Voice mode turned off!");
+        return true;
       }
-
       experimentState.value.voiceModeActive = false;
+      return result;
+    } else {
+      print("Voice mode is not active!");
+      return false;
     }
-    return result;
   }
 
   Future<void> voiceAssistantSwitcher(bool turnOn) async {
