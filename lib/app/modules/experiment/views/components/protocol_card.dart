@@ -27,7 +27,7 @@ class ProtocolCard extends StatefulWidget {
     required this.experimentController,
     required this.settingsService,
     required this.platformService,
-    required this.timerController
+    required this.timerController,
   });
 
   @override
@@ -42,10 +42,10 @@ class _ProtocolCardState extends State<ProtocolCard> {
   void initState() {
     super.initState();
     // Steps after the active step are expanded by default
-    _isExpanded = !isBefore(widget.index, widget.activeIndex);
+    _isExpanded = !isBeforeCheck(widget.index, widget.activeIndex);
   }
 
-   @override
+  @override
   void didUpdateWidget(covariant ProtocolCard oldWidget) {
     super.didUpdateWidget(oldWidget);
 
@@ -53,11 +53,11 @@ class _ProtocolCardState extends State<ProtocolCard> {
     if (oldWidget.activeIndex != widget.activeIndex) {
       setState(() {
         // Collapse this step if it's no longer the active one
-        if (widget.index != widget.activeIndex) {
+        if (widget.index < widget.activeIndex) {
           _isExpanded = false;
         }
         // Expand this step if it becomes the active one
-        if (widget.index == widget.activeIndex) {
+        if (widget.index > widget.activeIndex) {
           _isExpanded = true;
         }
       });
@@ -66,6 +66,8 @@ class _ProtocolCardState extends State<ProtocolCard> {
 
   @override
   Widget build(BuildContext context) {
+    bool isBefore = isBeforeCheck(widget.index, widget.activeIndex);
+
     return GestureDetector(
       onLongPress: () => {
         widget.experimentController.onLongPressProtocolStep(widget.index),
@@ -81,7 +83,8 @@ class _ProtocolCardState extends State<ProtocolCard> {
                 width: 5,
                 color: widget.isActive
                     ? Theme.of(context).primaryColor
-                    : isBefore(widget.index, widget.activeIndex)
+                    : isBefore
+                        // : isBeforeCheck(widget.index, widget.activeIndex)
                         ? UiConstants.successColor
                         : Theme.of(context).colorScheme.secondary,
               ),
@@ -89,23 +92,25 @@ class _ProtocolCardState extends State<ProtocolCard> {
               // Step Content
               Expanded(
                 child: _isExpanded || widget.isActive
-                    ? _buildExpandedContent(context)
-                    : _buildCollapsedContent(context),
+                    ? _buildExpandedContent(context, isBefore)
+                    : _buildCollapsedContent(context, isBefore),
               ),
               // Dropdown Icon Button
               if (!widget.isActive)
-                isBefore(widget.index, widget.activeIndex) ?
-                IconButton(
-                  icon: Icon(
-                    _isExpanded ? Icons.expand_less : Icons.expand_more,
-                    color: Theme.of(context).iconTheme.color,
-                  ),
-                  onPressed: () {
-                    setState(() {
-                      _isExpanded = !_isExpanded;
-                    });
-                  },
-                ) : Container(),
+                isBefore
+                    // isBeforeCheck(widget.index, widget.activeIndex)
+                    ? IconButton(
+                        icon: Icon(
+                          _isExpanded ? Icons.expand_less : Icons.expand_more,
+                          color: Theme.of(context).iconTheme.color,
+                        ),
+                        onPressed: () {
+                          setState(() {
+                            _isExpanded = !_isExpanded;
+                          });
+                        },
+                      )
+                    : Container(),
             ],
           ),
         ),
@@ -113,14 +118,14 @@ class _ProtocolCardState extends State<ProtocolCard> {
     );
   }
 
-  Widget _buildCollapsedContent(BuildContext context) {
+  Widget _buildCollapsedContent(BuildContext context, bool isBefore) {
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 10),
-      child: _buildTag(context, "Step ${widget.index + 1}"),
-    );
+        padding: const EdgeInsets.symmetric(vertical: 10),
+        child: _buildTag(context, "Step ${widget.index + 1}", isBefore));
   }
 
-  Widget _buildTag(BuildContext context, String text, [bool? showDropdown]) {
+  Widget _buildTag(BuildContext context, String text, bool isBefore,
+      [bool? showDropdown]) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
@@ -130,7 +135,8 @@ class _ProtocolCardState extends State<ProtocolCard> {
             borderRadius: BorderRadius.circular(3),
             color: widget.isActive
                 ? Theme.of(context).colorScheme.primary
-                : isBefore(widget.index, widget.activeIndex)
+                : isBefore
+                    // : isBeforeCheck(widget.index, widget.activeIndex)
                     ? UiConstants.successColor
                     : Theme.of(context).colorScheme.secondary,
           ),
@@ -139,14 +145,16 @@ class _ProtocolCardState extends State<ProtocolCard> {
               Text(
                 text,
                 style: GoogleFonts.openSans(
-                  color: widget.isActive || isBefore(widget.index, widget.activeIndex)
+                  color: widget.isActive || isBefore
+                      // isBeforeCheck(widget.index, widget.activeIndex)
                       ? Colors.white
                       : Theme.of(context).colorScheme.background,
                   fontWeight: FontWeight.w400,
                   fontSize: 16,
                 ),
               ),
-              if (isBefore(widget.index, widget.activeIndex)) ...[
+              // if (isBeforeCheck(widget.index, widget.activeIndex)) ...[
+              if (isBefore) ...[
                 const SizedBox(width: 2),
                 const Icon(Icons.check, color: Colors.white, size: 16),
               ],
@@ -170,18 +178,21 @@ class _ProtocolCardState extends State<ProtocolCard> {
     );
   }
 
-  Widget _buildExpandedContent(BuildContext context) {
+  Widget _buildExpandedContent(BuildContext context, bool isBefore) {
     return Container(
       padding: const EdgeInsets.all(10),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _buildTag(context, "Step ${widget.index + 1}"),
+          _buildTag(context, "Step ${widget.index + 1}", isBefore),
           const SizedBox(height: 5),
           // Step Description
-          // TODO: find better way to determine widget.index + 1
-          EnrichedTextWidget(timerController: widget.timerController, text: widget.protocolStep.textContent, protocolStepIndex: int.tryParse('${widget.index + 1}') ?? 0,),
+          EnrichedText(
+            timerController: widget.timerController,
+            text: widget.protocolStep.textContent,
+            protocolStepIndex: int.tryParse('${widget.index + 1}') ?? 0,
+          ),
           // Optional Table
           if (widget.protocolStep.tableData != null)
             Column(
@@ -203,8 +214,7 @@ class _ProtocolCardState extends State<ProtocolCard> {
     );
   }
 
-  bool isBefore(int index, int activeIndex) {
+  bool isBeforeCheck(int index, int activeIndex) {
     return index < activeIndex;
   }
 }
-
