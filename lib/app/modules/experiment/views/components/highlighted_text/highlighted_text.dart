@@ -24,7 +24,7 @@ class HighlightedText extends StatelessWidget {
         margin: EdgeInsets.fromLTRB(0, 2, 0, 2),
         padding: EdgeInsets.fromLTRB(4, 4, 4, 4),
         decoration: BoxDecoration(
-          border: Border.all(color: color!, width: 1.0),
+          border: Border.all(color: color ?? Theme.of(context).colorScheme.primary, width: 1.0),
           borderRadius: BorderRadius.circular(4.0),
           color: color?.withOpacity(0.2),
         ),
@@ -33,12 +33,12 @@ class HighlightedText extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.end,
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 16.0, color: color!),
+            Icon(icon, size: 16.0, color: color ?? Theme.of(context).colorScheme.primary),
             SizedBox(width: 4.0),
             Text(
               label,
               style: TextStyle(
-                  color: color!, fontWeight: FontWeight.bold, height: 1.4),
+                  color: color ?? Theme.of(context).colorScheme.primary, fontWeight: FontWeight.bold, height: 1.4),
             ),
           ],
         ),

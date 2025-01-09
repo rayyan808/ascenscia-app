@@ -35,8 +35,11 @@ class HighLightFactory {
         return HighlightedMass(
           label: label,
         );
-      default:
-        return null;
+      case HighlightCategory.other:
+        return HighlightedText(
+          label: label,
+          icon: Icons.abc,
+        );
     }
   }
 
@@ -44,13 +47,13 @@ class HighLightFactory {
     final RegExp timeUnitRegExp = RegExp(
         r'\b-?\d+(\.\d+)?(?:-\d+(\.\d+)?)?\s?(?:second|s|seconds|sec|secs|minute|minutes|min|mins|hour|hours|hr|hrs|h)\b');
 
-    final RegExp liquidRegExp = RegExp(
-        r'\b-?\d+(\.\d+)?(?:-\d+(\.\d+)?)?\s?(?:l|liter|ml|milliliter|μL|microliter|gal|gallon|fl oz|fluid ounce)\b');
-
     final RegExp temperatureRegExp = RegExp(
         r'\b-?\d+(\.\d+)?(?:-\d+(\.\d+)?)?\s?(?:(°C|celsius|centigrade)|(°F|fahrenheit))\b');
 
-    RegExp massRegExp = RegExp(
+    final RegExp liquidRegExp = RegExp(
+        r'\b-?\d+(\.\d+)?(?:-\d+(\.\d+)?)?\s?(?:l|liter|ml|milliliter|μL|μl|microliter|gal|gallon|fl oz|fluid ounce)\b');
+
+    final RegExp massRegExp = RegExp(
         r'\b-?\d+(\.\d+)?(?:-\d+(\.\d+)?)?\s?(?:(kg|kilogram|g|gram|mg|milligram|μg|microgram|t|tonne|metric ton))\b');
 
     if (text.contains(timeUnitRegExp)) {
@@ -61,8 +64,7 @@ class HighLightFactory {
       return HighlightCategory.liquidAmount;
     } else if (text.contains(massRegExp)) {
       return HighlightCategory.mass;
-    } else {
-      return HighlightCategory.timer;
     }
+    return HighlightCategory.other;
   }
 }

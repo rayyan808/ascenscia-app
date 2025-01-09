@@ -15,16 +15,14 @@ class EnrichedText extends StatelessWidget {
   final RegExp timeUnitRegExp = RegExp(
       r'\b-?\d+(\.\d+)?(?:-\d+(\.\d+)?)?\s?(?:second|s|seconds|sec|secs|minute|minutes|min|mins|hour|hours|hr|hrs|h)\b');
 
-  final RegExp liquidRegExp = RegExp(
-      r'\b-?\d+(\.\d+)?(?:-\d+(\.\d+)?)?\s?(?:l|liter|ml|milliliter|μL|microliter|gal|gallon|fl oz|fluid ounce)\b');
-
   final RegExp temperatureRegExp = RegExp(
       r'\b-?\d+(\.\d+)?(?:-\d+(\.\d+)?)?\s?(?:(°C|celsius|centigrade)|(°F|fahrenheit))\b');
 
+  final RegExp liquidRegExp = RegExp(
+      r'\b-?\d+(\.\d+)?(?:-\d+(\.\d+)?)?\s?(?:l|liter|ml|milliliter|μL|μl|microliter|gal|gallon|fl oz|fluid ounce)\b');
+
   final RegExp massRegExp = RegExp(
       r'\b-?\d+(\.\d+)?(?:-\d+(\.\d+)?)?\s?(?:(kg|kilogram|g|gram|mg|milligram|μg|microgram|t|tonne|metric ton))\b');
-
-  final RegExp phRegExp = RegExp(r'-?pH\s?\[?\d+\]?');
 
   @override
   Widget build(BuildContext context) {
