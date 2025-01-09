@@ -224,6 +224,7 @@ class ExperimentController extends ChangeNotifier {
   }
 
   Future<bool> disablePipeline() async {
+    print("Disabling pipeline...");
     //Stop Pipeline
     //Set wakeword to untriggerable
     //Start Pipeline (To maintain hold on OS Resource Priority)
@@ -640,7 +641,6 @@ class ExperimentController extends ChangeNotifier {
   }
 
   Future<bool> stopProtocolMode([bool? leaveExperiment]) async {
-    var result = false;
     if (experimentState.value.voiceModeActive) {
       debugPrint("Stopping Voice Assisant..");
       var result = await platformService.stopProtocolMode();
@@ -650,17 +650,16 @@ class ExperimentController extends ChangeNotifier {
             context, "Voice System failed, try restarting.");
         print("[Experiment Controller] stopProtocolMode failed");
       } else {
-        if (leaveExperiment != null && leaveExperiment == true) {
-          debugPrint('not notifying voice mode, leaving experiment');
-        } else {
-          notificationService.notifyClientError(
-              context, "Voice mode turned off!");
-        }
+        notificationService.notifyClientError(
+            context, "Voice mode turned off!");
+        return true;
       }
-
       experimentState.value.voiceModeActive = false;
+      return result;
+    } else {
+      print("Voice mode is not active!");
+      return false;
     }
-    return result;
   }
 
   Future<void> voiceAssistantSwitcher(bool turnOn) async {
