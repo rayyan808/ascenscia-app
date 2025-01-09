@@ -84,7 +84,6 @@ class _ProtocolCardState extends State<ProtocolCard> {
                 color: widget.isActive
                     ? Theme.of(context).primaryColor
                     : isBefore
-                        // : isBeforeCheck(widget.index, widget.activeIndex)
                         ? UiConstants.successColor
                         : Theme.of(context).colorScheme.secondary,
               ),
@@ -98,7 +97,6 @@ class _ProtocolCardState extends State<ProtocolCard> {
               // Dropdown Icon Button
               if (!widget.isActive)
                 isBefore
-                    // isBeforeCheck(widget.index, widget.activeIndex)
                     ? IconButton(
                         icon: Icon(
                           _isExpanded ? Icons.expand_less : Icons.expand_more,
@@ -136,7 +134,6 @@ class _ProtocolCardState extends State<ProtocolCard> {
             color: widget.isActive
                 ? Theme.of(context).colorScheme.primary
                 : isBefore
-                    // : isBeforeCheck(widget.index, widget.activeIndex)
                     ? UiConstants.successColor
                     : Theme.of(context).colorScheme.secondary,
           ),
@@ -146,14 +143,12 @@ class _ProtocolCardState extends State<ProtocolCard> {
                 text,
                 style: GoogleFonts.openSans(
                   color: widget.isActive || isBefore
-                      // isBeforeCheck(widget.index, widget.activeIndex)
                       ? Colors.white
                       : Theme.of(context).colorScheme.background,
                   fontWeight: FontWeight.w400,
                   fontSize: 16,
                 ),
               ),
-              // if (isBeforeCheck(widget.index, widget.activeIndex)) ...[
               if (isBefore) ...[
                 const SizedBox(width: 2),
                 const Icon(Icons.check, color: Colors.white, size: 16),
