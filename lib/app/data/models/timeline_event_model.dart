@@ -18,8 +18,6 @@ class TimelineEventModel {
       required this.id});
 
   TimelineEventModel.fromJson(Map<String, dynamic> json) {
-    print(
-        "Loading timeline with vals: ${UiConstants.timeLineIcons[json['eventIcon']]!} & ${UiConstants.timeLineIcons[json['eventIcon']]!} ");
     timeStamp = DateTime.parse(json['timeStamp']);
     eventString = json['eventString'];
     eventType = json['eventType'];

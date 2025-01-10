@@ -142,30 +142,26 @@ class VoiceSystem {
         
     @objc
     func startWakeword(flutterResult: (@escaping FlutterResult)) throws -> Void {
-        if(isInternetAvailable){
-            if(playingNote == true){
-                ///We cannot activate recognizer during playback. Re-try in a bit
-               // perform(#selector(startWakeword), with: nil, afterDelay: 5)
-                flutterUIChannel.notifyClient(toast: "Please wait for Note Audio to finish playback.")
+        if(playingNote == true){
+            ///We cannot activate recognizer during playback. Re-try in a bit
+           // perform(#selector(startWakeword), with: nil, afterDelay: 5)
+            flutterUIChannel.notifyClient(toast: "Please wait for Note Audio to finish playback.")
+        } 
+        else {
+          if(listeningForWakeword == false){
+                listeningForWakeword = true;
+                do {
+                    print("Listening for Wakeword..");
+                    try self.wakewordRecognizer?.recognizeOnceAsync(self.wakewordActivated, keywordModel: self.wakewordModel!)
+                    flutterResult(true)
+                    
+                } catch let error {
+                    flutterResult(false)
+                    throw RuntimeError(error.localizedDescription);
+                }
             } else {
-              if(listeningForWakeword == false){
-                    listeningForWakeword = true;
-                    do {
-                        print("Listening for Wakeword..");
-                        try self.wakewordRecognizer?.recognizeOnceAsync(self.wakewordActivated, keywordModel: self.wakewordModel!)
-                        flutterResult(true)
-                        
-                    } catch let error {
-                        flutterResult(false)
-                        throw RuntimeError(error.localizedDescription);
-                    }
-            } else {
-            print("Error: Tried to activate wakeword when already listening..");
+                print("Error: Tried to activate wakeword when already listening..");
             }
-            }
-        } else {
-            //@TODO: Play some Audio file saying "You do not have internet access"
-            print("Attempting to Start Wakeword with no internet!");
         }
     }
     
@@ -196,13 +192,6 @@ class VoiceSystem {
         print("starting intent recognizer");
         do {
             try intentRecognizer!.recognizeOnceAsync(intentHandler);
-            print("voiceassistant mode");
-            print(voiceAssistantMode);
-            if(voiceAssistantMode == "tableMode"){
-                flutterUIChannel.updateSpinnerTable(value: true);
-            } else {
-                flutterUIChannel.updateSpinner(value: true);
-            }
         } catch let error {
             throw RuntimeError(error.localizedDescription)
         }
@@ -245,7 +234,13 @@ class VoiceSystem {
                 if(isInternetAvailable){
                     print("Wakeword Activated.");
                     listeningForWakeword = false;
-                    
+                    print("voiceassistant mode");
+                    print(voiceAssistantMode);
+                    if(voiceAssistantMode == "tableMode"){
+                        flutterUIChannel.updateSpinnerTable(value: true);
+                    } else {
+                        flutterUIChannel.updateSpinner(value: true);
+                    }
                     
                     //speakText(inputText: "How can I help?");
                     triggerIntentRecognition();
@@ -273,50 +268,57 @@ class VoiceSystem {
     
     
     private func releaseAzure(result: @escaping FlutterResult) throws -> Void {
-        listeningForWakeword = false;
-        print("Stopping All Recognizers and Synthesizers..");
+        listeningForWakeword = false
+        print("Stopping All Recognizers and Synthesizers..")
+        
         do {
-            
-            try! synthesizer?.stopSpeaking();
-            try! intentRecognizer?.stopContinuousRecognition()
-            try! speechRecognizer?.stopContinuousRecognition()
-            try! noteRecognizer?.stopContinuousRecognition()
-            try wakewordRecognizer?.stopRecognitionAsync( {(bool: Bool,err: Error?) -> Void in
-                if(!bool){
-                    print("Error during release of Wakeword Recognizer: " + err!.localizedDescription);
-                    result(false)
-                } else {
-                    self.listeningForWakeword = false;
-                    self.healthyCancel = true;
-                    print("Stopped listening to WakeWord Recognizer.");
-                    try! self.stopNoteRecognizer?.stopRecognitionAsync({(bool: Bool,err: Error?) -> Void in
-                        if(!bool){
-                            print("Error during release of StopNote Recognizer: " + err!.localizedDescription);
-                            result(false)
-                        } else {
-                            print("Stopped listening to StopNote Recognizer.");
-                            try! self.stopTTSRecognizer?.stopRecognitionAsync({(bool: Bool,err: Error?) -> Void in
-                                if(!bool){
-                                    print("Error during release of TTS Recognizer: " + err!.localizedDescription);
-                                } else {
-                                    print("Stopped listening to TTS Recognizer.");
-                                    result(true)
-                                }
-                            })
-                        }
-                    })
-                }
-            });
-           
             listeningForIntent = false
             flutterUIChannel.updateSpinner(value: false)
             flutterUIChannel.updateSpinnerTable(value: false)
             flutterUIChannel.updateStopNoteButton(value: false)
-        } catch let error {
+            
+            try synthesizer?.stopSpeaking()
+            try intentRecognizer?.stopContinuousRecognition()
+            try speechRecognizer?.stopContinuousRecognition()
+            try noteRecognizer?.stopContinuousRecognition()
+            
+            func stopRecognizer(_ recognizer: AnyObject?, completion: @escaping (Bool) -> Void) {
+                do {
+                    try recognizer?.stopRecognitionAsync { (bool, err) in
+                        if !bool {
+                            print("Error during stopping recognizer: \(err?.localizedDescription ?? "Unknown error")")
+                            completion(false)
+                        } else {
+                            completion(true)
+                        }
+                    }
+                } catch {
+                    print("Caught error while stopping recognizer: \(error.localizedDescription)")
+                    completion(false)
+                }
+            }
+            
+            stopRecognizer(wakewordRecognizer) { success in
+                guard success else { result(false); return }
+                
+                stopRecognizer(self.stopNoteRecognizer) { success in
+                    guard success else { result(false); return }
+                    
+                    stopRecognizer(self.stopTTSRecognizer) { success in
+                        guard success else { result(false); return }
+                        
+                        print("All recognizers stopped successfully.")
+                        result(true)
+                    }
+                }
+            }
+        } catch {
+            print("Error during initial stopping: \(error.localizedDescription)")
             result(false)
-            throw RuntimeError("Error during release of Azure resources..: " + error.localizedDescription);
         }
     }
+
+
     
     func speakText(inputText: String) {
         if(isInternetAvailable){

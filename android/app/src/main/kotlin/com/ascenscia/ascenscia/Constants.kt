@@ -15,12 +15,7 @@ fun runOnUiThread(runnable: Runnable) {
     Handler(Looper.getMainLooper()).post(runnable)
 }
 /*================== FLUTTER API CHANNELS =====================*/
-enum class ButtonState(val value: String) {
-    Wakeword("wakeword"),
-    Intent("intent"),
-    Speech("speech"),
-    Note("note")
-}
+
 
 const val VOICE_CHANNEL = "ascenscia.api/voice"
 const val UI_CHANNEL = "ascenscia.api/UI"
