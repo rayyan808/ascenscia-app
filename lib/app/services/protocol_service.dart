@@ -162,6 +162,7 @@ class ProtocolAPIService {
           "startProtocol": "start protocol", "begin protocol"
           "timerUpdate": "how much time left"
           "sampleSearch": "find sample 1", "where is sample 5"
+          "startStepTimer": "start step timer", "start timer for this step"
           "setTimer": "set a timer for 2 minutes", "start a timer for 5 minutes"
           "setTimerSeconds": "set a timer for 20 seconds"
           "setTimerSecondsWithName": "set a timer for 20 seconds named {TimerName}", "set a timer for 20 seconds called {TimerName}"
