@@ -617,15 +617,7 @@ class ProtocolAPIService {
       timelineService.protocolStarted(experimentState.value.experimentModel.protocols[experimentState.value.protocolIndex].name);
       var speakText = experimentState.value.protocolModel
           .descriptions[experimentState.value.selectedStep].textContent;
-      if(experimentState.value.protocolModel.descriptions[experimentState.value.selectedStep].timer != null){
-          speakText +=
-            ("... This step contains a timer, do you want to start it now?");
-      }
-      var hasTable = checkForProtocolStepTable();
-      if (hasTable) {
-        speakText +=
-            ("... This step contains a table, do you want to open it in table mode?");
-      }
+      speakText = handleStepActions(speakText);
       if(!settingsService.muteProtocolSteps()){
         speakSSML(speakText);
       } else{
@@ -671,15 +663,7 @@ class ProtocolAPIService {
 
       var speakText = experimentState.value.protocolModel
           .descriptions[experimentState.value.selectedStep].textContent;
-      if(experimentState.value.protocolModel.descriptions[experimentState.value.selectedStep].timer != null){
-          speakText +=
-            ("... This step contains a timer, do you want to start it now?");
-      }
-      var hasTable = checkForProtocolStepTable();
-      if (hasTable) {
-        speakText +=
-            ("... This step contains a table, do you want to open it in table mode?");
-      }
+      speakText = handleStepActions(speakText);
       if(!settingsService.muteProtocolSteps()){
         speakSSML(speakText);
       } else{
@@ -718,15 +702,7 @@ class ProtocolAPIService {
 
       var speakText = experimentState.value.protocolModel
           .descriptions[experimentState.value.selectedStep].textContent;
-      var hasTable = checkForProtocolStepTable();
-      if (hasTable) {
-        speakText +=
-            ("... This step contains a table, do you want to open it in table mode?");
-      }
-      if(experimentState.value.protocolModel.descriptions[experimentState.value.selectedStep].timer != null){
-          speakText +=
-            ("... This step contains a timer, do you want to start it now?");
-      }
+      speakText = handleStepActions(speakText);
       if(!settingsService.muteProtocolSteps()){
         speakSSML(speakText);
       } else{
@@ -760,15 +736,7 @@ class ProtocolAPIService {
       }
       speakText = experimentState.value.protocolModel
           .descriptions[experimentState.value.selectedStep].textContent;
-      if(experimentState.value.protocolModel.descriptions[experimentState.value.selectedStep].timer != null){
-          speakText +=
-            ("... This step contains a timer, do you want to start it now?");
-      }
-      var hasTable = checkForProtocolStepTable();
-      if (hasTable) {
-        speakText +=
-            ("... This step contains a table, do you want to open it in table mode?");
-      }
+      speakText = handleStepActions(speakText);
     }
     if(!settingsService.muteProtocolSteps()){
         speakSSML(speakText);
@@ -787,15 +755,7 @@ class ProtocolAPIService {
     }
     var speakText = experimentState.value.protocolModel
         .descriptions[experimentState.value.selectedStep].textContent;
-    if(experimentState.value.protocolModel.descriptions[experimentState.value.selectedStep].timer != null){
-        speakText +=
-          ("... This step contains a timer, do you want to start it now?");
-    }
-    var hasTable = checkForProtocolStepTable();
-    if (hasTable) {
-      speakText +=
-          ("... This step contains a table, do you want to open it in table mode?");
-    }
+    speakText = handleStepActions(speakText);
     if(!settingsService.muteProtocolSteps()){
         speakSSML(speakText);
       } else{
@@ -853,6 +813,27 @@ class ProtocolAPIService {
   void latchTimerController(TimerController _timerController) {
     this.timerController = _timerController;
   }
+
+  String handleStepActions(String speakText) {
+  // Check if the step has a timer
+  if (experimentState.value.protocolModel.descriptions[experimentState.value.selectedStep].timer != null) {
+    speakText +=
+        "... This step contains a timer, do you want to start it now?";
+    return speakText; // Skip further checks
+  }
+
+  // Check if the step has a table
+  var hasTable = checkForProtocolStepTable();
+  if (hasTable) {
+    speakText +=
+        "... This step contains a table, do you want to open it in table mode?";
+    return speakText;
+  }
+
+  // Fallback if neither timer nor table is present
+  return speakText;
+  }
+
 
   bool checkForProtocolStepTable() {
     if (experimentState.value.protocolModel
