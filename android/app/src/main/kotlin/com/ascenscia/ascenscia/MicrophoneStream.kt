@@ -8,6 +8,7 @@ import android.media.AudioDeviceInfo
 import android.media.AudioFormat
 import android.media.AudioRecord
 import android.media.AudioRecord.Builder
+import android.media.AudioRecord.STATE_INITIALIZED
 import java.util.concurrent.locks.ReentrantLock
 import kotlin.concurrent.withLock
 
@@ -84,6 +85,10 @@ class MicrophoneStream : PullAudioInputStreamCallback() {
         try {
             lock.withLock {
                 if (recorder != null) {
+                    if(recorder!!.state == STATE_INITIALIZED){
+                        recorder!!.stop()
+                        recorder!!.release()
+                    }
                     recorder = null
                 }
 

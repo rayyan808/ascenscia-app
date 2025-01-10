@@ -192,6 +192,13 @@ class VoiceSystem {
         print("starting intent recognizer");
         do {
             try intentRecognizer!.recognizeOnceAsync(intentHandler);
+            print("voiceassistant mode");
+            print(voiceAssistantMode);
+            if(voiceAssistantMode == "tableMode"){
+                flutterUIChannel.updateSpinnerTable(value: true);
+            } else {
+                flutterUIChannel.updateSpinner(value: true);
+            }
         } catch let error {
             throw RuntimeError(error.localizedDescription)
         }
@@ -234,13 +241,7 @@ class VoiceSystem {
                 if(isInternetAvailable){
                     print("Wakeword Activated.");
                     listeningForWakeword = false;
-                    print("voiceassistant mode");
-                    print(voiceAssistantMode);
-                    if(voiceAssistantMode == "tableMode"){
-                        flutterUIChannel.updateSpinnerTable(value: true);
-                    } else {
-                        flutterUIChannel.updateSpinner(value: true);
-                    }
+                    
                     
                     //speakText(inputText: "How can I help?");
                     triggerIntentRecognition();

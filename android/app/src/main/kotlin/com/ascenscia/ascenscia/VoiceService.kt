@@ -33,7 +33,6 @@ import java.util.*
 import java.util.concurrent.Executors
 import kotlin.collections.ArrayDeque
 
-
 class VoiceService : Service() {
 
     inner class MyBinder : Binder() {
@@ -87,7 +86,7 @@ class VoiceService : Service() {
     private lateinit var firebaseAnalytics: FirebaseAnalytics
     /*=============== ELEMENTA =======================*/
     private var catchWakeword : Boolean = false
-    var awaitingMicrophoneStreamReboot : Boolean = false
+    var awaitingMicrophoneStreamReboot : Boolean = true
     private var noteManager : NoteManager? = null
     private var labOperatorMode : Boolean = false
     private var noProtocolMode : Boolean = false
@@ -180,16 +179,14 @@ class VoiceService : Service() {
     private fun verifyMicrophoneStream() {
         logCurrentContext()
         logger.i(logTag, "Dumping and rebuilding pipeline")
-        if(awaitingMicrophoneStreamReboot){
-            logger.i(logTag, "Previous recorder was on UI Thread, Re-creating for background mode")
-            refreshMicrophoneStream()
-        } else {
+        if(!wakewordOverride) {
             logger.i(logTag, "Previous recorder is now invalid, recreating microphone")
             microphoneStream?.close()
             microphoneStream = null
             microphoneStream = MicrophoneStream.instance
             microphoneStream?.initMic(audioEngine?.setupMicrophoneInput())
             microphoneStream?.start()
+            awaitingMicrophoneStreamReboot = false
         }
         refreshAudioSetup()
         triggerPipeline()
@@ -208,6 +205,7 @@ class VoiceService : Service() {
             } else if(intent == "startWakeword"){
                 playBleep = PipelineState.listenForWakeword
                 keywordRecognizer!!.recognizeOnceAsync(wakewordModel)
+                isWakewordActive = true
               //  audioEngine!!.releaseAudioFocus()
             }
     }
@@ -265,8 +263,11 @@ class VoiceService : Service() {
             catchWakeword = call.arguments as Boolean
             logger.i(logTag, "catch wakeword $catchWakeword")
         } else if (call.method == "stopTTS") {
-            speechCancelled = true
-            synthesizer!!.StopSpeakingAsync().get()
+            if(speechActive){
+                speechCancelled = true
+                synthesizer?.StopSpeakingAsync()
+                toggleSpeechActive(false)
+            }
         } else if (call.method == "setSSMLLanguage") {
             val str = call.arguments as String
             CURRENT_SSML_LANGUAGE = str
@@ -363,10 +364,17 @@ class VoiceService : Service() {
             val file = File(path)
             result.success(file.delete())
         } else if (call.method == "overrideWakeword") {
-            logger.i(logTag, "FLUTTER INVOKED OVERRIDE WAKEWORD")
-            logCurrentContext()
-            wakewordOverride = true
-            keywordActivated()
+            if(IS_INTERNET_AVAILABLE && !speechActive){
+                if(isWakewordActive){
+                    logger.i(logTag, "FLUTTER INVOKED OVERRIDE WAKEWORD")
+                    disposeKeywordRecognizer()
+
+                    wakewordOverride = true
+                    keywordActivated()
+                } else {
+                    logger.e(logTag, "WAKEWORD NOT ACTIVE")
+                }
+            }
         } else if (call.method == "stopNote") {
             logger.i(logTag, "[Voice Service] Stopping Note..")
             manuallyStopNote()
@@ -463,11 +471,16 @@ class VoiceService : Service() {
         return@EventHandler
     }
     private val speechCancelledEventListener = EventHandler { _: Any?, e: SpeechSynthesisEventArgs ->
+            toggleSpeechActive(false)
             logger.e(logTag, "[Speech Synthesizer] Speech Cancelled Event. ")
             logger.e(logTag, e.result.reason.toString())
             logger.e(logTag, e.result.resultId)
             logger.e(logTag, e.result.audioLength.toString())
             logger.e(logTag, e.result.audioDuration.toString())
+            speechCancelled = false
+            this.playBleep = PipelineState.listenForWakeword
+            lastSpoken = ""
+            playBleep(false)
             return@EventHandler
     }
     private fun initializeIntentRecognizer(){
@@ -558,14 +571,18 @@ class VoiceService : Service() {
         } else {
             logger.i(logTag, "Pipeline State: $playBleep")
             if(playBleep == PipelineState.listenForIntent){
+                wakewordOverride = false
                 listeningForIntents = false
                 logger.i(logTag,"Listening for Intents..")
                 intentRecognizer!!.recognizeOnceAsync()
+                updateSpinnerUI(true)
             } else if(playBleep == PipelineState.listenForWakeword) {
                 intentRecognizer!!.stopContinuousRecognitionAsync().get()
-                updateSpinnerUI(false)
+
                 logger.i(logTag, "Listening for Wakeword..")
                 keywordRecognizer!!.recognizeOnceAsync(wakewordModel)
+                isWakewordActive = true
+                updateSpinnerUI(false)
                 audioEngine!!.releaseAudioFocus()
             }
         }
@@ -616,7 +633,6 @@ class VoiceService : Service() {
     }
     private fun keywordActivated() {
             isWakewordActive = false
-            updateSpinnerUI(true)
             playBleep = PipelineState.listenForIntent
             playBleep(true)
     }
@@ -634,9 +650,10 @@ class VoiceService : Service() {
                 disposeKeywordRecognizer()
             }
             wakewordOverride -> {
-                //User switched screen off after override
+                /*User switched screen off after override
                 listeningForIntents = true
-                verifyMicrophoneStream()
+                verifyMicrophoneStream()*/
+
             }
             else -> {
                 verifyMicrophoneStream()
@@ -678,17 +695,14 @@ class VoiceService : Service() {
         synthesizer!!.SynthesisCanceled.addEventListener(speechCancelledEventListener)
     }
     fun logCurrentContext() {
-        val currentThreadName = Thread.currentThread().name
+       /* val currentThreadName = Thread.currentThread().name
         val currentClassName = this::class.java.simpleName
-        logger.i("ContextLog", "Current class: $currentClassName, Current thread: $currentThreadName")
+        logger.i("ContextLog", "Current class: $currentClassName, Current thread: $currentThreadName")*/
     }
 
     /*============================== TEXT-TO-SPEECH PROTOCOL ===========================*/
         private var speechQueue : ArrayDeque<String> =  ArrayDeque()
         fun speakSSML(s: String) {
-            logger.i(logTag, "[Speak SSML] recordingAudio $recordingAudio")
-            logger.i(logTag, "[Speak SSML] speechActive $speechActive ")
-            logger.i(logTag, "[Speak SSML] IS_INTERNET_AVAILABLE $IS_INTERNET_AVAILABLE")
             if(speechActive || recordingAudio || !IS_INTERNET_AVAILABLE){
                 logger.i(logTag, "[Speak SSML] Adding $s to Speech Queue..")
                 speechQueue.add(s)
@@ -707,7 +721,6 @@ class VoiceService : Service() {
                     </voice>
                 </speak>
                 """
-            toggleSpeechActive(true)
             currentSpeech = s
             speechSynthesisConfig?.speechSynthesisLanguage = CURRENT_TTS_LANGUAGE
             speechSynthesisConfig?.speechSynthesisVoiceName = SSML_SPEAKER
@@ -715,6 +728,8 @@ class VoiceService : Service() {
             createSynthesizer()
             //android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_AUDIO)
             synthesizer?.SpeakSsmlAsync(ssml)
+
+            toggleSpeechActive(true)
 
         }
 
@@ -728,28 +743,27 @@ class VoiceService : Service() {
                 return
             }
             logger.i(logTag, "[Speak Text] REQUESTING AUDIO FOCUS")
-            toggleSpeechActive(true)
+
             logCurrentContext()
             audioEngine?.requestAudioFocus()
-
-            toggleSpeechActive(true)
             currentSpeech = s
             speechSynthesisConfig?.speechSynthesisLanguage = CURRENT_TTS_LANGUAGE
             speechSynthesisConfig?.speechSynthesisVoiceName = TTS_SPEAKER
             createSynthesizer()
             //android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_AUDIO)
             synthesizer?.SpeakTextAsync(s)
+            toggleSpeechActive(true)
 
     }
     private val executor = Executors.newSingleThreadExecutor()
     private var playBleep : PipelineState = PipelineState.listenForWakeword
     private var currentSpeech = ""
     fun synthesisCompletedEventHandler_ProtocolMode() {
+        toggleSpeechActive(false)
         lastSpoken = currentSpeech
         logger.i(logTag, this.playBleep.toString())
        // synthesizer?.close()
       //  audioEngine?.releaseAudioFocus()
-        toggleSpeechActive(false)
     
         if(speechCancelled == true){
             speechCancelled = false
@@ -792,6 +806,7 @@ class VoiceService : Service() {
                 return
             }
             negativePhrases.contains(lastSpoken) -> {
+                awaitingMicrophoneStreamReboot = true
                 this.playBleep = PipelineState.listenForWakeword
                 lastSpoken = ""
                 playBleep(false)
@@ -823,13 +838,14 @@ class VoiceService : Service() {
     }
     val tableModeConfig = TableModeConfig()
     fun synthesisCompletedEventHandler_TableMode() {
+
+        toggleSpeechActive(false)
         lastSpoken = currentSpeech
         logger.i(logTag, lastSpoken)
         logger.i(logTag, this.playBleep.toString())
         //synthesizer?.close()
     //    audioEngine?.releaseAudioFocus()
         logger.i(logTag, "COMPARING..");
-        toggleSpeechActive(false)
         when {
             nuetralPhrases.any { lastSpoken.matches(Regex(it)) } -> {
                 logger.i(logTag, "[VOICE SERVICE] Nuetral Phrase Spoken, check speech queue")
@@ -893,46 +909,39 @@ class VoiceService : Service() {
         }
     return
     }
-    /* Manually finish the Note taking process
-    * @TODO: Link the function with an appropiate user input */
+
     private fun manuallyStopNote() {
         noteManager?.requestStopNote()
     }
     /*==================== INTENT RECOGNITION ===============================*/
     private fun handleIntentCancelled(e: SpeechRecognitionCanceledEventArgs){
         logger.i(logTag, "Intent Recognizer was cancelled. ${e.errorCode} ${e.errorDetails}")
+        //updateSpinnerUI(false) TODO: Do we need it here?
         logCurrentContext()
         noIntentFound()
     }
     private fun disposeKeywordRecognizer(){
-        logger.i(logTag, "[Keyword Recognizer] Stopping..")
-        keywordRecognizer?.stopRecognitionAsync()
-        logger.i(logTag, "[Keyword Recognizer] Removing Event Listeners..")
+        logger.i(logTag, "[Keyword Recognizer] Disposing..")
+        keywordRecognizer!!.stopRecognitionAsync().get()
         keywordRecognizer!!.recognized.removeEventListener(keywordRecognizedEventListener)
         keywordRecognizer!!.canceled.removeEventListener(keywordCancelledEventListener)
-        logger.i(logTag, "[Keyword Recognizer] Closing..")
         keywordRecognizer?.close()
         keywordRecognizer = null
     }
     private fun disposeSynthesizer(){
-        logger.i(logTag, "[Speech Synthesizer] Stopping..")
+        logger.i(logTag, "[Speech Synthesizer] Disposing..")
         synthesizer?.StopSpeakingAsync()?.get()
-        logger.i(logTag, "[Speech Synthesizer] Removing Event Listeners..")
         synthesizer?.SynthesisCanceled?.removeEventListener(speechCancelledEventListener)
         synthesizer?.SynthesisCompleted?.removeEventListener(speechCompletedEventListener)
-        logger.i(logTag, "[Speech Synthesizer] Closing..")
         synthesizer?.close()
         synthesizer = null
     }
     private fun disposeIntentRecognizer(){
-        logger.e(logTag, "Stopping Recognition")
+        logger.e(logTag, "[Intent Recognizer] Disposing..")
         intentRecognizer?.stopContinuousRecognitionAsync()?.get()
-        logger.i(logTag, "[Intent Recognizer] Removing Event Listeners..")
         intentRecognizer?.recognized?.removeEventListener(recognizedEventListener)
         intentRecognizer?.canceled?.removeEventListener(canceledEventListener)
-        logger.e(logTag, "Closing Recognition")
         intentRecognizer?.close()
-        logger.e(logTag, "Nullifying Recognition")
         intentRecognizer = null
     }
     fun handleIntentSpeechRecognized_ProtocolMode(event: SpeechRecognitionEventArgs){
