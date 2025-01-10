@@ -140,7 +140,11 @@ class TimerController extends ChangeNotifier {
         } else {
           model.timeLeft = 0;
           model.active = false;
-          protocolAPIService.speakTTS("Timer ${model.name} has ended");
+          if(model.name.startsWith("Timer")){
+            protocolAPIService.speakTTS("${model.name} has ended");
+          } else{
+            protocolAPIService.speakTTS("Timer ${model.name} has ended");
+          }
         }
 
         notifyListeners();
