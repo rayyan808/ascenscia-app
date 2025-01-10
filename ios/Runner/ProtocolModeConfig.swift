@@ -16,7 +16,7 @@ class ProtocolModeConfig {
     var errorMessages = ["Sorry, I didn't get that", "You can't make a step note until you start the protocol.","I can't recognize this number.","I can't find a step with this number","This experiment doesn't have a protocol","There are no steps before this one.","There are no steps after this one.",
                                  "This was not the intent you should speak.", "You did not start the protocol yet."];
     var positivePhrases = ["How can I help?", "What is your note?", "What is your step note?", "¿Cuál es su nota?", "Wie lautet Ihre Notiz?", "Quelle est votre note?", "¿Cuál es su nota de paso?", "Wie lautet Ihre Schrittnotiz", "Quelle est votre note d'étape ?"]
-    var negativePhrases = ["Sorry, I didn't get that", "This was not the intent you should speak.","Your note has been saved", "Invalid sample number", "Allright, staying here", "Ok, I won\'t start the timer"]
+    var negativePhrases = ["Sorry, I didn't get that", "This was not the intent you should speak.","Your note has been saved", "Invalid sample number", "Allright, staying here", "Ok, I won\'t start the timer", "This step does not have a timer"]
     var nuetralPhrases = [""]
 
     var VOICE_INPUT_LANGUAGE : String = "en-US"

@@ -251,14 +251,17 @@ class ProtocolAPIService {
             if(customEntity.toString().toLowerCase() == "yes"){
               List<int>? timer = experimentState.value.protocolModel.descriptions[experimentState.value.selectedStep].timer;
               String outputString = buildTimerString(timer!);
-              var timerResult = timerController.setTimer(timer[0], timer[1], timer[2], 'For step ${experimentState.value.selectedStep + 1}');
+              var timerResult = timerController.setTimer(timer[0], timer[1], timer[2], 'Timer for step ${experimentState.value.selectedStep + 1}');
                timerResult
               ? speakTTS(sprintf(
                   AppConstants.starting_timer[currentTTSLanguage]!,
                   [outputString]))
               : speakTTS(
                   AppConstants.maximum_timers_reached[currentTTSLanguage]!);
-            } 
+            } else if(customEntity.toString().toLowerCase() == "later"){
+              speakTTS("Allright. when you are ready, wake me up and say start step timer!");
+              
+            }
             else{
               speakTTS("Ok, I won't start the timer");
             }
@@ -352,6 +355,21 @@ class ProtocolAPIService {
           break;
         case "makeAStepNote":
           speakTTS(await _performMakeAStepNote());
+          break;
+        case "startStepTimer":
+          if(experimentState.value.protocolModel.descriptions[experimentState.value.selectedStep].timer!.isNotEmpty){
+           List<int>? timer = experimentState.value.protocolModel.descriptions[experimentState.value.selectedStep].timer;
+              String outputString = buildTimerString(timer!);
+              var timerResult = timerController.setTimer(timer[0], timer[1], timer[2], 'Timer for step ${experimentState.value.selectedStep + 1}');
+               timerResult
+              ? speakTTS(sprintf(
+                  AppConstants.starting_timer[currentTTSLanguage]!,
+                  [outputString]))
+              : speakTTS(
+                  AppConstants.maximum_timers_reached[currentTTSLanguage]!);
+          } else {
+            speakTTS("This step does not have a timer");
+          }
           break;
         case "setTimer":
           if (number != null && number != -1) {
@@ -815,13 +833,15 @@ class ProtocolAPIService {
   }
 
   String handleStepActions(String speakText) {
+    print("THIS IS THE TIMER ${experimentState.value.protocolModel.descriptions[experimentState.value.selectedStep].timer}");
+    print(experimentState.value.protocolModel.descriptions[experimentState.value.selectedStep].timer);
   // Check if the step has a timer
-  if (experimentState.value.protocolModel.descriptions[experimentState.value.selectedStep].timer != null) {
-    speakText +=
+  if (experimentState.value.protocolModel.descriptions[experimentState.value.selectedStep].timer != null &&
+    experimentState.value.protocolModel.descriptions[experimentState.value.selectedStep].timer!.isNotEmpty){
+      speakText +=
         "... This step contains a timer, do you want to start it now?";
     return speakText; // Skip further checks
-  }
-
+    }  
   // Check if the step has a table
   var hasTable = checkForProtocolStepTable();
   if (hasTable) {

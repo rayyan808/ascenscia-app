@@ -103,7 +103,8 @@ class VoiceService : Service() {
     "Désolé, je n'ai pas compris.", "Entschuldigung, das habe ich nicht verstanden.", "Perdón, no lo entendí", 
     "Tu nota ha sido guardada", "Ihre Notiz wurde gespeichert", "Votre note a été enregistrée",
     "Allright, staying here", 
-    "Ok, I won't start the timer"
+    "Ok, I won't start the timer",
+    "This step does not have a timer"
     )
     private var nuetralPhrases: Set<String> = setOf("Timer .* has ended", "First row .*")
     private var lastSpoken = ""
