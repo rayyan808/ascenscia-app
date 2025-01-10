@@ -149,7 +149,7 @@ class _ProtocolCardState extends State<ProtocolCard> {
                   fontSize: 16,
                 ),
               ),
-              if (isBefore) ...[
+              if (isBefore && text != "Table") ...[
                 const SizedBox(width: 2),
                 const Icon(Icons.check, color: Colors.white, size: 16),
               ],
@@ -192,7 +192,7 @@ class _ProtocolCardState extends State<ProtocolCard> {
           if (widget.protocolStep.tableData != null)
             Column(
               children: [
-                _buildTag(context, "Table", true),
+                _buildTag(context, "Table", true, true),
                 const SizedBox(height: 5),
                 _expandTable
                     ? ProtocolCardTable(
