@@ -94,7 +94,7 @@ class VoiceService : Service() {
     private var intentOverride : Boolean = false
     //private var abbreviationsList : List<String> = listOf("A1", "A2", "A3", "A4", "A5", "A6", "A6", "A7", "A8", "A9", "A10", "A11", "A12", "B1", "B2", " B3", "B4", "B5", "B6", "B7", "B8", "B9", "B10", "B11", "B12", "C1", "C2", "C3", "C4", "C5", "C6", "C7", "C8", "C9", "C10", "C11", "C12", "D1", "D2", "D3", "D4", "D5", "D6", "D7", "D8", "D9", "D10", "D11", "D12", "E1", "E2", "E3", "E4", "E5", "E6", "E7", "E8", "E9", "E10", "E11", "E12", "F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8", "F9", "F10", "F11", "F12", "G1", "G2", "G3", "G4", "G5", "G6", "G7", "G8", "G9", "G10", "G11", "G12", "H1", "H2", "H3", "H4", "H5", "H6", "H7", "H8", "H9", "H10", "H11", "H12")
     //private var errorMessages = setOf<String>("Sorry I didn't get that", "You can't make a step note until you start the protocol.", "I can't recognize this number.", "I can't find a step with this number", "This experiment doesn't have a protocol", "There are no steps before this one.", "There are no steps after this one.", "Sorry I didn't get that")
-    private var questionPhrases : Set<String> = setOf("... This step contains a table, do you want to open it in table mode?", "do you want to sync this table with the ELN and go back to the protocol?")
+    private var questionPhrases : Set<String> = setOf("... This step contains a table, do you want to open it in table mode?", "do you want to sync this table with the ELN and go back to the protocol?", "... This step contains a timer, do you want to start it now?")
     private var positivePhrases : Set<String> =
         setOf("How can I help?", "What is your note?", "What is your step note?", "¿Cuál es su nota?", "Wie lautet Ihre Notiz?", "Quelle est votre note?", "¿Cuál es su nota de paso?", "Wie lautet Ihre Schrittnotiz", "Quelle est votre note d'étape ?")
     private var makeANotePhrases : Set<String> = setOf("What is your note?", "What is your step note?", "¿Cuál es su nota?", "Wie lautet Ihre Notiz?", "Quelle est votre note?", "¿Cuál es su nota de paso?", "Wie lautet Ihre Schrittnotiz", "Quelle est votre note d'étape ?");
@@ -102,7 +102,8 @@ class VoiceService : Service() {
     "Número de muestra no válido", " Ungültige Musternummer", "Numéro d'échantillon non valide",
     "Désolé, je n'ai pas compris.", "Entschuldigung, das habe ich nicht verstanden.", "Perdón, no lo entendí", 
     "Tu nota ha sido guardada", "Ihre Notiz wurde gespeichert", "Votre note a été enregistrée",
-    "Allright, staying here"
+    "Allright, staying here", 
+    "Ok, I won't start the timer"
     )
     private var nuetralPhrases: Set<String> = setOf("Timer .* has ended", "First row .*")
     private var lastSpoken = ""
@@ -774,6 +775,15 @@ class VoiceService : Service() {
                         if(foundQuestionPhrase == "... This step contains a table, do you want to open it in table mode?"){
                             runOnUiThread {
                                 protocolChannel.invokeMethod("intentFilter", mapOf("lastIntent" to "openTable", "intentFilter" to "confirmYesNo"))
+                            }
+                            this.playBleep = PipelineState.listenForIntent
+                            lastSpoken = ""
+                            playBleep(true)
+                            return
+                        }
+                        if(foundQuestionPhrase == "... This step contains a timer, do you want to start it now?"){
+                            runOnUiThread {
+                                protocolChannel.invokeMethod("intentFilter", mapOf("lastIntent" to "startTimer", "intentFilter" to "confirmYesNo"))
                             }
                             this.playBleep = PipelineState.listenForIntent
                             lastSpoken = ""
