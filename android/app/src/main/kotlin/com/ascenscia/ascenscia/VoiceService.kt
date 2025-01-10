@@ -529,7 +529,6 @@ class VoiceService : Service() {
         try {
             logger.i(logTag, "Starting Pipeline from Flutter")
             logCurrentContext()
-            awaitingMicrophoneStreamReboot = true
             playBleep = PipelineState.listenForWakeword
 
             synthesisCompletedEventHandler = synthesisCallback
@@ -819,7 +818,6 @@ class VoiceService : Service() {
                 if(speechQueue.size > 0){
                     speakText(speechQueue.removeFirst())
                 } else {
-                    awaitingMicrophoneStreamReboot = true
                     playBleep = PipelineState.listenForWakeword
                     //verifyMicrophoneStream()
                 }
@@ -831,7 +829,6 @@ class VoiceService : Service() {
                     speakText(speechQueue.removeFirst())
                     return
                 }
-                awaitingMicrophoneStreamReboot = true
                 playBleep = PipelineState.listenForWakeword
                 verifyMicrophoneStream()
                 return
@@ -857,7 +854,6 @@ class VoiceService : Service() {
                     speakText(speechQueue.removeFirst())
                 } else {
                     playBleep = PipelineState.listenForWakeword
-                    awaitingMicrophoneStreamReboot = true
                     //verifyMicrophoneStream()
                 }
                 return
@@ -895,7 +891,6 @@ class VoiceService : Service() {
             }
             tableModeConfig.negativePhrases.contains(lastSpoken) -> {
                 this.playBleep = PipelineState.listenForWakeword
-                awaitingMicrophoneStreamReboot = true
                 lastSpoken = ""
                 logger.i(logTag, "[Table Mode] Negative Phrase detected! Invocating listen for Wakeword..")
                 playBleep(false)
@@ -908,7 +903,6 @@ class VoiceService : Service() {
                     return
                 }
                 playBleep = PipelineState.listenForWakeword
-                awaitingMicrophoneStreamReboot = true
                 verifyMicrophoneStream()
                 return
             }
