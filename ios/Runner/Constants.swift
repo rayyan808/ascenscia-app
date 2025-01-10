@@ -7,9 +7,55 @@
 
 /*** THIS FILE SHOULD ONLY CONTAIN VARIABLES FOR APPDELEGATE AND THE CARE CASES THAT MUST BE  SHARED BY ALL COMPONENT CONFIG CLASSES */
 
+import Foundation
+
 func cleanUpTextForSSML(inputText: String) -> String {
-    return inputText.replacingOccurrences(of: "_", with: " ").replacingOccurrences(of: "&", with: "&amp;").replacingOccurrences(of: "'", with: "&apos;").replacingOccurrences(of: ">", with: "&gt;").replacingOccurrences(of: "<", with: "&lt;").replacingOccurrences(of: "\"", with: "&quot;")
+    // Perform initial replacements for SSML escape characters
+    var cleanedText = inputText
+        .replacingOccurrences(of: "_", with: " ")
+        .replacingOccurrences(of: "&", with: "&amp;")
+        .replacingOccurrences(of: "'", with: "&apos;")
+        .replacingOccurrences(of: ">", with: "&gt;")
+        .replacingOccurrences(of: "<", with: "&lt;")
+        .replacingOccurrences(of: "\"", with: "&quot;")
+    
+    // Define replacements for number + space + unit format
+    let replacements: [String: String] = [
+        #"(\d+)\sµl"# : "$1 microliters",
+        #"(\d+)\sµM"# : "$1 micromolar",
+        #"(\d+)\s°C"# : "$1 degrees Celsius",
+        #"(\d+)\smg"# : "$1 milligrams",
+        #"(\d+)\sml"# : "$1 milliliters",
+        #"(\d+)\sμl"# : "$1 microliters", // Alternative micro symbol
+        #"(\d+)\sng"# : "$1 nanograms",
+        #"(\d+)\sµg"# : "$1 micrograms",
+        #"(\d+)\sμg"# : "$1 micrograms", // Alternative micro symbol
+        #"(\d+)\sg(?=\s|$)"# : "$1 grams", // Ensure space or end after grams
+        #"(\d+)\sM"# : "$1 molar",
+        #"(\d+)\snM"# : "$1 nanomolar",
+        #"(\d+)\sµM"# : "$1 micromolar",
+        #"(\d+)\sμM"# : "$1 micromolar", // Alternative micro symbol
+        #"(\d+)\spmol"# : "$1 picomoles",
+        #"(\d+)\ss(?=\s|$)"# : "$1 seconds", // Ensure space or end after seconds
+        #"(\d+)\smin(?=\s|$)"# : "$1 minutes", // Ensure space or end after minutes
+        #"(\d+)\sh(?=\s|$)"# : "$1 hours" // Ensure space or end after hours
+    ]
+    
+    // Apply replacements for units
+    for (pattern, replacement) in replacements {
+        let regex = try! NSRegularExpression(pattern: pattern)
+        cleanedText = regex.stringByReplacingMatches(
+            in: cleanedText,
+            options: [],
+            range: NSRange(location: 0, length: cleanedText.utf16.count),
+            withTemplate: replacement
+        )
+    }
+    
+    return cleanedText
 }
+
+
 
 
 

@@ -709,7 +709,7 @@ class VoiceService : Service() {
                 return
             }
             audioEngine?.requestAudioFocus()
-            val cleanText = s.replace("_", " ").replace("&", "and ").replace(">", "&gt ").replace("<", "&lt ").replace("\"", "&quot ")
+            val cleanText = cleanUpTextForSSML(s)
             logger.i(logTag, cleanText);
             val ssml = """
                 <speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="$CURRENT_SSML_LANGUAGE">
@@ -732,6 +732,49 @@ class VoiceService : Service() {
             toggleSpeechActive(true)
 
         }
+
+
+        private fun cleanUpTextForSSML(inputText: String): String {
+            // Perform initial replacements for SSML escape characters
+            var cleanedText = inputText
+                .replace("_", " ")
+                .replace("&", "&amp;")
+                .replace("'", "&apos;")
+                .replace(">", "&gt;")
+                .replace("<", "&lt;")
+                .replace("\"", "&quot;")
+            
+            // Define replacements for number + space + unit format
+            val replacements = mapOf(
+                """(\d+)\sµl""" to """$1 microliters""",
+                """(\d+)\sµM""" to """$1 micromolar""",
+                """(\d+)\s°C""" to """$1 degrees Celsius""",
+                """(\d+)\smg""" to """$1 milligrams""",
+                """(\d+)\sml""" to """$1 milliliters""",
+                """(\d+)\sµl""" to """$1 microliters""",
+                """(\d+)\sμl""" to """$1 microliters """, // Alternative micro symbol
+                """(\d+)\sng""" to """$1 nanograms""",
+                """(\d+)\sµg""" to """$1 micrograms""",
+                """(\d+)\sμg""" to """$1 micrograms""", // Alternative micro symbol
+                """(\d+)\sg(?=\s|$)""" to """$1 grams""", // Ensure space or end after grams
+                """(\d+)\sM""" to """$1 molar""",
+                """(\d+)\snM""" to """$1 nanomolar""",
+                """(\d+)\sµM""" to """$1 micromolar""",
+                """(\d+)\sμM""" to """$1 micromolar""", // Alternative micro symbol
+                """(\d+)\spmol""" to """$1 picomoles""",
+                """(\d+)\ss(?=\s|$)""" to """$1 seconds""", // Ensure space or end after seconds
+                """(\d+)\smin(?=\s|$)""" to """$1 minutes""", // Ensure space or end after minutes
+                """(\d+)\sh(?=\s|$)""" to """$1 hours""" // Ensure space or end after hours
+            )
+            
+            // Apply replacements for units
+            for ((pattern, replacement) in replacements) {
+                cleanedText = Regex(pattern).replace(cleanedText, replacement)
+            }
+            
+            return cleanedText
+        }
+        
 
         private fun speakText(s: String) {
             logger.i(logTag, "[Speak TTS] recordingAudio $recordingAudio")
