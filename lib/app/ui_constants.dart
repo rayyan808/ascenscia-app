@@ -727,11 +727,41 @@ class UiConstants {
     },
 
     "set_a_timer": {
-      "en-US": "Set a timer for .. minutes",
-      "es-ES": "Establece temporizador de .. minutos",
-      "fr-FR": "Réglez une minuterie pour .. minutes",
-      "de-DE": "Starte einen Timer für .. Minuten",
-      "fi-FI": "Käynnistä ajastin ... Minuutiksi",
+      "en-US": "Set a timer for .. ",
+      "es-ES": "Establece temporizador de .. ",
+      "fr-FR": "Réglez une minuterie pour .. ",
+      "de-DE": "Starte einen Timer für .. ",
+      "fi-FI": "Käynnistä ajastin ... ",
+    },
+
+   "set_a_timer_named_intro": {
+      "en-US": "Or create a named timer by saying",
+      "es-ES": "O crea un temporizador con nombre diciendo",
+      "fr-FR": "Ou créez un minuteur nommé en disant",
+      "de-DE": "Oder erstellen Sie einen benannten Timer, indem Sie sagen",
+      "fi-FI": "Tai luo nimetty ajastin sanomalla",
+    },
+    "set_timer_with_name": {
+      "en-US": "Set a timer for .. called ..",
+      "es-ES": "Establecer temporizador de .. con nombre ..",
+      "fr-FR": "Réglez le minuteur pour .. un nom ..",
+      "de-DE": "Timer fur .. mit Namen .. einstellen",
+      "fi-FI": "Aseta ajastin nimellä",
+    },
+
+    "cancel_timer_named_intro": {
+      "en-US": "Or cancel a named timer by saying",
+      "es-ES": "O cancela un temporizador con nombre diciendo",
+      "fr-FR": "Ou annulez un minuteur nommé en disant",
+      "de-DE": "Oder abbrechen Sie einen benannten Timer, indem Sie sagen",
+      "fi-FI": "Tai peruuta nimetty ajastin sanomalla",
+    },
+    "cancel_timer_with_name": {
+      "en-US": "Cancel timer .. [NAME]",
+      "es-ES": "Cancela el temporizador  ..",
+      "fr-FR": "Annulez le minuteur ..",
+      "de-DE": "Timer .. abbrechen",
+      "fi-FI": "Peruuta ajastin nimeltä ..",
     },
 
     "ask_how_much_time_is_left": {
@@ -765,6 +795,44 @@ class UiConstants {
       "de-DE": "timer anhalten",
       "fi-FI": "Pysäytä ajastin",
     },
+
+    "set_timer_with_name_by_saying": {
+      "en-US": "Set a timer with a name by saying",
+      "es-ES": "Establece un temporizador con un nombre diciendo",
+      "fr-FR": "Réglez un minuteur avec un nom en disant",
+      "de-DE": "Stellen Sie einen Timer mit einem Namen ein, indem Sie sagen",
+      "fi-FI": "Aseta ajastin nimellä sanomalla",
+    },
+    "cancel_timer_by_saying": {
+      "en-US": "Cancel a timer by saying",
+      "es-ES": "Cancela un temporizador diciendo",
+      "fr-FR": "Annulez un minuteur en disant",
+      "de-DE": "Timer abbrechen, indem Sie sagen",
+      "fi-FI": "Peruuta ajastin sanomalla",
+    },
+    "cancel_timer": {
+      "en-US": "Cancel timer .. [TIMER NUMBER]",
+      "es-ES": "Cancelar temporizador",
+      "fr-FR": "Annuler minuteur",
+      "de-DE": "Timer abbrechen",
+      "fi-FI": "Peruuta ajastin",
+    },
+    "start_step_timer_by_saying": {
+      "en-US": "Start a step timer by saying",
+      "es-ES": "Inicia el temporizador del paso diciendo",
+      "fr-FR": "Démarrez le minuteur de l'étape en disant",
+      "de-DE": "Starten Sie den Schritt-Timer, indem Sie sagen",
+      "fi-FI": "Aloita vaiheen ajastin sanomalla",
+    },
+    "start_step_timer": {
+      "en-US": "Start step timer",
+      "es-ES": "Iniciar temporizador del paso",
+      "fr-FR": "Démarrer le minuteur de l'étape",
+      "de-DE": "Schritt-Timer starten",
+      "fi-FI": "Aloita vaiheen ajastin",
+    },
+
+
 
     "switch_to_protocol_by_saying": {
       "en-US": "Switch to protocol by saying",

@@ -153,6 +153,21 @@ class ExperimentHelp extends StatelessWidget {
                           fontWeight: FontWeight.bold,
                           color: UiConstants.primaryColor)),
                 ])),
+            RichText(
+                textAlign: TextAlign.center,
+                text: TextSpan(children: [
+                  TextSpan(
+                      text:
+                          '${UiConstants.UIElementsLanguage['set_a_timer_named_intro'][helpController.language]}\n"',
+                      style: Theme.of(context).textTheme.displaySmall!.copyWith(
+                          color: Theme.of(context).colorScheme.secondary)),
+                  TextSpan(
+                      text:
+                          '${UiConstants.UIElementsLanguage['set_timer_with_name'][helpController.language]}"',
+                      style: Theme.of(context).textTheme.displaySmall!.copyWith(
+                          fontWeight: FontWeight.bold,
+                          color: UiConstants.primaryColor)),
+                ])),
             SizedBox(
               height: 20,
             ),
@@ -174,6 +189,65 @@ class ExperimentHelp extends StatelessWidget {
             SizedBox(
               height: 20,
             ),
+             RichText(
+                textAlign: TextAlign.center,
+                text: TextSpan(children: [
+                  TextSpan(
+                      text:
+                          '${UiConstants.UIElementsLanguage['stop_your_timer'][helpController.language]}\n"',
+                      style: Theme.of(context).textTheme.displaySmall!.copyWith(
+                          color: Theme.of(context).colorScheme.secondary)),
+                  TextSpan(
+                      text:
+                          '${UiConstants.UIElementsLanguage['cancel_timer'][helpController.language]}"',
+                      style: Theme.of(context).textTheme.displaySmall!.copyWith(
+                          fontWeight: FontWeight.bold,
+                          color: UiConstants.primaryColor)),
+                ])),
+              RichText(
+                textAlign: TextAlign.center,
+                text: TextSpan(children: [
+                  TextSpan(
+                      text:
+                          '${UiConstants.UIElementsLanguage['cancel_timer_named_intro'][helpController.language]}\n"',
+                      style: Theme.of(context).textTheme.displaySmall!.copyWith(
+                          color: Theme.of(context).colorScheme.secondary)),
+                  TextSpan(
+                      text:
+                          '${UiConstants.UIElementsLanguage['cancel_timer_with_name'][helpController.language]}"',
+                      style: Theme.of(context).textTheme.displaySmall!.copyWith(
+                          fontWeight: FontWeight.bold,
+                          color: UiConstants.primaryColor)),
+                ])),  // New Command: Set Timer with Name
+            SizedBox(
+              height: 20,
+            ),
+             RichText(
+              textAlign: TextAlign.center,
+              text: TextSpan(
+                children: [
+                  TextSpan(
+                    text:
+                        '${UiConstants.UIElementsLanguage['start_step_timer_by_saying'][helpController.language]}\n"',
+                    style: Theme.of(context).textTheme.displaySmall!.copyWith(
+                          color: Theme.of(context).colorScheme.secondary,
+                        ),
+                  ),
+                  TextSpan(
+                    text:
+                        '${UiConstants.UIElementsLanguage['start_step_timer'][helpController.language]}"',
+                    style: Theme.of(context).textTheme.displaySmall!.copyWith(
+                          fontWeight: FontWeight.bold,
+                          color: UiConstants.primaryColor,
+                        ),
+                  ),
+                ],
+              ),
+            ),
+            SizedBox(
+              height: 20,
+            ),
+
             RichText(
                 textAlign: TextAlign.center,
                 text: TextSpan(children: [
@@ -197,21 +271,7 @@ class ExperimentHelp extends StatelessWidget {
             SizedBox(
               height: 20,
             ),
-            RichText(
-                textAlign: TextAlign.center,
-                text: TextSpan(children: [
-                  TextSpan(
-                      text:
-                          '${UiConstants.UIElementsLanguage['stop_your_timer'][helpController.language]}\n"',
-                      style: Theme.of(context).textTheme.displaySmall!.copyWith(
-                          color: Theme.of(context).colorScheme.secondary)),
-                  TextSpan(
-                      text:
-                          '${UiConstants.UIElementsLanguage['stop_timer'][helpController.language]}"',
-                      style: Theme.of(context).textTheme.displaySmall!.copyWith(
-                          fontWeight: FontWeight.bold,
-                          color: UiConstants.primaryColor)),
-                ])),
+           
             SizedBox(
               height: 20,
             ),
