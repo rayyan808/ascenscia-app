@@ -24,7 +24,7 @@ class EnrichedText extends StatelessWidget {
       r'\b-?\d+(\.\d+)?(?:-\d+(\.\d+)?)?\s?(?:(°C|celsius|centigrade)|(°F|fahrenheit))\b');
 
   final RegExp liquidRegExp = RegExp(
-      r'\b-?\d+(\.\d+)?(?:-\d+(\.\d+)?)?\s?(?:l|liter|ml|milliliter|μL|μl|microliter|gal|gallon|fl oz|fluid ounce)\b');
+        r'\b-?\d+(\.\d+)?(?:-\d+(\.\d+)?)?\s?(?:l|liter|liters|ml|milliliter|milliliters|μl|μL|µL|µl|microliter|microliters|gal|gallon|gallons|fl oz|fluid ounce|fluid ounces)\b');
 
   final RegExp massRegExp = RegExp(
       r'\b-?\d+(\.\d+)?(?:-\d+(\.\d+)?)?\s?(?:(kg|kilogram|g|gram|mg|milligram|μg|microgram|t|tonne|metric ton))\b');
