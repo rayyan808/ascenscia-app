@@ -179,7 +179,7 @@ class VoiceService : Service() {
     private fun verifyMicrophoneStream() {
         logCurrentContext()
         logger.i(logTag, "Dumping and rebuilding pipeline")
-        if(!wakewordOverride && awaitingMicrophoneStreamReboot) {
+        if(!wakewordOverride) {
             logger.i(logTag, "Previous recorder is now invalid, recreating microphone")
             microphoneStream?.close()
             microphoneStream = null
