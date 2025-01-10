@@ -18,6 +18,7 @@ import 'package:ascenscia/app/services/network_service.dart';
 import 'package:ascenscia/app/services/notes_service.dart';
 import 'package:ascenscia/app/services/timeline_service.dart';
 import 'package:ascenscia/app/utilities/networking/SciNoteInterceptor.dart';
+import 'package:ascenscia/app/utilities/regex_parsers.dart';
 import 'package:flutter/foundation.dart';
 import 'package:sprintf/sprintf.dart';
 
@@ -353,8 +354,16 @@ class SciNote implements NotebookInterface {
               'text']; // TAKE THE LAST ELEMENT SINCE THAT WAS THE FIRST IN SCINOTE AND WILL IGNORE THE NOTES
           String cleanedString =
               protocolStepContent.replaceAll(RegExp(r'<[^>]*>'), '');
-          protSteps.add(ProtocolStepModel(
-              textContent: "$protocolStepHeader: $cleanedString"));
+          ProtocolStepModel protocolStep = ProtocolStepModel(
+              textContent: "$protocolStepHeader: $cleanedString");
+          // Check for timers
+          var timerList = RegexParsers().extractTimerStrings(protocolStep.toString());
+            if(timerList.isNotEmpty){
+              print(timerList[0]);
+              List<int>? timerTimes = RegexParsers().parseTimeStringToList(timerList[0]);
+              protocolStep.timer = timerTimes;
+            }
+          protSteps.add(protocolStep);
           stepIDs.add(stepID);
         } catch (e) {
           steps.add("error loading step");

@@ -957,6 +957,11 @@ final class ElnTitles {
   static final String sciNote = "SciNote";
 }
 
+final class TextChecks {
+  final RegExp timeUnitRegExp = RegExp(
+        r'\b-?\d+(\.\d+)?(?:-\d+(\.\d+)?)?\s?(?:second|s|seconds|sec|secs|minute|minutes|min|mins|hour|hours|hr|hrs|h)\b');
+}
+
 final class ElnImages {
   static final String rSpace =
       "https://store-images.s-microsoft.com/image/apps.27424.9f613b82-c06d-4945-b485-c937d1143fe1.06557e50-7d0d-41e9-a5b7-a9cd600985a2.20461b29-72e5-4386-a343-bc325e561076.png";

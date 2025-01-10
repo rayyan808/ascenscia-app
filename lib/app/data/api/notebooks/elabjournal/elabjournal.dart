@@ -15,6 +15,7 @@ import 'package:ascenscia/app/services/elementa_service.dart';
 import 'package:ascenscia/app/services/network_service.dart';
 import 'package:ascenscia/app/services/notes_service.dart';
 import 'package:ascenscia/app/services/timeline_service.dart';
+import 'package:ascenscia/app/utilities/regex_parsers.dart';
 import 'package:html/dom.dart';
 import 'package:html/parser.dart';
 import 'package:sprintf/sprintf.dart';
@@ -845,6 +846,13 @@ List<ProtocolStepModel> convertForArrows(String content, [bool? removeHTMLFormat
         protocolStep.textContent = string;
         if(protocolStep.textContent.startsWith(" ")){
           protocolStep.textContent = protocolStep.textContent.substring(1);
+        }
+        // Check for timers
+        var timerList = RegexParsers().extractTimerStrings(string.toString());
+        if(timerList.isNotEmpty){
+          print(timerList[0]);
+          List<int>? timerTimes = RegexParsers().parseTimeStringToList(timerList[0]);
+          protocolStep.timer = timerTimes;
         }
         protocolSteps.add(protocolStep);
         // }
