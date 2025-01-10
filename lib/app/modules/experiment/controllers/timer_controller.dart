@@ -48,8 +48,13 @@ class TimerController extends ChangeNotifier {
           ? model.name.replaceFirst("Timer", "").trim()
           : model.name;
 
-      concat += sprintf(AppConstants.timer_update[currentTTSLanguage]!,
+      if(model.timeLeft > 3610){
+                concat += sprintf(AppConstants.timer_update_hours[currentTTSLanguage]!,
+          [modelName, ...model.getHoursMinutesAndSeconds()]);
+      } else{
+        concat += sprintf(AppConstants.timer_update[currentTTSLanguage]!,
           [modelName, ...model.getMinutesAndSeconds()]);
+      }
     });
 
     return concat != "" ? concat : "There are no timers running";

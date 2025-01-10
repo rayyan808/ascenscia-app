@@ -81,6 +81,14 @@ class TimerModel extends ChangeNotifier {
   return '$hoursString$minutesString:$secondsString';
   }
 
+  List<int> getHoursMinutesAndSeconds() {
+  final duration = Duration(seconds: _timeLeft);
+  final hours = duration.inHours;
+  final minutes = duration.inMinutes % 60;
+  final seconds = duration.inSeconds % 60;
+  return [hours, minutes, seconds];
+}
+
   List<int> getMinutesAndSeconds() {
     final duration = Duration(seconds: _timeLeft);
     final minutes = duration.inMinutes;
