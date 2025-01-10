@@ -119,11 +119,27 @@ class ProtocolMode : VoiceSystemImplementer {
                     print("Playing Positive Beep..");
                     audioSystem.playBleep(positive: true, callback: audioPlayerDidFinishPlaying)
                     return;
-        }
-    }
-     else {
-        print("No keywords found in the input string.")
-    }
+                }
+            }
+            else {
+                print("No keywords found in the input string.")
+            }
+        } else if protocolModeConfig.questionPhrases.contains(where: { voiceSystem.lastSpoken.range(of: $0, options: .caseInsensitive) != nil }) {
+            if let foundQuestionPhrase = protocolModeConfig.questionPhrases.first(where: { voiceSystem.lastSpoken.range(of: $0, options: .caseInsensitive) != nil }) {
+                if foundQuestionPhrase == "... This step contains a timer, do you want to start it now?" {
+                    DispatchQueue.main.async {
+                        self.protocolChannel.invokeMethod("intentFilter", arguments: ["lastIntent": "startTimer", "intentFilter": "confirmYesNo"])
+                    }
+                    voiceSystem.playBleep = PipelineState.listenForIntent;
+                    voiceSystem.lastSpoken = "";
+                    print("Playing Positive Beep..");
+                    audioSystem.playBleep(positive: true, callback: audioPlayerDidFinishPlaying)
+                    return;
+                }
+            }
+            else {
+                print("No keywords found in the input string.")
+            }
         }
         else {
             voiceSystem.playBleep = PipelineState.listenForWakeword;
