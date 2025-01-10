@@ -337,7 +337,7 @@ class _ExperimentTabWithState extends State<ExperimentTab>
                       TextSpan(
                         children: [
                             TextSpan(
-                              text: ' ${widget.experimentModel.name} (${widget.protocol.name}) ',
+                              text: ' ${widget.protocol.name}',
                               style: GoogleFonts.openSans(
                                       color: Colors.white,
                                       fontSize: 16,
