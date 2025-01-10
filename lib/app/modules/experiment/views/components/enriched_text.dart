@@ -76,7 +76,7 @@ class EnrichedText extends StatelessWidget {
             style: isSingleView
                 ? Theme.of(context).textTheme.displayLarge!.copyWith(
                     fontSize: 20,
-                    height: 2.0,
+                    //height: 1.0,
                     color: isLockedScreen ? Colors.grey : null)
                 : Theme.of(context)
                     .textTheme
