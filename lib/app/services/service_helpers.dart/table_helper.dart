@@ -188,9 +188,9 @@ extension TableHelper on TableService {
       var customEntity = "empty";
 
       if (entities != null && entities.toString() != "{}") {
-        if (entities["YesNo"] != null) {
-          debugPrint("CONTAINED YESNO");
-          customEntity = entities["YesNo"][0];
+        print(entities);
+        if (entities["YesNoLater"] != null) {
+          customEntity = entities["YesNoLater"][0][0];
         } else {
           if (entities["number"].length == 1) {
             number = entities == null || entities.isEmpty
@@ -251,14 +251,14 @@ extension TableHelper on TableService {
           "skipCells": "skip 5 cells"
           "check": "check"
           "syncTable": "sink table", "sync table"
-          "confirmYesNo": "yes", "no"
+          "confirmYesNo": "yes", "no", "later"
 
           Response Format:
           {
             "command": "[COMMAND OR NONE]",
             "number": "[FIRST NUMBER OR NONE]",
             "secondNumber": "[SECOND NUMBER OR NONE]",
-            "confirm": "[YES/NO OR NONE]"
+            "confirm": "[YES/NO/LATER OR NONE]"
           }
           If unsure, return "None" as command. Support all languages.
           Respond with the JSON data only, and ensure no extra text, code blocks, or formatting characters are included.

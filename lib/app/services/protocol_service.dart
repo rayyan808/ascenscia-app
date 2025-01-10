@@ -97,10 +97,11 @@ class ProtocolAPIService {
       var obj2 = json.decode(objEncoded);
       var intent = obj2!['prediction']['topIntent'];
       var entities = obj2!['prediction']['entities'];
+      print(entities);
 
       if (entities != null && entities.toString() != "{}") {
-        if (entities["YesNo"] != null) {
-          customEntity = entities["YesNo"][0];
+        if (entities["YesNoLater"] != null) {
+          customEntity = entities["YesNoLater"][0][0];
         } else {
           if (entities["number"] != null) {
             if (entities["number"].length == 1) {
@@ -170,7 +171,7 @@ class ProtocolAPIService {
           "stopTimer": "stop timer 1", "cancel timer 3"
           "cancelTimerByName": "cancel timer {TimerName}
           "jump": "jump to step 4", "jump to 10"
-          "confirmYesNo": "yes", "no"
+          "confirmYesNo": "yes", "no", "later"
           "switchProtocol": "switch to protocol 3"
 
           Response Format:
@@ -178,7 +179,7 @@ class ProtocolAPIService {
             "command": "[COMMAND OR NONE]",
             "number": "[FIRST NUMBER OR NONE]",
             "secondNumber": "[SECOND NUMBER OR NONE]",
-            "customEntity": "[YES/NO, TIMERNAME OR EMPTY]"
+            "customEntity": "[YES/NO/LATER, TIMERNAME OR EMPTY]"
           }
           If unsure, return "None" as command. Support all languages.
           Respond with the JSON data only, and ensure no extra text, code blocks, or formatting characters are included.
@@ -243,10 +244,28 @@ class ProtocolAPIService {
         experimentState.value.intentFilter = "";
         return;
       } else {
+        debugPrint("confirm yes no intent filter");
         if (intent == "confirmYesNo") {
-          debugPrint("confirm yes no intent filter");
-          await openTableAndExitProtocolMode(
+          if(experimentState.value.lastIntent == "startTimer"){
+            print(customEntity.toString().toLowerCase());
+            if(customEntity.toString().toLowerCase() == "yes"){
+              List<int>? timer = experimentState.value.protocolModel.descriptions[experimentState.value.selectedStep].timer;
+              String outputString = buildTimerString(timer!);
+              var timerResult = timerController.setTimer(timer[0], timer[1], timer[2], 'For step ${experimentState.value.selectedStep + 1}');
+               timerResult
+              ? speakTTS(sprintf(
+                  AppConstants.starting_timer[currentTTSLanguage]!,
+                  [outputString]))
+              : speakTTS(
+                  AppConstants.maximum_timers_reached[currentTTSLanguage]!);
+            } 
+            else{
+              speakTTS("Ok, I won't start the timer");
+            }
+          } else{
+             await openTableAndExitProtocolMode(
               customEntity.toString().toLowerCase() == "yes");
+          }
           experimentState.value.intentFilter = "";
           return;
         }
@@ -598,6 +617,10 @@ class ProtocolAPIService {
       timelineService.protocolStarted(experimentState.value.experimentModel.protocols[experimentState.value.protocolIndex].name);
       var speakText = experimentState.value.protocolModel
           .descriptions[experimentState.value.selectedStep].textContent;
+      if(experimentState.value.protocolModel.descriptions[experimentState.value.selectedStep].timer != null){
+          speakText +=
+            ("... This step contains a timer, do you want to start it now?");
+      }
       var hasTable = checkForProtocolStepTable();
       if (hasTable) {
         speakText +=
@@ -648,6 +671,10 @@ class ProtocolAPIService {
 
       var speakText = experimentState.value.protocolModel
           .descriptions[experimentState.value.selectedStep].textContent;
+      if(experimentState.value.protocolModel.descriptions[experimentState.value.selectedStep].timer != null){
+          speakText +=
+            ("... This step contains a timer, do you want to start it now?");
+      }
       var hasTable = checkForProtocolStepTable();
       if (hasTable) {
         speakText +=
@@ -696,6 +723,10 @@ class ProtocolAPIService {
         speakText +=
             ("... This step contains a table, do you want to open it in table mode?");
       }
+      if(experimentState.value.protocolModel.descriptions[experimentState.value.selectedStep].timer != null){
+          speakText +=
+            ("... This step contains a timer, do you want to start it now?");
+      }
       if(!settingsService.muteProtocolSteps()){
         speakSSML(speakText);
       } else{
@@ -727,9 +758,12 @@ class ProtocolAPIService {
       if (experimentState.value.isMultiView == true) {
         experimentController.scrollToStep();
       }
-
       speakText = experimentState.value.protocolModel
           .descriptions[experimentState.value.selectedStep].textContent;
+      if(experimentState.value.protocolModel.descriptions[experimentState.value.selectedStep].timer != null){
+          speakText +=
+            ("... This step contains a timer, do you want to start it now?");
+      }
       var hasTable = checkForProtocolStepTable();
       if (hasTable) {
         speakText +=
@@ -753,6 +787,10 @@ class ProtocolAPIService {
     }
     var speakText = experimentState.value.protocolModel
         .descriptions[experimentState.value.selectedStep].textContent;
+    if(experimentState.value.protocolModel.descriptions[experimentState.value.selectedStep].timer != null){
+        speakText +=
+          ("... This step contains a timer, do you want to start it now?");
+    }
     var hasTable = checkForProtocolStepTable();
     if (hasTable) {
       speakText +=
@@ -842,6 +880,22 @@ class ProtocolAPIService {
     }
     return rawString.toLowerCase();
   }
+
+  String buildTimerString(List<int> timer) {
+  List<String> parts = [];
+
+  if (timer[0] != 0) {
+    parts.add("${timer[0]} hours");
+  }
+  if (timer[1] != 0) {
+    parts.add("${timer[1]} minutes");
+  }
+  if (timer[2] != 0) {
+    parts.add("${timer[2]} seconds");
+  }
+
+  return parts.join(', ');
+}
 
   /* Notifies Intent Recognizer to only accept _intent */
   void setIntentFilter(String _intent) {

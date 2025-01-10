@@ -41,10 +41,17 @@ class TimerController extends ChangeNotifier {
 
   String getTimerUpdates(String currentTTSLanguage) {
     String concat = "";
+
     timerState.value.timers.where((t) => t.active).forEach((model) {
+      // Check if the name starts with "Timer" and remove it
+      String modelName = model.name.startsWith("Timer")
+          ? model.name.replaceFirst("Timer", "").trim()
+          : model.name;
+
       concat += sprintf(AppConstants.timer_update[currentTTSLanguage]!,
-          [model.name, ...model.getMinutesAndSeconds()]);
+          [modelName, ...model.getMinutesAndSeconds()]);
     });
+
     return concat != "" ? concat : "There are no timers running";
   }
 
