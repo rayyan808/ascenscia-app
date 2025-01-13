@@ -29,7 +29,9 @@ class ProtocolStepModel {
           ? TableModel.fromJson(json['tableData'])
           : null,
       action: json['action'] ?? "",
-      timer: json['timer'] ?? []
+     timer: json['timer'] != null
+        ? List<int>.from(json['timer'] as List)
+        : [],
     );
   }
 }
