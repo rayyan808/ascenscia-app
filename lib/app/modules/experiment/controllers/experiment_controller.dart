@@ -58,7 +58,7 @@ class ExperimentController extends ChangeNotifier {
 
   LabOperatorInterceptor labOperatorInterceptor = new LabOperatorInterceptor();
   final ItemScrollController itemScrollController = ItemScrollController();
-  NotebookAPI notebookAPI = getIt<NotebookAPI>();
+  late NotebookAPI notebookAPI;
   late StreamSubscription<InternetStatus> listener;
 
   late RestorableExperimentState experimentState;
@@ -70,6 +70,9 @@ class ExperimentController extends ChangeNotifier {
     this.context = context;
     this.experimentState = _experimentState;
     this.needsInitialization = needsInitialization;
+    notebookAPI = getIt<NotebookAPI>();
+    notebookAPI.loadAPI(settingsService.getAPI(), settingsService.getSavedRootURL(),
+        settingsService.getAccessToken());
     experimentState.value.loadingState = LoadingState.waiting;
     notifyListeners();
     experimentState.addListener(() {
