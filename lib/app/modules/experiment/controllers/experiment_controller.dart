@@ -231,7 +231,8 @@ class ExperimentController extends ChangeNotifier {
     var result = false;
     var stopped = await stopProtocolMode();
     if (stopped) {
-      String nonTriggerableWakeword = ""; //@TODO: Lirry add the value here
+      String nonTriggerableWakeword;
+      io.Platform.isAndroid? nonTriggerableWakeword = "secret.table" : nonTriggerableWakeword = ""; //@TODO: Lirry add the value here
       var wakewordDisabled = await voiceService.invokeMethod(
           "setWakeword", nonTriggerableWakeword);
       if (wakewordDisabled) {
@@ -650,8 +651,10 @@ class ExperimentController extends ChangeNotifier {
             context, "Voice System failed, try restarting.");
         print("[Experiment Controller] stopProtocolMode failed");
       } else {
-        notificationService.notifyClientError(
-            context, "Voice mode turned off!");
+        if(leaveExperiment != true){
+          notificationService.notifyClientError(
+              context, "Voice mode turned off!");
+        }
         return true;
       }
       experimentState.value.voiceModeActive = false;
