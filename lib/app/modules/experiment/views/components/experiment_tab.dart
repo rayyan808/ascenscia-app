@@ -403,9 +403,16 @@ class _ExperimentTabWithState extends State<ExperimentTab>
               child: SingleChildScrollView(
                 scrollDirection: Axis.vertical,
                 child: DataTable(
-                  border: TableBorder.all(color: Colors.black),
-                  headingRowColor: MaterialStateProperty.all(Colors.grey[100]),
-                  dataRowColor: MaterialStateProperty.all(Colors.white),
+                  border: TableBorder.all(color: Theme.of(context).colorScheme
+                                                    .onBackground),
+                  headingRowColor: MaterialStateProperty.resolveWith(
+                                        (states) => Theme.of(context)
+                                            .colorScheme
+                                            .onSecondary),
+                  dataRowColor:MaterialStateProperty.resolveWith(
+                                    (states) => Theme.of(context)
+                                        .colorScheme
+                                        .onSecondary),
                   columns: headers
                       .map((header) => DataColumn(label: Text(header)))
                       .toList(),
