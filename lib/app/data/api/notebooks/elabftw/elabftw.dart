@@ -14,6 +14,7 @@ import 'package:ascenscia/app/services/network_service.dart';
 import 'package:ascenscia/app/services/notes_service.dart';
 import 'package:ascenscia/app/services/notification_service.dart';
 import 'package:ascenscia/app/services/timeline_service.dart';
+import 'package:ascenscia/app/utilities/regex_parsers.dart';
 import 'package:ascenscia/main.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -214,6 +215,13 @@ class ElabFTW implements NotebookInterface {
             }
           }
         }
+      }
+      // Check for timers
+      var timerList = RegexParsers().extractTimerStrings(protocolStep.toString());
+      if(timerList.isNotEmpty){
+        print(timerList[0]);
+        List<int>? timerTimes = RegexParsers().parseTimeStringToList(timerList[0]);
+        protocolStep.timer = timerTimes;
       }
       protocolSteps.add(protocolStep);
     }

@@ -41,10 +41,22 @@ class TimerController extends ChangeNotifier {
 
   String getTimerUpdates(String currentTTSLanguage) {
     String concat = "";
+
     timerState.value.timers.where((t) => t.active).forEach((model) {
-      concat += sprintf(AppConstants.timer_update[currentTTSLanguage]!,
-          [model.name, ...model.getMinutesAndSeconds()]);
+      // Check if the name starts with "Timer" and remove it
+      String modelName = model.name.startsWith("Timer")
+          ? model.name.replaceFirst("Timer", "").trim()
+          : model.name;
+
+      if(model.timeLeft > 3610){
+                concat += sprintf(AppConstants.timer_update_hours[currentTTSLanguage]!,
+          [modelName, ...model.getHoursMinutesAndSeconds()]);
+      } else{
+        concat += sprintf(AppConstants.timer_update[currentTTSLanguage]!,
+          [modelName, ...model.getMinutesAndSeconds()]);
+      }
     });
+
     return concat != "" ? concat : "There are no timers running";
   }
 
@@ -128,7 +140,11 @@ class TimerController extends ChangeNotifier {
         } else {
           model.timeLeft = 0;
           model.active = false;
-          protocolAPIService.speakTTS("Timer ${model.name} has ended");
+          if(model.name.startsWith("Timer")){
+            protocolAPIService.speakTTS("${model.name} has ended");
+          } else{
+            protocolAPIService.speakTTS("Timer ${model.name} has ended");
+          }
         }
 
         notifyListeners();

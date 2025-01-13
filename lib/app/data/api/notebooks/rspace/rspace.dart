@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'package:ascenscia/app/ui_constants.dart';
+import 'package:ascenscia/app/utilities/regex_parsers.dart';
 import 'package:ascenscia/main.dart';
 import 'package:html/dom.dart';
 import 'package:html/parser.dart' show parse;
@@ -273,6 +275,13 @@ class RSpace implements NotebookInterface {
       }
       // Assign the accumulated step text to the ProtocolStepModel
       protocolStep.textContent = stepText.toString();
+      // Check for timers
+      var timerList = RegexParsers().extractTimerStrings(stepText.toString());
+      if(timerList.isNotEmpty){
+        print(timerList[0]);
+        List<int>? timerTimes = RegexParsers().parseTimeStringToList(timerList[0]);
+        protocolStep.timer = timerTimes;
+      }
       protocolSteps.add(protocolStep);
     }
     return protocolSteps;
@@ -290,6 +299,8 @@ class RSpace implements NotebookInterface {
       return [];
     }
   }
+
+
 
   // Categorize subprotocol stepnumbers
   List<List<String>> categorizeSteps(List<String> steps) {

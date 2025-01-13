@@ -195,6 +195,13 @@ class AppConstants {
     "fr-FR": "Timer %s : Il reste %s minutes & %s secondes. "
   };
 
+  static final Map<String, String> timer_update_hours = {
+    "en-US": "Timer %s : There are  %s hours, %s minutes & %s seconds left. ",
+    "es-ES": "Timer %s : Quedan %s horas, %s minutos & %s segundos. ",
+    "de-DE": "Timer %s : Es sind noch %s Stunden, %s Minuten & %s Sekunden übrig. ",
+    "fr-FR": "Timer %s : Il reste %s heurs, %s minutes & %s secondes. "
+  };
+
   static final Map<String, String> invalid_timer_number = {
     "en-US": "Invalid timer number",
     "es-ES": "Número de temporizador no válido",

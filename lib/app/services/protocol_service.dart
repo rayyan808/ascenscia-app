@@ -97,8 +97,8 @@ class ProtocolAPIService {
       var entities = obj2!['prediction']['entities'];
 
       if (entities != null && entities.toString() != "{}") {
-        if (entities["YesNo"] != null) {
-          customEntity = entities["YesNo"][0];
+        if (entities["YesNoLater"] != null) {
+          customEntity = entities["YesNoLater"][0][0];
         } else {
           if (entities["number"] != null) {
             if (entities["number"].length == 1) {
@@ -159,6 +159,7 @@ class ProtocolAPIService {
           "startProtocol": "start protocol", "begin protocol"
           "timerUpdate": "how much time left"
           "sampleSearch": "find sample 1", "where is sample 5"
+          "startStepTimer": "start step timer", "start timer for this step"
           "setTimer": "set a timer for 2 minutes", "start a timer for 5 minutes"
           "setTimerSeconds": "set a timer for 20 seconds"
           "setTimerSecondsWithName": "set a timer for 20 seconds named {TimerName}", "set a timer for 20 seconds called {TimerName}"
@@ -168,7 +169,7 @@ class ProtocolAPIService {
           "stopTimer": "stop timer 1", "cancel timer 3"
           "cancelTimerByName": "cancel timer {TimerName}
           "jump": "jump to step 4", "jump to 10"
-          "confirmYesNo": "yes", "no"
+          "confirmYesNo": "yes", "no", "later"
           "switchProtocol": "switch to protocol 3"
 
           Response Format:
@@ -176,7 +177,7 @@ class ProtocolAPIService {
             "command": "[COMMAND OR NONE]",
             "number": "[FIRST NUMBER OR NONE]",
             "secondNumber": "[SECOND NUMBER OR NONE]",
-            "customEntity": "[YES/NO, TIMERNAME OR EMPTY]"
+            "customEntity": "[YES/NO/LATER, TIMERNAME OR EMPTY]"
           }
           If unsure, return "None" as command. Support all languages.
           Respond with the JSON data only, and ensure no extra text, code blocks, or formatting characters are included.
@@ -241,10 +242,31 @@ class ProtocolAPIService {
         experimentState.value.intentFilter = "";
         return;
       } else {
+        debugPrint("confirm yes no intent filter");
         if (intent == "confirmYesNo") {
-          debugPrint("confirm yes no intent filter");
-          await openTableAndExitProtocolMode(
+          if(experimentState.value.lastIntent == "startTimer"){
+            print(customEntity.toString().toLowerCase());
+            if(customEntity.toString().toLowerCase() == "yes"){
+              List<int>? timer = experimentState.value.protocolModel.descriptions[experimentState.value.selectedStep].timer;
+              String outputString = buildTimerString(timer!);
+              var timerResult = timerController.setTimer(timer[0], timer[1], timer[2], 'Timer for step ${experimentState.value.selectedStep + 1}');
+               timerResult
+              ? speakTTS(sprintf(
+                  AppConstants.starting_timer[currentTTSLanguage]!,
+                  [outputString]))
+              : speakTTS(
+                  AppConstants.maximum_timers_reached[currentTTSLanguage]!);
+            } else if(customEntity.toString().toLowerCase() == "later"){
+              speakTTS("Allright. when you are ready, wake me up and say start step timer!");
+              
+            }
+            else{
+              speakTTS("Ok, I won't start the timer");
+            }
+          } else{
+             await openTableAndExitProtocolMode(
               customEntity.toString().toLowerCase() == "yes");
+          }
           experimentState.value.intentFilter = "";
           return;
         }
@@ -331,6 +353,21 @@ class ProtocolAPIService {
           break;
         case "makeAStepNote":
           speakTTS(await _performMakeAStepNote());
+          break;
+        case "startStepTimer":
+          if(experimentState.value.protocolModel.descriptions[experimentState.value.selectedStep].timer!.isNotEmpty){
+           List<int>? timer = experimentState.value.protocolModel.descriptions[experimentState.value.selectedStep].timer;
+              String outputString = buildTimerString(timer!);
+              var timerResult = timerController.setTimer(timer[0], timer[1], timer[2], 'Timer for step ${experimentState.value.selectedStep + 1}');
+               timerResult
+              ? speakTTS(sprintf(
+                  AppConstants.starting_timer[currentTTSLanguage]!,
+                  [outputString]))
+              : speakTTS(
+                  AppConstants.maximum_timers_reached[currentTTSLanguage]!);
+          } else {
+            speakTTS("This step does not have a timer");
+          }
           break;
         case "setTimer":
           if (number != null && number != -1) {
@@ -599,11 +636,7 @@ class ProtocolAPIService {
           .protocols[experimentState.value.protocolIndex].name);
       var speakText = experimentState.value.protocolModel
           .descriptions[experimentState.value.selectedStep].textContent;
-      var hasTable = checkForProtocolStepTable();
-      if (hasTable) {
-        speakText +=
-            ("... This step contains a table, do you want to open it in table mode?");
-      }
+      speakText = handleStepActions(speakText);
       if(!settingsService.muteProtocolSteps()){
         speakSSML(speakText);
       } else{
@@ -650,11 +683,7 @@ class ProtocolAPIService {
 
       var speakText = experimentState.value.protocolModel
           .descriptions[experimentState.value.selectedStep].textContent;
-      var hasTable = checkForProtocolStepTable();
-      if (hasTable) {
-        speakText +=
-            ("... This step contains a table, do you want to open it in table mode?");
-      }
+      speakText = handleStepActions(speakText);
       if(!settingsService.muteProtocolSteps()){
         speakSSML(speakText);
       } else{
@@ -694,11 +723,7 @@ class ProtocolAPIService {
 
       var speakText = experimentState.value.protocolModel
           .descriptions[experimentState.value.selectedStep].textContent;
-      var hasTable = checkForProtocolStepTable();
-      if (hasTable) {
-        speakText +=
-            ("... This step contains a table, do you want to open it in table mode?");
-      }
+      speakText = handleStepActions(speakText);
       if(!settingsService.muteProtocolSteps()){
         speakSSML(speakText);
       } else{
@@ -731,14 +756,9 @@ class ProtocolAPIService {
       if (experimentState.value.isMultiView == true) {
         experimentController.scrollToStep();
       }
-
       speakText = experimentState.value.protocolModel
           .descriptions[experimentState.value.selectedStep].textContent;
-      var hasTable = checkForProtocolStepTable();
-      if (hasTable) {
-        speakText +=
-            ("... This step contains a table, do you want to open it in table mode?");
-      }
+      speakText = handleStepActions(speakText);
     }
     if(!settingsService.muteProtocolSteps()){
         speakSSML(speakText);
@@ -757,11 +777,7 @@ class ProtocolAPIService {
     }
     var speakText = experimentState.value.protocolModel
         .descriptions[experimentState.value.selectedStep].textContent;
-    var hasTable = checkForProtocolStepTable();
-    if (hasTable) {
-      speakText +=
-          ("... This step contains a table, do you want to open it in table mode?");
-    }
+    speakText = handleStepActions(speakText);
     if(!settingsService.muteProtocolSteps()){
         speakSSML(speakText);
       } else{
@@ -820,6 +836,23 @@ class ProtocolAPIService {
     this.timerController = _timerController;
   }
 
+  String handleStepActions(String speakText) {
+  List<int> timer = experimentState.value.protocolModel.descriptions[experimentState.value.selectedStep].timer!;
+  if (timer != null && timer.isNotEmpty){
+      speakText +=
+        "... This step contains a timer, do you want to start it now?";
+    return speakText; 
+    }  
+  var hasTable = checkForProtocolStepTable();
+  if (hasTable) {
+    speakText +=
+        "... This step contains a table, do you want to open it in table mode?";
+    return speakText;
+  }
+  return speakText;
+  }
+
+
   bool checkForProtocolStepTable() {
     if (experimentState.value.protocolModel
             .descriptions[experimentState.value.selectedStep].tableData !=
@@ -846,6 +879,22 @@ class ProtocolAPIService {
     }
     return rawString.toLowerCase();
   }
+
+  String buildTimerString(List<int> timer) {
+  List<String> parts = [];
+
+  if (timer[0] != 0) {
+    parts.add("${timer[0]} hours");
+  }
+  if (timer[1] != 0) {
+    parts.add("${timer[1]} minutes");
+  }
+  if (timer[2] != 0) {
+    parts.add("${timer[2]} seconds");
+  }
+
+  return parts.join(', ');
+}
 
   /* Notifies Intent Recognizer to only accept _intent */
   void setIntentFilter(String _intent) {

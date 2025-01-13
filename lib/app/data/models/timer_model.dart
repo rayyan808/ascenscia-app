@@ -65,11 +65,29 @@ class TimerModel extends ChangeNotifier {
   }
 
   String formatTime() {
-    final minAndSeconds = getMinutesAndSeconds();
-    final minutesString = '${minAndSeconds[0]}'.padLeft(2, '0');
-    final secondsString = '${minAndSeconds[1]}'.padLeft(2, '0');
-    return '$minutesString:$secondsString';
+  final minAndSeconds = getMinutesAndSeconds();
+  
+  // Assume minAndSeconds[0] contains total minutes, minAndSeconds[1] contains seconds
+  final totalMinutes = minAndSeconds[0];
+  final seconds = minAndSeconds[1];
+  
+  final hours = totalMinutes ~/ 60; // Integer division to get hours
+  final minutes = totalMinutes % 60; // Remainder to get remaining minutes
+
+  final hoursString = hours > 0 ? '${hours.toString().padLeft(2, '0')}:' : '';
+  final minutesString = '${minutes.toString().padLeft(2, '0')}';
+  final secondsString = '${seconds.toString().padLeft(2, '0')}';
+
+  return '$hoursString$minutesString:$secondsString';
   }
+
+  List<int> getHoursMinutesAndSeconds() {
+  final duration = Duration(seconds: _timeLeft);
+  final hours = duration.inHours;
+  final minutes = duration.inMinutes % 60;
+  final seconds = duration.inSeconds % 60;
+  return [hours, minutes, seconds];
+}
 
   List<int> getMinutesAndSeconds() {
     final duration = Duration(seconds: _timeLeft);

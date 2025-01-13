@@ -5,7 +5,9 @@ import 'package:ascenscia/app/data/models/experiment_model.dart';
 import 'package:ascenscia/app/data/models/protocol_model.dart';
 import 'package:ascenscia/app/data/models/table_model.dart';
 import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
+import 'package:ascenscia/app/modules/experiment/controllers/timer_controller.dart';
 import 'package:ascenscia/app/modules/experiment/state/experiment_state.dart';
+import 'package:ascenscia/app/modules/experiment/views/components/enriched_text.dart';
 import 'package:ascenscia/app/modules/experiment/views/components/protocol_card.dart';
 import 'package:ascenscia/app/services/platform_service.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
@@ -27,6 +29,7 @@ class ExperimentTab extends StatefulWidget {
   final ExperimentModel experimentModel;
   final SettingsService settingsService;
   final PlatformService platformService;
+  final TimerController timerController;
 
   ExperimentTab({
     required this.protocol,
@@ -39,6 +42,7 @@ class ExperimentTab extends StatefulWidget {
     required this.experimentModel,
     required this.settingsService,
     required this.platformService,
+    required this.timerController,
   });
 
   @override
@@ -181,7 +185,7 @@ class _ExperimentTabWithState extends State<ExperimentTab>
                     state: widget.loadingState,
                     onRetry: widget.getProtocols,
                     child: Container(
-                      padding: EdgeInsets.all(20),
+                      padding: EdgeInsets.all(6),
                       decoration: BoxDecoration(
                         color: Theme.of(context).colorScheme.surface,
                         borderRadius: BorderRadius.only(
@@ -200,6 +204,8 @@ class _ExperimentTabWithState extends State<ExperimentTab>
                             itemCount: widget.protocol.descriptions.length,
                             itemBuilder: (context, index) {
                               return ProtocolCard(
+                                timerController: widget.timerController,
+                                activeIndex: widget.selectedProtocolStep,
                                 isActive: index == widget.selectedProtocolStep,
                                 protocolStep:
                                     widget.protocol.descriptions[index],
@@ -260,19 +266,19 @@ class _ExperimentTabWithState extends State<ExperimentTab>
                                           MainAxisAlignment.center,
                                       children: [
                                         Container(
-                                        constraints: BoxConstraints(
-                                          maxHeight: 400, // Maximum height before scrolling starts
-                                        ),
-                                        child: SingleChildScrollView(
-                                          child: Text(
-                                          '${widget.protocol.descriptions[widget.selectedProtocolStep].textContent}',
-                                          style: Theme.of(context)
-                                              .textTheme
-                                              .displayLarge!
-                                              .copyWith(fontSize: 20),
-                                        ))
-                              
-                                        
+                                          constraints: BoxConstraints(
+                                            maxHeight:
+                                                400, // Maximum height before scrolling starts
+                                          ),
+                                          child: SingleChildScrollView(
+                                            child: EnrichedText(
+                                              timerController:
+                                                  widget.timerController,
+                                              text:
+                                                  '${widget.protocol.descriptions[widget.selectedProtocolStep].textContent}',
+                                              isSingleView: true,
+                                            ),
+                                          ),
                                         ),
                                         widget
                                                     .protocol
@@ -331,7 +337,7 @@ class _ExperimentTabWithState extends State<ExperimentTab>
                       TextSpan(
                         children: [
                             TextSpan(
-                              text: ' ${widget.experimentModel.name} (${widget.protocol.name}) ',
+                              text: ' ${widget.protocol.name}',
                               style: GoogleFonts.openSans(
                                       color: Colors.white,
                                       fontSize: 16,

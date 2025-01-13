@@ -1,14 +1,15 @@
-import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/data/models/table_model.dart';
 
 class ProtocolStepModel {
   String textContent;
   TableModel? tableData;
+  List<int>? timer;
   String action;
 
   ProtocolStepModel({
     required this.textContent,
     this.tableData,
+    this.timer,
     this.action = "",
   });
 
@@ -16,6 +17,7 @@ class ProtocolStepModel {
     return {
       'textContent': textContent,
       'tableData': tableData?.toJson(),
+      'timer' : timer,
       'action': action,
     };
   }
@@ -27,6 +29,7 @@ class ProtocolStepModel {
           ? TableModel.fromJson(json['tableData'])
           : null,
       action: json['action'] ?? "",
+      timer: json['timer'] ?? []
     );
   }
 }

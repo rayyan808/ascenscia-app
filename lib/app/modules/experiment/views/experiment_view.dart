@@ -1035,6 +1035,7 @@ class _ExperimentViewWithState extends State<ExperimentView>
     // print(experimentState.value.protocolModel);
     if (experimentState.value.selectedIndex == 0)
       return ExperimentTab(
+        timerController: timerController,
         api: experimentState.value.currentAPI,
         emptyProtocol: experimentState.value.emptyProtocol,
         experimentModel: experimentState.value.experimentModel,
@@ -1136,11 +1137,17 @@ class _ExperimentViewWithState extends State<ExperimentView>
                                 .copyWith(color: Colors.white),
                           )),
                       Container(
-                        child: Text(timerModel.formatTime(),
-                            style: GoogleFonts.openSans(
-                                color: Colors.white,
-                                fontSize: 20,
-                                fontWeight: FontWeight.w600)),
+                        height: 24,
+                        child: Center(
+                          child: Text(timerModel.formatTime(),
+                              style: GoogleFonts.openSans(
+                                  color: Colors.white,
+                                  fontSize: timerModel.formatTime().contains(':') &&
+                                  timerModel.formatTime().split(':').length == 3
+                              ? 16 // Smaller font size if hours are included
+                              : 18, // Default font size
+                                  fontWeight: FontWeight.w600)),
+                        ),
                       )
                     ],
                   ),

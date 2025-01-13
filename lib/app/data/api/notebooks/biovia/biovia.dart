@@ -15,6 +15,7 @@ import 'package:ascenscia/app/services/network_service.dart';
 import 'package:ascenscia/app/services/notes_service.dart';
 import 'package:ascenscia/app/services/notification_service.dart';
 import 'package:ascenscia/app/services/timeline_service.dart';
+import 'package:ascenscia/app/utilities/regex_parsers.dart';
 import 'package:ascenscia/main.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -158,9 +159,19 @@ class Biovia implements NotebookInterface {
       if (element['sectiondata'] != "") {
         var rawSteps = element['sectiondata'][0]['Formats'][0]['Content'];
         var splitted = rawSteps.split(RegExp(r'~(\d+):'));
-        splitted.forEach((step) => {
+        splitted.forEach((step) {
               if (step != "")
-                {protocolSteps.add(ProtocolStepModel(textContent: step))}
+                {
+                  var protocolStep = ProtocolStepModel(textContent: step);
+                 // Check for timers
+                  var timerList = RegexParsers().extractTimerStrings(step.toString());
+                  if(timerList.isNotEmpty){
+                    print(timerList[0]);
+                    List<int>? timerTimes = RegexParsers().parseTimeStringToList(timerList[0]);
+                    protocolStep.timer = timerTimes;
+                  }
+                  protocolSteps.add(protocolStep);
+                  }
             });
       }
       if (protocolSteps.length == 0) {
