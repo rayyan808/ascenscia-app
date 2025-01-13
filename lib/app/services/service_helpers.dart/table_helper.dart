@@ -188,7 +188,6 @@ extension TableHelper on TableService {
       var customEntity = "empty";
 
       if (entities != null && entities.toString() != "{}") {
-        print(entities);
         if (entities["YesNoLater"] != null) {
           customEntity = entities["YesNoLater"][0][0];
         } else {

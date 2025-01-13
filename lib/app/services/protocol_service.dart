@@ -97,7 +97,6 @@ class ProtocolAPIService {
       var obj2 = json.decode(objEncoded);
       var intent = obj2!['prediction']['topIntent'];
       var entities = obj2!['prediction']['entities'];
-      print(entities);
 
       if (entities != null && entities.toString() != "{}") {
         if (entities["YesNoLater"] != null) {
@@ -834,24 +833,18 @@ class ProtocolAPIService {
   }
 
   String handleStepActions(String speakText) {
-    print("THIS IS THE TIMER ${experimentState.value.protocolModel.descriptions[experimentState.value.selectedStep].timer}");
-    print(experimentState.value.protocolModel.descriptions[experimentState.value.selectedStep].timer);
-  // Check if the step has a timer
-  if (experimentState.value.protocolModel.descriptions[experimentState.value.selectedStep].timer != null &&
-    experimentState.value.protocolModel.descriptions[experimentState.value.selectedStep].timer!.isNotEmpty){
+  List<int> timer = experimentState.value.protocolModel.descriptions[experimentState.value.selectedStep].timer!;
+  if (timer != null && timer.isNotEmpty){
       speakText +=
         "... This step contains a timer, do you want to start it now?";
-    return speakText; // Skip further checks
+    return speakText; 
     }  
-  // Check if the step has a table
   var hasTable = checkForProtocolStepTable();
   if (hasTable) {
     speakText +=
         "... This step contains a table, do you want to open it in table mode?";
     return speakText;
   }
-
-  // Fallback if neither timer nor table is present
   return speakText;
   }
 
