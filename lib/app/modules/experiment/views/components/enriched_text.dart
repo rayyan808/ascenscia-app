@@ -57,7 +57,7 @@ class EnrichedText extends StatelessWidget {
                   context: context,
                   isSingleView: isSingleView,
                   onLongPress: () {
-                    List<int>? timerList = parseTimeStringToList(text);
+                    List<int>? timerList = parseTimeStringToList(matchedText);
 
                     if (timerList != null && timerList.isNotEmpty) {
                       timerController.setTimer(timerList[0], timerList[1],
@@ -103,7 +103,6 @@ class EnrichedText extends StatelessWidget {
       final matches = RegExp(
               r'(\d+)\s*(s|sec|secs|seconds|m|min|mins|minutes|h|hr|hour|hours)')
           .allMatches(timeString);
-
       List<int> timeUnits = [0, 0, 0]; // [hours, minutes, seconds]
 
       for (var match in matches) {

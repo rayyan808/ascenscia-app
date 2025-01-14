@@ -640,7 +640,7 @@ class ProtocolAPIService {
       if(!settingsService.muteProtocolSteps()){
         speakSSML(speakText);
       } else{
-        speakSSML("");
+        speakSSML(".");
       }
     } else {
       // REFACTOR TO CONTROLLER
@@ -687,7 +687,7 @@ class ProtocolAPIService {
       if(!settingsService.muteProtocolSteps()){
         speakSSML(speakText);
       } else{
-        speakSSML("");
+        speakSSML(".");
       }
     }
   }
@@ -727,7 +727,7 @@ class ProtocolAPIService {
       if(!settingsService.muteProtocolSteps()){
         speakSSML(speakText);
       } else{
-        speakSSML("");
+        speakSSML(".");
       }
     }
   }
@@ -763,7 +763,7 @@ class ProtocolAPIService {
     if(!settingsService.muteProtocolSteps()){
         speakSSML(speakText);
       } else{
-        speakSSML("");
+        speakSSML(".");
       }
   }
 
@@ -781,7 +781,7 @@ class ProtocolAPIService {
     if(!settingsService.muteProtocolSteps()){
         speakSSML(speakText);
       } else{
-        speakSSML("");
+        speakSSML(".");
       }
   }
 

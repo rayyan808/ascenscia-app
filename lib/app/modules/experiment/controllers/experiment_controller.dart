@@ -58,7 +58,7 @@ class ExperimentController extends ChangeNotifier {
 
   LabOperatorInterceptor labOperatorInterceptor = new LabOperatorInterceptor();
   final ItemScrollController itemScrollController = ItemScrollController();
-  NotebookAPI notebookAPI = getIt<NotebookAPI>();
+  late NotebookAPI notebookAPI;
   late StreamSubscription<InternetStatus> listener;
 
   late RestorableExperimentState experimentState;
@@ -70,6 +70,9 @@ class ExperimentController extends ChangeNotifier {
     this.context = context;
     this.experimentState = _experimentState;
     this.needsInitialization = needsInitialization;
+    notebookAPI = getIt<NotebookAPI>();
+    notebookAPI.loadAPI(settingsService.getAPI(), settingsService.getSavedRootURL(),
+        settingsService.getAccessToken());
     experimentState.value.loadingState = LoadingState.waiting;
     notifyListeners();
     experimentState.addListener(() {
@@ -231,11 +234,12 @@ class ExperimentController extends ChangeNotifier {
     var result = false;
     var stopped = await stopProtocolMode();
     if (stopped) {
-      String nonTriggerableWakeword = ""; //@TODO: Lirry add the value here
+      String nonTriggerableWakeword;
+      io.Platform.isAndroid? nonTriggerableWakeword = "secret.table" : nonTriggerableWakeword = ""; //@TODO: Lirry add the value here
       var wakewordDisabled = await voiceService.invokeMethod(
           "setWakeword", nonTriggerableWakeword);
       if (wakewordDisabled) {
-        result = await startProtocolMode();
+        result = await startProtocolMode(true);
       }
     }
     return result;
@@ -246,7 +250,7 @@ class ExperimentController extends ChangeNotifier {
     //Set wakeword to Triggerable
     //Start Pipeline
     var result = false;
-    var stopped = await stopProtocolMode();
+    var stopped = await stopProtocolMode(true);
     var wakewordEnabled = await voiceService.invokeMethod(
         "setWakeword", settingsService.getWakeword());
     if (wakewordEnabled) {
@@ -627,20 +631,22 @@ class ExperimentController extends ChangeNotifier {
     }
   }
 
-  Future<bool> startProtocolMode() async {
+  Future<bool> startProtocolMode([bool? hideNotification]) async {
     debugPrint("Starting Voice Assistant..");
     experimentState.value.loadingState = LoadingState.waiting;
 
     setupLanguageValues();
     var res =
         await platformService.startProtocolMode(settingsService.getLuisAppID());
-    notificationService.notifyClientSuccess(context, "Voice mode turned on!");
+    if(hideNotification != true){
+           notificationService.notifyClientSuccess(context, "Voice mode turned on!");
+    }
     experimentState.value.voiceModeActive = true;
     experimentState.value.loadingState = LoadingState.done;
     return res;
   }
 
-  Future<bool> stopProtocolMode([bool? leaveExperiment]) async {
+  Future<bool> stopProtocolMode([bool? hideNotification]) async {
     if (experimentState.value.voiceModeActive) {
       debugPrint("Stopping Voice Assisant..");
       var result = await platformService.stopProtocolMode();
@@ -650,8 +656,10 @@ class ExperimentController extends ChangeNotifier {
             context, "Voice System failed, try restarting.");
         print("[Experiment Controller] stopProtocolMode failed");
       } else {
-        notificationService.notifyClientError(
-            context, "Voice mode turned off!");
+        if(hideNotification != true){
+          notificationService.notifyClientError(
+              context, "Voice mode turned off!");
+        }
         return true;
       }
       experimentState.value.voiceModeActive = false;
