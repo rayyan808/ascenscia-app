@@ -646,11 +646,13 @@ class TableController extends ChangeNotifier {
           input.replaceAll("milligrams", "mg").replaceAll("milligram", "mg");
     }
     if (input.contains("micromolar") ||
+        input.contains("micro molar") ||
         input.contains("micromol") ||
         input.contains("micromole") ||
         input.contains("micro mole") ||
         input.contains("Micromoul")) {
       input = input
+          .replaceAll("micro molar", "μM")
           .replaceAll("micromolar", "μM")
           .replaceAll("micromol", "μM")
           .replaceAll("micromole", "μM")

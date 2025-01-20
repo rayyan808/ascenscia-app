@@ -625,8 +625,8 @@ class ExperimentController extends ChangeNotifier {
       experimentState.value.isMultiView = true;
       notifyListeners();
     } else if (experimentState.value.selectedIndex == 5) {
-      //await stopProtocolMode();
-      await disablePipeline();
+      await stopProtocolMode();
+      //await disablePipeline();
       notifyListeners();
     }
   }

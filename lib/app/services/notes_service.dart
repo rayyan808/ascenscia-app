@@ -142,7 +142,7 @@ class NotesService extends ChangeNotifier {
     stopNoteVariants.forEach((key, value) {
       x = x.replaceAll(key, value);
     });
-    noteModel.description = x;
+    noteModel.description = cleanInputLocally(x);
     noteModel.transcriptState = NoteModelTranscriptState.done;
     //notesService.sendToElementa(noteModel.audioFile, noteModel.description);
     if (notes.last.transcriptState == NoteModelTranscriptState.done) {
@@ -163,6 +163,41 @@ class NotesService extends ChangeNotifier {
       }
     }
     return true;
+  }
+
+
+  String cleanInputLocally(String input) {
+    if (input.contains("microliter") || input.contains("microliters") || input.contains("micro liter")) {
+      input =
+          input.replaceAll("microliters", "μl").replaceAll("microliter", "μl").replaceAll("mirco liter", "μl");
+    }
+    if (input.contains("microgram") || input.contains("micrograms") ||  input.contains("micro gram")) {
+      input =
+          input.replaceAll("micrograms", "μg").replaceAll("microgram", "μg").replaceAll("micro gram", "μg");
+    }
+    if (input.contains("milliliter") || input.contains("milliliters")) {
+      input =
+          input.replaceAll("milliliters", "ml").replaceAll("milliliter", "ml");
+    }
+    if (input.contains("milligram") || input.contains("milligrams")) {
+      input =
+          input.replaceAll("milligrams", "mg").replaceAll("milligram", "mg");
+    }
+    if (input.contains("micromolar") ||
+        input.contains("micro molar") ||
+        input.contains("micromol") ||
+        input.contains("micromole") ||
+        input.contains("micro mole") ||
+        input.contains("Micromoul")) {
+      input = input
+          .replaceAll("micro molar", "μM")
+          .replaceAll("micromolar", "μM")
+          .replaceAll("micromol", "μM")
+          .replaceAll("micromole", "μM")
+          .replaceAll("micro mole", "μM")
+          .replaceAll("Micromoul", "μM");
+    }
+    return input;
   }
 
   Future<void> summarizeNotes() async {
