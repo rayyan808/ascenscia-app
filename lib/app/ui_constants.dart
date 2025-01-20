@@ -986,7 +986,7 @@ final class TableSettingsTitle {
 }
 
 final class TableSettingsSubtitle {
-  static final String selectMode = "Check mode, read mode, filling in mode";
+  static final String selectMode = "Filling in mode or read mode";
   static final String direction = "Select desired direction";
   static final String autoMode = "Move to the next cell automatically";
   static final String onlyNumbers =
