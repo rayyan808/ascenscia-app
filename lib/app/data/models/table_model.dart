@@ -19,6 +19,7 @@ class TableModel {
   String currentColumnName;
   Direction movementDirection;
   TableModelServerState serverState;
+  bool? isExcel;
 
   TableModel({
     this.name = "Unnamed table",
@@ -36,6 +37,7 @@ class TableModel {
     this.currentColumnName = "Unassigned Column",
     this.movementDirection = Direction.downwards,
     this.serverState = TableModelServerState.unsent,
+    this.isExcel,
   });
 
   Map<String, dynamic> toJson() {
@@ -55,6 +57,7 @@ class TableModel {
       'currentColumnName': currentColumnName,
       'movementDirection': movementDirection.toString(),
       'serverState': serverState.toString(),
+      'isExcel': isExcel
     };
   }
 
@@ -82,6 +85,7 @@ class TableModel {
         (e) => e.toString() == json['serverState'],
         orElse: () => TableModelServerState.unsent,
       ),
+      isExcel: json['isExcel'] ?? false
     );
   }
 

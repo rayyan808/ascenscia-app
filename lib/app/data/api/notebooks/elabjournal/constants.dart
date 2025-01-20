@@ -18,6 +18,9 @@ class ElabJournalAPI {
   static String samplesFromBarcodes =
       "samples/forBarcodes?barcodes=%s&\$expand=location";
   static String tables = "experiments/sections/%s/datatable";
+  static String excelDownload = "experiments/sections/%s/excel";
   static String excelPreview = "experiments/sections/%s/excel/preview";
   static String protocolVersion = "protocols/version/%s?&\$expand=vars";
+  static String excelSection = "experiments/%s/sections";
+  static String excelUpload = "experiments/sections/%s/excel";
 }
