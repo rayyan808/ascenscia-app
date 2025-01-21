@@ -22,5 +22,6 @@ class ElabJournalAPI {
   static String excelPreview = "experiments/sections/%s/excel/preview";
   static String protocolVersion = "protocols/version/%s?&\$expand=vars";
   static String excelSection = "experiments/%s/sections";
-  static String excelUpload = "experiments/sections/%s/excel";
+  static String getFiles = "experiments/sections/%s/files";
+  static String downloadFile = "experiments/sections/%s/files/%s";
 }
