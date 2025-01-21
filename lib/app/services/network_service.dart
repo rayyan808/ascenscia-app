@@ -145,6 +145,20 @@ class NetworkService {
         options: Options(headers: headers));
   }
 
+  Future<Response> putMultiPartFiles(String url, File file, String token,
+      {body, headers, query}) async {
+    _dio!.options.headers.addAll({
+      'Authorization': token,
+      'Content-Type':
+          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+    });
+
+    return await _dio!.put(url,
+        data: file.openRead(),
+        queryParameters: query,
+        options: Options(headers: headers));
+  }
+
   Future<Response> put(url, {body, headers, query}) async {
     return await _dio!.put(url,
         data: body, queryParameters: query, options: Options(headers: headers));
