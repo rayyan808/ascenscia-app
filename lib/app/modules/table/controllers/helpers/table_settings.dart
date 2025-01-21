@@ -2,14 +2,12 @@ import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/modules/table/controllers/table_controller.dart';
 
 extension TableSettings on TableController {
-  // TODO: make ticket, discuss with Lirry & Rayyan if this should be generic or table specific
   void setTableMode(int tableModeIndex) {
     box.write('tableModeIndex', tableModeIndex);
-
     switch (tableModeIndex) {
       case 2:
         this.tableModeIndex = 2;
-        this.tableMode = TableMode.checkMode;
+        this.tableMode = TableMode.fillingMode;
         break;
       case 3:
         this.tableModeIndex = 3;
@@ -18,15 +16,10 @@ extension TableSettings on TableController {
         setShowRowGuidanceCells(true);
         setShowColumnGuidanceCells(false);
         break;
-      case 4:
-        this.tableModeIndex = 4;
-        this.tableMode = TableMode.fillingMode;
-        break;
       default:
         this.tableModeIndex = 2;
-        this.tableMode = TableMode.checkMode;
+        this.tableMode = TableMode.fillingMode;
     }
-    //  update();
   }
 
   int getTableModeIndex() {

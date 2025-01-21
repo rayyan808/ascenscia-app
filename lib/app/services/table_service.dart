@@ -1,4 +1,3 @@
-import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/data/models/table_model.dart';
 import 'package:ascenscia/app/modules/table/controllers/table_controller.dart';
 import 'package:ascenscia/app/services/network_service.dart';
@@ -48,11 +47,6 @@ class TableService {
       case "inputCellValue":
         debugPrint("Input cell value called");
         var inputValue = methodCall.arguments as String;
-        if (tableController.tableMode == TableMode.checkMode) {
-          tableController.changeCellValue("X");
-        } else {
-          var completed = await tableController.changeCellValue(inputValue);
-        }
         if (tableController.isAutoMode) {
           debugPrint("INSIDE AUTOMODE");
           var x = tableController.hasFillingTableEnded();
@@ -93,7 +87,6 @@ class TableService {
   }
 
   Future<T?> invokeMethod<T>(String method, [dynamic arguments]) {
-    // activityChannel.invokeMap
     return TableService.activityChannel.invokeMethod(method, arguments);
   }
 

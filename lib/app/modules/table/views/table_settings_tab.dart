@@ -1,5 +1,4 @@
 import 'package:ascenscia/app/app_enum.dart';
-import 'package:ascenscia/app/modules/home/controllers/home_controller.dart';
 import 'package:ascenscia/app/modules/home/views/components/settings_dropdown_tile.dart';
 import 'package:ascenscia/app/modules/home/views/components/settings_group.dart';
 import 'package:ascenscia/app/modules/home/views/components/settings_screen.dart';
@@ -8,15 +7,15 @@ import 'package:ascenscia/app/modules/home/views/components/settings_switch_tile
 import 'package:ascenscia/app/modules/table/controllers/helpers/table_settings.dart';
 import 'package:ascenscia/app/modules/table/controllers/table_controller.dart';
 import 'package:ascenscia/app/ui_constants.dart';
-import 'package:ascenscia/app/widgets/confirm_dialog.dart';
 import 'package:flutter/material.dart';
 
 class TableSettingsTab extends StatefulWidget {
   final TableController tableController;
 
-  TableSettingsTab(
-      {super.key, required this.tableController, 
-      });
+  TableSettingsTab({
+    super.key,
+    required this.tableController,
+  });
 
   @override
   State<StatefulWidget> createState() {
@@ -163,11 +162,7 @@ class _SettingsTabWithState extends State<TableSettingsTab>
   Widget buildSelectTableMode() => SettingsDropDownTile<int>(
         title: TableSettingsTitle.selectMode,
         subtitle: TableSettingsSubtitle.selectMode,
-        values: <int, String>{
-          2: 'Check mode',
-          3: 'Read mode',
-          4: 'Filling in mode'
-        },
+        values: <int, String>{2: 'Filling in mode', 3: 'Read mode'},
         selected: tableController.getTableModeIndex(),
         onChanged: (value) {
           setState(() {

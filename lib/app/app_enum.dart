@@ -30,7 +30,6 @@ enum TableDirection {
 }
 
 enum TableMode {
-  checkMode,
   readMode,
   fillingMode
 }
