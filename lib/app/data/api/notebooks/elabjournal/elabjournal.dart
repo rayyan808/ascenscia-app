@@ -403,7 +403,7 @@ class ElabJournal implements NotebookInterface {
     return "";
   }
 
-  bool checkNameMatch(String controlledName, List<dynamic> nameList) {
+  bool tableExistsCheck(String controlledName, List<dynamic> nameList) {
     final prefix = 'Ascenscia Excel: ';
     return nameList.any((nameEntry) =>
         nameEntry['sectionHeader'].toString().startsWith(prefix) &&
@@ -411,190 +411,230 @@ class ElabJournal implements NotebookInterface {
             controlledName);
   }
 
-  @override
-  Future<List<TableModel>> getTables(ExperimentModel model) async {
-    var experimentID = model.experimentID;
+  Future<List<TableModel>> _handleCustomSections(List<dynamic> customSections,
+      List<dynamic> excelSections, ExperimentModel experimentModel) async {
     List<TableModel> tableList = [];
     try {
+      for (var customSection in customSections) {
+        var expJournalID = customSection['expJournalID'];
+        var response = await networkService.get(
+            sprintf(rootURL + ElabJournalAPI.getFiles, [expJournalID]),
+            headers: {'Authorization': token});
+
+        var files = response.data;
+
+        if ((files['data'][0]['realName'] as String).endsWith('.xlsx')) {
+          final request = http.Request(
+              'GET',
+              Uri.parse(sprintf(
+                  rootURL + ElabJournalAPI.excelDownload, [expJournalID])));
+          request.headers.addAll({
+            'Authorization': token,
+            'Accept':
+                'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+          });
+
+          final http.StreamedResponse response = await request.send();
+
+          if (response.statusCode == 200) {
+            // Save the file locally
+            final directory = await getApplicationDocumentsDirectory();
+            final filePath =
+                '${directory.path}/${customSection['sectionHeader']}.xlsx';
+            final file = File(filePath);
+
+            // Save the response stream as a file
+            final bytes = await response.stream.toBytes();
+            await file.writeAsBytes(bytes, flush: true);
+
+            // Parse the Excel file
+            final Uint8List excelBytes = await file.readAsBytes();
+            final Excel excel = Excel.decodeBytes(excelBytes);
+
+            final Sheet? sheet = excel.tables[excel.tables.keys.first];
+
+            if (sheet != null) {
+              final List<List<String>> rowedMatrix = [];
+              for (var row in sheet.rows) {
+                rowedMatrix.add(
+                    row.map((cell) => cell?.value.toString() ?? '').toList());
+              }
+              var numberOfColumns = rowedMatrix[0].length;
+              var numberOfRows = rowedMatrix.length;
+
+              bool tableExists = tableExistsCheck(
+                  customSection['sectionHeader'] as String, excelSections);
+
+              if (!tableExists) {
+                var tableModel = TableModel(
+                  elnReference: customSection['expJournalID'],
+                  name: customSection['sectionHeader'],
+                  isReadOnly: false,
+                  matrix: rowedMatrix,
+                  numberOfColumns: numberOfColumns,
+                  numberOfRows: numberOfRows,
+                  serverState: TableModelServerState.unsent,
+                  isExcel: true,
+                );
+                await createExcel(experimentModel, tableModel);
+
+                tableList.add(tableModel);
+              }
+            }
+          }
+        }
+      }
+    } catch (e) {}
+
+    return tableList;
+  }
+
+  Future<List<TableModel>> _handleExcelSections(
+      List<dynamic> excelSections) async {
+    List<TableModel> tableList = [];
+    try {
+      for (var excelSection in excelSections) {
+        final request = http.Request(
+            'GET',
+            Uri.parse(sprintf(rootURL + ElabJournalAPI.excelDownload,
+                [excelSection['expJournalID']])));
+        request.headers.addAll({
+          'Authorization': token,
+          'Accept':
+              'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        });
+
+        final http.StreamedResponse response = await request.send();
+
+        if (response.statusCode == 200) {
+          // Save the file locally
+          final directory = await getApplicationDocumentsDirectory();
+          final filePath =
+              '${directory.path}/${excelSection['sectionHeader']}.xlsx';
+          final file = File(filePath);
+
+          // Save the response stream as a file
+          final bytes = await response.stream.toBytes();
+          await file.writeAsBytes(bytes, flush: true);
+
+          // Parse the Excel file
+          final Uint8List excelBytes = await file.readAsBytes();
+          final Excel excel = Excel.decodeBytes(excelBytes);
+          final Sheet? sheet = excel.tables[excel.tables.keys.first];
+
+          if (sheet != null) {
+            final List<List<String>> rowedMatrix = [];
+            for (var row in sheet.rows) {
+              rowedMatrix.add(
+                  row.map((cell) => cell?.value.toString() ?? '').toList());
+            }
+            var numberOfColumns = rowedMatrix[0].length;
+            var numberOfRows = rowedMatrix.length;
+
+            var table = TableModel(
+                name: excelSection['sectionHeader'],
+                elnReference: excelSection['expJournalID'],
+                isReadOnly: false,
+                matrix: rowedMatrix,
+                numberOfColumns: numberOfColumns,
+                numberOfRows: numberOfRows,
+                serverState: TableModelServerState.unsent,
+                isExcel: true);
+            tableList.add(table);
+          }
+        }
+      }
+    } catch (e) {
+      print('Error: $e');
+    }
+
+    return tableList;
+  }
+
+  Future<List<TableModel>> _handleTableSections(
+      List<dynamic> tableSections) async {
+    List<TableModel> tableList = [];
+
+    for (var tableSection in tableSections) {
+      var expJournalID = tableSection["expJournalID"];
       var response = await networkService.get(
-          sprintf(rootURL + ElabJournalAPI.sections, [experimentID]),
+          sprintf(rootURL + ElabJournalAPI.tables, [expJournalID]),
           headers: {'Authorization': token});
-      var sections = response.data["data"] as List;
+      if (response.data != null) {
+        List<dynamic> tableData = [];
+        List<List<dynamic>> rowedMatrix = List.from(response.data);
+        var numberOfColumns = rowedMatrix[0].length;
+        var numberOfRows = rowedMatrix.length;
+        response.data.forEach((row) => {tableData.add(row.toList())});
+        var table = TableModel(
+            elnReference: expJournalID,
+            name: tableSection['sectionHeader'],
+            isReadOnly: false,
+            matrix: rowedMatrix,
+            numberOfColumns: numberOfColumns,
+            numberOfRows: numberOfRows,
+            serverState: TableModelServerState.unsent);
+        tableList.add(table);
+      }
+    }
 
-      var tableSections = sections
-          .where((section) => section["sectionType"] == "DATATABLE")
-          .toList();
+    return tableList;
+  }
 
-      var excelSections = sections
-          .where((section) => section["sectionType"] == "EXCEL")
-          .toList();
+  Future<List<dynamic>> _fetchSections(ExperimentModel experimentModel) async {
+    var response = await networkService.get(
+        sprintf(
+            rootURL + ElabJournalAPI.sections, [experimentModel.experimentID]),
+        headers: {'Authorization': token});
+    var sections = response.data["data"] as List;
+
+    return sections;
+  }
+
+  @override
+  Future<List<TableModel>> getTables(ExperimentModel experimentModel) async {
+    List<TableModel> tableList = [];
+    List<TableModel> customTables = [];
+    try {
+      final sections = await _fetchSections(experimentModel);
 
       var customSections = sections
           .where((section) => section["sectionType"] == "CUSTOM")
           .toList();
+      var tableSections = sections
+          .where((section) => section["sectionType"] == "DATATABLE")
+          .toList();
+      var excelSections = sections
+          .where((section) => section["sectionType"] == "EXCEL")
+          .toList();
 
-      if (tableSections.isEmpty &&
-          excelSections.isEmpty &&
-          customSections.isEmpty) {
+      if (customSections.isEmpty &&
+          tableSections.isEmpty &&
+          excelSections.isEmpty) {
         return [];
       }
 
       if (customSections.isNotEmpty) {
-        for (var customSection in customSections) {
-          try {
-            var expJournalID = customSection['expJournalID'];
-            var response = await networkService.get(
-                sprintf(rootURL + ElabJournalAPI.getFiles, [expJournalID]),
-                headers: {'Authorization': token});
-
-            var files = response.data;
-
-            if ((files['data'][0]['realName'] as String).endsWith('.xlsx')) {
-              final request = http.Request(
-                  'GET',
-                  Uri.parse(sprintf(
-                      rootURL + ElabJournalAPI.excelDownload, [expJournalID])));
-              request.headers.addAll({
-                'Authorization': token,
-                'Accept':
-                    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-              });
-
-              final http.StreamedResponse response = await request.send();
-
-              if (response.statusCode == 200) {
-                // Save the file locally
-                final directory = await getApplicationDocumentsDirectory();
-                final filePath =
-                    '${directory.path}/${customSection['sectionHeader']}.xlsx';
-                final file = File(filePath);
-
-                // Save the response stream as a file
-                final bytes = await response.stream.toBytes();
-                await file.writeAsBytes(bytes, flush: true);
-
-                // Parse the Excel file
-                final Uint8List excelBytes = await file.readAsBytes();
-                final Excel excel = Excel.decodeBytes(excelBytes);
-
-                final Sheet? sheet = excel.tables[excel.tables.keys.first];
-
-                if (sheet != null) {
-                  final List<List<String>> rowedMatrix = [];
-                  for (var row in sheet.rows) {
-                    rowedMatrix.add(row
-                        .map((cell) => cell?.value.toString() ?? '')
-                        .toList());
-                  }
-                  var numberOfColumns = rowedMatrix[0].length;
-                  var numberOfRows = rowedMatrix.length;
-
-                  bool checkName = checkNameMatch(
-                      customSection['sectionHeader'] as String, excelSections);
-
-                  if (!checkName) {
-                    var table = TableModel(
-                        name: customSection['sectionHeader'],
-                        elnReference: customSection['expJournalID'],
-                        isReadOnly: false,
-                        matrix: rowedMatrix,
-                        numberOfColumns: numberOfColumns,
-                        numberOfRows: numberOfRows,
-                        serverState: TableModelServerState.unsent,
-                        isExcel: true,
-                        createNewExcel: !checkName);
-
-                    tableList.add(table);
-                  }
-                }
-              }
-            }
-          } catch (e) {
-            print(e);
-          }
-        }
+        customTables = customSections.isNotEmpty
+            ? await _handleCustomSections(
+                customSections, excelSections, experimentModel)
+            : [];
       }
 
-      if (excelSections.isNotEmpty) {
-        for (var excelSection in excelSections) {
-          try {
-            final request = http.Request(
-                'GET',
-                Uri.parse(sprintf(rootURL + ElabJournalAPI.excelDownload,
-                    [excelSection['expJournalID']])));
-            request.headers.addAll({
-              'Authorization': token,
-              'Accept':
-                  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-            });
-
-            final http.StreamedResponse response = await request.send();
-
-            if (response.statusCode == 200) {
-              // Save the file locally
-              final directory = await getApplicationDocumentsDirectory();
-              final filePath =
-                  '${directory.path}/${excelSection['sectionHeader']}.xlsx';
-              final file = File(filePath);
-
-              // Save the response stream as a file
-              final bytes = await response.stream.toBytes();
-              await file.writeAsBytes(bytes, flush: true);
-
-              // Parse the Excel file
-              final Uint8List excelBytes = await file.readAsBytes();
-              final Excel excel = Excel.decodeBytes(excelBytes);
-              final Sheet? sheet = excel.tables[excel.tables.keys.first];
-
-              if (sheet != null) {
-                final List<List<String>> rowedMatrix = [];
-                for (var row in sheet.rows) {
-                  rowedMatrix.add(
-                      row.map((cell) => cell?.value.toString() ?? '').toList());
-                }
-                var numberOfColumns = rowedMatrix[0].length;
-                var numberOfRows = rowedMatrix.length;
-
-                var table = TableModel(
-                    name: excelSection['sectionHeader'],
-                    elnReference: excelSection['expJournalID'],
-                    isReadOnly: false,
-                    matrix: rowedMatrix,
-                    numberOfColumns: numberOfColumns,
-                    numberOfRows: numberOfRows,
-                    serverState: TableModelServerState.unsent,
-                    isExcel: true,
-                    createNewExcel: false);
-                tableList.add(table);
-              }
-            }
-          } catch (e) {
-            print('Error: $e');
-          }
-        }
+      if (customTables.isNotEmpty) {
+        final updatedSections = await _fetchSections(experimentModel);
+        tableSections = updatedSections
+            .where((section) => section["sectionType"] == "DATATABLE")
+            .toList();
+        excelSections = updatedSections
+            .where((section) => section["sectionType"] == "EXCEL")
+            .toList();
       }
-      for (var section in tableSections) {
-        var expJournalID = section["expJournalID"];
-        response = await networkService.get(
-            sprintf(rootURL + ElabJournalAPI.tables, [expJournalID]),
-            headers: {'Authorization': token});
-        if (response.data != null) {
-          List<dynamic> tableData = [];
-          List<List<dynamic>> rowedMatrix = List.from(response.data);
-          var numberOfColumns = rowedMatrix[0].length;
-          var numberOfRows = rowedMatrix.length;
-          response.data.forEach((row) => {tableData.add(row.toList())});
-          var table = TableModel(
-              elnReference: expJournalID,
-              name: section['sectionHeader'],
-              isReadOnly: false,
-              matrix: rowedMatrix,
-              numberOfColumns: numberOfColumns,
-              numberOfRows: numberOfRows,
-              serverState: TableModelServerState.unsent);
-          tableList.add(table);
-        }
-      }
+
+      List<TableModel> excelTables = await _handleExcelSections(excelSections);
+      tableList.addAll(excelTables);
+      List<TableModel> dataTables = await _handleTableSections(tableSections);
+      tableList.addAll(dataTables);
     } catch (e) {
       throw ELNTableLoadingException(e.toString());
     }
@@ -620,12 +660,10 @@ class ElabJournal implements NotebookInterface {
     return expJournalIDList;
   }
 
-  Future<bool> sendExcelToServer(
+  Future<void> createExcel(
       ExperimentModel experimentModel, TableModel tableModel) async {
-    String? sectionReference;
-
-    if (tableModel.createNewExcel == true) {
-      Response newSectionResponse = await networkService.post(
+    try {
+      await networkService.post(
           sprintf(rootURL + ElabJournalAPI.excelSection,
               [experimentModel.experimentID]),
           body: {
@@ -636,10 +674,12 @@ class ElabJournal implements NotebookInterface {
             "Content-Type": 'application/json',
             'Authorization': token
           });
-      sectionReference = newSectionResponse.toString();
-    } else {
-      sectionReference = tableModel.elnStepReference;
-    }
+    } catch (e) {}
+  }
+
+  Future<bool> sendExcelToServer(
+      ExperimentModel experimentModel, TableModel tableModel) async {
+    String sectionReference = tableModel.elnReference.toString();
 
     // Create new excel sheet to send (create function)
     final excel = Excel.createExcel();
@@ -656,9 +696,6 @@ class ElabJournal implements NotebookInterface {
 
     if (bytes != null) {
       await file.writeAsBytes(bytes);
-      // TODO: check if this can be deleted
-      // final Excel excel = Excel.decodeBytes(bytes);
-      // final Sheet? sheetExcel = excel.tables[excel.tables.keys.first];
 
       var response = await networkService.putMultiPartFiles(
           sprintf(rootURL + ElabJournalAPI.excelDownload, [sectionReference]),
@@ -670,7 +707,7 @@ class ElabJournal implements NotebookInterface {
                 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
           });
 
-      if (response.statusCode == 204 || response.statusCode == 200) {
+      if (response.statusCode == 204) {
         return true;
       } else {
         return false;
@@ -684,8 +721,6 @@ class ElabJournal implements NotebookInterface {
       ExperimentModel experimentModel, TableModel tableModel) async {
     try {
       if (tableModel.isExcel == true) {
-        bool createNewExcel = false;
-
         return sendExcelToServer(experimentModel, tableModel);
       } else {
         Response response = await networkService.put(
