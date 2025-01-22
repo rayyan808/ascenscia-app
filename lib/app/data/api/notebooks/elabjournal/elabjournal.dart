@@ -403,6 +403,14 @@ class ElabJournal implements NotebookInterface {
     return "";
   }
 
+  bool checkNameMatch(String controlledName, List<dynamic> nameList) {
+    final prefix = 'Ascenscia Excel: ';
+    return nameList.any((nameEntry) =>
+        nameEntry['sectionHeader'].toString().startsWith(prefix) &&
+        nameEntry['sectionHeader'].toString().substring(prefix.length) ==
+            controlledName);
+  }
+
   @override
   Future<List<TableModel>> getTables(ExperimentModel model) async {
     var experimentID = model.experimentID;
@@ -412,10 +420,6 @@ class ElabJournal implements NotebookInterface {
           sprintf(rootURL + ElabJournalAPI.sections, [experimentID]),
           headers: {'Authorization': token});
       var sections = response.data["data"] as List;
-
-      print('SECTIONS ${sections.length}');
-
-      print(sections);
 
       var tableSections = sections
           .where((section) => section["sectionType"] == "DATATABLE")
@@ -485,17 +489,23 @@ class ElabJournal implements NotebookInterface {
                   var numberOfColumns = rowedMatrix[0].length;
                   var numberOfRows = rowedMatrix.length;
 
-                  var table = TableModel(
-                      name: customSection['sectionHeader'],
-                      elnReference: customSection['expJournalID'],
-                      isReadOnly: false,
-                      matrix: rowedMatrix,
-                      numberOfColumns: numberOfColumns,
-                      numberOfRows: numberOfRows,
-                      serverState: TableModelServerState.unsent,
-                      isExcel: true);
+                  bool checkName = checkNameMatch(
+                      customSection['sectionHeader'] as String, excelSections);
 
-                  tableList.add(table);
+                  if (!checkName) {
+                    var table = TableModel(
+                        name: customSection['sectionHeader'],
+                        elnReference: customSection['expJournalID'],
+                        isReadOnly: false,
+                        matrix: rowedMatrix,
+                        numberOfColumns: numberOfColumns,
+                        numberOfRows: numberOfRows,
+                        serverState: TableModelServerState.unsent,
+                        isExcel: true,
+                        createNewExcel: !checkName);
+
+                    tableList.add(table);
+                  }
                 }
               }
             }
@@ -508,9 +518,6 @@ class ElabJournal implements NotebookInterface {
       if (excelSections.isNotEmpty) {
         for (var excelSection in excelSections) {
           try {
-            // TODO: remove duplicate code from customSections
-            // TODO: get this as DIO and use networkService
-            // TODO: add extra try catch
             final request = http.Request(
                 'GET',
                 Uri.parse(sprintf(rootURL + ElabJournalAPI.excelDownload,
@@ -556,7 +563,8 @@ class ElabJournal implements NotebookInterface {
                     numberOfColumns: numberOfColumns,
                     numberOfRows: numberOfRows,
                     serverState: TableModelServerState.unsent,
-                    isExcel: true);
+                    isExcel: true,
+                    createNewExcel: false);
                 tableList.add(table);
               }
             }
@@ -614,23 +622,30 @@ class ElabJournal implements NotebookInterface {
 
   Future<bool> sendExcelToServer(
       ExperimentModel experimentModel, TableModel tableModel) async {
-    Response addSection = await networkService.post(
-        sprintf(rootURL + ElabJournalAPI.excelSection,
-            [experimentModel.experimentID]),
-        body: {
-          "sectionType": "EXCEL",
-          "sectionHeader": 'Ascenscia Excel: ${tableModel.name}'
-        },
-        headers: {
-          "Content-Type": 'application/json',
-          'Authorization': token
-        });
+    String? sectionReference;
 
+    if (tableModel.createNewExcel == true) {
+      Response newSectionResponse = await networkService.post(
+          sprintf(rootURL + ElabJournalAPI.excelSection,
+              [experimentModel.experimentID]),
+          body: {
+            "sectionType": "EXCEL",
+            "sectionHeader": 'Ascenscia Excel: ${tableModel.name}'
+          },
+          headers: {
+            "Content-Type": 'application/json',
+            'Authorization': token
+          });
+      sectionReference = newSectionResponse.toString();
+    } else {
+      sectionReference = tableModel.elnStepReference;
+    }
+
+    // Create new excel sheet to send (create function)
     final excel = Excel.createExcel();
     final sheet = excel['Sheet1'];
 
     for (final row in tableModel.matrix) {
-      print(row);
       sheet.appendRow(row);
     }
 
@@ -641,12 +656,12 @@ class ElabJournal implements NotebookInterface {
 
     if (bytes != null) {
       await file.writeAsBytes(bytes);
-
-      final Excel excel = Excel.decodeBytes(bytes);
-      final Sheet? sheetExcel = excel.tables[excel.tables.keys.first];
+      // TODO: check if this can be deleted
+      // final Excel excel = Excel.decodeBytes(bytes);
+      // final Sheet? sheetExcel = excel.tables[excel.tables.keys.first];
 
       var response = await networkService.putMultiPartFiles(
-          sprintf(rootURL + ElabJournalAPI.excelDownload, [addSection]),
+          sprintf(rootURL + ElabJournalAPI.excelDownload, [sectionReference]),
           file,
           token,
           headers: {
@@ -669,6 +684,8 @@ class ElabJournal implements NotebookInterface {
       ExperimentModel experimentModel, TableModel tableModel) async {
     try {
       if (tableModel.isExcel == true) {
+        bool createNewExcel = false;
+
         return sendExcelToServer(experimentModel, tableModel);
       } else {
         Response response = await networkService.put(
@@ -678,12 +695,12 @@ class ElabJournal implements NotebookInterface {
               "contentType": 'application/json',
               'Authorization': token
             });
-      }
-
-      if (response.statusCode == 204) {
-        return true;
-      } else {
-        return false;
+        print(response.statusCode);
+        if (response.statusCode == 204) {
+          return true;
+        } else {
+          return false;
+        }
       }
     } catch (e) {
       throw ELNTableSendingFailed(e.toString());
