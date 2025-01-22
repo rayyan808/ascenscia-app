@@ -63,7 +63,7 @@ class NotebookAPI {
         notebookInterface = LabGuru();
         break;
       default:
-        throw ("[EXPERIMENT API] [ERROR] No matching API was found.");
+        throw ("[EXPERIMENT API] [ERROR] No matching API was found for: $api");
     }
     var networkService = getIt<NetworkService>();
     networkService.destroy();
