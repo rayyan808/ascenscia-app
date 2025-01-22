@@ -188,8 +188,8 @@ extension TableHelper on TableService {
       var customEntity = "empty";
 
       if (entities != null && entities.toString() != "{}") {
-        if (entities["YesNoLater"] != null) {
-          customEntity = entities["YesNoLater"][0][0];
+        if (entities["YesNo"] != null) {
+          customEntity = entities["YesNo"][0];
         } else {
           if (entities["number"].length == 1) {
             number = entities == null || entities.isEmpty
@@ -250,7 +250,7 @@ extension TableHelper on TableService {
           "skipCells": "skip 5 cells"
           "check": "check"
           "syncTable": "sink table", "sync table"
-          "confirmYesNo": "yes", "no", "later"
+          "confirmYesNo": "yes", "no"
 
           Response Format:
           {
