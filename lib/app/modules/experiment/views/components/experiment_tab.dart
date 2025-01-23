@@ -234,88 +234,89 @@ class _ExperimentTabWithState extends State<ExperimentTab>
 
   Widget _buildSingleViewContent(BuildContext context) {
     return Transform(
-      transform: Matrix4.identity()..rotateY(pi),
-      alignment: Alignment.center,
-      child: Column(
-        children: [
-          Expanded(
-            child: Container(
-              padding: EdgeInsets.all(20),
-              child: Column(
-                children: [
-                  Expanded(
-                    child: AppStateHandler(
-                      state: widget.loadingState,
-                      onRetry: widget.getProtocols,
-                      child: Container(
-                        padding: EdgeInsets.all(20),
-                        decoration: BoxDecoration(
-                          color: Theme.of(context).colorScheme.surface,
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        child: Stack(
-                          alignment: AlignmentDirectional.bottomEnd,
-                          children: [
-                            Icon(Icons.swipe_left,
-                                color:
-                                    UiConstants.primaryColor.withOpacity(0.2)),
-                            widget.selectedProtocolStep >= 0
-                                ? Center(
-                                    child: Column(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.center,
-                                      children: [
-                                        Container(
-                                          constraints: BoxConstraints(
-                                            maxHeight:
-                                                400, // Maximum height before scrolling starts
-                                          ),
-                                          child: SingleChildScrollView(
-                                            child: EnrichedText(
-                                              timerController:
-                                                  widget.timerController,
-                                              text:
-                                                  '${widget.protocol.descriptions[widget.selectedProtocolStep].textContent}',
-                                              isSingleView: true,
+        transform: Matrix4.identity()..rotateY(pi),
+        alignment: Alignment.center,
+        child: Column(
+          children: [
+            Expanded(
+              child: Container(
+                padding: EdgeInsets.all(20),
+                child: Column(
+                  children: [
+                    Expanded(
+                      child: AppStateHandler(
+                        state: widget.loadingState,
+                        onRetry: widget.getProtocols,
+                        child: Container(
+                          padding: EdgeInsets.all(20),
+                          decoration: BoxDecoration(
+                            color: Theme.of(context).colorScheme.surface,
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: Stack(
+                            alignment: AlignmentDirectional.bottomEnd,
+                            children: [
+                              Icon(Icons.swipe_left,
+                                  color:
+                                      UiConstants.primaryColor.withOpacity(0.2)),
+                              widget.selectedProtocolStep >= 0
+                                  ? Center(
+                                      child: Column(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
+                                        children: [
+                                          Container(
+                                            constraints: BoxConstraints(
+                                              maxHeight:
+                                                  400, // Maximum height before scrolling starts
                                             ),
-                                          ),
-                                        ),
-                                        widget
-                                                    .protocol
-                                                    .descriptions[widget
-                                                        .selectedProtocolStep]
-                                                    .tableData !=
-                                                null
-                                            ? _buildTable(widget
-                                                .protocol
-                                                .descriptions[
-                                                    widget.selectedProtocolStep]
-                                                .tableData!)
-                                            : Container()
-                                      ],
+                                            child: SingleChildScrollView(
+                                              child: Column(
+                                                children: [
+                                                  EnrichedText(
+                                                timerController:
+                                                    widget.timerController,
+                                                text:
+                                                    '${widget.protocol.descriptions[widget.selectedProtocolStep].textContent}',
+                                                isSingleView: true,
+                                              ),
+                                              widget
+                                                      .protocol
+                                                      .descriptions[widget
+                                                          .selectedProtocolStep]
+                                                      .tableData !=
+                                                  null
+                                              ? _buildTable(widget
+                                                  .protocol
+                                                  .descriptions[
+                                                      widget.selectedProtocolStep]
+                                                  .tableData!)
+                                              : Container()
+                                        ])))
+                                        ],
+                                      ),
+                                    )
+                                  : Center(
+                                      child: Text(
+                                        "Please start your protocol first",
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .displayLarge!
+                                            .copyWith(fontSize: 20),
+                                      ),
                                     ),
-                                  )
-                                : Center(
-                                    child: Text(
-                                      "Please start your protocol first",
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .displayLarge!
-                                          .copyWith(fontSize: 20),
-                                    ),
-                                  ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
-          ),
-        ],
-      ),
-    );
+          ],
+        ),
+      );
   }
 
   Widget _buildExperimentHeader(BuildContext context) {
