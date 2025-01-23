@@ -290,6 +290,7 @@ class _SettingsTabWithState extends State<SettingsTab> {
           buildVADReactivation(),
           buildVoiceSpeed(),
           buildSpeakProtocolSteps(),
+          buildSmartSteps()
         ],
       ));
 
@@ -368,6 +369,17 @@ class _SettingsTabWithState extends State<SettingsTab> {
         onChanged: (bool value) {
           setState(() {
             homeController.setSpeakProtocolSteps(value);
+          });
+        },
+      );
+
+   Widget buildSmartSteps() => SettingsSwitchTile(
+        title: SettingsTitle.smartProtocolSteps,
+        subtitle: SettingsSubtitle.smartProtocolSteps,
+        value: settingsService.smartProtocolSteps(),
+        onChanged: (bool value) {
+          setState(() {
+            homeController.setSmartProtocolSteps(value);
           });
         },
       );
