@@ -93,7 +93,6 @@ class ElabJournal implements NotebookInterface {
       query += sprintf("?projectID=%s", [currentProject]);
     }
 
-    print(query);
     var res =
         (await networkService.get(query, headers: {'Authorization': token}));
 
@@ -411,11 +410,11 @@ class ElabJournal implements NotebookInterface {
             controlledName);
   }
 
-  Future<List<TableModel>> _handleCustomSections(List<dynamic> customSections,
+  Future<List<TableModel>> _handCustomSections(List<dynamic> customSections,
       List<dynamic> excelSections, ExperimentModel experimentModel) async {
-    List<TableModel> tableList = [];
-    try {
-      for (var customSection in customSections) {
+    List<TableModel> customTables = [];
+    for (var customSection in customSections) {
+      try {
         var expJournalID = customSection['expJournalID'];
         var response = await networkService.get(
             sprintf(rootURL + ElabJournalAPI.getFiles, [expJournalID]),
@@ -466,9 +465,9 @@ class ElabJournal implements NotebookInterface {
                   customSection['sectionHeader'] as String, excelSections);
 
               if (!tableExists) {
-                var tableModel = TableModel(
-                  elnReference: customSection['expJournalID'],
+                var table = TableModel(
                   name: customSection['sectionHeader'],
+                  elnReference: customSection['expJournalID'],
                   isReadOnly: false,
                   matrix: rowedMatrix,
                   numberOfColumns: numberOfColumns,
@@ -476,17 +475,17 @@ class ElabJournal implements NotebookInterface {
                   serverState: TableModelServerState.unsent,
                   isExcel: true,
                 );
-                await createExcel(experimentModel, tableModel);
-
-                tableList.add(tableModel);
+                await createExcel(experimentModel, table);
+                customTables.add(table);
               }
             }
           }
         }
+      } catch (e) {
+        print('Error: $e');
       }
-    } catch (e) {}
-
-    return tableList;
+    }
+    return customTables;
   }
 
   Future<List<TableModel>> _handleExcelSections(
@@ -615,26 +614,32 @@ class ElabJournal implements NotebookInterface {
       }
 
       if (customSections.isNotEmpty) {
-        customTables = customSections.isNotEmpty
-            ? await _handleCustomSections(
-                customSections, excelSections, experimentModel)
-            : [];
+        customTables = await _handCustomSections(
+            customSections, excelSections, experimentModel);
       }
 
       if (customTables.isNotEmpty) {
         final updatedSections = await _fetchSections(experimentModel);
+        // Get new sections
         tableSections = updatedSections
             .where((section) => section["sectionType"] == "DATATABLE")
             .toList();
         excelSections = updatedSections
             .where((section) => section["sectionType"] == "EXCEL")
             .toList();
-      }
 
-      List<TableModel> excelTables = await _handleExcelSections(excelSections);
-      tableList.addAll(excelTables);
-      List<TableModel> dataTables = await _handleTableSections(tableSections);
-      tableList.addAll(dataTables);
+        List<TableModel> excelTables =
+            await _handleExcelSections(excelSections);
+        tableList.addAll(excelTables);
+        List<TableModel> dataTables = await _handleTableSections(tableSections);
+        tableList.addAll(dataTables);
+      } else {
+        List<TableModel> excelTables =
+            await _handleExcelSections(excelSections);
+        tableList.addAll(excelTables);
+        List<TableModel> dataTables = await _handleTableSections(tableSections);
+        tableList.addAll(dataTables);
+      }
     } catch (e) {
       throw ELNTableLoadingException(e.toString());
     }
@@ -663,9 +668,9 @@ class ElabJournal implements NotebookInterface {
   Future<void> createExcel(
       ExperimentModel experimentModel, TableModel tableModel) async {
     try {
-      await networkService.post(
+      var response = await networkService.post(
           sprintf(rootURL + ElabJournalAPI.excelSection,
-              [experimentModel.experimentID]),
+              [experimentModel.experimentID.toString()]),
           body: {
             "sectionType": "EXCEL",
             "sectionHeader": 'Ascenscia Excel: ${tableModel.name}'
@@ -674,46 +679,55 @@ class ElabJournal implements NotebookInterface {
             "Content-Type": 'application/json',
             'Authorization': token
           });
-    } catch (e) {}
+
+      String sectionRef = response.data.toString();
+      tableModel.elnReference = sectionRef;
+      await sendExcelToServer(experimentModel, tableModel);
+    } catch (e) {
+      throw ELNTableSendingFailed(e.toString());
+    }
   }
 
   Future<bool> sendExcelToServer(
       ExperimentModel experimentModel, TableModel tableModel) async {
-    String sectionReference = tableModel.elnReference.toString();
+    try {
+      String sectionReference = tableModel.elnReference.toString();
+      final excel = Excel.createExcel();
+      final sheet = excel['Sheet1'];
 
-    // Create new excel sheet to send (create function)
-    final excel = Excel.createExcel();
-    final sheet = excel['Sheet1'];
+      for (final row in tableModel.matrix) {
+        sheet.appendRow(row);
+      }
 
-    for (final row in tableModel.matrix) {
-      sheet.appendRow(row);
-    }
+      final directory = await getApplicationDocumentsDirectory();
+      final filePath = '${directory.path}/${tableModel.name}.xlsx';
+      final file = File(filePath);
+      final bytes = excel.encode();
 
-    final directory = await getApplicationDocumentsDirectory();
-    final filePath = '${directory.path}/${tableModel.name}.xlsx';
-    final file = File(filePath);
-    final bytes = excel.encode();
+      if (bytes != null) {
+        await file.writeAsBytes(bytes);
 
-    if (bytes != null) {
-      await file.writeAsBytes(bytes);
+        var response = await networkService.putMultiPartFiles(
+            sprintf(rootURL + ElabJournalAPI.excelDownload,
+                [sectionReference.toString()]),
+            file,
+            token,
+            headers: {
+              'Authorization': token,
+              'Content-Type':
+                  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+            });
 
-      var response = await networkService.putMultiPartFiles(
-          sprintf(rootURL + ElabJournalAPI.excelDownload, [sectionReference]),
-          file,
-          token,
-          headers: {
-            'Authorization': token,
-            'Content-Type':
-                'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
-          });
-
-      if (response.statusCode == 204) {
-        return true;
+        if (response.statusCode == 204) {
+          return true;
+        } else {
+          return false;
+        }
       } else {
         return false;
       }
-    } else {
-      return false;
+    } catch (e) {
+      throw ELNTableSendingFailed(e.toString());
     }
   }
 
@@ -730,7 +744,6 @@ class ElabJournal implements NotebookInterface {
               "contentType": 'application/json',
               'Authorization': token
             });
-        print(response.statusCode);
         if (response.statusCode == 204) {
           return true;
         } else {
@@ -1095,7 +1108,7 @@ class ElabJournal implements NotebookInterface {
               serverState: TableModelServerState.unsent);
         }
       } catch (e) {
-        print(e.toString());
+        print('Error: $e');
       }
 
       // IF THE STEP IS AN ATTACHMENT, IT DOES NOT HAVE A STEP TITLE
@@ -1119,7 +1132,6 @@ class ElabJournal implements NotebookInterface {
         // Check for timers
         var timerList = RegexParsers().extractTimerStrings(string.toString());
         if (timerList.isNotEmpty) {
-          print(timerList[0]);
           List<int>? timerTimes =
               RegexParsers().parseTimeStringToList(timerList[0]);
           protocolStep.timer = timerTimes;
