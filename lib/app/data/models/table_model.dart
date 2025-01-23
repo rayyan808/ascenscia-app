@@ -20,7 +20,6 @@ class TableModel {
   Direction movementDirection;
   TableModelServerState serverState;
   bool? isExcel;
-  bool? createNewExcel;
 
   TableModel({
     this.name = "Unnamed table",
@@ -39,7 +38,6 @@ class TableModel {
     this.movementDirection = Direction.downwards,
     this.serverState = TableModelServerState.unsent,
     this.isExcel,
-    this.createNewExcel,
   });
 
   Map<String, dynamic> toJson() {
@@ -60,7 +58,6 @@ class TableModel {
       'movementDirection': movementDirection.toString(),
       'serverState': serverState.toString(),
       'isExcel': isExcel,
-      'createNewExcel': createNewExcel
     };
   }
 
@@ -88,8 +85,7 @@ class TableModel {
           (e) => e.toString() == json['serverState'],
           orElse: () => TableModelServerState.unsent,
         ),
-        isExcel: json['isExcel'] ?? false,
-        createNewExcel: json['createNewExcel'] ?? false);
+        isExcel: json['isExcel'] ?? false);
   }
 
   List<List<dynamic>> getRows() {
