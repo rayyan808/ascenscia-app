@@ -1014,20 +1014,42 @@ class _ExperimentViewWithState extends State<ExperimentView>
                                         )))
                               ],
                             )
-                          : FloatingActionButton(
-                              backgroundColor:
-                                  Theme.of(context).colorScheme.surface,
-                              elevation: 5,
-                              child: Icon(
-                                Icons.mic,
-                                color: Theme.of(context).colorScheme.secondary,
-                                size: 30,
-                              ),
-                              onPressed: () {
-                                experimentController.onMicTap();
-                              },
-                              //params
-                            ),
+                          :  FloatingActionButton(
+                                  backgroundColor: Theme.of(context).colorScheme.surface,
+                                  elevation: 5,
+                                  onPressed: () => {experimentController.onMicTap()},
+                                  child: Stack(
+                                    alignment: Alignment.center,
+                                    children: [
+                                      Icon(
+                                        Icons.mic,
+                                        color: Theme.of(context).colorScheme.secondary,
+                                        size: 30,
+                                      ),
+                                      if (experimentController.audioService.currentMicInput == MicInput.bt)
+                                        Positioned(
+                                          top: 6, // Adjusted to fit within the bounds
+                                          right: 6,
+                                          child: Icon(
+                                            Icons.bluetooth,
+                                            color: Theme.of(context).colorScheme.primary,
+                                            size: 18, // Slightly increased for visibility
+                                          ),
+                                        ),
+                                      if (experimentController.audioService.currentMicInput == MicInput.wired ||
+                                          experimentController.audioService.currentMicInput == MicInput.usbwired)
+                                        Positioned(
+                                          top: 6, // Adjusted to fit within the bounds
+                                          right: 6,
+                                          child: Icon(
+                                            Icons.headset,
+                                            color: Theme.of(context).colorScheme.primary,
+                                            size: 18, // Slightly increased for visibility
+                                          ),
+                                        ),
+                                    ],
+                                  ),
+                                )
             )));
   }
 

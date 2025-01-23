@@ -245,7 +245,7 @@ class AudioEngine {
     }
 
     private fun logAudioDeviceInfo(device: AudioDeviceInfo) {
-        /*logger.i(logTag, "DEVICE NAME: ${device.productName}")
+        logger.i(logTag, "DEVICE NAME: ${device.productName}")
         logger.i(logTag, "Device type: ${getDeviceTypeString(device.type)}")
         logger.i(logTag, "Device ID: ${device.id}")
         logger.i(logTag, "Device address: ${device.address}")

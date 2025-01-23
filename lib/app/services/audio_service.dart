@@ -44,6 +44,7 @@ class AudioFile extends ChangeNotifier {
 class AudioService {
   static const audioChannel = const MethodChannel('ascenscia.api/audio');
   AudioFile currentAudio = AudioFile();
+  MicInput currentMicInput = MicInput.normal;
 
   AudioService() {
     audioChannel.setMethodCallHandler(audioPlayerCallback);
@@ -58,6 +59,10 @@ class AudioService {
         currentAudio.currentPlaybackTime = 0;
         currentAudio.state = PlaybackState.ready;
         break;
+      case "micDevice":
+        print("NEW MIC DEVICE IN FLUTTER");
+        currentMicInput = mapStringToMicInput(methodCall.arguments);
+        print(currentMicInput);
       default:
         throw "Uncaught AudioPlayer MethodChannel method in flutter";
     }
@@ -117,4 +122,19 @@ class AudioService {
   void removeListener(void Function() _listener) {
     currentAudio.removeListener(_listener);
   }
+
+  MicInput mapStringToMicInput(String input) {
+  switch (input) {
+    case 'bt':
+      return MicInput.bt;
+    case 'wired':
+      return MicInput.wired;
+    case 'usbwired':
+      return MicInput.usbwired;
+    case 'default':
+      return MicInput.usbwired;
+    default:
+      return MicInput.normal;
+  }
+}
 }
