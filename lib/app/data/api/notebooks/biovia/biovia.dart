@@ -160,19 +160,19 @@ class Biovia implements NotebookInterface {
         var rawSteps = element['sectiondata'][0]['Formats'][0]['Content'];
         var splitted = rawSteps.split(RegExp(r'~(\d+):'));
         splitted.forEach((step) {
-              if (step != "")
-                {
-                  var protocolStep = ProtocolStepModel(textContent: step);
-                 // Check for timers
-                  var timerList = RegexParsers().extractTimerStrings(step.toString());
-                  if(timerList.isNotEmpty){
-                    print(timerList[0]);
-                    List<int>? timerTimes = RegexParsers().parseTimeStringToList(timerList[0]);
-                    protocolStep.timer = timerTimes;
-                  }
-                  protocolSteps.add(protocolStep);
-                  }
-            });
+          if (step != "") {
+            var protocolStep = ProtocolStepModel(textContent: step);
+            // Check for timers
+            var timerList = RegexParsers().extractTimerStrings(step.toString());
+            if (timerList.isNotEmpty) {
+              print(timerList[0]);
+              List<int>? timerTimes =
+                  RegexParsers().parseTimeStringToList(timerList[0]);
+              protocolStep.timer = timerTimes;
+            }
+            protocolSteps.add(protocolStep);
+          }
+        });
       }
       if (protocolSteps.length == 0) {
         protocolList.add(new ProtocolModel(descriptions: [
@@ -248,9 +248,9 @@ class Biovia implements NotebookInterface {
               note.serverState = NoteModelServerState.sent;
               controller.add(note);
             }).catchError((onError) {
+              print("Note Failed to send!");
               note.serverState = NoteModelServerState.failed;
               controller.add(note);
-              throw new Exception();
             });
           }
         }
@@ -282,9 +282,9 @@ class Biovia implements NotebookInterface {
                 }
               }
             }).catchError((onError) {
+              print("Note Failed to send!");
               note.serverState = NoteModelServerState.failed;
               controller.add(note);
-              throw new Exception();
             });
           }
         }

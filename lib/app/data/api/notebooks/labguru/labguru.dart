@@ -154,68 +154,66 @@ class LabGuru implements NotebookInterface {
     return experimentCollection!;
   }
 
- @override
-Future<List<ProtocolModel>> getProtocols(
-    ExperimentModel experimentModel) async {
-  experimentModel.protocols = [];
-  List<ProtocolModel> protocolList = [];
-  dynamic experimentID = experimentModel.projectID;
+  @override
+  Future<List<ProtocolModel>> getProtocols(
+      ExperimentModel experimentModel) async {
+    experimentModel.protocols = [];
+    List<ProtocolModel> protocolList = [];
+    dynamic experimentID = experimentModel.projectID;
 
-  var response = await networkService.get(
-      sprintf(rootURL + LabGuruAPI.steps, [experimentID, token]),
-      headers: {
-        'Accept': 'application/json',
-        'Content-Type': 'application/json'
-      });
+    var response = await networkService.get(
+        sprintf(rootURL + LabGuruAPI.steps, [experimentID, token]),
+        headers: {
+          'Accept': 'application/json',
+          'Content-Type': 'application/json'
+        });
 
-  if (response.data.isEmpty) {
-    protocolList.add(ProtocolModel(descriptions: [
-      ProtocolStepModel(textContent: "NO PROTOCOL FOUND")
-    ]));
-    return protocolList;
-  } else {
-    var jsonData = response.data[0]['data'];
-    List<dynamic> stepsData = json.decode(jsonData);
-
-    List<ProtocolStepModel> protocolSteps = stepsData.map((item) {
-      var document = parse(item['title']);
-      var text = document.body!.text;
-
-      text = text
-          .replaceAll("&amp;", "&")
-          .replaceAll(RegExp(r'<[^>]*>|&[^;]+;'), '');
-      if (text.contains("Ascenscia step")) {
-        String result = text.substring(0, text.indexOf('Ascenscia'));
-        text = result;
-      }
-
-      // Create the ProtocolStepModel
-      ProtocolStepModel protocolStep = ProtocolStepModel(textContent: text);
-
-      // Check for timers in the step's text content
-      var timerList = RegexParsers().extractTimerStrings(text);
-      if (timerList.isNotEmpty) {
-        print(timerList[0]);
-        List<int>? timerTimes =
-            RegexParsers().parseTimeStringToList(timerList[0]);
-        protocolStep.timer = timerTimes;
-      }
-
-      return protocolStep;
-    }).toList();
-
-    if (protocolSteps.isEmpty) {
-      protocolList.add(ProtocolModel(descriptions: [
-        ProtocolStepModel(textContent: "NO PROTOCOL FOUND")
-      ]));
+    if (response.data.isEmpty) {
+      protocolList.add(ProtocolModel(
+          descriptions: [ProtocolStepModel(textContent: "NO PROTOCOL FOUND")]));
       return protocolList;
+    } else {
+      var jsonData = response.data[0]['data'];
+      List<dynamic> stepsData = json.decode(jsonData);
+
+      List<ProtocolStepModel> protocolSteps = stepsData.map((item) {
+        var document = parse(item['title']);
+        var text = document.body!.text;
+
+        text = text
+            .replaceAll("&amp;", "&")
+            .replaceAll(RegExp(r'<[^>]*>|&[^;]+;'), '');
+        if (text.contains("Ascenscia step")) {
+          String result = text.substring(0, text.indexOf('Ascenscia'));
+          text = result;
+        }
+
+        // Create the ProtocolStepModel
+        ProtocolStepModel protocolStep = ProtocolStepModel(textContent: text);
+
+        // Check for timers in the step's text content
+        var timerList = RegexParsers().extractTimerStrings(text);
+        if (timerList.isNotEmpty) {
+          print(timerList[0]);
+          List<int>? timerTimes =
+              RegexParsers().parseTimeStringToList(timerList[0]);
+          protocolStep.timer = timerTimes;
+        }
+
+        return protocolStep;
+      }).toList();
+
+      if (protocolSteps.isEmpty) {
+        protocolList.add(ProtocolModel(descriptions: [
+          ProtocolStepModel(textContent: "NO PROTOCOL FOUND")
+        ]));
+        return protocolList;
+      }
+
+      protocolList.add(ProtocolModel(descriptions: protocolSteps));
     }
-
-    protocolList.add(ProtocolModel(descriptions: protocolSteps));
+    return protocolList;
   }
-  return protocolList;
-}
-
 
   Future<bool> getProjects() async {
     try {
@@ -301,9 +299,9 @@ Future<List<ProtocolModel>> getProtocols(
             }
           }
         }).catchError((onError) {
+          print("Note Failed to send!");
           note.serverState = NoteModelServerState.failed;
           controller.add(note);
-          throw new Exception(onError);
         });
       } else {
         noteCategories['General Ascenscia Notes'] =
@@ -340,9 +338,9 @@ Future<List<ProtocolModel>> getProtocols(
         note.serverState = NoteModelServerState.sent;
         controller.add(note);
       }).catchError((onError) {
+        print("Note Failed to send!");
         note.serverState = NoteModelServerState.failed;
         controller.add(note);
-        throw new Exception();
       });
     }
     elementaService.createEvent('send_to_eln', {});

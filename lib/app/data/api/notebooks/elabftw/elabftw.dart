@@ -202,7 +202,8 @@ class ElabFTW implements NotebookInterface {
               serverState: TableModelServerState.unsent);
           print("CURRENT TABLE ${protocolStep.tableData!.name}");
         } else {
-          if (element.innerHtml.contains('Ascenscia step note') || element.innerHtml.contains('Ascenscia General')) {
+          if (element.innerHtml.contains('Ascenscia step note') ||
+              element.innerHtml.contains('Ascenscia General')) {
             continue;
           }
           // If it's a paragraph or any other content, process it
@@ -217,10 +218,12 @@ class ElabFTW implements NotebookInterface {
         }
       }
       // Check for timers
-      var timerList = RegexParsers().extractTimerStrings(protocolStep.toString());
-      if(timerList.isNotEmpty){
+      var timerList =
+          RegexParsers().extractTimerStrings(protocolStep.toString());
+      if (timerList.isNotEmpty) {
         print(timerList[0]);
-        List<int>? timerTimes = RegexParsers().parseTimeStringToList(timerList[0]);
+        List<int>? timerTimes =
+            RegexParsers().parseTimeStringToList(timerList[0]);
         protocolStep.timer = timerTimes;
       }
       protocolSteps.add(protocolStep);
@@ -405,9 +408,9 @@ class ElabFTW implements NotebookInterface {
               note.serverState = NoteModelServerState.sent;
               controller.add(note);
             }).catchError((onError) {
+              print("Note Failed to send!");
               note.serverState = NoteModelServerState.failed;
               controller.add(note);
-              throw new Exception();
             });
           }
         }
@@ -505,8 +508,6 @@ class ElabFTW implements NotebookInterface {
           controller
               .add(note); // Add the note to the controller even if it failed
         }
-        // Optionally, you can throw a new exception if needed
-        throw Exception('Failed to create note: $onError');
       }
     } else {
       debugPrint("No text notes");
