@@ -59,10 +59,10 @@ class AudioService {
         currentAudio.currentPlaybackTime = 0;
         currentAudio.state = PlaybackState.ready;
         break;
-      case "micDevice":
-        print("NEW MIC DEVICE IN FLUTTER");
-        currentMicInput = mapStringToMicInput(methodCall.arguments);
-        print(currentMicInput);
+      case "currentSource":
+        int deviceType = methodCall.arguments as int;
+        print(
+            "Flutter got currentSource ${AudioDeviceType.fromValue(deviceType)}");
       default:
         throw "Uncaught AudioPlayer MethodChannel method in flutter";
     }
@@ -122,19 +122,38 @@ class AudioService {
   void removeListener(void Function() _listener) {
     currentAudio.removeListener(_listener);
   }
-
-  MicInput mapStringToMicInput(String input) {
-  switch (input) {
-    case 'bt':
-      return MicInput.bt;
-    case 'wired':
-      return MicInput.wired;
-    case 'usbwired':
-      return MicInput.usbwired;
-    case 'default':
-      return MicInput.usbwired;
-    default:
-      return MicInput.normal;
-  }
 }
+
+enum AudioDeviceType {
+  unknown(0),
+  builtInEarpiece(1),
+  builtInSpeaker(2),
+  wiredHeadset(3),
+  wiredHeadphones(4),
+  bluetoothSco(7),
+  bluetoothA2dp(8),
+  hdmi(9),
+  usbPeripheral(10),
+  usbAccessory(11),
+  dock(12),
+  fm(13),
+  builtInMic(15),
+  fmTuner(16),
+  tvTuner(17),
+  telephony(18),
+  auxLine(19),
+  ip(20),
+  bus(21),
+  usbHeadset(22),
+  hearingAid(23);
+
+  final int value;
+  const AudioDeviceType(this.value);
+
+  static AudioDeviceType fromValue(int value) {
+    return AudioDeviceType.values.firstWhere(
+      (audioDeviceType) => audioDeviceType.value == value,
+      orElse: () => AudioDeviceType.unknown,
+    );
+  }
 }
