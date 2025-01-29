@@ -149,7 +149,7 @@ class AudioEngine {
             if (inputDevices.isNotEmpty()) {
                 val activeDevice = inputDevices[0]
                 if (activeDevice != null) {
-                    logAudioDeviceInfo(activeDevice)
+                    logAndSendAudioDeviceInfo(activeDevice)
                 }
             } else {
                 logger.i(logTag, "No INPUT audio devices detected.")
@@ -162,7 +162,7 @@ class AudioEngine {
             if (outputDevices.isNotEmpty()) {
                 val activeDevice = outputDevices[0]
                 if (activeDevice != null) {
-                    logAudioDeviceInfo(activeDevice)
+                    logAndSendAudioDeviceInfo(activeDevice)
                 }
             } else {
                 logger.i(logTag, "No OUTPUT audio devices detected.")
@@ -244,14 +244,21 @@ class AudioEngine {
         }
     }
 
-    private fun logAudioDeviceInfo(device: AudioDeviceInfo) {
-        logger.i(logTag, "DEVICE NAME: ${device.productName}")
-        logger.i(logTag, "Device type: ${getDeviceTypeString(device.type)}")
-        logger.i(logTag, "Device ID: ${device.id}")
-        logger.i(logTag, "Device address: ${device.address}")
-        // Log additional details
-        logger.i(logTag, "Device isSource: ${device.isSource}")  // Whether it's an input device
-        logger.i(logTag, "Device isSink: ${device.isSink}")      // Whether it's an output device*/
+    private fun logAndSendAudioDeviceInfo(device: AudioDeviceInfo?) {
+        if(device != null){
+            logger.i(logTag, "DEVICE NAME: ${device.productName}")
+            logger.i(logTag, "Device type: ${getDeviceTypeString(device.type)}")
+            //logger.i(logTag, "Device ID: ${device.id}")
+            //logger.i(logTag, "Device address: ${device.address}")
+            // Log additional details
+            //logger.i(logTag, "Device isSource: ${device.isSource}")  // Whether it's an input device
+            //logger.i(logTag, "Device isSink: ${device.isSink}")      // Whether it's an output device*/
+
+        }
+        val currentSource = device?.takeIf { it.isSource }?.type ?: AudioDeviceInfo.TYPE_UNKNOWN
+        logger.i(logTag, "[Audio Engine] current source $currentSource")
+        audioChannel?.invokeMethod("currentSource", currentSource)
+
     }
 
     private fun getDeviceTypeString(deviceType: Int): String {
