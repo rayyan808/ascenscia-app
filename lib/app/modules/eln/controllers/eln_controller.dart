@@ -24,11 +24,11 @@ class ElnController extends ChangeNotifier {
   }
 
   ElnController() {
-    isAPISaved(settingsService.getAPI()).then((signedIn) {
+    var api = settingsService.getAPI();
+    isAPISaved(api).then((signedIn) {
       if (!signedIn) {
-        this.loadingState = LoadingState.done;
-        setSelectedAPI(UiConstants.elnTiles.entries.first.key);
-        settingsService.setAPI(selectedAPI);
+        selectedAPI = UiConstants.elnTiles.entries.first.key;
+        loadingState = LoadingState.done;
         notifyListeners();
       } else {
         Navigator.restorablePushNamedAndRemoveUntil(
