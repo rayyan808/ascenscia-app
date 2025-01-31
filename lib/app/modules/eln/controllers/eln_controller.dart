@@ -42,7 +42,7 @@ class ElnController extends ChangeNotifier {
   Future<bool> isAPISaved(String previousAPI) async {
     if (previousAPI != "empty") {
       print('User was signed into $previousAPI, Attempting re-login..');
-      selectedAPI = previousAPI;
+      setSelectedAPI(previousAPI);
       bool apiLogin = await callAPILogin();
 
       return (apiLogin) ? true : false;
