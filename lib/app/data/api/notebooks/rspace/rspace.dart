@@ -55,7 +55,6 @@ class RSpace implements NotebookInterface {
   /*==============================*/
   @override
   late String rootURL;
-  RSpaceHelper helper = RSpaceHelper();
 
   Future<bool> authenticate() async {
     try {
@@ -203,8 +202,7 @@ class RSpace implements NotebookInterface {
       for (var section in sections) {
         sectionNumber++;
         print("section number $sectionNumber");
-        var localSections =
-            helper.sectionContainsProperlyFormattedProtocol(section);
+        var localSections = sectionContainsProperlyFormattedProtocol(section);
         print("LOCALSECTIONS");
         print(localSections);
         if (localSections.isNotEmpty) {
@@ -539,10 +537,14 @@ class RSpace implements NotebookInterface {
           note.serverState != NoteModelServerState.sent && note.isImage);
 
       for (var note in unsentPhotoNotes) {
-        var success = await createImageNote(note);
-        note.serverState =
-            success ? NoteModelServerState.sent : NoteModelServerState.failed;
-        controller.add(note);
+        try {
+          await uploadImageNote(note);
+          note.serverState = NoteModelServerState.sent;
+          controller.add(note);
+        } catch (e) {
+          print(e);
+          note.serverState = NoteModelServerState.failed;
+        }
       }
     } on PlatformException catch (ex) {
       print(ex.message);
@@ -574,17 +576,17 @@ class RSpace implements NotebookInterface {
     String finalContent = "";
 
     sendPhotoNotes();
-    var originalSection = getOriginalSections(experimentID);
+    var originalSection = await getOriginalSections(experimentID);
     if (checkLengthNotesRSpace() == 0) return false;
 
     bool isProtocolStructureCorrect =
         experimentModel.protocols[0].hasCorrectProtocolStructure;
 
     if (isProtocolStructureCorrect) {
-      finalContent = helper.getFinalContentFromExperimentModel(
-          originalSection, experimentModel);
+      finalContent =
+          getFinalContentFromExperimentModel(originalSection, experimentModel);
     } else {
-      finalContent = helper.getFinalContent(originalSection);
+      finalContent = getFinalContent(originalSection);
     }
 
     var newSectionMapping = new Map();
@@ -604,7 +606,9 @@ class RSpace implements NotebookInterface {
         }
         controller.add(note);
       }
-    } catch (onError) {
+    } catch (e) {
+      print("[RSpace] Failed sending notes");
+      print(e);
       for (var note in notes) {
         if (!note.isImage) {
           note.serverState = NoteModelServerState.failed;
@@ -629,11 +633,17 @@ class RSpace implements NotebookInterface {
     return true;
   }
 
-  Future<bool> createImageNote(NoteModel note) async {
-    await networkService.postMultiPart(sprintf(rootURL + RSpaceAPI.images, []),
-        note.audioFile, note.imageCaption,
-        headers: {'apiKey': token});
-    return true;
+  Future<void> uploadImageNote(NoteModel note) async {
+    try {
+      await networkService.postMultiPart(
+          sprintf(rootURL + RSpaceAPI.images, []),
+          note.audioFile,
+          note.imageCaption,
+          headers: {'apiKey': token});
+    } catch (e) {
+      print(e);
+      throw e;
+    }
   }
 
   @override

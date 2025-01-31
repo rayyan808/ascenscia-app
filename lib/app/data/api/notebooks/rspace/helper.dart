@@ -4,7 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:html/dom.dart';
 import 'package:html/parser.dart';
 
-class RSpaceHelper extends RSpace {
+extension RSpaceHelper on RSpace {
   String getFinalContent(dynamic originalSection) {
     String generalNotesContent = "";
     debugPrint(

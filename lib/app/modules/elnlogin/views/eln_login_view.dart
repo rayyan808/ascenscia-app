@@ -15,10 +15,10 @@ import 'package:get/get_utils/src/extensions/string_extensions.dart';
 class ElnLoginView extends StatelessWidget {
   final SettingsService settingsService = getIt<SettingsService>();
   final ElnLoginController elnLoginController = ElnLoginController();
+  final ElnController elnController = ElnController();
 
   @override
   Widget build(BuildContext context) {
-    final ElnController elnController = ElnController();
     return PopScope(
       canPop: false,
       child: Builder(
@@ -89,7 +89,9 @@ class ElnLoginView extends StatelessWidget {
                         elnLoginController.token = value!.removeAllWhitespace;
                       }),
                 ],
-                dropdownItems: kDebugMode ? ['RSpace Community', 'RSpace Demos', 'Custom'] : ['RSpace Community', 'Custom'],
+                dropdownItems: kDebugMode
+                    ? ['RSpace Community', 'RSpace Demos', 'Custom']
+                    : ['RSpace Community', 'Custom'],
                 selectedDropdown: (value) {
                   switch (value) {
                     case 'RSpace Community':
