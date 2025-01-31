@@ -113,7 +113,8 @@ class SettingsService {
     this.currentSettings.organizationName = box.read('organizationName') != null
         ? box.read('organizationName')
         : "";
-    this.currentSettings.muteProtocolSteps = box.read('muteProtocolSteps') ?? false;
+    this.currentSettings.muteProtocolSteps =
+        box.read('muteProtocolSteps') ?? false;
     return this.currentSettings;
   }
 
@@ -412,11 +413,10 @@ class SettingsService {
     return currentSettings.rootURL;
   }
 
-  void setElnCredentials(String apiName, String accessTok, String rtURL) {
-    this.currentSettings.currentAPI = apiName;
-    this.currentSettings.accessToken = accessTok;
-    this.currentSettings.rootURL = rtURL;
-    saveCredentials();
+  void setElnCredentials(String apiName, String accessTok, String rootURL) {
+    setAPI(apiName);
+    setAccessToken(accessTok);
+    setRootURL(rootURL);
   }
 
   void resetELNCredentials() {
@@ -425,6 +425,11 @@ class SettingsService {
 
   List<String> getCredentials() {
     return [this.currentSettings.accessToken, this.currentSettings.rootURL];
+  }
+
+  void setRootURL(String v) {
+    this.currentSettings.rootURL = v;
+    box.write('rootURL', v);
   }
 
   void setToken(String v) {

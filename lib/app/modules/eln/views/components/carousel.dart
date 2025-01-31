@@ -28,6 +28,7 @@ class _CarouselWithIndicatorState extends State<Carousel>
   void initState() {
     elnController = widget.elnController;
     settingsService = widget.settingsService;
+    elnController.setSelectedAPI(UiConstants.elnTiles.entries.first.key);
     super.initState();
   }
 

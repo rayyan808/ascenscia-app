@@ -10,10 +10,9 @@ import 'package:lottie/lottie.dart';
 
 class ElnView extends StatelessWidget {
   final SettingsService settingsService = getIt<SettingsService>();
-
+  final ElnController elnController = ElnController();
   @override
   Widget build(BuildContext context) {
-    ElnController elnController = ElnController();
     return ListenableBuilder(
         listenable: elnController,
         builder: (BuildContext context, Widget? child) {

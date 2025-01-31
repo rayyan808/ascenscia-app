@@ -182,7 +182,8 @@ class _HomeViewWithState extends State<HomeView> with RestorationMixin {
                                 if (confirmLogout == true) {
                                   // Check if the user confirmed
                                   homeController.logoutFromELN();
-                                  homeController.disposeAndRouteTo(Routes.ELN);
+                                  homeController
+                                      .disposeAndRouteTo(Routes.ELEMENTALOGIN);
                                 }
                               },
                             ),
@@ -212,7 +213,8 @@ class _HomeViewWithState extends State<HomeView> with RestorationMixin {
                                 if (confirmLogout == true) {
                                   // Check if the user confirmed
                                   homeController.logoutFromELN();
-                                  homeController.disposeAndRouteTo(Routes.ELN);
+                                  homeController
+                                      .disposeAndRouteTo(Routes.ELEMENTALOGIN);
                                 }
                               },
                             ),
