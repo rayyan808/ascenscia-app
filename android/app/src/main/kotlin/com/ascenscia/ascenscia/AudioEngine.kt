@@ -256,7 +256,7 @@ class AudioEngine {
         val deviceType = device?.type ?: AudioDeviceInfo.TYPE_UNKNOWN
 
         logger.i(logTag, "[Audio Engine] $methodName $deviceType")
-        audioChannel?.invokeMethod(methodName, deviceType)
+        runOnUiThread { audioChannel?.invokeMethod(methodName, deviceType) }
 
     }
 
