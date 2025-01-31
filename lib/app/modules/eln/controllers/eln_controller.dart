@@ -27,7 +27,7 @@ class ElnController extends ChangeNotifier {
     isAPISaved(settingsService.getAPI()).then((signedIn) {
       if (!signedIn) {
         this.loadingState = LoadingState.done;
-        selectedAPI = UiConstants.elnTiles.entries.first.key;
+        setSelectedAPI(UiConstants.elnTiles.entries.first.key);
         settingsService.setAPI(selectedAPI);
         notifyListeners();
       } else {
