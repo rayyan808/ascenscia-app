@@ -59,10 +59,14 @@ class AudioService {
         currentAudio.currentPlaybackTime = 0;
         currentAudio.state = PlaybackState.ready;
         break;
+      case "currentSink":
+        int deviceType = methodCall.arguments as int;
+        print(
+            "Flutter got currentSink ${AudioDeviceType.fromValue(deviceType).name}");
       case "currentSource":
         int deviceType = methodCall.arguments as int;
         print(
-            "Flutter got currentSource ${AudioDeviceType.fromValue(deviceType)}");
+            "Flutter got currentSource ${AudioDeviceType.fromValue(deviceType).name}");
       default:
         throw "Uncaught AudioPlayer MethodChannel method in flutter";
     }
