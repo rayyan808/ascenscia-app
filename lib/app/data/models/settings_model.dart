@@ -1,6 +1,6 @@
 class SettingsModel {
   bool isDataPrivate = false;
-  bool smartProtocolSteps = true;
+  bool smartProtocolStepsEnabled = true;
   bool darkMode = false;
   bool agreementSigned = false;
   bool showLockscreenOverlay = false;
@@ -49,7 +49,7 @@ class SettingsModel {
       required this.wakeword,
       required this.voiceInputLanguage,
       required this.voiceSpeed,
-      required this.smartProtocolSteps,
+      required this.smartProtocolStepsEnabled,
       required this.voiceSensitivity,
       required this.voiceCutOffTime,
       required this.voiceReactivation,
@@ -74,7 +74,7 @@ class SettingsModel {
 
   SettingsModel.fromJson(Map<String, dynamic> json) {
     this.muteProtocolSteps = json['muteProtocolSteps'];
-    this.smartProtocolSteps = json['smartProtocolSteps'];
+    this.smartProtocolStepsEnabled = json['smartProtocolStepsEnabled'];
     this.elnOrganization = json['elnOrganization'];
     this.applicationID = json['applicationID'];
     this.secret = json['secret'];
@@ -115,7 +115,7 @@ class SettingsModel {
     data['elementaUsername'] = this.elementaUsername;
     data['refreshToken'] = this.refreshToken;
     data['accessToken'] = this.accessToken;
-    data['smartProtocolSteps'] = this.smartProtocolSteps;
+    data['smartProtocolStepsEnabled'] = this.smartProtocolStepsEnabled;
     data['elementaRefreshToken'] = this.elementaRefreshToken;
     data['elementaOrganization'] = this.elementaOrganization;
     data['elementaUrl'] = this.elementaUrl;

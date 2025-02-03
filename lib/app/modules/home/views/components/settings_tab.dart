@@ -376,10 +376,10 @@ class _SettingsTabWithState extends State<SettingsTab> {
    Widget buildSmartSteps() => SettingsSwitchTile(
         title: SettingsTitle.smartProtocolSteps,
         subtitle: SettingsSubtitle.smartProtocolSteps,
-        value: settingsService.smartProtocolSteps(),
+        value: settingsService.smartProtocolStepsEnabled(),
         onChanged: (bool value) {
           setState(() {
-            homeController.setSmartProtocolSteps(value);
+            homeController.setSmartProtocolStepsEnabled(value);
           });
         },
       );

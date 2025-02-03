@@ -338,8 +338,8 @@ class HomeController extends ChangeNotifier {
     settingsService.setSpeakProtocolSteps(value);
   }
 
-    void setSmartProtocolSteps(value){
-    settingsService.setSmartProtocolSteps(value);
+    void setSmartProtocolStepsEnabled(value){
+    settingsService.setSmartProtocolStepsEnabled(value);
   }
 
   void setVoiceSpeed(int index) {

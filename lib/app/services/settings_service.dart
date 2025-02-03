@@ -14,7 +14,7 @@ class SettingsService {
       isDataPrivate: false,
       darkMode: false,
       muteProtocolSteps: false,
-      smartProtocolSteps: true,
+      smartProtocolStepsEnabled: true,
       elementaUsername: "",
       elementaToken: "",
       elementaOrganization: "",
@@ -115,7 +115,7 @@ class SettingsService {
         ? box.read('organizationName')
         : "";
     this.currentSettings.muteProtocolSteps = box.read('muteProtocolSteps') ?? false;
-    this.currentSettings.smartProtocolSteps = box.read('smartProtocolSteps') ?? true;
+    this.currentSettings.smartProtocolStepsEnabled = box.read('smartProtocolStepsEnabled') ?? true;
     return this.currentSettings;
   }
 
@@ -144,8 +144,8 @@ class SettingsService {
     return this.currentSettings.muteProtocolSteps;
   }
 
-    bool smartProtocolSteps() {
-    return this.currentSettings.smartProtocolSteps;
+    bool smartProtocolStepsEnabled() {
+    return this.currentSettings.smartProtocolStepsEnabled;
   }
 
   void setLockscreenOverlay(bool val) {
@@ -165,9 +165,9 @@ class SettingsService {
     box.write('muteProtocolSteps', val);
   }
 
-    void setSmartProtocolSteps(bool val) {
-    this.currentSettings.smartProtocolSteps = val;
-    box.write('smartProtocolSteps', val);
+  void setSmartProtocolStepsEnabled(bool val) {
+    this.currentSettings.smartProtocolStepsEnabled = val;
+    box.write('smartProtocolStepsEnabled', val);
   }
 
   void setAPI(String apiName) {

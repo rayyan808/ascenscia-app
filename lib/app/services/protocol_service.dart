@@ -837,7 +837,7 @@ class ProtocolAPIService {
   }
 
   String handleStepActions(String speakText) {
-    if(settingsService.smartProtocolSteps()){
+    if(settingsService.smartProtocolStepsEnabled()){
       List<int> timer = experimentState.value.protocolModel.descriptions[experimentState.value.selectedStep].timer!;
       if (timer != null && timer.isNotEmpty){
           speakText +=
