@@ -14,6 +14,7 @@ class SettingsService {
       isDataPrivate: false,
       darkMode: false,
       muteProtocolSteps: false,
+      smartProtocolStepsEnabled: true,
       elementaUsername: "",
       elementaToken: "",
       elementaOrganization: "",
@@ -114,6 +115,7 @@ class SettingsService {
         ? box.read('organizationName')
         : "";
     this.currentSettings.muteProtocolSteps = box.read('muteProtocolSteps') ?? false;
+    this.currentSettings.smartProtocolStepsEnabled = box.read('smartProtocolStepsEnabled') ?? true;
     return this.currentSettings;
   }
 
@@ -142,6 +144,10 @@ class SettingsService {
     return this.currentSettings.muteProtocolSteps;
   }
 
+    bool smartProtocolStepsEnabled() {
+    return this.currentSettings.smartProtocolStepsEnabled;
+  }
+
   void setLockscreenOverlay(bool val) {
     this.currentSettings.showLockscreenOverlay = val;
   }
@@ -157,6 +163,11 @@ class SettingsService {
   void setSpeakProtocolSteps(bool val) {
     this.currentSettings.muteProtocolSteps = val;
     box.write('muteProtocolSteps', val);
+  }
+
+  void setSmartProtocolStepsEnabled(bool val) {
+    this.currentSettings.smartProtocolStepsEnabled = val;
+    box.write('smartProtocolStepsEnabled', val);
   }
 
   void setAPI(String apiName) {

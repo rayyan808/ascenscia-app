@@ -945,6 +945,7 @@ final class SettingsTitle {
   static final String tutorial = "Tutorial";
   static final String termsOfService = "Terms of Service";
   static final String muteProtocolSteps = "Silent protocol";
+  static final String smartProtocolSteps = "Smart steps";
 }
 
 final class SettingsSubtitle {
@@ -970,6 +971,7 @@ final class SettingsSubtitle {
   static final String bluetoothSettings = "Mode, profile";
   static final String bluetoothAdvanced = "Advanced";
   static final String muteProtocolSteps = "Don't speak out the protocol steps";
+  static final String smartProtocolSteps = "Automatically ask to set timers or open tables";
 
   // Generic
   static final String available = "Available";

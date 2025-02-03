@@ -837,19 +837,22 @@ class ProtocolAPIService {
   }
 
   String handleStepActions(String speakText) {
-  List<int> timer = experimentState.value.protocolModel.descriptions[experimentState.value.selectedStep].timer!;
-  if (timer != null && timer.isNotEmpty){
-      speakText +=
-        "... This step contains a timer, do you want to start it now?";
-    return speakText; 
-    }  
-  var hasTable = checkForProtocolStepTable();
-  if (hasTable) {
-    speakText +=
-        "... This step contains a table, do you want to open it in table mode?";
+    if(settingsService.smartProtocolStepsEnabled()){
+      List<int> timer = experimentState.value.protocolModel.descriptions[experimentState.value.selectedStep].timer!;
+      if (timer != null && timer.isNotEmpty){
+          speakText +=
+            "... This step contains a timer, do you want to start it now?";
+        return speakText; 
+        }  
+      var hasTable = checkForProtocolStepTable();
+      if (hasTable) {
+        speakText +=
+            "... This step contains a table, do you want to open it in table mode?";
+        return speakText;
+      }
+      return speakText;
+      }
     return speakText;
-  }
-  return speakText;
   }
 
 
