@@ -602,7 +602,9 @@ class RSpace implements NotebookInterface {
         if (note.serverState == NoteModelServerState.editedNotSent) {
           note.serverState = NoteModelServerState.editedSent;
         } else {
-          note.serverState = NoteModelServerState.sent;
+          if(!note.isImage){
+            note.serverState = NoteModelServerState.sent;
+          }
         }
         controller.add(note);
       }
