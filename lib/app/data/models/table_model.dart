@@ -12,6 +12,7 @@ class TableModel {
   dynamic elnReference;
   dynamic elnStepReference;
   List<List<dynamic>> matrix;
+  List<List<dynamic>>? cellTypes;
   List<int> activeIndices; // Selected cells for fill mode
   List<int> changedCells;
   int indexPointer;
@@ -29,6 +30,7 @@ class TableModel {
     required this.numberOfRows,
     required this.matrix,
     this.elnReference,
+    this.cellTypes,
     this.elnStepReference,
     this.activeIndices = const [],
     this.changedCells = const [],
