@@ -539,8 +539,6 @@ class ElabJournal implements NotebookInterface {
           var numberOfColumns = rowedMatrix.isNotEmpty ? rowedMatrix[0].length : 0;
           var numberOfRows = rowedMatrix.length;
 
-          print(cellTypeMatrix);
-
           var table = TableModel(
             name: excelSection['sectionHeader'],
             elnReference: excelSection['expJournalID'],
@@ -736,43 +734,26 @@ class ElabJournal implements NotebookInterface {
 
         switch (type) {
           case 'int':
-            print('CELL ($i, $j) IS INT: $value');
             return IntCellValue(int.tryParse(value) ?? 0);
-
           case 'double':
-            print('CELL ($i, $j) IS DOUBLE: $value');
             return DoubleCellValue(double.tryParse(value) ?? 0.0);
-
           case 'bool':
-            print('CELL ($i, $j) IS BOOL: $value');
             return BoolCellValue(value.toLowerCase() == 'true');
-
           case 'formula':
-            print('CELL ($i, $j) IS FORMULA: $value');
             return FormulaCellValue(value);
-
           case 'date':
-            print('CELL ($i, $j) IS DATE: $value');
             return DateCellValue.fromDateTime(DateTime.tryParse(value) ?? DateTime.now());
-
           case 'time':
-            print('CELL ($i, $j) IS TIME: $value');
             return TimeCellValue.fromDuration(Duration(
               hours: int.tryParse(value.split(":")[0]) ?? 0,
               minutes: int.tryParse(value.split(":")[1]) ?? 0,
               seconds: int.tryParse(value.split(":")[2]) ?? 0,
             ));
-
           case 'datetime':
-            print('CELL ($i, $j) IS DATETIME: $value');
             return DateTimeCellValue.fromDateTime(DateTime.tryParse(value) ?? DateTime.now());
-
           case 'empty':
-            print('CELL ($i, $j) IS EMPTY');
             return TextCellValue(""); // Empty cell
-
           default:
-            print('CELL ($i, $j) IS STRING: $value');
             return TextCellValue(value.toString());
         }
       });
