@@ -17,6 +17,7 @@ import java.io.File
 import java.io.FileOutputStream
 import kotlin.concurrent.fixedRateTimer
 import android.content.res.AssetManager
+import android.media.AudioDeviceCallback
 import java.io.InputStream
 
 class AudioEngine : BroadcastReceiver() {
@@ -80,6 +81,7 @@ class AudioEngine : BroadcastReceiver() {
         mediaPlayer?.setOnPreparedListener {
             logger.i(logTag, "[Audio Engine[ Audio prepared.")
         }
+        registerAudioDeviceCallback(_applicationContext)
     }
     private var audioFocusListener =
         OnAudioFocusChangeListener { focusChange: Int ->
@@ -245,9 +247,23 @@ class AudioEngine : BroadcastReceiver() {
             }
         }
     }
+    private fun registerAudioDeviceCallback(context: Context) {
+        val audioManager = context.getSystemService(AUDIO_SERVICE) as AudioManager
 
+        val audioDeviceCallback = object : AudioDeviceCallback() {
+            override fun onAudioDevicesAdded(addedDevices: Array<out AudioDeviceInfo>) {
+                logAndSendAudioDeviceInfo()
+            }
+
+            override fun onAudioDevicesRemoved(removedDevices: Array<out AudioDeviceInfo>) {
+                logAndSendAudioDeviceInfo()
+            }
+        }
+
+        audioManager.registerAudioDeviceCallback(audioDeviceCallback, null)
+    }
     private fun logAndSendAudioDeviceInfo() {
-        val audioManager = this.context?.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+        val audioManager = this.context?.getSystemService(AUDIO_SERVICE) as AudioManager
 
 
         val outputDevices = audioManager.getDevices(AudioManager.GET_DEVICES_OUTPUTS)
