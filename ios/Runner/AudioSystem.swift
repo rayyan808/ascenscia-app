@@ -24,11 +24,21 @@ class AudioSystem : NSObject, AVAudioPlayerDelegate {
     init(audioChannel: FlutterMethodChannel) {
         self.audioChannel = audioChannel
         super.init()
-        
+        NotificationCenter.default.addObserver(
+                   self,
+                   selector: #selector(handleRouteChange(_:)),
+                   name: AVAudioSession.routeChangeNotification,
+                   object: AVAudioSession.sharedInstance()
+               )
         audioChannel.setMethodCallHandler(methodChannelHandler)
         try! _loadAssets()
     }
-   
+    deinit {
+            NotificationCenter.default.removeObserver(self)
+    }
+    @objc private func handleRouteChange(_ notification: Notification) {
+           logAudioInputsAndOutputs()
+    }
     func _loadAssets() throws -> Void {
         
         do {
@@ -136,6 +146,29 @@ class AudioSystem : NSObject, AVAudioPlayerDelegate {
         default:
             print("Received invalid Call Method through Playback Channel")
             break;
+        }
+    }
+    func logAudioInputsAndOutputs() {
+        let session = AVAudioSession.sharedInstance()
+        
+        do {
+            try session.setActive(true)
+            
+            for input in session.availableInputs ?? [] {
+                print("Source: \(input.portName) (\(input.uid))")
+                DispatchQueue.main.async {
+                    self.audioChannel.invokeMethod("currentSource", arguments: input.portName)
+               }
+            }
+            
+            for output in session.currentRoute.outputs {
+                print("Sink: \(output.portName) (\(output.uid))")
+                DispatchQueue.main.async {
+                    self.audioChannel.invokeMethod("currentSink", arguments: nil)
+                }
+            }
+        } catch {
+            print("Failed to activate audio session: \(error)")
         }
     }
 }
