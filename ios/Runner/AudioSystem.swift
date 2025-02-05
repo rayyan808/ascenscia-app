@@ -54,11 +54,6 @@ class AudioSystem : NSObject, AVAudioPlayerDelegate {
                 DispatchQueue.main.async {
                    self.audioChannel.invokeMethod("hasMicrophoneAccess", arguments: true)
                 }
-                do {
-                    try audioSession.setActive(true)
-                } catch {
-                    print("Failed to reactivate audio session: \(error)")
-                }
             @unknown default:
                 break
             }
