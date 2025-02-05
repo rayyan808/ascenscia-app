@@ -27,8 +27,42 @@ class AudioSystem : NSObject, AVAudioPlayerDelegate {
         
         audioChannel.setMethodCallHandler(methodChannelHandler)
         try! _loadAssets()
+        NotificationCenter.default.addObserver(
+                  self,
+                  selector: #selector(audioSessionInterruption(_:)),
+                  name: AVAudioSession.interruptionNotification,
+                  object: AVAudioSession.sharedInstance()
+              )
     }
-   
+    deinit 
+    {
+            NotificationCenter.default.removeObserver(self)
+    }
+    @objc private func audioSessionInterruption(_ notification: Notification) {
+            guard let userInfo = notification.userInfo,
+                  let typeValue = userInfo[AVAudioSessionInterruptionTypeKey] as? UInt,
+                  let type = AVAudioSession.InterruptionType(rawValue: typeValue) else { return }
+
+            switch type {
+            case .began:
+                print("Microphone access lost")
+                DispatchQueue.main.async {
+                   self.audioChannel.invokeMethod("hasMicrophoneAccess", arguments: false)
+               }
+            case .ended:
+                print("Microphone access regained")
+                DispatchQueue.main.async {
+                   self.audioChannel.invokeMethod("hasMicrophoneAccess", arguments: true)
+                }
+                do {
+                    try audioSession.setActive(true)
+                } catch {
+                    print("Failed to reactivate audio session: \(error)")
+                }
+            @unknown default:
+                break
+            }
+        }
     func _loadAssets() throws -> Void {
         
         do {
