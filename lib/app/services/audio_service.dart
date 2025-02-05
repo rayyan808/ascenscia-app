@@ -1,6 +1,7 @@
 import 'package:ascenscia/app/app_enum.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:googleapis/drive/v2.dart';
 
 class AudioFile extends ChangeNotifier {
   int _currentPlaybackTime = 0;
@@ -41,9 +42,19 @@ class AudioFile extends ChangeNotifier {
   }
 }
 
-class AudioService {
+class AudioService extends ChangeNotifier {
   static const audioChannel = const MethodChannel('ascenscia.api/audio');
   AudioFile currentAudio = AudioFile();
+  bool _hasMicrophoneAccess = true;
+
+  bool get hasMicrophoneAccess => _hasMicrophoneAccess;
+
+  set hasMicrophoneAccess(bool value) {
+    if (_hasMicrophoneAccess != value) {
+      _hasMicrophoneAccess = value;
+      notifyListeners();
+    }
+  }
 
   AudioService() {
     audioChannel.setMethodCallHandler(audioPlayerCallback);
@@ -59,7 +70,7 @@ class AudioService {
         currentAudio.state = PlaybackState.ready;
         break;
       case "hasMicrophoneAccess":
-        bool hasMicrophoneAccess = methodCall.arguments as bool;
+        hasMicrophoneAccess = methodCall.arguments as bool;
       //@TODO: Figure out a clean way to access the Timer Logic
       //Add timestamp for when access = false, when access = true -> Add the difference
       default:

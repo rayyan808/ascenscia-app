@@ -1,9 +1,11 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:math';
 
 import 'package:ascenscia/app/app_constants.dart';
 import 'package:ascenscia/app/data/models/timer_model.dart';
 import 'package:ascenscia/app/modules/experiment/state/timer_state.dart';
+import 'package:ascenscia/app/services/audio_service.dart';
 import 'package:ascenscia/app/services/protocol_service.dart';
 
 import 'package:ascenscia/main.dart';
@@ -14,13 +16,36 @@ import 'package:sprintf/sprintf.dart';
 class TimerController extends ChangeNotifier {
   late RestorableTimerState timerState;
   ProtocolAPIService protocolAPIService = getIt<ProtocolAPIService>();
+  final AudioService audioService = getIt<AudioService>();
+  late bool hasMicrophoneAccess;
+  DateTime? lostMicrophoneAt;
+  DateTime? gainedMicrophoneAt;
   late Timer singletonTimer;
   bool singletonTimerActivated = false;
 
   TimerController(RestorableTimerState _state) {
     this.timerState = _state;
+    this.hasMicrophoneAccess = audioService.hasMicrophoneAccess;
+    audioService.addListener(_onAudioServiceChanged);
     protocolAPIService.latchTimerController(this);
   }
+  void _onAudioServiceChanged() {
+    hasMicrophoneAccess = audioService.hasMicrophoneAccess;
+    print("Timer controller got access: ${hasMicrophoneAccess}");
+    if (hasMicrophoneAccess == false) {
+      lostMicrophoneAt = DateTime.timestamp();
+    } else if (gainedMicrophoneAt != null && lostMicrophoneAt != null) {
+      var activeTimers = timerState.value.timers.where((t) => t.active);
+      activeTimers.forEach((model) {
+        model.timeLeft = calculateTimeBetweenMicrophoneAccess(
+            lostMicrophoneAt!, gainedMicrophoneAt!, model.timeLeft);
+        print("Time lost: ${model.timeLeft}");
+      });
+      lostMicrophoneAt = null;
+      gainedMicrophoneAt = null;
+    }
+  }
+
   void cancelAllTimers() {
     debugPrint("Cancelling all Timers..");
     List<TimerModel> updatedModels = timerState.value.timers.map((_timer) {
@@ -48,12 +73,12 @@ class TimerController extends ChangeNotifier {
           ? model.name.replaceFirst("Timer", "").trim()
           : model.name;
 
-      if(model.timeLeft > 3610){
-                concat += sprintf(AppConstants.timer_update_hours[currentTTSLanguage]!,
-          [modelName, ...model.getHoursMinutesAndSeconds()]);
-      } else{
+      if (model.timeLeft > 3610) {
+        concat += sprintf(AppConstants.timer_update_hours[currentTTSLanguage]!,
+            [modelName, ...model.getHoursMinutesAndSeconds()]);
+      } else {
         concat += sprintf(AppConstants.timer_update[currentTTSLanguage]!,
-          [modelName, ...model.getMinutesAndSeconds()]);
+            [modelName, ...model.getMinutesAndSeconds()]);
       }
     });
 
@@ -99,12 +124,12 @@ class TimerController extends ChangeNotifier {
       return false;
     }
 
-    if(name == null){
+    if (name == null) {
       timerModel.name = timerModel.index.toString();
-    } else{
-      if(name == ""){
+    } else {
+      if (name == "") {
         timerModel.name = timerModel.index.toString();
-      } else{
+      } else {
         timerModel.name = name;
       }
     }
@@ -140,9 +165,9 @@ class TimerController extends ChangeNotifier {
         } else {
           model.timeLeft = 0;
           model.active = false;
-          if(model.name.startsWith("Timer")){
+          if (model.name.startsWith("Timer")) {
             protocolAPIService.speakTTS("${model.name} has ended");
-          } else{
+          } else {
             protocolAPIService.speakTTS("Timer ${model.name} has ended");
           }
         }
@@ -167,77 +192,88 @@ class TimerController extends ChangeNotifier {
     }
   }
 
-
-int levenshtein(String s1, String s2) {
-  int len1 = s1.length;
-  int len2 = s2.length;
-  // Create a 2D list for storing distances
-  List<List<int>> dp = List.generate(
-    len1 + 1,
-    (_) => List<int>.filled(len2 + 1, 0),
-  );
-  // Initialize the base cases
-  for (int i = 0; i <= len1; i++) {
-    dp[i][0] = i;
-  }
-  for (int j = 0; j <= len2; j++) {
-    dp[0][j] = j;
-  }
-  // Fill the table
-  for (int i = 1; i <= len1; i++) {
-    for (int j = 1; j <= len2; j++) {
-      if (s1[i - 1] == s2[j - 1]) {
-        dp[i][j] = dp[i - 1][j - 1]; // No cost for matching characters
-      } else {
-        dp[i][j] = 1 +
-            [
-              dp[i - 1][j], // Deletion
-              dp[i][j - 1], // Insertion
-              dp[i - 1][j - 1], // Substitution
-            ].reduce((a, b) => a < b ? a : b); // Take the minimum
+  int levenshtein(String s1, String s2) {
+    int len1 = s1.length;
+    int len2 = s2.length;
+    // Create a 2D list for storing distances
+    List<List<int>> dp = List.generate(
+      len1 + 1,
+      (_) => List<int>.filled(len2 + 1, 0),
+    );
+    // Initialize the base cases
+    for (int i = 0; i <= len1; i++) {
+      dp[i][0] = i;
+    }
+    for (int j = 0; j <= len2; j++) {
+      dp[0][j] = j;
+    }
+    // Fill the table
+    for (int i = 1; i <= len1; i++) {
+      for (int j = 1; j <= len2; j++) {
+        if (s1[i - 1] == s2[j - 1]) {
+          dp[i][j] = dp[i - 1][j - 1]; // No cost for matching characters
+        } else {
+          dp[i][j] = 1 +
+              [
+                dp[i - 1][j], // Deletion
+                dp[i][j - 1], // Insertion
+                dp[i - 1][j - 1], // Substitution
+              ].reduce((a, b) => a < b ? a : b); // Take the minimum
+        }
       }
     }
+    return dp[len1][len2];
   }
-  return dp[len1][len2];
-}
 
-double calculateSimilarity(String s1, String s2) {
-  int len1 = s1.length;
-  int len2 = s2.length;
-  int maxLen = len1 > len2 ? len1 : len2;
-  if (maxLen == 0) return 100.0; // Handle edge case where both strings are empty
-  int distance = levenshtein(s1, s2);
-  return ((1 - (distance / maxLen)) * 100).clamp(0.0, 100.0);
-}
+  double calculateSimilarity(String s1, String s2) {
+    int len1 = s1.length;
+    int len2 = s2.length;
+    int maxLen = len1 > len2 ? len1 : len2;
+    if (maxLen == 0)
+      return 100.0; // Handle edge case where both strings are empty
+    int distance = levenshtein(s1, s2);
+    return ((1 - (distance / maxLen)) * 100).clamp(0.0, 100.0);
+  }
 
+  String findClosestMatch(String input, List<String> candidates) {
+    String closestMatch = "";
+    double highestSimilarity = 0;
+    double treshold = 70.0;
 
-String findClosestMatch(String input, List<String> candidates) {
-  String closestMatch = "";
-  double highestSimilarity = 0;
-  double treshold = 70.0;
+    for (String candidate in candidates) {
+      double similarity =
+          calculateSimilarity(input.toLowerCase(), candidate.toLowerCase());
+      if (similarity > highestSimilarity) {
+        highestSimilarity = similarity;
+        closestMatch = candidate;
+      }
+    }
 
-  for (String candidate in candidates) {
-    double similarity  = calculateSimilarity(input.toLowerCase(), candidate.toLowerCase());
-    if (similarity > highestSimilarity) {
-      highestSimilarity = similarity;
-      closestMatch = candidate;
+    if (highestSimilarity >= treshold) {
+      debugPrint("high enough!");
+      print(closestMatch);
+      return closestMatch;
+    } else {
+      debugPrint("not high enough");
+      return "failed";
     }
   }
 
-  if(highestSimilarity >= treshold){
-    debugPrint("high enough!");
-    print(closestMatch);
+  String cancelTimerByName(String inputName, List<TimerModel> timers) {
+    List<String> activeTimerNames = timerState.value.timers
+        .where((timer) => timer.active)
+        .map((timer) => timer.name)
+        .toList();
+    String closestMatch = findClosestMatch(inputName, activeTimerNames);
     return closestMatch;
-  } else{
-    debugPrint("not high enough");
-    return "failed";
   }
-}
 
-String cancelTimerByName(String inputName, List<TimerModel> timers) {
-  List<String> activeTimerNames = timerState.value.timers
-    .where((timer) => timer.active).map((timer) => timer.name).toList();
-  String closestMatch = findClosestMatch(inputName, activeTimerNames);
-  return closestMatch;
-}
+  int calculateTimeBetweenMicrophoneAccess(
+      DateTime lostMicrophoneAt, DateTime regainedMicrophoneAt, int timeLeft) {
+    Duration elapsedDuration =
+        regainedMicrophoneAt.difference(lostMicrophoneAt);
+    int elapsedSeconds = elapsedDuration.inSeconds;
+    int remainingTime = max(0, timeLeft - elapsedSeconds);
+    return remainingTime;
+  }
 }
