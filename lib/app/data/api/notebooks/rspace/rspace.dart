@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'package:ascenscia/app/data/api/notebooks/rspace/helper.dart';
 import 'package:ascenscia/app/utilities/regex_parsers.dart';
 import 'package:ascenscia/main.dart';
@@ -64,7 +65,8 @@ class RSpace implements NotebookInterface {
           headers: {'apiKey': token});
       if (statusResponse.statusCode != 200) {
         print(statusResponse.data);
-        reportEvent("AUTHORIZATION FAILED", {'api': 'RSpace'});
+        reportEvent("authentication_failure ",
+            {'error': json.encode(statusResponse.data)});
         return false;
       }
     } catch (e) {
@@ -602,7 +604,7 @@ class RSpace implements NotebookInterface {
         if (note.serverState == NoteModelServerState.editedNotSent) {
           note.serverState = NoteModelServerState.editedSent;
         } else {
-          if(!note.isImage){
+          if (!note.isImage) {
             note.serverState = NoteModelServerState.sent;
           }
         }
