@@ -58,6 +58,10 @@ class AudioService {
         currentAudio.currentPlaybackTime = 0;
         currentAudio.state = PlaybackState.ready;
         break;
+      case "hasMicrophoneAccess":
+        bool hasMicrophoneAccess = methodCall.arguments as bool;
+      //@TODO: Figure out a clean way to access the Timer Logic
+      //Add timestamp for when access = false, when access = true -> Add the difference
       default:
         throw "Uncaught AudioPlayer MethodChannel method in flutter";
     }
