@@ -1,7 +1,9 @@
 package com.ascenscia.ascenscia
 
+import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Context.AUDIO_SERVICE
+import android.content.Intent
 import android.content.res.AssetFileDescriptor
 import android.media.AudioAttributes
 import android.media.AudioDeviceInfo
@@ -17,7 +19,7 @@ import kotlin.concurrent.fixedRateTimer
 import android.content.res.AssetManager
 import java.io.InputStream
 
-class AudioEngine {
+class AudioEngine : BroadcastReceiver() {
     private var logTag = "Audio Engine"
     /*==================== PLAYBACK FUNCTIONS ===================*/
     private var mediaPlayer: MediaPlayer? = null;
@@ -149,7 +151,7 @@ class AudioEngine {
             if (inputDevices.isNotEmpty()) {
                 val activeDevice = inputDevices[0]
                 if (activeDevice != null) {
-                    logAndSendAudioDeviceInfo(activeDevice)
+                    logAndSendAudioDeviceInfo()
                 }
             } else {
                 logger.i(logTag, "No INPUT audio devices detected.")
@@ -162,7 +164,7 @@ class AudioEngine {
             if (outputDevices.isNotEmpty()) {
                 val activeDevice = outputDevices[0]
                 if (activeDevice != null) {
-                    logAndSendAudioDeviceInfo(activeDevice)
+                    logAndSendAudioDeviceInfo()
                 }
             } else {
                 logger.i(logTag, "No OUTPUT audio devices detected.")
@@ -244,19 +246,36 @@ class AudioEngine {
         }
     }
 
-    private fun logAndSendAudioDeviceInfo(device: AudioDeviceInfo?) {
-        if(device != null) {
-            logger.i(logTag, "DEVICE NAME: ${device.productName}")
-            logger.i(logTag, "Device type: ${getDeviceTypeString(device.type)}")
-            //logger.i(logTag, "Device ID: ${device.id}")
-            //logger.i(logTag, "Device address: ${device.address}")
+    private fun logAndSendAudioDeviceInfo() {
+        val audioManager = this.context?.getSystemService(Context.AUDIO_SERVICE) as AudioManager
 
+
+        val outputDevices = audioManager.getDevices(AudioManager.GET_DEVICES_OUTPUTS)
+        outputDevices.forEach { device ->
+            val deviceType = when (device.type) {
+                AudioDeviceInfo.TYPE_BUILTIN_SPEAKER -> "Built-in Speaker"
+                AudioDeviceInfo.TYPE_WIRED_HEADPHONES -> "Wired Headphones"
+                AudioDeviceInfo.TYPE_BLUETOOTH_A2DP -> "Bluetooth A2DP"
+                else -> "Other"
+            }
+
+            logger.i(logTag, "[Audio Engine] Sink: $deviceType")
+            runOnUiThread { audioChannel?.invokeMethod("currentSink", deviceType) }
         }
-        val methodName = if (device?.isSource == true) "currentSource" else "currentSink"
-        val deviceType = device?.type ?: AudioDeviceInfo.TYPE_UNKNOWN
 
-        logger.i(logTag, "[Audio Engine] $methodName $deviceType")
-        runOnUiThread { audioChannel?.invokeMethod(methodName, deviceType) }
+
+        val inputDevices = audioManager.getDevices(AudioManager.GET_DEVICES_INPUTS)
+        inputDevices.forEach { device ->
+            val deviceType = when (device.type) {
+                AudioDeviceInfo.TYPE_BUILTIN_MIC -> "Built-in Microphone"
+                AudioDeviceInfo.TYPE_WIRED_HEADSET -> "Wired Headset Microphone"
+                AudioDeviceInfo.TYPE_BLUETOOTH_SCO -> "Bluetooth SCO Microphone"
+                else -> "Other"
+            }
+
+            logger.i(logTag, "[Audio Engine] Source: $deviceType")
+            runOnUiThread { audioChannel?.invokeMethod("currentSource", deviceType) }
+        }
 
     }
 
@@ -328,6 +347,12 @@ class AudioEngine {
         } catch (e: Exception) {
             e.printStackTrace()
             null
+        }
+    }
+
+    override fun onReceive(context: Context?, intent: Intent?) {
+        if (intent?.action == AudioManager.ACTION_AUDIO_BECOMING_NOISY) {
+            logAndSendAudioDeviceInfo()
         }
     }
 
