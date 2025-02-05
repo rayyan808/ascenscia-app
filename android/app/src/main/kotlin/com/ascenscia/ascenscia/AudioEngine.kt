@@ -18,6 +18,7 @@ import java.io.FileOutputStream
 import kotlin.concurrent.fixedRateTimer
 import android.content.res.AssetManager
 import android.media.AudioDeviceCallback
+import androidx.core.content.ContextCompat
 import java.io.InputStream
 
 class AudioEngine : BroadcastReceiver() {
@@ -81,7 +82,7 @@ class AudioEngine : BroadcastReceiver() {
         mediaPlayer?.setOnPreparedListener {
             logger.i(logTag, "[Audio Engine[ Audio prepared.")
         }
-        registerAudioDeviceCallback(_applicationContext)
+        registerCommunicationDeviceChangeListener(_applicationContext)
     }
     private var audioFocusListener =
         OnAudioFocusChangeListener { focusChange: Int ->
@@ -193,6 +194,8 @@ class AudioEngine : BroadcastReceiver() {
         mediaPlayer?.release()
         mediaPlayer = null
         audioChannel?.setMethodCallHandler(null)
+      //  this.unregisterAudioDeviceCallback(audioDeviceCallback)
+
     }
     private fun playAudio(){
         routeAudio()
@@ -247,63 +250,23 @@ class AudioEngine : BroadcastReceiver() {
             }
         }
     }
-    private fun registerAudioDeviceCallback(context: Context) {
+    fun registerCommunicationDeviceChangeListener(context: Context) {
         val audioManager = context.getSystemService(AUDIO_SERVICE) as AudioManager
-
-        val audioDeviceCallback = object : AudioDeviceCallback() {
-            override fun onAudioDevicesAdded(addedDevices: Array<out AudioDeviceInfo>) {
-                logAndSendAudioDeviceInfo()
-            }
-
-            override fun onAudioDevicesRemoved(removedDevices: Array<out AudioDeviceInfo>) {
-                logAndSendAudioDeviceInfo()
-            }
+        val executor = ContextCompat.getMainExecutor(context)
+        val listener = AudioManager.OnCommunicationDeviceChangedListener { device ->
+            logAndSendAudioDeviceInfo()
         }
-
-        audioManager.registerAudioDeviceCallback(audioDeviceCallback, null)
+        audioManager.addOnCommunicationDeviceChangedListener(executor, listener)
     }
     private fun logAndSendAudioDeviceInfo() {
-        val audioManager = this.context?.getSystemService(AUDIO_SERVICE) as AudioManager
+        val audioManager = context?.getSystemService(AUDIO_SERVICE) as AudioManager
+        val communicationDevice = audioManager.communicationDevice
 
+        communicationDevice?.let { device ->
+            logger.i(logTag, "[Audio Engine] Source:  ${device.productName}")
+            runOnUiThread { audioChannel?.invokeMethod("currentSource", device.productName) }
+        } ?: logger.i(logTag, "No active communication device found")
 
-        val outputDevices = audioManager.getDevices(AudioManager.GET_DEVICES_OUTPUTS)
-        outputDevices.forEach { device ->
-            val deviceType = when (device.type) {
-                AudioDeviceInfo.TYPE_BUILTIN_SPEAKER -> "Built-in Speaker"
-                AudioDeviceInfo.TYPE_WIRED_HEADPHONES -> "Wired Headphones"
-                AudioDeviceInfo.TYPE_BLUETOOTH_A2DP -> "Bluetooth A2DP"
-                else -> "Other"
-            }
-
-            logger.i(logTag, "[Audio Engine] Sink: $deviceType")
-            runOnUiThread { audioChannel?.invokeMethod("currentSink", deviceType) }
-        }
-
-
-        val inputDevices = audioManager.getDevices(AudioManager.GET_DEVICES_INPUTS)
-        inputDevices.forEach { device ->
-            val deviceType = when (device.type) {
-                AudioDeviceInfo.TYPE_BUILTIN_MIC -> "Built-in Microphone"
-                AudioDeviceInfo.TYPE_WIRED_HEADSET -> "Wired Headset Microphone"
-                AudioDeviceInfo.TYPE_BLUETOOTH_SCO -> "Bluetooth SCO Microphone"
-                else -> "Other"
-            }
-
-            logger.i(logTag, "[Audio Engine] Source: $deviceType")
-            runOnUiThread { audioChannel?.invokeMethod("currentSource", deviceType) }
-        }
-
-    }
-
-    private fun getDeviceTypeString(deviceType: Int): String {
-        return when (deviceType) {
-            AudioDeviceInfo.TYPE_BUILTIN_MIC -> "Built-in Microphone"
-            AudioDeviceInfo.TYPE_BLUETOOTH_SCO -> "Bluetooth SCO Microphone"
-            AudioDeviceInfo.TYPE_USB_DEVICE -> "USB Device"
-            AudioDeviceInfo.TYPE_WIRED_HEADSET -> "Wired Headset Microphone"
-            AudioDeviceInfo.TYPE_USB_HEADSET -> "USB Headset"
-            else -> "Unknown Device Type ($deviceType)" // Log the unknown type
-        }
     }
 
     fun setupMicrophoneInput() : AudioDeviceInfo?{
