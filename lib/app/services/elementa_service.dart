@@ -36,7 +36,7 @@ class ElementaService {
       ));
 
   ElementaService() {
-    iniFirebase();
+      iniFirebase();
     this
         ._dio
         .interceptors
@@ -97,7 +97,6 @@ class ElementaService {
             error.response ?? _createEmptyResponse(error.requestOptions));
       }
     }));
-
     currentActivity = new ActivitySchema(
         organization: "empty",
         user_id: 'empty',
