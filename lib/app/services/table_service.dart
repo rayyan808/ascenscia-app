@@ -47,6 +47,7 @@ class TableService {
       case "inputCellValue":
         debugPrint("Input cell value called");
         var inputValue = methodCall.arguments as String;
+        var completed = await tableController.changeCellValue(inputValue);
         if (tableController.isAutoMode) {
           debugPrint("INSIDE AUTOMODE");
           var x = tableController.hasFillingTableEnded();
