@@ -72,17 +72,30 @@ class ElabJournal implements NotebookInterface {
     elementaService = y;
   }
 
-  /* ElabJournal provides no API status checking mechanism, so we use getGroups to validify */
   Future<bool> authenticate() async {
-    try {
-      var authed = await getGroups();
-      return authed ? await getProjects() && await getStudies() : false;
-    } catch (e) {
-      //Any sort of throw should cancel authentication process
-      reportEvent(
-          "authenticaton failure", {'token': "token", 'error': e.toString()});
-      return false;
+    int attempts = 0;
+    while (attempts < 3) {
+      try {
+        var authed =
+            await getGroups(); //ElabJournal provides no API status checking mechanism, so we use getGroups to validify
+        return authed ? await getProjects() && await getStudies() : false;
+      } catch (e) {
+        attempts++;
+        if (attempts >= 3) {
+          //Any sort of throw after 3 attempts should cancel authentication process
+          print(
+              "Failed to authenticate after $attempts attempts. Logging event");
+          print(e.toString());
+          reportEvent("authentication_failure", {
+            'token': "token",
+            'error': e.toString(),
+            'attempts': attempts,
+          });
+          return false;
+        }
+      }
     }
+    return false;
   }
 
   /* Obtain and store the users available studies */
@@ -1188,8 +1201,9 @@ class ElabJournal implements NotebookInterface {
         }
         // Check for timers
         var timerList = RegexParsers().extractTimerStrings(string.toString());
-        if (timerList.isNotEmpty) {
+        if  (timerList.isNotEmpty)  {
           List<int>? timerTimes =
+             
               RegexParsers().parseTimeStringToList(timerList[0]);
           protocolStep.timer = timerTimes;
         }

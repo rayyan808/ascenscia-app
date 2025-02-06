@@ -79,7 +79,7 @@ class TableController extends ChangeNotifier {
   final box = GetStorage();
   late TableDirection tableDirection;
   late TableMode tableMode;
-  int tableModeIndex = 2; // 2:'Check mode', 3:'Read mode', 4:'Filling in mode'
+  int tableModeIndex = 2; // 2:'Read mode', 3:'Filling in mode'
   int tableDirectionIndex = 2;
   // Check & filling mode
   bool isAutoMode = false;

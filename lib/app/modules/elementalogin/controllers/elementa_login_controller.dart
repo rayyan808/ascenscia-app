@@ -100,7 +100,7 @@ class ElementaLoginController extends ChangeNotifier {
 
   Future<void> newLogin() async {
     inputUrl = inputUrl.removeAllWhitespace;
-    inputUsername = inputUsername.removeAllWhitespace;
+    inputUsername = inputUsername.removeAllWhitespace.toLowerCase();
     inputOrganization = inputOrganization.removeAllWhitespace;
     inputPassword = inputPassword.removeAllWhitespace;
 

@@ -945,6 +945,7 @@ final class SettingsTitle {
   static final String tutorial = "Tutorial";
   static final String termsOfService = "Terms of Service";
   static final String muteProtocolSteps = "Silent protocol";
+  static final String smartProtocolSteps = "Smart steps";
 }
 
 final class SettingsSubtitle {
@@ -970,6 +971,7 @@ final class SettingsSubtitle {
   static final String bluetoothSettings = "Mode, profile";
   static final String bluetoothAdvanced = "Advanced";
   static final String muteProtocolSteps = "Don't speak out the protocol steps";
+  static final String smartProtocolSteps = "Automatically ask to set timers or open tables";
 
   // Generic
   static final String available = "Available";
@@ -986,7 +988,7 @@ final class TableSettingsTitle {
 }
 
 final class TableSettingsSubtitle {
-  static final String selectMode = "Check mode, read mode, filling in mode";
+  static final String selectMode = "Filling in mode or read mode";
   static final String direction = "Select desired direction";
   static final String autoMode = "Move to the next cell automatically";
   static final String onlyNumbers =
