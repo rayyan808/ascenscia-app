@@ -44,7 +44,7 @@ class AudioFile extends ChangeNotifier {
 class AudioService {
   static const audioChannel = const MethodChannel('ascenscia.api/audio');
   AudioFile currentAudio = AudioFile();
-  MicInput currentMicInput = MicInput.normal;
+  String currentMicInput = "";
 
   AudioService() {
     audioChannel.setMethodCallHandler(audioPlayerCallback);
@@ -66,6 +66,7 @@ class AudioService {
       case "currentSource":
         String deviceName = methodCall.arguments as String;
         print("Flutter got currentSource $deviceName");
+        currentMicInput = deviceName;
         break;
       default:
         throw "Uncaught AudioPlayer MethodChannel method in flutter";

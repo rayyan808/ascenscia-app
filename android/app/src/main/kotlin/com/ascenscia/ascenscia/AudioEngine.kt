@@ -263,8 +263,9 @@ class AudioEngine : BroadcastReceiver() {
         val communicationDevice = audioManager.communicationDevice
 
         communicationDevice?.let { device ->
-            logger.i(logTag, "[Audio Engine] Source:  ${device.productName}")
-            runOnUiThread { audioChannel?.invokeMethod("currentSource", device.productName) }
+            val deviceTypeName = getDeviceTypeName(device.type)
+            logger.i(logTag, "[Audio Engine] Source:  ${deviceTypeName}")
+            runOnUiThread { audioChannel?.invokeMethod("currentSource", deviceTypeName) }
         } ?: logger.i(logTag, "No active communication device found")
 
     }
@@ -326,6 +327,23 @@ class AudioEngine : BroadcastReceiver() {
         } catch (e: Exception) {
             e.printStackTrace()
             null
+        }
+    }
+
+    private fun getDeviceTypeName(type: Int): String {
+        return when (type) {
+            AudioDeviceInfo.TYPE_BUILTIN_EARPIECE -> "Built-in Earpiece"
+            AudioDeviceInfo.TYPE_BUILTIN_SPEAKER -> "Built-in Speaker"
+            AudioDeviceInfo.TYPE_WIRED_HEADSET -> "Wired"
+            AudioDeviceInfo.TYPE_WIRED_HEADPHONES -> "Wired"
+            AudioDeviceInfo.TYPE_BLUETOOTH_SCO -> "Bluetooth"
+            AudioDeviceInfo.TYPE_BLUETOOTH_A2DP -> "Bluetooth"
+            AudioDeviceInfo.TYPE_USB_DEVICE -> "Wired"
+            AudioDeviceInfo.TYPE_USB_HEADSET -> "Wired"
+            AudioDeviceInfo.TYPE_BLE_HEADSET -> "Bluetooth"
+            AudioDeviceInfo.TYPE_BLE_SPEAKER -> "Bluetooth"
+            AudioDeviceInfo.TYPE_BLE_BROADCAST -> "Bluetooth"
+            else -> "Unknown Type"
         }
     }
 

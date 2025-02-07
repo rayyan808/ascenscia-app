@@ -711,6 +711,7 @@ class _ExperimentViewWithState extends State<ExperimentView>
                             style: Theme.of(context).textTheme.displayMedium,
                           ),
                           actions: [
+                            experimentController.audioService.currentMicInput == "Bluetooth" ? Icon(Icons.bluetooth) : Container(),
                             IconButton(
                               onPressed: () {
                                 experimentState.value.screenLocked = true;
