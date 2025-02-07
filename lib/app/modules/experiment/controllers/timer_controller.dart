@@ -11,38 +11,61 @@ import 'package:ascenscia/app/services/protocol_service.dart';
 import 'package:ascenscia/main.dart';
 import 'package:flutter/foundation.dart';
 import 'package:get/utils.dart';
+import 'package:get_storage/get_storage.dart';
 import 'package:sprintf/sprintf.dart';
 
 class TimerController extends ChangeNotifier {
   late RestorableTimerState timerState;
   ProtocolAPIService protocolAPIService = getIt<ProtocolAPIService>();
-  final AudioService audioService = getIt<AudioService>();
-  late bool hasMicrophoneAccess;
+  AudioService audioService = getIt<AudioService>();
   DateTime? lostMicrophoneAt;
   DateTime? gainedMicrophoneAt;
   late Timer singletonTimer;
   bool singletonTimerActivated = false;
+  final audioSession = GetStorage('AudioSession');
 
   TimerController(RestorableTimerState _state) {
     this.timerState = _state;
-    this.hasMicrophoneAccess = audioService.hasMicrophoneAccess;
-    audioService.addListener(_onAudioServiceChanged);
     protocolAPIService.latchTimerController(this);
+    audioSession.listenKey(
+        'hasMicrophoneAccess', (v) => _onMicrophoneAccessChanged(v));
   }
-  void _onAudioServiceChanged() {
-    hasMicrophoneAccess = audioService.hasMicrophoneAccess;
-    print("Timer controller got access: ${hasMicrophoneAccess}");
-    if (hasMicrophoneAccess == false) {
-      lostMicrophoneAt = DateTime.timestamp();
-    } else if (gainedMicrophoneAt != null && lostMicrophoneAt != null) {
-      var activeTimers = timerState.value.timers.where((t) => t.active);
-      activeTimers.forEach((model) {
-        model.timeLeft = calculateTimeBetweenMicrophoneAccess(
-            lostMicrophoneAt!, gainedMicrophoneAt!, model.timeLeft);
-        print("Time lost: ${model.timeLeft}");
-      });
-      lostMicrophoneAt = null;
-      gainedMicrophoneAt = null;
+
+  void _onMicrophoneAccessChanged(bool hasMicrophoneAccess) {
+    print(
+        "[Timer Controller] Microphone access available: $hasMicrophoneAccess");
+    var activeTimers = timerState.value.timers.where((t) => t.active);
+    if (hasMicrophoneAccess && activeTimers.length > 0) {
+      print('[Timer Controller] Audio Loss Cycle ENDED during Active Timers..');
+      DateTime gainedMicrophoneAt = DateTime.timestamp();
+      String? lostMicrophoneAtString = audioSession.read('lostMicrophoneAt');
+
+      if (lostMicrophoneAtString != null) {
+        DateTime lostMicrophoneAt = DateTime.parse(lostMicrophoneAtString);
+        print(
+            "[Timer Controller] Audio Loss cycle detected: \n lostMicrophoneAt: $lostMicrophoneAt gainedMicrophoneAt: $gainedMicrophoneAt ");
+        activeTimers.forEach((model) {
+          print("Old Timer value: ${model.timeLeft}");
+          model.timeLeft = calculateTimeBetweenMicrophoneAccess(
+              lostMicrophoneAt, gainedMicrophoneAt, model.timeLeft);
+          print("New Timer value: ${model.timeLeft}");
+        });
+        print(
+            "[Timer Controller] All Timers adjusted, removing audio cycle data..");
+        audioSession.remove('lostMicrophoneAt');
+        audioSession.remove('gainedMicrophoneAt');
+      }
+    } else if (!hasMicrophoneAccess && activeTimers.length > 0) {
+      print(
+          '[Timer Controller] Audio Loss Cycle started during Active Timers..');
+      DateTime lostMicrophoneAt = DateTime.timestamp();
+      audioSession.write(
+          'lostMicrophoneAt', lostMicrophoneAt.toIso8601String());
+    } else if (hasMicrophoneAccess && activeTimers.length == 0) {
+      print(
+          '[Timer Controller] Audio Loss Cycle ended with no affected timers, removing cycle data..');
+      audioSession.remove('lostMicrophoneAt');
+      audioSession.remove('gainedMicrophoneAt');
     }
   }
 
@@ -271,9 +294,11 @@ class TimerController extends ChangeNotifier {
   int calculateTimeBetweenMicrophoneAccess(
       DateTime lostMicrophoneAt, DateTime regainedMicrophoneAt, int timeLeft) {
     Duration elapsedDuration =
-        regainedMicrophoneAt.difference(lostMicrophoneAt);
-    int elapsedSeconds = elapsedDuration.inSeconds;
-    int remainingTime = max(0, timeLeft - elapsedSeconds);
+        lostMicrophoneAt.difference(regainedMicrophoneAt);
+    int elapsedSeconds = elapsedDuration.inSeconds.abs();
+    print(
+        "[Timer Controller] Difference between lost and gained: ${elapsedSeconds.toString()}");
+    int remainingTime = timeLeft - elapsedSeconds;
     return remainingTime;
   }
 }

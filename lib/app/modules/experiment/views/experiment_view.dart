@@ -17,6 +17,7 @@ import 'package:ascenscia/app/modules/experiment/views/components/samples_tab.da
 import 'package:ascenscia/app/modules/experiment/views/components/timeline_tab.dart';
 import 'package:ascenscia/app/modules/table/views/table_view.dart';
 import 'package:ascenscia/app/routes/app_routes.dart';
+import 'package:ascenscia/app/services/audio_service.dart';
 import 'package:ascenscia/app/services/notes_service.dart';
 import 'package:ascenscia/app/services/platform_service.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
@@ -48,6 +49,7 @@ class _ExperimentViewWithState extends State<ExperimentView>
 
   TimelineService timelineService = getIt<TimelineService>();
   NotesService notesService = getIt<NotesService>();
+  AudioService audioService = getIt<AudioService>();
   PlatformService platformService = getIt<PlatformService>();
   final settingsService = getIt<SettingsService>();
 
@@ -823,29 +825,35 @@ class _ExperimentViewWithState extends State<ExperimentView>
                                                     .displaySmall!
                                                     .copyWith(fontSize: 10))),
                                       ])
-                                    :  experimentState.value.connectingToBTAttempt ?  Column(children: [
-                                        Center(
-                                            child: Text(
-                                                "Connecting to headset..",
-                                                style: Theme.of(context)
-                                                    .textTheme
-                                                    .displaySmall!
-                                                    .copyWith(fontSize: 12))),
-                                        Row(
-                                            mainAxisAlignment:
-                                                MainAxisAlignment.center,
-                                            children: [
-                                              GestureDetector(
-                                                  onLongPress: () => {},
-                                                  child: SizedBox(
-                                                      height: 100,
-                                                      child: Lottie.asset(
-                                                          'assets/lottie/sound_wave_2.json',
-                                                          fit: BoxFit.fitWidth,
-                                                          frameRate:
-                                                              FrameRate.max)))
-                                            ]),
-                                      ]) : Container(),
+                                    : experimentState
+                                            .value.connectingToBTAttempt
+                                        ? Column(children: [
+                                            Center(
+                                                child: Text(
+                                                    "Connecting to headset..",
+                                                    style: Theme.of(context)
+                                                        .textTheme
+                                                        .displaySmall!
+                                                        .copyWith(
+                                                            fontSize: 12))),
+                                            Row(
+                                                mainAxisAlignment:
+                                                    MainAxisAlignment.center,
+                                                children: [
+                                                  GestureDetector(
+                                                      onLongPress: () => {},
+                                                      child: SizedBox(
+                                                          height: 100,
+                                                          child: Lottie.asset(
+                                                              'assets/lottie/sound_wave_2.json',
+                                                              fit: BoxFit
+                                                                  .fitWidth,
+                                                              frameRate:
+                                                                  FrameRate
+                                                                      .max)))
+                                                ]),
+                                          ])
+                                        : Container(),
                               ]),
                             ),
                           ),
@@ -941,8 +949,10 @@ class _ExperimentViewWithState extends State<ExperimentView>
         builder: (context) => Padding(
             padding: const EdgeInsets.only(bottom: 20.0),
             child: Visibility(
-              visible:
-                  experimentState.value.spinnerState == true || experimentState.value.connectingToBTAttempt == true  ? false : true,
+              visible: experimentState.value.spinnerState == true ||
+                      experimentState.value.connectingToBTAttempt == true
+                  ? false
+                  : true,
               child: experimentState.value.selectedIndex == 2
                   ? FloatingActionButton(
                       backgroundColor: Theme.of(context).colorScheme.surface,
@@ -1142,10 +1152,16 @@ class _ExperimentViewWithState extends State<ExperimentView>
                           child: Text(timerModel.formatTime(),
                               style: GoogleFonts.openSans(
                                   color: Colors.white,
-                                  fontSize: timerModel.formatTime().contains(':') &&
-                                  timerModel.formatTime().split(':').length == 3
-                              ? 16 // Smaller font size if hours are included
-                              : 18, // Default font size
+                                  fontSize: timerModel
+                                              .formatTime()
+                                              .contains(':') &&
+                                          timerModel
+                                                  .formatTime()
+                                                  .split(':')
+                                                  .length ==
+                                              3
+                                      ? 16 // Smaller font size if hours are included
+                                      : 18, // Default font size
                                   fontWeight: FontWeight.w600)),
                         ),
                       )

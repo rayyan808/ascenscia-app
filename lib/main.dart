@@ -87,6 +87,7 @@ void main() async {
 
     // Initialize GetStorage
     await GetStorage.init();
+    await GetStorage.init('AudioSession');
 
     // Set up Firebase Crashlytics
     FlutterError.onError = FirebaseCrashlytics.instance.recordFlutterError;
