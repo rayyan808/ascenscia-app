@@ -155,16 +155,14 @@ class AudioSystem : NSObject, AVAudioPlayerDelegate {
             try session.setActive(true)
             
             for input in session.availableInputs ?? [] {
-                print("Source: \(input.portName) (\(input.uid))")
                 DispatchQueue.main.async {
-                    self.audioChannel.invokeMethod("currentSource", arguments: input.portName)
+                    self.audioChannel.invokeMethod("currentSource", arguments: input.portType.rawValue)
                }
             }
             
             for output in session.currentRoute.outputs {
-                print("Sink: \(output.portName) (\(output.uid))")
                 DispatchQueue.main.async {
-                    self.audioChannel.invokeMethod("currentSink", arguments: nil)
+                    self.audioChannel.invokeMethod("currentSink", arguments: output.portType.rawValue)
                 }
             }
         } catch {
