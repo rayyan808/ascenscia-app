@@ -1,6 +1,7 @@
 import 'package:ascenscia/app/app_enum.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:get_storage/get_storage.dart';
 
 class AudioFile extends ChangeNotifier {
   int _currentPlaybackTime = 0;
@@ -45,6 +46,7 @@ class AudioService {
   static const audioChannel = const MethodChannel('ascenscia.api/audio');
   AudioFile currentAudio = AudioFile();
   String currentMicInput = "";
+  GetStorage audioSession = GetStorage('AudioSession');
 
   AudioService() {
     audioChannel.setMethodCallHandler(audioPlayerCallback);
@@ -62,11 +64,12 @@ class AudioService {
       case "currentSink":
         String deviceName = methodCall.arguments as String;
         print("Flutter got currentSink $deviceName");
+        audioSession.write('currentSink', deviceName);
         break;
       case "currentSource":
-        String deviceName = methodCall.arguments as String;
-        print("Flutter got currentSource $deviceName");
-        currentMicInput = deviceName;
+        String currentMicInput = methodCall.arguments as String;
+        print("Flutter got currentSource $currentMicInput");
+        audioSession.write('currentSource', currentMicInput);
         break;
       default:
         throw "Uncaught AudioPlayer MethodChannel method in flutter";
