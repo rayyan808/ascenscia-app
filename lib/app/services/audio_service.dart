@@ -69,6 +69,15 @@ class AudioService {
       case "currentSource":
         String currentMicInput = methodCall.arguments as String;
         print("Flutter got currentSource $currentMicInput");
+        if(currentMicInput.toLowerCase().contains("bluetooth")){
+          currentMicInput = "Bluetooth";
+        }
+        if(currentMicInput== "HeadsetMic" ||
+        currentMicInput == "Headphones" ||
+        currentMicInput == "MicrophoneWired" ||
+        currentMicInput == "UsbAudio"){
+          currentMicInput = "Wired";
+        }
         audioSession.write('currentSource', currentMicInput);
         break;
       default:
