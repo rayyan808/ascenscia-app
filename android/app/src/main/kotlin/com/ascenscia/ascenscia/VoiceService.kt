@@ -120,9 +120,7 @@ class VoiceService : Service() {
     lateinit var uiChannel: MethodChannel
     lateinit var protocolChannel: MethodChannel
     lateinit var tableChannel: MethodChannel
-    /*===================== BEEP TONES ==================*/
-    private var positiveTone: ToneGenerator = ToneGenerator(AudioManager.STREAM_ALARM, 50)
-    private var negativeTone: ToneGenerator = ToneGenerator(AudioManager.STREAM_ALARM, 50)
+
 
     override fun onDestroy() {
         channelsInitialized = true
@@ -1027,10 +1025,20 @@ class VoiceService : Service() {
         playBleep(false)
     }
     private fun playBleep(positive: Boolean){
+        var volume = 50; // Volume for default speaker
+        val currentOutputDevice = audioEngine?.getCurrentOutputDevice()
+        
+        logger.i(logTag, "CURRENT OUTPUT $currentOutputDevice")
+        if(currentOutputDevice == "Wired" || currentOutputDevice == "Bluetooth"){
+            volume = 100;
+        }
+
+        val toneGenerator = ToneGenerator(AudioManager.STREAM_MUSIC, volume)
+
         if(positive){
-            positiveTone.startTone(ToneGenerator.TONE_CDMA_ALERT_CALL_GUARD, 200)
+            toneGenerator.startTone(ToneGenerator.TONE_CDMA_ALERT_CALL_GUARD, 200)
         } else {
-            negativeTone.startTone(ToneGenerator.TONE_CDMA_NETWORK_BUSY_ONE_SHOT, 200)
+            toneGenerator.startTone(ToneGenerator.TONE_CDMA_NETWORK_BUSY_ONE_SHOT, 200)
         }
         runBlocking {
             launch {

@@ -184,6 +184,40 @@ class AudioEngine : BroadcastReceiver() {
         }
     }
 
+    fun getCurrentOutputDevice(): String?{
+        val audioManager = applicationContext?.getSystemService(AUDIO_SERVICE) as AudioManager?
+        val outputDevices = audioManager?.getDevices(AudioManager.GET_DEVICES_OUTPUTS)
+        val btOutputDevice = outputDevices?.firstOrNull { it.type == AudioDeviceInfo.TYPE_BLUETOOTH_SCO }
+        val usbHeadsetOutput = outputDevices?.firstOrNull { it.type == AudioDeviceInfo.TYPE_USB_HEADSET }
+        val wiredHeadsetOutput = outputDevices?.firstOrNull { it.type == AudioDeviceInfo.TYPE_WIRED_HEADSET }
+
+        if (outputDevices != null) {
+            if (outputDevices.isNotEmpty()) {
+                val activeDevice = btOutputDevice ?: outputDevices[0]
+                
+                if (btOutputDevice != null && bluetoothConnected) {
+                    logger.i(logTag, "Using BT Output")
+                    return getDeviceTypeName(btOutputDevice.type);
+                } else if (usbHeadsetOutput != null){
+                    logger.i(logTag, "Using USB Headset Microphone for output.")
+                    return getDeviceTypeName(usbHeadsetOutput.type);
+                }else if (wiredHeadsetOutput != null){
+                    logger.i(logTag, "Using Wired Headset Microphone for output.")
+                    return getDeviceTypeName(wiredHeadsetOutput.type);
+                }else {
+                    logger.i(logTag, "Using default output device: ${activeDevice.productName}")
+                    return getDeviceTypeName(activeDevice.type);
+                }
+            } else {
+                logger.i(logTag, "No input audio devices detected.")
+                return "empty"
+            }
+        } else {
+            logger.i(logTag, "Input device list was null.")
+            return "empty"
+        }
+    }
+
     fun releaseAudioFocus(){
         logger.i(logTag, "[Audio Engine] Releasing Audio Focus")
         val audioManager = applicationContext?.getSystemService(AUDIO_SERVICE) as AudioManager?
