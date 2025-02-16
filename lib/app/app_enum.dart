@@ -22,6 +22,8 @@ enum ChosenConnection { elab, rspace, drive }
 
 enum HelpType { experiment, table }
 
+enum MicInput { bt, wired, usbwired, normal }
+
 enum TableDirection {
   leftToRight,
   rightToLeft,

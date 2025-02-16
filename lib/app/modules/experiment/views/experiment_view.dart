@@ -711,6 +711,11 @@ class _ExperimentViewWithState extends State<ExperimentView>
                             style: Theme.of(context).textTheme.displayMedium,
                           ),
                           actions: [
+                            experimentController.currentSource == "Bluetooth"
+                                ? Icon(Icons.bluetooth)
+                                : experimentController.currentSource == "Wired"
+                                    ? Icon(Icons.headset)
+                                    : Container(),
                             IconButton(
                               onPressed: () {
                                 experimentState.value.screenLocked = true;
@@ -823,29 +828,35 @@ class _ExperimentViewWithState extends State<ExperimentView>
                                                     .displaySmall!
                                                     .copyWith(fontSize: 10))),
                                       ])
-                                    :  experimentState.value.connectingToBTAttempt ?  Column(children: [
-                                        Center(
-                                            child: Text(
-                                                "Connecting to headset..",
-                                                style: Theme.of(context)
-                                                    .textTheme
-                                                    .displaySmall!
-                                                    .copyWith(fontSize: 12))),
-                                        Row(
-                                            mainAxisAlignment:
-                                                MainAxisAlignment.center,
-                                            children: [
-                                              GestureDetector(
-                                                  onLongPress: () => {},
-                                                  child: SizedBox(
-                                                      height: 100,
-                                                      child: Lottie.asset(
-                                                          'assets/lottie/sound_wave_2.json',
-                                                          fit: BoxFit.fitWidth,
-                                                          frameRate:
-                                                              FrameRate.max)))
-                                            ]),
-                                      ]) : Container(),
+                                    : experimentState
+                                            .value.connectingToBTAttempt
+                                        ? Column(children: [
+                                            Center(
+                                                child: Text(
+                                                    "Connecting to headset..",
+                                                    style: Theme.of(context)
+                                                        .textTheme
+                                                        .displaySmall!
+                                                        .copyWith(
+                                                            fontSize: 12))),
+                                            Row(
+                                                mainAxisAlignment:
+                                                    MainAxisAlignment.center,
+                                                children: [
+                                                  GestureDetector(
+                                                      onLongPress: () => {},
+                                                      child: SizedBox(
+                                                          height: 100,
+                                                          child: Lottie.asset(
+                                                              'assets/lottie/sound_wave_2.json',
+                                                              fit: BoxFit
+                                                                  .fitWidth,
+                                                              frameRate:
+                                                                  FrameRate
+                                                                      .max)))
+                                                ]),
+                                          ])
+                                        : Container(),
                               ]),
                             ),
                           ),
@@ -941,94 +952,132 @@ class _ExperimentViewWithState extends State<ExperimentView>
         builder: (context) => Padding(
             padding: const EdgeInsets.only(bottom: 20.0),
             child: Visibility(
-              visible:
-                  experimentState.value.spinnerState == true || experimentState.value.connectingToBTAttempt == true  ? false : true,
-              child: experimentState.value.selectedIndex == 2
-                  ? FloatingActionButton(
-                      backgroundColor: Theme.of(context).colorScheme.surface,
-                      elevation: 5,
-                      child: Icon(
-                        Icons.cloud_upload_outlined,
-                        color: notesService.notes.length == 0 ||
-                                experimentState.value.selectingState ==
-                                    SelectingState.multi
-                            ? Colors.grey
-                            : Theme.of(context).colorScheme.secondary,
-                        size: 30,
-                      ),
-                      onPressed: () {
-                        if (notesService.notes.length == 0 ||
-                            experimentState.value.selectingState ==
-                                SelectingState.multi) {
-                          return null;
-                        } else {
-                          experimentController.sendToEln();
-                        }
-                      },
-                      //params
-                    )
-                  : experimentState.value.stopButton
-                      ? FloatingActionButton(
-                          elevation: 5,
-                          onPressed: () {
-                            experimentController.onStopButtonTap();
-                          },
-                          tooltip: 'mic',
-                          backgroundColor:
-                              Theme.of(context).colorScheme.surface,
-                          child: Icon(
-                            Icons.stop,
-                            color: Theme.of(context).colorScheme.secondary,
-                            size: 30,
-                          ),
-                        )
-                      : experimentState.value.spinnerState
-                          ? Stack(
-                              alignment: Alignment.center,
-                              children: <Widget>[
-                                Positioned(
-                                    child: InkWell(
-                                        onLongPress: () => experimentController
-                                            .manuallyStopIntentRecognizer(),
-                                        child: FloatingActionButton(
-                                          backgroundColor: Theme.of(context)
-                                              .colorScheme
-                                              .surface,
-                                          elevation: 4,
-                                          child: settingsService
-                                                  .currentSettings.darkMode
-                                              ?
-                                              // TODO: remove asset when refactored
-                                              Lottie.asset(
-                                                  'assets/lottie/speaking_wave.json')
-                                              : Lottie.asset(
-                                                  'assets/lottie/speaking_wave.json'),
-                                          onPressed: () {
-                                            if (experimentState
-                                                    .value.speechActive ==
-                                                true) {
-                                              experimentController
-                                                  .onStopTTSTap();
-                                            }
-                                          }, //params
-                                        )))
-                              ],
-                            )
-                          : FloatingActionButton(
-                              backgroundColor:
-                                  Theme.of(context).colorScheme.surface,
-                              elevation: 5,
-                              child: Icon(
-                                Icons.mic,
-                                color: Theme.of(context).colorScheme.secondary,
-                                size: 30,
-                              ),
-                              onPressed: () {
-                                experimentController.onMicTap();
-                              },
-                              //params
+                visible: experimentState.value.spinnerState == true ||
+                        experimentState.value.connectingToBTAttempt == true
+                    ? false
+                    : true,
+                child: experimentState.value.selectedIndex == 2
+                    ? FloatingActionButton(
+                        backgroundColor: Theme.of(context).colorScheme.surface,
+                        elevation: 5,
+                        child: Icon(
+                          Icons.cloud_upload_outlined,
+                          color: notesService.notes.length == 0 ||
+                                  experimentState.value.selectingState ==
+                                      SelectingState.multi
+                              ? Colors.grey
+                              : Theme.of(context).colorScheme.secondary,
+                          size: 30,
+                        ),
+                        onPressed: () {
+                          if (notesService.notes.length == 0 ||
+                              experimentState.value.selectingState ==
+                                  SelectingState.multi) {
+                            return null;
+                          } else {
+                            experimentController.sendToEln();
+                          }
+                        },
+                        //params
+                      )
+                    : experimentState.value.stopButton
+                        ? FloatingActionButton(
+                            elevation: 5,
+                            onPressed: () {
+                              experimentController.onStopButtonTap();
+                            },
+                            tooltip: 'mic',
+                            backgroundColor:
+                                Theme.of(context).colorScheme.surface,
+                            child: Icon(
+                              Icons.stop,
+                              color: Theme.of(context).colorScheme.secondary,
+                              size: 30,
                             ),
-            )));
+                          )
+                        : experimentState.value.spinnerState
+                            ? Stack(
+                                alignment: Alignment.center,
+                                children: <Widget>[
+                                  Positioned(
+                                      child: InkWell(
+                                          onLongPress: () => experimentController
+                                              .manuallyStopIntentRecognizer(),
+                                          child: FloatingActionButton(
+                                            backgroundColor: Theme.of(context)
+                                                .colorScheme
+                                                .surface,
+                                            elevation: 4,
+                                            child: settingsService
+                                                    .currentSettings.darkMode
+                                                ?
+                                                // TODO: remove asset when refactored
+                                                Lottie.asset(
+                                                    'assets/lottie/speaking_wave.json')
+                                                : Lottie.asset(
+                                                    'assets/lottie/speaking_wave.json'),
+                                            onPressed: () {
+                                              if (experimentState
+                                                      .value.speechActive ==
+                                                  true) {
+                                                experimentController
+                                                    .onStopTTSTap();
+                                              }
+                                            }, //params
+                                          )))
+                                ],
+                              )
+                            : FloatingActionButton(
+                                backgroundColor:
+                                    Theme.of(context).colorScheme.surface,
+                                elevation: 5,
+                                onPressed: () =>
+                                    {experimentController.onMicTap()},
+                                child: Stack(
+                                  alignment: Alignment.center,
+                                  children: [
+                                    Icon(
+                                      Icons.mic,
+                                      color: Theme.of(context)
+                                          .colorScheme
+                                          .secondary,
+                                      size: 30,
+                                    ),
+                                    if (experimentController.currentSource ==
+                                        MicInput.bt)
+                                      Positioned(
+                                        top:
+                                            6, // Adjusted to fit within the bounds
+                                        right: 6,
+                                        child: Icon(
+                                          Icons.bluetooth,
+                                          color: Theme.of(context)
+                                              .colorScheme
+                                              .primary,
+                                          size:
+                                              18, // Slightly increased for visibility
+                                        ),
+                                      ),
+                                    if (experimentController.currentSource ==
+                                            MicInput.wired ||
+                                        experimentController.currentSource ==
+                                            MicInput.usbwired)
+                                      Positioned(
+                                        top:
+                                            6, // Adjusted to fit within the bounds
+                                        right: 6,
+                                        child: Icon(
+                                          Icons.headset,
+                                          color: Theme.of(context)
+                                              .colorScheme
+                                              .primary,
+                                          size:
+                                              18, // Slightly increased for visibility
+                                        ),
+                                      ),
+                                  ],
+                                ),
+                              ))));
   }
 
   _getChild(ExperimentController experimentController, BuildContext context) {
@@ -1142,10 +1191,16 @@ class _ExperimentViewWithState extends State<ExperimentView>
                           child: Text(timerModel.formatTime(),
                               style: GoogleFonts.openSans(
                                   color: Colors.white,
-                                  fontSize: timerModel.formatTime().contains(':') &&
-                                  timerModel.formatTime().split(':').length == 3
-                              ? 16 // Smaller font size if hours are included
-                              : 18, // Default font size
+                                  fontSize: timerModel
+                                              .formatTime()
+                                              .contains(':') &&
+                                          timerModel
+                                                  .formatTime()
+                                                  .split(':')
+                                                  .length ==
+                                              3
+                                      ? 16 // Smaller font size if hours are included
+                                      : 18, // Default font size
                                   fontWeight: FontWeight.w600)),
                         ),
                       )

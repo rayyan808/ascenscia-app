@@ -55,7 +55,7 @@ class ExperimentController extends ChangeNotifier {
   ElementaService elementaService = getIt<ElementaService>();
   FlutterUIService flutterUIService = getIt<FlutterUIService>();
   AudioService audioService = getIt<AudioService>();
-
+  GetStorage audioSession = GetStorage('AudioSession');
   LabOperatorInterceptor labOperatorInterceptor = new LabOperatorInterceptor();
   final ItemScrollController itemScrollController = ItemScrollController();
   late NotebookAPI notebookAPI;
@@ -64,6 +64,8 @@ class ExperimentController extends ChangeNotifier {
   late RestorableExperimentState experimentState;
   late BuildContext context;
   bool needsInitialization = false;
+  String currentSource = "";
+  String currentSink = "";
 
   ExperimentController(BuildContext context,
       RestorableExperimentState _experimentState, bool needsInitialization) {
@@ -71,8 +73,8 @@ class ExperimentController extends ChangeNotifier {
     this.experimentState = _experimentState;
     this.needsInitialization = needsInitialization;
     notebookAPI = getIt<NotebookAPI>();
-    notebookAPI.loadAPI(settingsService.getAPI(), settingsService.getSavedRootURL(),
-        settingsService.getAccessToken());
+    notebookAPI.loadAPI(settingsService.getAPI(),
+        settingsService.getSavedRootURL(), settingsService.getAccessToken());
     experimentState.value.loadingState = LoadingState.waiting;
     notifyListeners();
     experimentState.addListener(() {
@@ -83,6 +85,20 @@ class ExperimentController extends ChangeNotifier {
       notifyListeners();
       return;
     }
+    audioSession.listenKey(
+        'currentSource',
+        (v) => {
+              currentSource = v,
+              this.notifyListeners(),
+              print("[Experiment Controller] Got source $v")
+            });
+    audioSession.listenKey(
+        'currentSink',
+        (v) => {
+              currentSink = v,
+              this.notifyListeners(),
+              print("[Experiment Controller] Got sink: $v")
+            });
     onReady();
     /*================== Internet Listener Stream =============================*/
     listener = InternetConnection()
@@ -235,7 +251,9 @@ class ExperimentController extends ChangeNotifier {
     var stopped = await stopProtocolMode();
     if (stopped) {
       String nonTriggerableWakeword;
-      io.Platform.isAndroid? nonTriggerableWakeword = "secret.table" : nonTriggerableWakeword = ""; //@TODO: Lirry add the value here
+      io.Platform.isAndroid
+          ? nonTriggerableWakeword = "secret.table"
+          : nonTriggerableWakeword = ""; //@TODO: Lirry add the value here
       var wakewordDisabled = await voiceService.invokeMethod(
           "setWakeword", nonTriggerableWakeword);
       if (wakewordDisabled) {
@@ -638,8 +656,8 @@ class ExperimentController extends ChangeNotifier {
     setupLanguageValues();
     var res =
         await platformService.startProtocolMode(settingsService.getLuisAppID());
-    if(hideNotification != true){
-           notificationService.notifyClientSuccess(context, "Voice mode turned on!");
+    if (hideNotification != true) {
+      notificationService.notifyClientSuccess(context, "Voice mode turned on!");
     }
     experimentState.value.voiceModeActive = true;
     experimentState.value.loadingState = LoadingState.done;
@@ -656,7 +674,7 @@ class ExperimentController extends ChangeNotifier {
             context, "Voice System failed, try restarting.");
         print("[Experiment Controller] stopProtocolMode failed");
       } else {
-        if(hideNotification != true){
+        if (hideNotification != true) {
           notificationService.notifyClientError(
               context, "Voice mode turned off!");
         }
