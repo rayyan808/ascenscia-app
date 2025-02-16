@@ -154,7 +154,7 @@ class AudioEngine : BroadcastReceiver() {
             if (inputDevices.isNotEmpty()) {
                 val activeDevice = inputDevices[0]
                 if (activeDevice != null) {
-                    logAndSendAudioDeviceInfo()
+                    logAndSendCommunicationDeviceInfo()
                 }
             } else {
                 logger.i(logTag, "No INPUT audio devices detected.")
@@ -167,7 +167,7 @@ class AudioEngine : BroadcastReceiver() {
             if (outputDevices.isNotEmpty()) {
                 val activeDevice = outputDevices[0]
                 if (activeDevice != null) {
-                    logAndSendAudioDeviceInfo()
+                    logAndSendCommunicationDeviceInfo()
                 }
             } else {
                 logger.i(logTag, "No OUTPUT audio devices detected.")
@@ -254,11 +254,11 @@ class AudioEngine : BroadcastReceiver() {
         val audioManager = context.getSystemService(AUDIO_SERVICE) as AudioManager
         val executor = ContextCompat.getMainExecutor(context)
         val listener = AudioManager.OnCommunicationDeviceChangedListener { device ->
-            logAndSendAudioDeviceInfo()
+            logAndSendCommunicationDeviceInfo()
         }
         audioManager.addOnCommunicationDeviceChangedListener(executor, listener)
     }
-    private fun logAndSendAudioDeviceInfo() {
+    private fun logAndSendCommunicationDeviceInfo() {
         val audioManager = context?.getSystemService(AUDIO_SERVICE) as AudioManager
         val communicationDevice = audioManager.communicationDevice
 
@@ -267,7 +267,12 @@ class AudioEngine : BroadcastReceiver() {
             logger.i(logTag, "[Audio Engine] Source:  ${deviceTypeName}")
             runOnUiThread { audioChannel?.invokeMethod("currentSource", deviceTypeName) }
         } ?: logger.i(logTag, "No active communication device found")
+    }
 
+    private fun logAndSendWiredDeviceInfo(device: AudioDeviceInfo){
+        val deviceTypeName = getDeviceTypeName(device.type)
+        logger.i(logTag, "[Audio Engine] Source:  ${deviceTypeName}")
+        runOnUiThread { audioChannel?.invokeMethod("currentSource", deviceTypeName) }
     }
 
     fun setupMicrophoneInput() : AudioDeviceInfo?{
@@ -287,9 +292,11 @@ class AudioEngine : BroadcastReceiver() {
                     return btInputDevice
                 } else if (usbHeadsetInput != null){
                     logger.i(logTag, "Using USB Headset Microphone for input.")
+                    logAndSendWiredDeviceInfo(usbHeadsetInput)
                     return usbHeadsetInput
                 }else if (wiredHeadsetInput != null){
                     logger.i(logTag, "Using Wired Headset Microphone for input.")
+                    logAndSendWiredDeviceInfo(wiredHeadsetInput)
                     return wiredHeadsetInput
                 }else {
                     logger.i(logTag, "Using default input device: ${activeDevice.productName}")
@@ -349,7 +356,7 @@ class AudioEngine : BroadcastReceiver() {
 
     override fun onReceive(context: Context?, intent: Intent?) {
         if (intent?.action == AudioManager.ACTION_AUDIO_BECOMING_NOISY) {
-            logAndSendAudioDeviceInfo()
+            logAndSendCommunicationDeviceInfo()
         }
     }
 
