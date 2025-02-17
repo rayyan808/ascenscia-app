@@ -95,28 +95,34 @@ class ProtocolAPIService {
       var obj2 = json.decode(objEncoded);
       var intent = obj2!['prediction']['topIntent'];
       var entities = obj2!['prediction']['entities'];
+      print(entities);
 
       if (entities != null && entities.toString() != "{}") {
         if (entities["YesNoLater"] != null) {
           customEntity = entities["YesNoLater"][0][0];
         } else {
           if (entities["number"] != null) {
-            if (entities["number"].length == 1) {
-              number = entities == null || entities.isEmpty
-                  ? {}
-                  : entities["number"][0];
+            var localEntities = entities["number"] as List<dynamic>;
+            if(query.contains("een") && localEntities[0] == 1){
+              localEntities.removeAt(0);
             }
-            if (entities["number"].length == 2) {
-              number = entities == null || entities.isEmpty
+            if (localEntities.length == 1) {
+              number = localEntities == null || localEntities.isEmpty
                   ? {}
-                  : entities["number"][0];
-              secondNumber = entities == null || entities.isEmpty
+                  : localEntities[0];
+            }
+            if (localEntities.length == 2) {
+              number = localEntities == null || localEntities.isEmpty
                   ? {}
-                  : entities["number"][1];
+                  : localEntities[0];
+              secondNumber = localEntities == null || localEntities.isEmpty
+                  ? {}
+                  : localEntities[1];
             }
           }
         }
         if (entities["TimerName"] != null) {
+          print("FOUND ONE");
           customEntity = cleanTimerString(entities["TimerName"][0]);
         }
       }
@@ -257,11 +263,11 @@ class ProtocolAPIService {
               : speakTTS(
                   AppConstants.maximum_timers_reached[currentTTSLanguage]!);
             } else if(customEntity.toString().toLowerCase() == "later"){
-              speakTTS("Allright. when you are ready, wake me up and say start step timer!");
+              speakTTS(AppConstants.allright_wake_me_up[currentTTSLanguage]!);
               
             }
             else{
-              speakTTS("Ok, I won't start the timer");
+              speakTTS(AppConstants.ok_wont_start_timer[currentTTSLanguage]!);
             }
           } else{
              await openTableAndExitProtocolMode(
@@ -366,7 +372,7 @@ class ProtocolAPIService {
               : speakTTS(
                   AppConstants.maximum_timers_reached[currentTTSLanguage]!);
           } else {
-            speakTTS("This step does not have a timer");
+            speakTTS(AppConstants.step_does_not_have_timer[currentTTSLanguage]!);
           }
           break;
         case "setTimer":
@@ -374,11 +380,11 @@ class ProtocolAPIService {
             var timerResult;
             var outputString;
             if (secondNumber != null && secondNumber != -1) {
-              outputString = " $number minutes and $secondNumber seconds";
+              outputString = " $number ${AppConstants.minutes_word[currentTTSLanguage]!} and $secondNumber ${AppConstants.seconds_word[currentTTSLanguage]!}";
               timelineService.timerSet(outputString);
               timerResult = timerController.setTimer(0, number, secondNumber);
             } else {
-              outputString = " $number minutes";
+              outputString = " $number ${AppConstants.minutes_word[currentTTSLanguage]!}";
               timelineService.timerSet(outputString);
               timerResult = timerController.setTimer(0, number, 0);
             }
@@ -398,12 +404,12 @@ class ProtocolAPIService {
             var outputString;
             if (customEntity != "empty") {
               if (secondNumber != null && secondNumber != -1) {
-                outputString = " $number minutes and $secondNumber seconds";
+                outputString = " $number ${AppConstants.minutes_word[currentTTSLanguage]!} and $secondNumber ${AppConstants.seconds_word[currentTTSLanguage]!}";
                 timelineService.timerSet(outputString);
                 timerResult = timerController.setTimer(
                     0, number, secondNumber, cleanTimerString(customEntity));
               } else {
-                outputString = " $number minutes";
+                outputString = " $number ${AppConstants.minutes_word[currentTTSLanguage]!}";
                 timelineService.timerSet(outputString);
                 timerResult = timerController.setTimer(
                     0, number, 0, cleanTimerString(customEntity));
@@ -427,7 +433,7 @@ class ProtocolAPIService {
             timerResult
                 ? speakTTS(sprintf(
                     AppConstants.starting_timer[currentTTSLanguage]!,
-                    ["$number seconds"]))
+                    ["$number ${AppConstants.seconds_word[currentTTSLanguage]!}"]))
                 : speakTTS(
                     AppConstants.maximum_timers_reached[currentTTSLanguage]!);
           } else {
@@ -442,7 +448,7 @@ class ProtocolAPIService {
               timerResult
                   ? speakTTS(sprintf(
                       AppConstants.starting_timer[currentTTSLanguage]!,
-                      ["$number seconds"]))
+                      ["$number ${AppConstants.seconds_word[currentTTSLanguage]!}"]))
                   : speakTTS(
                       AppConstants.maximum_timers_reached[currentTTSLanguage]!);
             } else {
@@ -457,11 +463,11 @@ class ProtocolAPIService {
             var timerResult;
             var outputString;
             if (secondNumber != null && secondNumber != -1) {
-              outputString = " $number hours and $secondNumber minutes";
+              outputString = " $number ${AppConstants.hours_word[currentTTSLanguage]!} and $secondNumber ${AppConstants.minutes_word[currentTTSLanguage]!}";
               timelineService.timerSet(outputString);
               timerResult = timerController.setTimer(number, secondNumber, 0);
             } else {
-              outputString = " $number hours";
+              outputString = " $number ${AppConstants.hours_word[currentTTSLanguage]!}";
               timelineService.timerSet(outputString);
               timerResult = timerController.setTimer(number, null, 0);
             }
@@ -481,12 +487,12 @@ class ProtocolAPIService {
             var outputString;
             if (customEntity != "empty") {
               if (secondNumber != null && secondNumber != -1) {
-                outputString = " $number hours and $secondNumber minutes";
+                outputString = " $number ${AppConstants.hours_word[currentTTSLanguage]!} and $secondNumber ${AppConstants.minutes_word[currentTTSLanguage]!}";
                 timelineService.timerSet(outputString);
                 timerResult = timerController.setTimer(
                     number, secondNumber, 0, cleanTimerString(customEntity));
               } else {
-                outputString = " $number hours";
+                outputString = " $number ${AppConstants.hours_word[currentTTSLanguage]!}";
                 timelineService.timerSet(outputString);
                 timerResult = timerController.setTimer(
                     number, null, 0, cleanTimerString(customEntity));
@@ -555,6 +561,8 @@ class ProtocolAPIService {
   }
 
   Future<String> _performMakeANote() async {
+    print("GET");
+    print(settingsService.getTTSLanguage());
     return AppConstants.what_is_your_note[settingsService.getTTSLanguage()]!
         .toString();
   }
@@ -580,12 +588,13 @@ class ProtocolAPIService {
   }
 
   openTableAndExitProtocolMode(bool value) async {
+    String currentTTSLanguage = settingsService.getTTSLanguage();
     if (value) {
       if (experimentState.value.lastIntent == "openTable") {
         experimentController.openProtocolStepTable();
       }
     } else {
-      speakTTS("Allright, staying here");
+      speakTTS(AppConstants.allright_staying_here[currentTTSLanguage]!);
     }
   }
 
@@ -837,17 +846,16 @@ class ProtocolAPIService {
   }
 
   String handleStepActions(String speakText) {
+    String currentTTSLanguage = settingsService.getTTSLanguage();
     if(settingsService.smartProtocolStepsEnabled()){
       List<int> timer = experimentState.value.protocolModel.descriptions[experimentState.value.selectedStep].timer!;
       if (timer != null && timer.isNotEmpty){
-          speakText +=
-            "... This step contains a timer, do you want to start it now?";
+          speakText += AppConstants.step_contains_timer[currentTTSLanguage]!;
         return speakText; 
         }  
       var hasTable = checkForProtocolStepTable();
       if (hasTable) {
-        speakText +=
-            "... This step contains a table, do you want to open it in table mode?";
+        speakText += AppConstants.step_contains_table[currentTTSLanguage]!;
         return speakText;
       }
       return speakText;
@@ -884,16 +892,17 @@ class ProtocolAPIService {
   }
 
   String buildTimerString(List<int> timer) {
+  String currentTTSLanguage = settingsService.getTTSLanguage();
   List<String> parts = [];
 
   if (timer[0] != 0) {
-    parts.add("${timer[0]} hours");
+    parts.add("${timer[0]} ${AppConstants.hours_word[currentTTSLanguage]!}");
   }
   if (timer[1] != 0) {
-    parts.add("${timer[1]} minutes");
+    parts.add("${timer[1]} ${AppConstants.minutes_word[currentTTSLanguage]!}");
   }
   if (timer[2] != 0) {
-    parts.add("${timer[2]} seconds");
+    parts.add("${timer[2]} ${AppConstants.seconds_word[currentTTSLanguage]!}");
   }
 
   return parts.join(', ');

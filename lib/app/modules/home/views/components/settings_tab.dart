@@ -168,7 +168,8 @@ class _SettingsTabWithState extends State<SettingsTab> {
           3: 'French',
           4: 'Spanish',
           5: 'German',
-          6: 'Finnish'
+          6: 'Dutch',
+          7: 'Finnish'
         },
         enabled: settingsService.getOnPremiseMode() ? false : true,
         selected: homeController.languageIndex,
@@ -204,7 +205,8 @@ class _SettingsTabWithState extends State<SettingsTab> {
           2: 'English',
           3: 'French',
           4: 'Spanish',
-          5: 'German'
+          5: 'German',
+          6: 'Dutch',
         },
         selected: homeController.ttsLanguageIndex,
         enabled: settingsService.getOnPremiseMode() ? false : true,
@@ -225,8 +227,8 @@ class _SettingsTabWithState extends State<SettingsTab> {
           3: 'French',
           4: 'Spanish',
           5: 'German',
-          6: 'Finnish',
-          7: 'Dutch'
+          6: 'Dutch',
+          7: 'Finnish',
         },
         selected: homeController.ttsProtocolLanguageIndex,
         enabled: settingsService.getOnPremiseMode() ? false : true,

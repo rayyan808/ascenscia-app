@@ -92,19 +92,34 @@ class VoiceService : Service() {
     private var noProtocolMode : Boolean = false
     private var intentOverride : Boolean = false
     //private var errorMessages = setOf<String>("Sorry I didn't get that", "You can't make a step note until you start the protocol.", "I can't recognize this number.", "I can't find a step with this number", "This experiment doesn't have a protocol", "There are no steps before this one.", "There are no steps after this one.", "Sorry I didn't get that")
-    private var questionPhrases : Set<String> = setOf("... This step contains a table, do you want to open it in table mode?", "do you want to sync this table with the ELN and go back to the protocol?", "... This step contains a timer, do you want to start it now?")
+    private var questionPhrases : Set<String> = setOf(
+    "... This step contains a table, do you want to open it in table mode?", 
+    "... Este paso contiene una tabla, ¿quieres abrirla en modo tabla?",
+    "... Cette étape contient un tableau, voulez-vous l'ouvrir en mode tableau ?",
+    "... Dieser Schritt enthält eine Tabelle, möchten Sie sie im Tabellenmodus öffnen?",
+     "... Tämä vaihe sisältää taulukon, haluatko avata sen taulukkotilassa?",
+    "do you want to sync this table with the ELN and go back to the protocol?",
+    "... Deze stap bevat een tabel, wil je die openen in tabelmodus?",
+     "... This step contains a timer, do you want to start it now?",
+     "... Este paso contiene un temporizador, ¿quieres iniciarlo ahora?",
+     "... Cette étape contient un minuteur, voulez-vous le démarrer maintenant ?",
+     "... Dieser Schritt enthält einen Timer, möchten Sie ihn jetzt starten?",
+     "... Tämä vaihe sisältää ajastimen, haluatko käynnistää sen nyt?",
+     "... Deze stap bevat een timer, wil je die nu starten?"
+     )
     private var positivePhrases : Set<String> =
-        setOf("How can I help?", "What is your note?", "What is your step note?", "¿Cuál es su nota?", "Wie lautet Ihre Notiz?", "Quelle est votre note?", "¿Cuál es su nota de paso?", "Wie lautet Ihre Schrittnotiz", "Quelle est votre note d'étape ?")
-    private var makeANotePhrases : Set<String> = setOf("What is your note?", "What is your step note?", "¿Cuál es su nota?", "Wie lautet Ihre Notiz?", "Quelle est votre note?", "¿Cuál es su nota de paso?", "Wie lautet Ihre Schrittnotiz", "Quelle est votre note d'étape ?");
-    private var negativePhrases : Set<String> = setOf("Sorry, I didn't get that", "This was not the intent you should speak.", "Starting timer", "Your note has been saved", "Invalid sample number", "Maximum number of timers reached",
-    "Número de muestra no válido", " Ungültige Musternummer", "Numéro d'échantillon non valide",
+        setOf("How can I help?", "What is your note?", "Wat is je notitie?", "What is your step note?", "Wat is je stap notitie?", "¿Cuál es su nota?", "Wie lautet Ihre Notiz?", "Quelle est votre note?", "¿Cuál es su nota de paso?", "Wie lautet Ihre Schrittnotiz", "Quelle est votre note d'étape ?")
+    private var makeANotePhrases : Set<String> = setOf("What is your note?", "Wat is je notitie?", "What is your step note?", "Wat is je stap notitie?", "¿Cuál es su nota?", "Wie lautet Ihre Notiz?", "Quelle est votre note?", "¿Cuál es su nota de paso?", "Wie lautet Ihre Schrittnotiz", "Quelle est votre note d'étape ?");
+    private var negativePhrases : Set<String> = setOf("Sorry, I didn't get that", "Sorry, dat begrijp ik niet.", "This was not the intent you should speak.", "Starting timer", "Your note has been saved", "Invalid sample number", "Maximum number of timers reached",
+    "Número de muestra no válido", " Ungültige Musternummer", "Numéro d'échantillon non valide", "Ongeldig stapnummer", "Ongeldig sample nummer",
     "Désolé, je n'ai pas compris.", "Entschuldigung, das habe ich nicht verstanden.", "Perdón, no lo entendí", 
-    "Tu nota ha sido guardada", "Ihre Notiz wurde gespeichert", "Votre note a été enregistrée",
-    "Allright, staying here", 
-    "Ok, I won't start the timer",
-    "This step does not have a timer"
+    "Tu nota ha sido guardada", "Ihre Notiz wurde gespeichert", "Votre note a été enregistrée", "Je notitie is opgeslagen.",
+    "Allright, staying here", "Muy bien, me quedo aquí", "D'accord, je reste ici", "In Ordnung, ich bleibe hier", "Selvä, pysyn täällä", "Oké, ik blijf hier",
+    "Ok, I won't start the timer", "Ok, no iniciaré el temporizador", "D'accord, je ne vais pas démarrer le minuteur", "Okay, ich werde den Timer nicht starten", "Ok, en käynnistä ajastinta", "Oké, ik zal de timer niet starten",
+    "This step does not have a timer", "Este paso no tiene un temporizador", "Cette étape n'a pas de minuteur", "Dieser Schritt hat keinen Timer", "Tässä vaiheessa ei ole ajastinta", "Deze stap heeft geen timer",
+    "Allright. When you are ready, wake me up and say start step timer!", "Muy bien. Cuando estés listo, despiértame y di iniciar temporizador de paso!", "D'accord. Quand tu es prêt, réveille-moi et dis démarrer le minuteur de l'étape !", "In Ordnung. Wenn du bereit bist, weck mich auf und sage Schritt-Timer starten!", "Selvä. Kun olet valmis, herätä minut ja sano aloita vaiheen ajastin!", "Oké. Wanneer je klaar bent, maak me wakker en zeg start stap timer!"
     )
-    private var nuetralPhrases: Set<String> = setOf("Timer .* has ended", "First row .*")
+    private var nuetralPhrases: Set<String> = setOf("Timer .* has ended", "Timer .* ha terminado", "Timer .* ist abgelaufen", "Timer .* is afgelopen", "Timer .* est terminé","First row .*")
     private var lastSpoken = ""
     private val logTag = javaClass.simpleName
     private var positiveBeep: MediaItem? = null
@@ -823,7 +838,13 @@ class VoiceService : Service() {
             questionPhrases.any{ keyword -> lastSpoken.contains(keyword, ignoreCase = true) } -> {
                 var foundQuestionPhrase = questionPhrases.find { keyword -> lastSpoken.contains(keyword, ignoreCase = true) }
                     if (foundQuestionPhrase != null) {
-                        if(foundQuestionPhrase == "... This step contains a table, do you want to open it in table mode?"){
+                        if(foundQuestionPhrase == "... This step contains a table, do you want to open it in table mode?" ||
+                        foundQuestionPhrase == "... Este paso contiene una tabla, ¿quieres abrirla en modo tabla?" ||
+                        foundQuestionPhrase == "... Cette étape contient un tableau, voulez-vous l'ouvrir en mode tableau ?" ||
+                        foundQuestionPhrase == "... Dieser Schritt enthält eine Tabelle, möchten Sie sie im Tabellenmodus öffnen?" ||
+                        foundQuestionPhrase == "... Tämä vaihe sisältää taulukon, haluatko avata sen taulukkotilassa?" ||
+                        foundQuestionPhrase == "... Deze stap bevat een tabel, wil je die openen in tabelmodus?"
+                        ){
                             runOnUiThread {
                                 protocolChannel.invokeMethod("intentFilter", mapOf("lastIntent" to "openTable", "intentFilter" to "confirmYesNo"))
                             }
@@ -832,7 +853,12 @@ class VoiceService : Service() {
                             playBleep(true)
                             return
                         }
-                        if(foundQuestionPhrase == "... This step contains a timer, do you want to start it now?"){
+                        if(foundQuestionPhrase == "... This step contains a timer, do you want to start it now?" ||
+                        foundQuestionPhrase == "... Este paso contiene un temporizador, ¿quieres iniciarlo ahora?" ||
+                        foundQuestionPhrase == "... Cette étape contient un minuteur, voulez-vous le démarrer maintenant ?" ||
+                        foundQuestionPhrase == "... Dieser Schritt enthält einen Timer, möchten Sie ihn jetzt starten?" ||
+                        foundQuestionPhrase == "... Tämä vaihe sisältää ajastimen, haluatko käynnistää sen nyt?" ||
+                        foundQuestionPhrase == "... Deze stap bevat een timer, wil je die nu starten?"){
                             runOnUiThread {
                                 protocolChannel.invokeMethod("intentFilter", mapOf("lastIntent" to "startTimer", "intentFilter" to "confirmYesNo"))
                             }

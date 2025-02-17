@@ -110,7 +110,12 @@ class ProtocolMode : VoiceSystemImplementer {
             return
         } else if protocolModeConfig.questionPhrases.contains(where: { voiceSystem.lastSpoken.range(of: $0, options: .caseInsensitive) != nil }) {
             if let foundQuestionPhrase = protocolModeConfig.questionPhrases.first(where: { voiceSystem.lastSpoken.range(of: $0, options: .caseInsensitive) != nil }) {
-                if foundQuestionPhrase == "... This step contains a table, do you want to open it in table mode?" {
+                if (foundQuestionPhrase == "... This step contains a table, do you want to open it in table mode?" ||
+                    foundQuestionPhrase == "... Este paso contiene una tabla, ¿quieres abrirla en modo tabla?" ||
+                    foundQuestionPhrase == "... Cette étape contient un tableau, voulez-vous l'ouvrir en mode tableau ?" ||
+                    foundQuestionPhrase == "... Dieser Schritt enthält eine Tabelle, möchten Sie sie im Tabellenmodus öffnen?" ||
+                    foundQuestionPhrase == "... Tämä vaihe sisältää taulukon, haluatko avata sen taulukkotilassa?" ||
+                    foundQuestionPhrase == "... Deze stap bevat een tabel, wil je die openen in tabelmodus?") {
                     DispatchQueue.main.async {
                         self.protocolChannel.invokeMethod("intentFilter", arguments: ["lastIntent": "openTable", "intentFilter": "confirmYesNo"])
                     }
@@ -120,7 +125,12 @@ class ProtocolMode : VoiceSystemImplementer {
                     audioSystem.playBleep(positive: true, callback: audioPlayerDidFinishPlaying)
                     return;
                 } 
-               if foundQuestionPhrase == "... This step contains a timer, do you want to start it now?" {
+               if (foundQuestionPhrase == "... This step contains a timer, do you want to start it now?" ||
+                    foundQuestionPhrase == "... Este paso contiene un temporizador, ¿quieres iniciarlo ahora?" ||
+                    foundQuestionPhrase == "... Cette étape contient un minuteur, voulez-vous le démarrer maintenant ?" ||
+                    foundQuestionPhrase == "... Dieser Schritt enthält einen Timer, möchten Sie ihn jetzt starten?" ||
+                    foundQuestionPhrase == "... Tämä vaihe sisältää ajastimen, haluatko käynnistää sen nyt?" ||
+                    foundQuestionPhrase == "... Deze stap bevat een timer, wil je die nu starten?") {
                     DispatchQueue.main.async {
                         self.protocolChannel.invokeMethod("intentFilter", arguments: ["lastIntent": "startTimer", "intentFilter": "confirmYesNo"])
                     }

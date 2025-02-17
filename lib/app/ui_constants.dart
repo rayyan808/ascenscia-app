@@ -55,8 +55,8 @@ class UiConstants {
     3: "fr-FR",
     4: "es-ES",
     5: "de-DE",
-    6: "fi-FI",
-    7: "nl-NL"
+    6: "nl-NL",
+    7: "fi-FI",
   };
   static final Map<int, String> wakewordEncodings = {
     2: "ascenscia.table",
@@ -617,6 +617,7 @@ class UiConstants {
       "fr-FR": "Réveillez-moi en disant",
       "de-DE": "Wecken mich mit den Worten",
       "fi-FI": "Erättää minut sanomalla",
+      "nl-NL": "Maak me wakker door te zeggen"
     },
 
     "and_then_say_your_command": {
@@ -625,6 +626,7 @@ class UiConstants {
       "fr-FR": "Et puis dites votre commande après le bip",
       "de-DE": "Und dann sagen Sie Ihren Befehl nach dem Piepton",
       "fi-FI": "Ja sano sitten komentosi äänimerkin jälkeen",
+      "nl-NL": "En spreek dan je commando uit na de biep"
     },
 
     "start_your_protocol_by_saying": {
@@ -633,6 +635,7 @@ class UiConstants {
       "fr-FR": "Commencez votre protocole en disant",
       "de-DE": "Beginnen Sie Ihr Protokoll mit den Worten",
       "fi-FI": "Aloita protokolla sanomalla",
+      "nl-NL": "Start je protocol door te zeggen"
     },
 
     "start_protocol": {
@@ -641,6 +644,7 @@ class UiConstants {
       "fr-FR": "Démarrer le protocole",
       "de-DE": "Protokoll starten",
       "fi-FI": "Aloita tutkimus",
+      "nl-NL": "Begin protocol"
     },
 
     "navigate_your_protocol_by_saying": {
@@ -649,6 +653,7 @@ class UiConstants {
       "fr-FR": "Naviguez dans votre protocole en disant",
       "de-DE": "Navigieren Sie durch Ihr Protokoll, indem Sie sagen",
       "fi-FI": "Navigoi protokollassa sanomalla",
+      "nl-NL": "Navigeer je protocol door te zeggen"
     },
 
     "next_previous_repeat_or_jump": {
@@ -657,6 +662,7 @@ class UiConstants {
       "fr-FR": "'Suivant', 'Précédent','Répéter' ou 'Passer à ..'",
       "de-DE": "'Weiter', 'Zurück', 'Wiederhole' oder 'Springe zu ..'",
       "fi-FI": "'Seuraava', 'Edellinen', 'Toistaa' oder 'Siirry vaiheesen ..'",
+      "nl-NL": "'Volgende', 'Ga terug', 'Herhaal deze stap' or 'Ga naar stap ..'",
     },
 
     "make_a_note_by_saying": {
@@ -665,6 +671,7 @@ class UiConstants {
       "fr-FR": "Prenez une note en disant",
       "de-DE": "Machen Sie eine Notiz mit den Worten",
       "fi-FI": "Tee muistiinpano sanomalla",
+       "nl-NL": "Maak een notitie",
     },
 
     "make_a_note": {
@@ -673,6 +680,7 @@ class UiConstants {
       "fr-FR": "Prenez note",
       "de-DE": "Mache eine Notiz",
       "fi-FI": "Tee muistiinpano",
+      "nl-NL": "Maak een notitie"
     },
 
     "if_you_want_to_make_a_note_step": {
@@ -683,6 +691,7 @@ class UiConstants {
           "Wenn Sie eine Notiz für einen bestimmten Schritt machen wollen, sagen Sie",
       "fi-FI":
           "Jos haluat tehdä muistiinpanon tiettyä vaihetta varten, sano vaikka",
+          "nl-NL": "Als je een notitie voor een bepaalde stap wilt maken, zeg"
     },
 
     "make_a_step_note": {
@@ -691,6 +700,7 @@ class UiConstants {
       "fr-FR": "Prendre note de l'étape",
       "de-DE": "Mache eine Schritt Notiz",
       "fi-FI": "Tee vaiheen muistiinpano",
+      "nl-NL": "Maak een notitie voor deze stap"
     },
 
     "find_your_samples_by_saying": {
@@ -699,6 +709,7 @@ class UiConstants {
       "fr-FR": "Trouvez vos échantillons en disant",
       "de-DE": "Finden Sie Ihre Muster mit den Worten",
       "fi-FI": "Etsi näytteesi sanomalla",
+      "nl-NL": "Krijg de locatie van je sample door te zeggen"
     },
 
     "find_sample": {
@@ -707,6 +718,7 @@ class UiConstants {
       "fr-FR": "Trouvez l'échantillon ..",
       "de-DE": "finde Muster",
       "fi-FI": "Etsi näyte",
+      "nl-NL": "Waar is sample .."
     },
 
     "with_the_sample_number": {
@@ -716,6 +728,7 @@ class UiConstants {
           "Avec le numéro de l'échantillon affiché dans la section des échantillons",
       "de-DE": "Mit der Musternummer, die im Abschnitt 'Muster' angezeigt wird",
       "fi-FI": "Näytteen numero näkyy näytteet-osiossa",
+      "nl-NL": "Met het sample nummer in de samples sectie"
     },
 
     "set_a_timer_by_saying": {
@@ -724,6 +737,7 @@ class UiConstants {
       "fr-FR": "Vous réglez une minuterie en disant",
       "de-DE": "Stellen Sie einen Timer ein, indem Sie sagen",
       "fi-FI": "Aseta ajastin sanomalla",
+      "nl-NL": "Start een timer door te zeggen"
     },
 
     "set_a_timer": {
@@ -732,6 +746,7 @@ class UiConstants {
       "fr-FR": "Réglez une minuterie pour .. ",
       "de-DE": "Starte einen Timer für .. ",
       "fi-FI": "Käynnistä ajastin ... ",
+      "nl-NL": "Zet een timer voor .. "
     },
 
    "set_a_timer_named_intro": {
@@ -740,13 +755,15 @@ class UiConstants {
       "fr-FR": "Ou créez un minuteur nommé en disant",
       "de-DE": "Oder erstellen Sie einen benannten Timer, indem Sie sagen",
       "fi-FI": "Tai luo nimetty ajastin sanomalla",
+      "nl-NL": "Of start een timer met een naam door te zeggen"
     },
     "set_timer_with_name": {
       "en-US": "Set a timer for .. called ..",
-      "es-ES": "Establecer temporizador de .. con nombre ..",
-      "fr-FR": "Réglez le minuteur pour .. un nom ..",
-      "de-DE": "Timer fur .. mit Namen .. einstellen",
-      "fi-FI": "Aseta ajastin nimellä",
+        "es-ES": "Establecer temporizador de .. con nombre ..",
+        "fr-FR": "Réglez le minuteur pour .. un nom ..",
+        "de-DE": "Timer für .. mit Namen .. einstellen",
+        "fi-FI": "Aseta ajastin nimellä",
+        "nl-NL": "Zet een timer voor .. met naam .."
     },
 
     "cancel_timer_named_intro": {
@@ -755,6 +772,7 @@ class UiConstants {
       "fr-FR": "Ou annulez un minuteur nommé en disant",
       "de-DE": "Oder abbrechen Sie einen benannten Timer, indem Sie sagen",
       "fi-FI": "Tai peruuta nimetty ajastin sanomalla",
+      "nl-NL": "Of annuleer een timer met een naam door te zeggen"
     },
     "cancel_timer_with_name": {
       "en-US": "Cancel timer .. [NAME]",
@@ -762,6 +780,7 @@ class UiConstants {
       "fr-FR": "Annulez le minuteur ..",
       "de-DE": "Timer .. abbrechen",
       "fi-FI": "Peruuta ajastin nimeltä ..",
+      "nl-NL": "Stop timer .. [NAAM]",
     },
 
     "ask_how_much_time_is_left": {
@@ -770,14 +789,16 @@ class UiConstants {
       "fr-FR": "Demandez combien de temps il reste en disant",
       "de-DE": "Fragen Sie, wie viel Zeit noch übrig ist, indem Sie sagen",
       "fi-FI": "Kysy, kuinka paljon aikaa on jäljellä, sanomalla",
+      "nl-NL": "Vraag hoeveel tijd er nog over is door te zeggen"
     },
 
     "how_much_time_left": {
       "en-US": "How much time left",
       "es-ES": "Cuanto tiempo queda",
       "fr-FR": "Temps restant",
-      "de-DE": "Wie fiel zeit bleibt",
+      "de-DE": "Wie viel Zeit bleibt",
       "fi-FI": "Kuinka paljon aikaa on jäljellä",
+      "nl-NL": "Hoelang nog?"
     },
 
     "stop_your_timer": {
@@ -786,6 +807,7 @@ class UiConstants {
       "fr-FR": "Arrêtez votre minuterie en disant",
       "de-DE": "Stoppen Sie Ihren Timer, indem Sie sagen",
       "fi-FI": "Pysäytä ajastin sanomalla",
+       "nl-NL": "Annuleer een timer door te zeggen"
     },
 
     "stop_timer": {
@@ -794,21 +816,24 @@ class UiConstants {
       "fr-FR": "Arrêter minuteur",
       "de-DE": "timer anhalten",
       "fi-FI": "Pysäytä ajastin",
+      "nl-NL" : "Stop timer"
     },
 
     "set_timer_with_name_by_saying": {
-      "en-US": "Set a timer with a name by saying",
-      "es-ES": "Establece un temporizador con un nombre diciendo",
-      "fr-FR": "Réglez un minuteur avec un nom en disant",
-      "de-DE": "Stellen Sie einen Timer mit einem Namen ein, indem Sie sagen",
-      "fi-FI": "Aseta ajastin nimellä sanomalla",
+     "en-US": "Set a timer with a name by saying",
+    "es-ES": "Establece un temporizador con un nombre diciendo",
+    "fr-FR": "Réglez un minuteur avec un nom en disant",
+    "de-DE": "Stellen Sie einen Timer mit einem Namen ein, indem Sie sagen",
+    "fi-FI": "Aseta ajastin nimellä sanomalla",
+    "nl-NL": "Stel een timer met een naam in door te zeggen"
     },
     "cancel_timer_by_saying": {
-      "en-US": "Cancel a timer by saying",
+    "en-US": "Cancel a timer by saying",
       "es-ES": "Cancela un temporizador diciendo",
       "fr-FR": "Annulez un minuteur en disant",
       "de-DE": "Timer abbrechen, indem Sie sagen",
       "fi-FI": "Peruuta ajastin sanomalla",
+      "nl-NL": "Annuleer een timer door te zeggen"
     },
     "cancel_timer": {
       "en-US": "Cancel timer .. [TIMER NUMBER]",
@@ -816,6 +841,7 @@ class UiConstants {
       "fr-FR": "Annuler minuteur",
       "de-DE": "Timer abbrechen",
       "fi-FI": "Peruuta ajastin",
+      "nl-NL": "Stop timer .. [TIMER NUMMER]"
     },
     "start_step_timer_by_saying": {
       "en-US": "Start a step timer by saying",
@@ -823,6 +849,7 @@ class UiConstants {
       "fr-FR": "Démarrez le minuteur de l'étape en disant",
       "de-DE": "Starten Sie den Schritt-Timer, indem Sie sagen",
       "fi-FI": "Aloita vaiheen ajastin sanomalla",
+      "nl-NL": "Start een stap timer door te zegggen",
     },
     "start_step_timer": {
       "en-US": "Start step timer",
@@ -830,6 +857,7 @@ class UiConstants {
       "fr-FR": "Démarrer le minuteur de l'étape",
       "de-DE": "Schritt-Timer starten",
       "fi-FI": "Aloita vaiheen ajastin",
+      "nl-NL": "Start timer voor deze stap",
     },
 
 
@@ -840,44 +868,45 @@ class UiConstants {
       "fr-FR": "Passez au protocole en disant",
       "de-DE": "Wechseln Sie zum Protokoll, indem Sie sagen",
       "fi-FI": "Siirry protokollaan sanomalla",
+      "nl-NL": "Wissel naar een ander protocol door te zeggen"
     },
 
     "switch_to_protocol": {
-      "en-US": "Switch to protocol ..",
+       "en-US": "Switch to protocol ..",
       "es-ES": "Cambiar al protocolo ..",
       "fr-FR": "Passage au protocole ..",
       "de-DE": "Umschalten auf protokoll ..",
       "fi-FI": "Siirry protokollaan ..",
+      "nl-NL": "Wissel naar protocol .."
     },
 
     "with_the_protocol_number": {
-      "en-US":
-          "Using the numerical order of your protocol within the experiment",
-      "es-ES":
-          "Usando el orden numérico de su protocolo dentro del experimento",
-      "fr-FR":
-          "En utilisant l'ordre numérique de votre protocole dans l'expérience",
-      "de-DE":
-          "Verwenden Sie die numerische Reihenfolge Ihres Protokolls innerhalb des Experiments",
-      "fi-FI": "Käyttämällä kokeessa protokollasi numeerista järjestystä",
+       "en-US": "Using the numerical order of your protocol within the experiment",
+        "es-ES": "Usando el orden numérico de su protocolo dentro del experimento",
+        "fr-FR": "En utilisant l'ordre numérique de votre protocole dans l'expérience",
+        "de-DE": "Verwenden Sie die numerische Reihenfolge Ihres Protokolls innerhalb des Experiments",
+        "fi-FI": "Käyttämällä kokeessa protokollasi numeerista järjestystä",
+        "nl-NL": "Gebruik de numerieke volgorde van je protocol binnen het experiment"
     },
 
     "make_ascenscia_stop_speaking": {
-      "en-US": "Make Ascenscia stop speaking, by saying",
+     "en-US": "Make Ascenscia stop speaking, by saying",
       "es-ES": "Haz que Ascenscia deje de hablar, diciendo",
       "fr-FR": "Faire cesser Ascenscia de parler, en disant",
       "de-DE": "Bringen Sie Ascenscia zum Schweigen, indem Sie sagen",
       "fi-FI": "Pakota Ascenscia lopettamaan puhuminen sanomalla",
+      "nl-NL": "Laat Ascenscia stoppen met praten door te zeggen"
     },
 
     "stop_speaking": "Stop speaking",
 
     "stop_note_by_saying": {
-      "en-US": "Stop your note, by saying",
+       "en-US": "Stop your note, by saying",
       "es-ES": "Detenga su nota, diciendo",
       "fr-FR": "Arrêtez votre note, en disant",
       "de-DE": "Beenden Sie Ihre Notiz, indem Sie sagen",
       "fi-FI": "Lopeta muistiinpanosi sanomalla",
+      "nl-NL": "Stop je notitie door te zeggen"
     },
 
     "stop_note": "Stop note",

@@ -5,6 +5,7 @@ import 'package:ascenscia/app/app_constants.dart';
 import 'package:ascenscia/app/data/models/timer_model.dart';
 import 'package:ascenscia/app/modules/experiment/state/timer_state.dart';
 import 'package:ascenscia/app/services/protocol_service.dart';
+import 'package:ascenscia/app/services/settings_service.dart';
 
 import 'package:ascenscia/main.dart';
 import 'package:flutter/foundation.dart';
@@ -16,6 +17,7 @@ class TimerController extends ChangeNotifier {
   ProtocolAPIService protocolAPIService = getIt<ProtocolAPIService>();
   late Timer singletonTimer;
   bool singletonTimerActivated = false;
+  SettingsService settingsService = getIt<SettingsService>();
 
   TimerController(RestorableTimerState _state) {
     this.timerState = _state;
@@ -141,9 +143,9 @@ class TimerController extends ChangeNotifier {
           model.timeLeft = 0;
           model.active = false;
           if(model.name.startsWith("Timer")){
-            protocolAPIService.speakTTS("${model.name} has ended");
+            protocolAPIService.speakTTS("${model.name} ${AppConstants.has_ended_phrase[settingsService.currentSettings.ttsLanguage]}");
           } else{
-            protocolAPIService.speakTTS("Timer ${model.name} has ended");
+            protocolAPIService.speakTTS("Timer ${model.name} ${AppConstants.has_ended_phrase[settingsService.currentSettings.ttsLanguage]}");
           }
         }
 
