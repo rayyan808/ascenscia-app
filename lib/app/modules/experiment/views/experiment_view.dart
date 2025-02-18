@@ -17,6 +17,7 @@ import 'package:ascenscia/app/modules/experiment/views/components/samples_tab.da
 import 'package:ascenscia/app/modules/experiment/views/components/timeline_tab.dart';
 import 'package:ascenscia/app/modules/table/views/table_view.dart';
 import 'package:ascenscia/app/routes/app_routes.dart';
+import 'package:ascenscia/app/services/audio_service.dart';
 import 'package:ascenscia/app/services/notes_service.dart';
 import 'package:ascenscia/app/services/platform_service.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
@@ -48,6 +49,7 @@ class _ExperimentViewWithState extends State<ExperimentView>
 
   TimelineService timelineService = getIt<TimelineService>();
   NotesService notesService = getIt<NotesService>();
+  AudioService audioService = getIt<AudioService>();
   PlatformService platformService = getIt<PlatformService>();
   final settingsService = getIt<SettingsService>();
 
@@ -952,6 +954,7 @@ class _ExperimentViewWithState extends State<ExperimentView>
         builder: (context) => Padding(
             padding: const EdgeInsets.only(bottom: 20.0),
             child: Visibility(
+
                 visible: experimentState.value.spinnerState == true ||
                         experimentState.value.connectingToBTAttempt == true
                     ? false
