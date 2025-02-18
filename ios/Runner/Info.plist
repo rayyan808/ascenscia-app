@@ -55,6 +55,8 @@
 	<string>Access to the photo library is needed so users can upload photos from their library to the chose connection.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
 	<string>Speech recognition is used to translate user voice input into text for further processing.</string>
+	<key>NSSupportsLiveActivities</key>
+	<true/>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
 	<key>UIBackgroundModes</key>

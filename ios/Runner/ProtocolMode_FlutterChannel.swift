@@ -7,6 +7,8 @@
 
 import Foundation
 import Flutter
+import ActivityKit
+@available(iOS 16.1, *)
 extension ProtocolMode {
     
     func methodChannelHandler(call: FlutterMethodCall, result: @escaping FlutterResult) {
@@ -33,12 +35,45 @@ extension ProtocolMode {
             print("[iOS] Setting the Voice Input Language to \(str)")
             protocolModeConfig.VOICE_INPUT_LANGUAGE = str;
             break;
+        case "startTimer":
+            if let args = call.arguments as? [String: String],
+               let timerName = args["timerName"],
+               let timeLeft = args["timeLeft"] {
+                LiveActivityManager.shared.startTimerActivity(result: result, timerName: timerName, timeLeft: timeLeft)
+            } else {
+                result(FlutterError(code: "INVALID_ARGUMENTS", message: "Invalid or missing timerName/timeLeft", details: nil))
+            }
+            break;
+            
+        case "timeLeft":
+            if let args = call.arguments as? [String: String],
+               let timerName = args["timerName"],
+               let timeLeft = args["timeLeft"] {
+                LiveActivityManager.shared.updateTimerActivity(timerName: timerName, timeLeft: timeLeft)
+            } else {
+                result(FlutterError(code: "INVALID_ARGUMENTS", message: "Invalid or missing timerName/timeLeft", details: nil))
+            }
+            break;
+            
+        case "stopTimer":
+            if let args = call.arguments as? [String: String],
+               let timerName = args["timerName"] {
+                LiveActivityManager.shared.stopTimerActivity(timerName: timerName)
+                result(nil)
+            } else {
+                result(FlutterError(code: "INVALID_ARGUMENTS", message: "Invalid or missing timerName", details: nil))
+            }
+            break;
+            
+            
         case "None":
-                noIntentFound()
+            noIntentFound()
             break;
         default:
-                noIntentFound()
+            noIntentFound()
             break;
         }
     }
 }
+
+

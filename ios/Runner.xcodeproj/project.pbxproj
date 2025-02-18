@@ -11,6 +11,16 @@
 		222CC8412BECE63D001A7EEC /* VoiceSystem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 222CC8402BECE63D001A7EEC /* VoiceSystem.swift */; };
 		223919522B23266B007D0A8E /* stop_note_wakeword.table in Resources */ = {isa = PBXBuildFile; fileRef = 223919502B23266B007D0A8E /* stop_note_wakeword.table */; };
 		223919532B23266B007D0A8E /* stop_tts_wakeword.table in Resources */ = {isa = PBXBuildFile; fileRef = 223919512B23266B007D0A8E /* stop_tts_wakeword.table */; };
+		225053A82D6496E7000ADA66 /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 225053A72D6496E7000ADA66 /* WidgetKit.framework */; };
+		225053AA2D6496E7000ADA66 /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 225053A92D6496E7000ADA66 /* SwiftUI.framework */; };
+		225053AD2D6496E7000ADA66 /* TimerWidgetExtensionBundle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 225053AC2D6496E7000ADA66 /* TimerWidgetExtensionBundle.swift */; };
+		225053AF2D6496E7000ADA66 /* TimerWidgetExtensionLiveActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 225053AE2D6496E7000ADA66 /* TimerWidgetExtensionLiveActivity.swift */; };
+		225053B12D6496E7000ADA66 /* TimerWidgetExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = 225053B02D6496E7000ADA66 /* TimerWidgetExtension.swift */; };
+		225053B32D6496E7000ADA66 /* AppIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 225053B22D6496E7000ADA66 /* AppIntent.swift */; };
+		225053B52D6496E8000ADA66 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 225053B42D6496E8000ADA66 /* Assets.xcassets */; };
+		225053BA2D6496E8000ADA66 /* TimerWidgetExtensionExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 225053A62D6496E7000ADA66 /* TimerWidgetExtensionExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		225053C12D64A234000ADA66 /* TimerWidgetExtensionLiveActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 225053AE2D6496E7000ADA66 /* TimerWidgetExtensionLiveActivity.swift */; };
+		225053C32D64A7C7000ADA66 /* LiveActivityManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 225053C22D64A7C7000ADA66 /* LiveActivityManager.swift */; };
 		227967732C028D7A00A5697B /* TableMode.swift in Sources */ = {isa = PBXBuildFile; fileRef = 227967722C028D7A00A5697B /* TableMode.swift */; };
 		227967752C02A17600A5697B /* TableMode_Config.swift in Sources */ = {isa = PBXBuildFile; fileRef = 227967742C02A17600A5697B /* TableMode_Config.swift */; };
 		227FE8E82BF78B6300167E67 /* AudioSystem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 227FE8E72BF78B6300167E67 /* AudioSystem.swift */; };
@@ -49,7 +59,28 @@
 		FFB41A5526FD7EBC00372379 /* positive-beep.wav in Resources */ = {isa = PBXBuildFile; fileRef = FFB41A5326FD7E4900372379 /* positive-beep.wav */; };
 /* End PBXBuildFile section */
 
+/* Begin PBXContainerItemProxy section */
+		225053B72D6496E8000ADA66 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 97C146E61CF9000F007C117D /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 225053A52D6496E7000ADA66;
+			remoteInfo = TimerWidgetExtensionExtension;
+		};
+/* End PBXContainerItemProxy section */
+
 /* Begin PBXCopyFilesBuildPhase section */
+		225053B92D6496E8000ADA66 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				225053BA2D6496E8000ADA66 /* TimerWidgetExtensionExtension.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		9705A1C41CF9048500538489 /* Embed Frameworks */ = {
 			isa = PBXCopyFilesBuildPhase;
 			buildActionMask = 2147483647;
@@ -69,6 +100,16 @@
 		222CC8402BECE63D001A7EEC /* VoiceSystem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceSystem.swift; sourceTree = "<group>"; };
 		223919502B23266B007D0A8E /* stop_note_wakeword.table */ = {isa = PBXFileReference; lastKnownFileType = file; path = stop_note_wakeword.table; sourceTree = "<group>"; };
 		223919512B23266B007D0A8E /* stop_tts_wakeword.table */ = {isa = PBXFileReference; lastKnownFileType = file; path = stop_tts_wakeword.table; sourceTree = "<group>"; };
+		225053A62D6496E7000ADA66 /* TimerWidgetExtensionExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = TimerWidgetExtensionExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		225053A72D6496E7000ADA66 /* WidgetKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WidgetKit.framework; path = System/Library/Frameworks/WidgetKit.framework; sourceTree = SDKROOT; };
+		225053A92D6496E7000ADA66 /* SwiftUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = System/Library/Frameworks/SwiftUI.framework; sourceTree = SDKROOT; };
+		225053AC2D6496E7000ADA66 /* TimerWidgetExtensionBundle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimerWidgetExtensionBundle.swift; sourceTree = "<group>"; };
+		225053AE2D6496E7000ADA66 /* TimerWidgetExtensionLiveActivity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimerWidgetExtensionLiveActivity.swift; sourceTree = "<group>"; };
+		225053B02D6496E7000ADA66 /* TimerWidgetExtension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimerWidgetExtension.swift; sourceTree = "<group>"; };
+		225053B22D6496E7000ADA66 /* AppIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppIntent.swift; sourceTree = "<group>"; };
+		225053B42D6496E8000ADA66 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		225053B62D6496E8000ADA66 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		225053C22D64A7C7000ADA66 /* LiveActivityManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveActivityManager.swift; sourceTree = "<group>"; };
 		227967722C028D7A00A5697B /* TableMode.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TableMode.swift; sourceTree = "<group>"; };
 		227967742C02A17600A5697B /* TableMode_Config.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TableMode_Config.swift; sourceTree = "<group>"; };
 		227FE8E72BF78B6300167E67 /* AudioSystem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioSystem.swift; sourceTree = "<group>"; };
@@ -118,6 +159,15 @@
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
+		225053A32D6496E7000ADA66 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				225053AA2D6496E7000ADA66 /* SwiftUI.framework in Frameworks */,
+				225053A82D6496E7000ADA66 /* WidgetKit.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		97C146EB1CF9000F007C117D /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -130,6 +180,19 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		225053AB2D6496E7000ADA66 /* TimerWidgetExtension */ = {
+			isa = PBXGroup;
+			children = (
+				225053AC2D6496E7000ADA66 /* TimerWidgetExtensionBundle.swift */,
+				225053AE2D6496E7000ADA66 /* TimerWidgetExtensionLiveActivity.swift */,
+				225053B02D6496E7000ADA66 /* TimerWidgetExtension.swift */,
+				225053B22D6496E7000ADA66 /* AppIntent.swift */,
+				225053B42D6496E8000ADA66 /* Assets.xcassets */,
+				225053B62D6496E8000ADA66 /* Info.plist */,
+			);
+			path = TimerWidgetExtension;
+			sourceTree = "<group>";
+		};
 		932AFAC70BD6D9723705CCB8 /* Pods */ = {
 			isa = PBXGroup;
 			children = (
@@ -167,6 +230,7 @@
 				FFB41A4E26FD3A2800372379 /* jarvis.table */,
 				9740EEB11CF90186004384FC /* Flutter */,
 				97C146F01CF9000F007C117D /* Runner */,
+				225053AB2D6496E7000ADA66 /* TimerWidgetExtension */,
 				97C146EF1CF9000F007C117D /* Products */,
 				932AFAC70BD6D9723705CCB8 /* Pods */,
 				DFB697D392178CEC572DDA3D /* Frameworks */,
@@ -177,6 +241,7 @@
 			isa = PBXGroup;
 			children = (
 				97C146EE1CF9000F007C117D /* Runner.app */,
+				225053A62D6496E7000ADA66 /* TimerWidgetExtensionExtension.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -215,6 +280,7 @@
 				227FE8E72BF78B6300167E67 /* AudioSystem.swift */,
 				227967722C028D7A00A5697B /* TableMode.swift */,
 				227967742C02A17600A5697B /* TableMode_Config.swift */,
+				225053C22D64A7C7000ADA66 /* LiveActivityManager.swift */,
 			);
 			path = Runner;
 			sourceTree = "<group>";
@@ -223,6 +289,8 @@
 			isa = PBXGroup;
 			children = (
 				7335A207A539ABE2821E4F29 /* Pods_Runner.framework */,
+				225053A72D6496E7000ADA66 /* WidgetKit.framework */,
+				225053A92D6496E7000ADA66 /* SwiftUI.framework */,
 			);
 			name = Frameworks;
 			sourceTree = "<group>";
@@ -230,6 +298,23 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		225053A52D6496E7000ADA66 /* TimerWidgetExtensionExtension */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 225053BE2D6496E8000ADA66 /* Build configuration list for PBXNativeTarget "TimerWidgetExtensionExtension" */;
+			buildPhases = (
+				225053A22D6496E7000ADA66 /* Sources */,
+				225053A32D6496E7000ADA66 /* Frameworks */,
+				225053A42D6496E7000ADA66 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = TimerWidgetExtensionExtension;
+			productName = TimerWidgetExtensionExtension;
+			productReference = 225053A62D6496E7000ADA66 /* TimerWidgetExtensionExtension.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 		97C146ED1CF9000F007C117D /* Runner */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 97C147051CF9000F007C117D /* Build configuration list for PBXNativeTarget "Runner" */;
@@ -243,10 +328,12 @@
 				3B06AD1E1E4923F5004D2608 /* Thin Binary */,
 				FF61C8B027A03570007F56B6 /* ShellScript */,
 				6A9F00AE0D8B433E5B11FCBC /* [CP] Embed Pods Frameworks */,
+				225053B92D6496E8000ADA66 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				225053B82D6496E8000ADA66 /* PBXTargetDependency */,
 			);
 			name = Runner;
 			packageProductDependencies = (
@@ -262,9 +349,13 @@
 		97C146E61CF9000F007C117D /* Project object */ = {
 			isa = PBXProject;
 			attributes = {
+				LastSwiftUpdateCheck = 1500;
 				LastUpgradeCheck = 1430;
 				ORGANIZATIONNAME = "";
 				TargetAttributes = {
+					225053A52D6496E7000ADA66 = {
+						CreatedOnToolsVersion = 15.0.1;
+					};
 					97C146ED1CF9000F007C117D = {
 						CreatedOnToolsVersion = 7.3.1;
 						LastSwiftMigration = 1100;
@@ -288,11 +379,20 @@
 			projectRoot = "";
 			targets = (
 				97C146ED1CF9000F007C117D /* Runner */,
+				225053A52D6496E7000ADA66 /* TimerWidgetExtensionExtension */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		225053A42D6496E7000ADA66 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				225053B52D6496E8000ADA66 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		97C146EC1CF9000F007C117D /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -410,6 +510,17 @@
 /* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		225053A22D6496E7000ADA66 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				225053AF2D6496E7000ADA66 /* TimerWidgetExtensionLiveActivity.swift in Sources */,
+				225053B32D6496E7000ADA66 /* AppIntent.swift in Sources */,
+				225053B12D6496E7000ADA66 /* TimerWidgetExtension.swift in Sources */,
+				225053AD2D6496E7000ADA66 /* TimerWidgetExtensionBundle.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		97C146EA1CF9000F007C117D /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -422,6 +533,7 @@
 				222CC8412BECE63D001A7EEC /* VoiceSystem.swift in Sources */,
 				22D35FE22BECFCAF00E3A607 /* VoiceSystemImplementer.swift in Sources */,
 				227FE8E82BF78B6300167E67 /* AudioSystem.swift in Sources */,
+				225053C12D64A234000ADA66 /* TimerWidgetExtensionLiveActivity.swift in Sources */,
 				22D35FE02BECF49200E3A607 /* ProtocolMode.swift in Sources */,
 				228914B22BF4E3B100E6693A /* UIFlutterChannel.swift in Sources */,
 				FF3109B8273027B100B98ECD /* VAD.swift in Sources */,
@@ -433,6 +545,7 @@
 				22D35FF42BF35CB900E3A607 /* VoiceSystem_Helper.swift in Sources */,
 				22D35FEC2BF13E7100E3A607 /* VoiceSystemObservers.swift in Sources */,
 				1498D2341E8E89220040F4C2 /* GeneratedPluginRegistrant.m in Sources */,
+				225053C32D64A7C7000ADA66 /* LiveActivityManager.swift in Sources */,
 				228914B02BF403E800E6693A /* MethodChannelProtocol.swift in Sources */,
 				22D35FEA2BED179100E3A607 /* ProtocolMode_FlutterChannel.swift in Sources */,
 				227967752C02A17600A5697B /* TableMode_Config.swift in Sources */,
@@ -440,6 +553,14 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		225053B82D6496E8000ADA66 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 225053A52D6496E7000ADA66 /* TimerWidgetExtensionExtension */;
+			targetProxy = 225053B72D6496E8000ADA66 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin PBXVariantGroup section */
 		97C146FA1CF9000F007C117D /* Main.storyboard */ = {
@@ -461,6 +582,126 @@
 /* End PBXVariantGroup section */
 
 /* Begin XCBuildConfiguration section */
+		225053BB2D6496E8000ADA66 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = SNV979YTJ4;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = TimerWidgetExtension/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = TimerWidgetExtension;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MARKETING_VERSION = 1.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.ascenscia.ascenscia.TimerWidgetExtension;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		225053BC2D6496E8000ADA66 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = SNV979YTJ4;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = TimerWidgetExtension/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = TimerWidgetExtension;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MARKETING_VERSION = 1.0;
+				MTL_FAST_MATH = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.ascenscia.ascenscia.TimerWidgetExtension;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		225053BD2D6496E8000ADA66 /* Profile */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = SNV979YTJ4;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = TimerWidgetExtension/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = TimerWidgetExtension;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MARKETING_VERSION = 1.0;
+				MTL_FAST_MATH = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.ascenscia.ascenscia.TimerWidgetExtension;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Profile;
+		};
 		249021D3217E4FDB00AE95B9 /* Profile */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -516,6 +757,7 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = FEC24C35FF4272E0405B8150 /* Pods-Runner.profile.xcconfig */;
 			buildSettings = {
+				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_ENTITLEMENTS = Runner/Runner.entitlements;
@@ -664,6 +906,7 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = BB82BD32210C7B9606B81250 /* Pods-Runner.debug.xcconfig */;
 			buildSettings = {
+				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_ENTITLEMENTS = Runner/Runner.entitlements;
@@ -702,6 +945,7 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 25EE2F08E467BDAFEB350B53 /* Pods-Runner.release.xcconfig */;
 			buildSettings = {
+				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_ENTITLEMENTS = Runner/Runner.entitlements;
@@ -738,6 +982,16 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		225053BE2D6496E8000ADA66 /* Build configuration list for PBXNativeTarget "TimerWidgetExtensionExtension" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				225053BB2D6496E8000ADA66 /* Debug */,
+				225053BC2D6496E8000ADA66 /* Release */,
+				225053BD2D6496E8000ADA66 /* Profile */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 		97C146E91CF9000F007C117D /* Build configuration list for PBXProject "Runner" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (

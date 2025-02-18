@@ -25,7 +25,11 @@ class ProtocolMode : VoiceSystemImplementer {
         self.audioSystem = audioSystem
         self.flutterUIChannel = flutterUIChannel
         self.protocolChannel = methodChannel
-        self.protocolChannel.setMethodCallHandler(methodChannelHandler)
+        if #available(iOS 16.1, *) {
+            self.protocolChannel.setMethodCallHandler(methodChannelHandler)
+        } else {
+            print("IOS is odler than 16.1")
+        }
         
         NotificationCenter.default.addObserver(self, selector: #selector(observeNoteRecorded(_:)), name: .audioRecordedNotification, object: nil);
     }

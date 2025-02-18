@@ -53,7 +53,11 @@ import Network
         tableChannel.setMethodCallHandler(tableMode!.methodChannelHandler)
             
         protocolMode = try! ProtocolMode(voiceSystem: voiceSystem!, audioSystem: audioSystem!, methodChannel: protocolChannel, flutterUIChannel: flutterUIChannel!)
-        protocolChannel.setMethodCallHandler(protocolMode?.methodChannelHandler)
+        if #available(iOS 16.1, *) {
+            protocolChannel.setMethodCallHandler(protocolMode?.methodChannelHandler)
+        } else {
+            print("Unsupported OS pre 16.1")
+        }
         
        
         
