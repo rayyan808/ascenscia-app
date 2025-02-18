@@ -9,8 +9,6 @@ import ActivityKit
 import WidgetKit
 import SwiftUI
 
-import ActivityKit
-
 struct TimerWidgetExtensionAttributes: ActivityAttributes {
     struct ContentState: Codable, Hashable {
         var timeLeft: String
@@ -67,10 +65,4 @@ extension TimerWidgetExtensionAttributes.ContentState {
         TimerWidgetExtensionAttributes.ContentState(timeLeft: "hh:mm:ss")
      }
      
-}
-
-#Preview("Notification", as: .content, using: TimerWidgetExtensionAttributes.preview) {
-   TimerWidgetExtensionLiveActivity()
-} contentStates: {
-    TimerWidgetExtensionAttributes.ContentState.state
 }
