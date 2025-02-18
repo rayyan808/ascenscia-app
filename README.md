@@ -2,8 +2,8 @@ A voice assistant for biomedical lab researchers.
 
 # Development Environment
 Working as of `flutter v3.10.0`
-Target Deployment (iOS): 15
-Minimum Deployment (iOS): 14
+Target Deployment (iOS): 16
+Minimum Deployment (iOS): 16
 Target Deployment (Android): 11
 
 
