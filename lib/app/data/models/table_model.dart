@@ -12,6 +12,7 @@ class TableModel {
   dynamic elnReference;
   dynamic elnStepReference;
   List<List<dynamic>> matrix;
+  List<List<dynamic>>? cellTypes;
   List<int> activeIndices; // Selected cells for fill mode
   List<int> changedCells;
   int indexPointer;
@@ -19,6 +20,7 @@ class TableModel {
   String currentColumnName;
   Direction movementDirection;
   TableModelServerState serverState;
+  bool? isExcel;
 
   TableModel({
     this.name = "Unnamed table",
@@ -28,6 +30,7 @@ class TableModel {
     required this.numberOfRows,
     required this.matrix,
     this.elnReference,
+    this.cellTypes,
     this.elnStepReference,
     this.activeIndices = const [],
     this.changedCells = const [],
@@ -36,6 +39,7 @@ class TableModel {
     this.currentColumnName = "Unassigned Column",
     this.movementDirection = Direction.downwards,
     this.serverState = TableModelServerState.unsent,
+    this.isExcel,
   });
 
   Map<String, dynamic> toJson() {
@@ -55,34 +59,35 @@ class TableModel {
       'currentColumnName': currentColumnName,
       'movementDirection': movementDirection.toString(),
       'serverState': serverState.toString(),
+      'isExcel': isExcel,
     };
   }
 
   factory TableModel.fromJson(Map<String, dynamic> json) {
     return TableModel(
-      name: json['name'] ?? "Unnamed table",
-      isReadOnly: json['isReadOnly'] ?? false,
-      matrixPointer: json['matrixPointer'] ?? 0,
-      numberOfColumns: json['numberOfColumns'] ?? 1,
-      numberOfRows: json['numberOfRows'] ?? 1,
-      elnReference: json['elnReference'],
-      elnStepReference: json['elnStepReference'],
-      matrix: List<List<dynamic>>.from(
-          json['matrix'] ?? []), // Assumes a valid 2D list structure
-      activeIndices: List<int>.from(json['activeIndices'] ?? []),
-      changedCells: List<int>.from(json['changedCells'] ?? []),
-      indexPointer: json['indexPointer'] ?? 0,
-      currentRowName: json['currentRowName'] ?? "Unassigned Row",
-      currentColumnName: json['currentColumnName'] ?? "Unassigned Column",
-      movementDirection: Direction.values.firstWhere(
-        (e) => e.toString() == json['movementDirection'],
-        orElse: () => Direction.downwards,
-      ),
-      serverState: TableModelServerState.values.firstWhere(
-        (e) => e.toString() == json['serverState'],
-        orElse: () => TableModelServerState.unsent,
-      ),
-    );
+        name: json['name'] ?? "Unnamed table",
+        isReadOnly: json['isReadOnly'] ?? false,
+        matrixPointer: json['matrixPointer'] ?? 0,
+        numberOfColumns: json['numberOfColumns'] ?? 1,
+        numberOfRows: json['numberOfRows'] ?? 1,
+        elnReference: json['elnReference'],
+        elnStepReference: json['elnStepReference'],
+        matrix: List<List<dynamic>>.from(
+            json['matrix'] ?? []), // Assumes a valid 2D list structure
+        activeIndices: List<int>.from(json['activeIndices'] ?? []),
+        changedCells: List<int>.from(json['changedCells'] ?? []),
+        indexPointer: json['indexPointer'] ?? 0,
+        currentRowName: json['currentRowName'] ?? "Unassigned Row",
+        currentColumnName: json['currentColumnName'] ?? "Unassigned Column",
+        movementDirection: Direction.values.firstWhere(
+          (e) => e.toString() == json['movementDirection'],
+          orElse: () => Direction.downwards,
+        ),
+        serverState: TableModelServerState.values.firstWhere(
+          (e) => e.toString() == json['serverState'],
+          orElse: () => TableModelServerState.unsent,
+        ),
+        isExcel: json['isExcel'] ?? false);
   }
 
   List<List<dynamic>> getRows() {
