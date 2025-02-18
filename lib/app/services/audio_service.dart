@@ -2,7 +2,6 @@ import 'package:ascenscia/app/app_enum.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get_storage/get_storage.dart';
-import 'package:googleapis/drive/v2.dart';
 
 class AudioFile extends ChangeNotifier {
   int _currentPlaybackTime = 0;
@@ -46,20 +45,6 @@ class AudioFile extends ChangeNotifier {
 class AudioService {
   static const audioChannel = const MethodChannel('ascenscia.api/audio');
   AudioFile currentAudio = AudioFile();
-  bool _hasMicrophoneAccess = true;
-  GetStorage box = GetStorage('AudioSession');
-  bool get hasMicrophoneAccess => _hasMicrophoneAccess;
-
-  set hasMicrophoneAccess(bool value) {
-    if (_hasMicrophoneAccess != value) {
-      _hasMicrophoneAccess = value;
-      box.write('hasMicrophoneAccess', value);
-      DateTime currentTime = DateTime.timestamp();
-      box.write(value ? 'gainedMicrophoneAt' : 'lostMicrophoneAt',
-          currentTime.toIso8601String());
-    }
-  }
-
   AudioService() {
     audioChannel.setMethodCallHandler(audioPlayerCallback);
   }
@@ -73,10 +58,6 @@ class AudioService {
         currentAudio.currentPlaybackTime = 0;
         currentAudio.state = PlaybackState.ready;
         break;
-      case "hasMicrophoneAccess":
-        hasMicrophoneAccess = methodCall.arguments as bool;
-      //@TODO: Figure out a clean way to access the Timer Logic
-      //Add timestamp for when access = false, when access = true -> Add the difference
       default:
         throw "Uncaught AudioPlayer MethodChannel method in flutter";
     }

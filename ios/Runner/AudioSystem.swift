@@ -46,14 +46,14 @@ class AudioSystem : NSObject, AVAudioPlayerDelegate {
             switch type {
             case .began:
                 print("Microphone access lost")
-                DispatchQueue.main.async {
+                /*DispatchQueue.main.async {
                    self.audioChannel.invokeMethod("hasMicrophoneAccess", arguments: false)
-               }
+               }*/
             case .ended:
                 print("Microphone access regained")
-                DispatchQueue.main.async {
+                /*DispatchQueue.main.async {
                    self.audioChannel.invokeMethod("hasMicrophoneAccess", arguments: true)
-                }
+                }*/
             @unknown default:
                 break
             }
