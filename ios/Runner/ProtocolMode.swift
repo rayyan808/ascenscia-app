@@ -179,7 +179,7 @@ class ProtocolMode : VoiceSystemImplementer {
         var changeValueInput = result.result.text
         //Call Flutter with Cell input
         print("Detected change value input \(changeValueInput ?? "NO SPEECH RECOGNIZED")")
-        if(changeValueInput != nil || changeValueInput != ""){
+        if(changeValueInput != nil){
                     DispatchQueue.main.async {
                         self.protocolChannel.invokeMethod("changeValue", arguments: changeValueInput)
                     }
