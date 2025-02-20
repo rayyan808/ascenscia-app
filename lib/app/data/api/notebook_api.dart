@@ -171,6 +171,16 @@ class NotebookAPI {
     }
   }
 
+    Future<bool> syncProtocolsWithServer(ExperimentModel experimentModel) async {
+    try {
+      await notebookInterface.syncProtocolsWithServer(experimentModel);
+      return true;
+    } on ELNNoteSendingFailed catch (e) {
+      print(e.message);
+      return false;
+    }
+  }
+
   Future<bool> sendTableToServer(
       ExperimentModel experimentModel, TableModel tableModel) async {
     try {

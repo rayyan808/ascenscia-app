@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:ascenscia/app/app_config.dart';
 import 'package:ascenscia/app/app_constants.dart';
+import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/config/protocol_config.dart';
 import 'package:ascenscia/app/data/models/protocol_model.dart';
 import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
@@ -59,6 +60,10 @@ class ProtocolAPIService {
         experimentState.value.lastIntent = methodCall.arguments['lastIntent'];
         experimentState.value.intentFilter =
             methodCall.arguments['intentFilter'];
+        break;
+      case "changeValue":
+        debugPrint("CHANGE VALUE RETURNED TO FLUTTER");
+        speakTTS(await changeValueFromInput(methodCall.arguments));
         break;
       case "labOperatorSendNotes":
         debugPrint('sendingnotes');
@@ -119,6 +124,9 @@ class ProtocolAPIService {
         if (entities["TimerName"] != null) {
           customEntity = cleanTimerString(entities["TimerName"][0]);
         }
+        if (entities["changeValueEntity"] != null) {
+          customEntity = entities["changeValueEntity"][0];
+        }
       }
       handleIntentResponse(intent, number, secondNumber, customEntity);
     } catch (e) {
@@ -171,13 +179,15 @@ class ProtocolAPIService {
           "jump": "jump to step 4", "jump to 10"
           "confirmYesNo": "yes", "no", "later"
           "switchProtocol": "switch to protocol 3"
+          "changeValue": "change the value", "change the value to {changeValueEntity}
+          "syncProtocol" : "sync protocol", "sink protocol", "sync with eln"
 
           Response Format:
           {
             "command": "[COMMAND OR NONE]",
             "number": "[FIRST NUMBER OR NONE]",
             "secondNumber": "[SECOND NUMBER OR NONE]",
-            "customEntity": "[YES/NO/LATER, TIMERNAME OR EMPTY]"
+            "customEntity": "[YES/NO/LATER, TIMERNAME, CHANGEVALUEENTITY OR EMPTY]"
           }
           If unsure, return "None" as command. Support all languages.
           Respond with the JSON data only, and ensure no extra text, code blocks, or formatting characters are included.
@@ -350,6 +360,9 @@ class ProtocolAPIService {
           speakTTS(await _performSampleSearch(number!));
         case "makeANote":
           speakTTS(await _performMakeANote());
+          break;
+        case "changeValue":
+          speakTTS(await _performChangeValue(customEntity));
           break;
         case "makeAStepNote":
           speakTTS(await _performMakeAStepNote());
@@ -544,6 +557,14 @@ class ProtocolAPIService {
             speakTTS(AppConstants.name_not_recognized[currentTTSLanguage]!);
           }
           break;
+        case "syncProtocol":
+          if(experimentState.value.protocolSyncedState == LoadingState.error){
+            speakTTS(AppConstants.syncing_your_protocol[currentTTSLanguage]!);
+            experimentController.syncProtocolsWithServer();
+          } else{
+            speakTTS(AppConstants.protocol_already_synced[currentTTSLanguage]!);
+          }    
+          break;
         case "None":
           methodChannel.invokeMethod("None");
           break;
@@ -557,6 +578,58 @@ class ProtocolAPIService {
   Future<String> _performMakeANote() async {
     return AppConstants.what_is_your_note[settingsService.getTTSLanguage()]!
         .toString();
+  }
+
+  Future<String> _performChangeValue(String changeValueEntity) async {
+    // check if the step contains a change value
+    if(experimentState.value.selectedStep >= 0){
+      if(experimentState.value.protocolModel
+            .descriptions[experimentState.value.selectedStep].changeValue != null){
+          // check if there was an entity
+          if(changeValueEntity != "empty"){
+              return(changeValueFromInput(changeValueEntity));
+            } else{
+              return(AppConstants.what_is_the_new_value[settingsService.getTTSLanguage()]!);
+            }
+        }
+    else{
+      return("this step does not contain a changeable value");
+      }
+    } 
+    else {
+      return("this step does not contain a changeable value");
+    }
+  }
+
+  Future<String> changeValueFromInput(String input, [int? protocolStepIndex]) async {
+    // Cleaning
+    String cleanedInput = notesService.cleanInputLocally(input);
+    if (cleanedInput.endsWith(".") || cleanedInput.endsWith("?")) {
+      cleanedInput = cleanedInput.substring(0, cleanedInput.length - 1);
+    }
+
+    int stepNumber = experimentState.value.selectedStep;
+    // Used if people edit value whilst not in that step
+    if(protocolStepIndex != null){
+      stepNumber = protocolStepIndex -1;
+    }
+
+    // Scan old step with regex, replace the value between <in> and </in> with new input
+    String oldStep = experimentState.value.protocolModel.descriptions[stepNumber].textContent;
+    String oldValue = experimentState.value.protocolModel.descriptions[stepNumber].changeValue!;
+
+    // Regex to find the first <in>...</in> and replace the content inside
+    String newStep = oldStep.replaceFirstMapped(
+      RegExp(r'<in>(.*?)<\/in>'),
+      (match) => '<in>$cleanedInput</in>',
+    );
+
+    experimentState.value.protocolModel.descriptions[stepNumber].textContent = newStep;
+    experimentState.value.protocolModel.descriptions[stepNumber].changeValue = cleanedInput;
+    timelineService.changedValue(experimentState.value.protocolModel.name, stepNumber, oldValue, cleanedInput);
+    experimentState.value.protocolSyncedState = LoadingState.error;
+    // experimentController.syncProtocolsWithServer();
+    return "Your new value was changed to $input";
   }
 
   void _performSwitchProtocol(int index) async {
@@ -638,7 +711,7 @@ class ProtocolAPIService {
           .descriptions[experimentState.value.selectedStep].textContent;
       speakText = handleStepActions(speakText);
       if(!settingsService.muteProtocolSteps()){
-        speakSSML(speakText);
+        speakSSML(ignoreInputTags(speakText));
       } else{
         speakSSML(".");
       }
@@ -685,7 +758,7 @@ class ProtocolAPIService {
           .descriptions[experimentState.value.selectedStep].textContent;
       speakText = handleStepActions(speakText);
       if(!settingsService.muteProtocolSteps()){
-        speakSSML(speakText);
+        speakSSML(ignoreInputTags(speakText));
       } else{
         speakSSML(".");
       }
@@ -725,7 +798,7 @@ class ProtocolAPIService {
           .descriptions[experimentState.value.selectedStep].textContent;
       speakText = handleStepActions(speakText);
       if(!settingsService.muteProtocolSteps()){
-        speakSSML(speakText);
+        speakSSML(ignoreInputTags(speakText));
       } else{
         speakSSML(".");
       }
@@ -761,7 +834,7 @@ class ProtocolAPIService {
       speakText = handleStepActions(speakText);
     }
     if(!settingsService.muteProtocolSteps()){
-        speakSSML(speakText);
+        speakSSML(ignoreInputTags(speakText));
       } else{
         speakSSML(".");
       }
@@ -779,7 +852,7 @@ class ProtocolAPIService {
         .descriptions[experimentState.value.selectedStep].textContent;
     speakText = handleStepActions(speakText);
     if(!settingsService.muteProtocolSteps()){
-        speakSSML(speakText);
+        speakSSML(ignoreInputTags(speakText));
       } else{
         speakSSML(".");
       }
@@ -897,6 +970,10 @@ class ProtocolAPIService {
   }
 
   return parts.join(', ');
+}
+
+String ignoreInputTags(String text){
+  return text.replaceAll("<in>", "").replaceAll("</in>", "");
 }
 
   /* Notifies Intent Recognizer to only accept _intent */

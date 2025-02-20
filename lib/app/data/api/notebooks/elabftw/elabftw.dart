@@ -388,6 +388,10 @@ class ElabFTW implements NotebookInterface {
     return listOfLists;
   }
 
+    Future<bool> syncProtocolsWithServer(ExperimentModel experimentModel) async {
+    throw "UNIMPLEMENTED";
+  }
+
   Future<bool> sendNotesToServer(ExperimentModel experimentModel) async {
     dynamic experimentID = experimentModel.experimentID;
     String generalNotesContent = "";

@@ -1,4 +1,5 @@
 import 'package:ascenscia/app/app_enum.dart';
+import 'package:ascenscia/app/modules/experiment/views/components/highlighted_text/highlighted_changable.dart';
 import 'package:ascenscia/app/modules/experiment/views/components/highlighted_text/highlighted_liquid.dart';
 import 'package:ascenscia/app/modules/experiment/views/components/highlighted_text/highlighted_mass.dart';
 import 'package:ascenscia/app/modules/experiment/views/components/highlighted_text/highlighted_temperature.dart';
@@ -38,12 +39,15 @@ class HighLightFactory {
         );
       case HighlightCategory.mass:
         return HighlightedMass(label: label, isSingleView: isSingleView);
+      case HighlightCategory.changable:
+        return HighlightedChangeable(label: label, isSingleView: isSingleView, onTap: onTap);
       case HighlightCategory.other:
         return HighlightedText(label: label, isSingleView: isSingleView);
     }
   }
 
   static HighlightCategory determineCategory(String text) {
+
     final RegExp timeUnitRegExp = RegExp(
     r'\b-?\d+([.,]\d+)?(?:-\d+([.,]\d+)?)?\s?(?:second|s|seconds|sec|secs|minute|minutes|min|mins|hour|hours|hr|hrs|h)\b');
 
@@ -55,8 +59,12 @@ class HighLightFactory {
 
   final RegExp massRegExp = RegExp(
       r'\b-?\d+([.,]\d+)?(?:-\d+([.,]\d+)?)?\s?(?:kg|kilogram|kilograms|g|gram|grams|mg|milligram|milligrams|μg|µg|microgram|micrograms|t|tonne|tonnes|metric ton|metric tons)\b');
+  
+  final RegExp changeableRegExp= RegExp(r'<in>(.*?)<\/in>');
 
-    if (text.contains(timeUnitRegExp)) {
+    if (text.contains(changeableRegExp)) {
+      return HighlightCategory.changable;
+    } else if (text.contains(timeUnitRegExp)){
       return HighlightCategory.timer;
     } else if (text.contains(temperatureRegExp)) {
       return HighlightCategory.temperature;
@@ -64,7 +72,7 @@ class HighLightFactory {
       return HighlightCategory.liquidAmount;
     } else if (text.contains(massRegExp)) {
       return HighlightCategory.mass;
-    }
+    } 
     return HighlightCategory.other;
   }
 }

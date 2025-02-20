@@ -172,6 +172,10 @@ class LabOperator implements NotebookInterface {
     return false;
   }
 
+    Future<bool> syncProtocolsWithServer(ExperimentModel experimentModel) async {
+    throw "UNIMPLEMENTED";
+  }
+
   Future<bool> sendNotesToServer(ExperimentModel experimentModel) async {
     try {
       for (var note in notes) {

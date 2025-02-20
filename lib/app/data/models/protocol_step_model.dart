@@ -4,12 +4,14 @@ class ProtocolStepModel {
   String textContent;
   TableModel? tableData;
   List<int>? timer;
+  String? changeValue;
   String action;
 
   ProtocolStepModel({
     required this.textContent,
     this.tableData,
     this.timer,
+    this.changeValue,
     this.action = "",
   });
 
@@ -18,6 +20,7 @@ class ProtocolStepModel {
       'textContent': textContent,
       'tableData': tableData?.toJson(),
       'timer' : timer,
+      'changeValue': changeValue,
       'action': action,
     };
   }
@@ -29,6 +32,7 @@ class ProtocolStepModel {
           ? TableModel.fromJson(json['tableData'])
           : null,
       action: json['action'] ?? "",
+      changeValue: json['changeValue'] ?? null,
      timer: json['timer'] != null
         ? List<int>.from(json['timer'] as List)
         : [],

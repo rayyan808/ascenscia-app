@@ -121,6 +121,7 @@ var INTENTS_NOPROTOCOLMODE : [String] = ["makeANote", "setTimer", "setTimerSecon
 // Different responses for different langs
 var SORRY_I_DIDNT_GET_THAT : [String: String] = ["en-US":"Sorry, I didn't get that", "es-ES":"Perdón, no lo entendí", "de-DE":"Entschuldigung, das habe ich nicht verstanden.", "fr-FR":"Désolé, je n'ai pas compris."]
 var WHAT_IS_YOUR_NOTE : [String: String] = ["en-US":"What is your note?", "es-ES":"¿Cuál es su nota?", "de-DE":"Wie lautet Ihre Notiz?", "fr-FR":"Quelle est votre note?"]
+var WHAT_IS_THE_NEW_VALUE: [String: String] = ["en-US": "What is the new value?",  "es-ES": "¿Cuál es el nuevo valor?", "de-DE": "Wie lautet der neue Wert?", "fr-FR": "Quelle est la nouvelle valeur?"]
 var WHAT_IS_YOUR_STEP_NOTE : [String: String] = ["en-US":"What is your step note?", "es-ES":"¿Cuál es su nota de paso?", "de-DE":"Wie lautet Ihre Schrittnotiz", "fr-FR":"Quelle est votre note d'étape ?"]
 var YOUR_NOTE_HAS_BEEN_SAVED : [String: String] = ["en-US":"Your note has been saved", "es-ES":"Tu nota ha sido guardada", "de-DE":"Ihre Notiz wurde gespeichert", "fr-FR":"Votre note a été enregistrée"]
 var SORRY_I_DIDNT_GET_THE_NUMBER_OF_MINUTES : [String: String] = ["en-US":"Sorry I didn't get the number of minutes", "es-ES":"Lo siento, no entendí el número de minutos", "de-DE":"Entschuldigung, ich habe die Anzahl der Minuten nicht verstanden.", "fr-FR":"Désolé, je n'ai pas compris le nombre de minutes."]

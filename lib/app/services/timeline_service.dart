@@ -69,6 +69,16 @@ class TimelineService {
         id: 1));
   }
 
+  void changedValue(String protocolName, int protocolStep, String oldValue, String newValue, ) {
+    events.add(new TimelineEventModel(
+        timeStamp: getISOTime(),
+        eventString: "In protocol $protocolName at step $protocolStep, the value was changed from $oldValue to $newValue",
+        eventType: TIMELINE_EVENT_TYPE.EXPERIMENT_ACTION.name,
+        eventIcon: Icons.edit,
+        eventColor: Colors.lightGreen,
+        id: 1));
+  }
+
   void noteComplete(int stepNr) {
     String str = stepNr <= -1 ? "Note taken." : "Step-note taken at $stepNr";
     events.add(new TimelineEventModel(

@@ -168,6 +168,29 @@ class AppConstants {
     "de-DE": "Wie lautet Ihre Notiz?",
     "fr-FR": "Quelle est votre note?"
   };
+
+  static final Map<String, String> syncing_your_protocol = {
+  "en-US": "All right, syncing your protocol",
+  "es-ES": "Muy bien, sincronizando su protocolo",
+  "de-DE": "Alles klar, synchronisiere Ihr Protokoll",
+  "fr-FR": "D'accord, synchronisation de votre protocole",
+  };
+
+  static final Map<String, String> protocol_already_synced = {
+  "en-US": "Protocol already in sync",
+  "es-ES": "El protocolo ya está sincronizado",
+  "de-DE": "Protokoll bereits synchronisiert",
+  "fr-FR": "Le protocole est déjà synchronisé",
+  };
+
+  static final Map<String, String> what_is_the_new_value = {
+  "en-US": "What is the new value?",
+  "es-ES": "¿Cuál es el nuevo valor?",
+  "de-DE": "Wie lautet der neue Wert?",
+  "fr-FR": "Quelle est la nouvelle valeur?"
+  };
+
+
   static final Map<String, String> what_is_your_step_note = {
     "en-US": "What is your step note?",
     "es-ES": "¿Cuál es su nota de paso?",

@@ -91,11 +91,13 @@ class VoiceService : Service() {
     private var labOperatorMode : Boolean = false
     private var noProtocolMode : Boolean = false
     private var intentOverride : Boolean = false
+    private var recordingChangeValue : Boolean = false
     //private var errorMessages = setOf<String>("Sorry I didn't get that", "You can't make a step note until you start the protocol.", "I can't recognize this number.", "I can't find a step with this number", "This experiment doesn't have a protocol", "There are no steps before this one.", "There are no steps after this one.", "Sorry I didn't get that")
     private var questionPhrases : Set<String> = setOf("... This step contains a table, do you want to open it in table mode?", "do you want to sync this table with the ELN and go back to the protocol?", "... This step contains a timer, do you want to start it now?")
     private var positivePhrases : Set<String> =
-        setOf("How can I help?", "What is your note?", "What is your step note?", "¿Cuál es su nota?", "Wie lautet Ihre Notiz?", "Quelle est votre note?", "¿Cuál es su nota de paso?", "Wie lautet Ihre Schrittnotiz", "Quelle est votre note d'étape ?")
+        setOf("How can I help?", "What is your note?", "What is your step note?", "¿Cuál es su nota?", "Wie lautet Ihre Notiz?", "Quelle est votre note?", "¿Cuál es su nota de paso?", "Wie lautet Ihre Schrittnotiz", "Quelle est votre note d'étape ?", "What is the new value?", "¿Cuál es el nuevo valor?", "Wie lautet der neue Wert?", "Quelle est la nouvelle valeur?")
     private var makeANotePhrases : Set<String> = setOf("What is your note?", "What is your step note?", "¿Cuál es su nota?", "Wie lautet Ihre Notiz?", "Quelle est votre note?", "¿Cuál es su nota de paso?", "Wie lautet Ihre Schrittnotiz", "Quelle est votre note d'étape ?");
+    private var changeValuePhrases: Set<String> = setOf("What is the new value?", "¿Cuál es el nuevo valor?", "Wie lautet der neue Wert?", "Quelle est la nouvelle valeur?");
     private var negativePhrases : Set<String> = setOf("Sorry, I didn't get that", "This was not the intent you should speak.", "Starting timer", "Your note has been saved", "Invalid sample number", "Maximum number of timers reached",
     "Número de muestra no válido", " Ungültige Musternummer", "Numéro d'échantillon non valide",
     "Désolé, je n'ai pas compris.", "Entschuldigung, das habe ich nicht verstanden.", "Perdón, no lo entendí", 
@@ -820,6 +822,14 @@ class VoiceService : Service() {
                 playBleep(true)
                 return
             }
+            changeValuePhrases.contains(lastSpoken) -> {
+                recordingChangeValue = true
+                playBleep = PipelineState.recordSpeech
+                lastSpoken = ""
+                logger.i(logTag, "[Protocol Mode] Change value phrase detected!")
+                playBleep(true)
+                return
+            }
             questionPhrases.any{ keyword -> lastSpoken.contains(keyword, ignoreCase = true) } -> {
                 var foundQuestionPhrase = questionPhrases.find { keyword -> lastSpoken.contains(keyword, ignoreCase = true) }
                     if (foundQuestionPhrase != null) {
@@ -1171,7 +1181,9 @@ class VoiceService : Service() {
         } else if(this.playBleep == PipelineState.listenForIntent) {
             listeningForIntents = true
             verifyMicrophoneStream()
-        }
+        } else if(this.playBleep == PipelineState.recordSpeech) {
+            recordShortSpeech()
+        } 
         else if(this.playBleep == PipelineState.recordAudio){
             logger.i(logTag, "Starting Audio Record Manager...")
             val randomName = (System.currentTimeMillis() / 1000).toString()
@@ -1206,21 +1218,37 @@ class VoiceService : Service() {
                 return
             } else {
                 emptyVoiceInputCounter = 0
+                if(recordingChangeValue){
+                    recordingChangeValue = false
+                    runOnUiThread {
+                            protocolChannel.invokeMethod("changeValue", cellInput)
+                    }  
+                } else{
                 runOnUiThread {
                     tableChannel.invokeMethod("inputCellValue", cellInput)
                 }
             }
+            }
         } else if(cellInput.lowercase().replace(".", "") == "pause"){
+            if(!recordingChangeValue){
             runOnUiThread {
                 tableChannel.invokeMethod("pause", null)
             }
         }
+        }
         else {
+            if(recordingChangeValue){
+                recordingChangeValue = false
+                runOnUiThread {
+                        protocolChannel.invokeMethod("changeValue", cellInput)
+                }  
+            } else{
             runOnUiThread {
                 tableChannel.invokeMethod("inputCellValue", cellInput)
             }
         }
     }
+}
 
     private fun copyAssetToCacheAndGetFilePath(filename: String): Uri? {
 

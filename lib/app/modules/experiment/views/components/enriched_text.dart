@@ -1,5 +1,9 @@
+import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
 import 'package:ascenscia/app/modules/experiment/controllers/timer_controller.dart';
 import 'package:ascenscia/app/modules/experiment/views/components/highlighted_text/highlighted_factory.dart';
+import 'package:ascenscia/app/services/protocol_service.dart';
+import 'package:ascenscia/app/ui_constants.dart';
+import 'package:ascenscia/main.dart';
 import 'package:flutter/material.dart';
 
 class EnrichedText extends StatelessWidget {
@@ -29,6 +33,7 @@ class EnrichedText extends StatelessWidget {
   final RegExp massRegExp = RegExp(
       r'\b-?\d+([.,]\d+)?(?:-\d+([.,]\d+)?)?\s?(?:kg|kilogram|kilograms|g|gram|grams|mg|milligram|milligrams|μg|µg|microgram|micrograms|t|tonne|tonnes|metric ton|metric tons)\b');
 
+  final RegExp changeableRegExp= RegExp(r'<in>(.*?)<\/in>');
 
   @override
   Widget build(BuildContext context) {
@@ -36,7 +41,7 @@ class EnrichedText extends StatelessWidget {
 
     text.splitMapJoin(
       RegExp(
-          '(${timeUnitRegExp.pattern})|(${liquidRegExp.pattern})|(${temperatureRegExp.pattern})|(${massRegExp.pattern})'),
+          '(${changeableRegExp.pattern})|(${timeUnitRegExp.pattern})|(${liquidRegExp.pattern})|(${temperatureRegExp.pattern})|(${massRegExp.pattern})'),
       onMatch: (match) {
         final matchedText = match.group(0)!;
         textSpans.add(
@@ -57,6 +62,10 @@ class EnrichedText extends StatelessWidget {
                   label: matchedText,
                   context: context,
                   isSingleView: isSingleView,
+                  onTap: () => {
+                    // OPEN MODAL TO CHANGE THE TEXT HERE
+                    _showEditModal(context, matchedText, protocolStepIndex!)
+                  },
                   onLongPress: () {
                     List<int>? timerList = parseTimeStringToList(matchedText);
 
@@ -138,3 +147,55 @@ class EnrichedText extends StatelessWidget {
     }
   }
 }
+
+void _showEditModal(BuildContext context, String currentText, int protocolStep) {
+    TextEditingController controller = TextEditingController();
+    ProtocolAPIService protocolService = getIt<ProtocolAPIService>();
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          backgroundColor: UiConstants.secondaryColor,
+          title: Text(
+                                      "Edit value",
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .displayLarge!
+                                          .copyWith(
+                                              color: Colors.white,
+                                              fontSize: 20),
+                                    ),
+          content: TextField(
+            controller: controller,
+            decoration: InputDecoration(
+              labelText: "New Value",
+              border: OutlineInputBorder(),
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.of(context).pop(); // Close the dialog
+              },
+              child:Text(
+                                            "Cancel",
+                                            style: Theme.of(context)
+                                                .textTheme
+                                                .labelLarge,
+                                          ),
+            ),
+            ElevatedButton(
+              onPressed: () {
+                String newValue = controller.text;
+                if (newValue.isNotEmpty) {
+                  protocolService.changeValueFromInput(newValue, protocolStep);
+                  Navigator.of(context).pop(); // Close the dialog
+                }
+              },
+              child: Text("Save"),
+            ),
+          ],
+        );
+      },
+    );
+  }

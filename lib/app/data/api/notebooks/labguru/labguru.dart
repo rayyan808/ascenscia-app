@@ -259,6 +259,10 @@ Future<List<ProtocolModel>> getProtocols(
     return false;
   }
 
+    Future<bool> syncProtocolsWithServer(ExperimentModel experimentModel) async {
+    throw "UNIMPLEMENTED";
+  }
+
   Future<void> sendNotesToServer(ExperimentModel experimentModel) async {
     dynamic experimentID = experimentModel.experimentID;
     dynamic studyID = experimentModel.studyID;

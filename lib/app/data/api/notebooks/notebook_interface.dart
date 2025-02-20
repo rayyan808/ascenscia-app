@@ -31,6 +31,7 @@ abstract class NotebookInterface {
   Future<List<TableModel>> getTables(ExperimentModel experimentModel);
   Future<String> getOriginalProtocol(ExperimentModel experimentModel);
   Future<void> sendNotesToServer(ExperimentModel experimentModel);
+  Future<void> syncProtocolsWithServer(ExperimentModel experimentModel);
   Future<bool> sendTableToServer(
       ExperimentModel experimentModel, TableModel tableModel);
   Future<List<String>> getCustomSections(ExperimentModel experimentModel);

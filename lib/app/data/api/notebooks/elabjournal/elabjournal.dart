@@ -844,6 +844,10 @@ class ElabJournal implements NotebookInterface {
     return listOfLists;
   }
 
+  Future<bool> syncProtocolsWithServer(ExperimentModel experimentModel) async {
+    throw "UNIMPLEMENTED";
+  }
+
 Future<void> sendNotesToServer(ExperimentModel experimentModel) async {
   dynamic experimentID = experimentModel.experimentID;
   DateTime currentDate = DateTime.now();

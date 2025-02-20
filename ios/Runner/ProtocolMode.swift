@@ -92,6 +92,13 @@ class ProtocolMode : VoiceSystemImplementer {
             audioSystem.playBleep(positive: true, callback: audioPlayerDidFinishPlaying)
             return;
         }
+        if(voiceSystem.lastSpoken == protocolModeConfig.what_is_the_new_value){
+            voiceSystem.playBleep = PipelineState.recordSpeech
+            voiceSystem.lastSpoken = ""
+            print("Playing Positive Beep..");
+            audioSystem.playBleep(positive: true, callback: audioPlayerDidFinishPlaying)
+            return
+        }
         if(protocolModeConfig.positivePhrases.contains(voiceSystem.lastSpoken)){
             voiceSystem.playBleep = PipelineState.listenForIntent;
             voiceSystem.lastSpoken = "";
@@ -163,11 +170,20 @@ class ProtocolMode : VoiceSystemImplementer {
             try! voiceSystem.stopNoteRecognizer!.recognizeOnceAsync(voiceSystem.stopNoteInvoked, keywordModel: voiceSystem.stopNoteModel!);
         } else if(voiceSystem.playBleep == PipelineState.listenForIntent){
             voiceSystem.listenForIntents(handler: handleIntentSpeechRecognized);
+        } else if(voiceSystem.playBleep == PipelineState.recordSpeech){
+            print("[Protocol Mode] Calling Record Short Speech on Voice System")
+            voiceSystem.recordShortSpeech(handler: speechRecognitionHandler)
         }
     }
     func speechRecognitionHandler(recognizer: SPXSpeechRecognizer, result: SPXSpeechRecognitionEventArgs){
-        print("Speech Recognized but not handled:")
-        print(result.result.text!)
+        var changeValueInput = result.result.text
+        //Call Flutter with Cell input
+        print("Detected change value input \(changeValueInput ?? "NO SPEECH RECOGNIZED")")
+        if(changeValueInput != nil || changeValueInput != ""){
+                    DispatchQueue.main.async {
+                        self.protocolChannel.invokeMethod("changeValue", arguments: changeValueInput)
+                    }
+        }
     }
    
 }

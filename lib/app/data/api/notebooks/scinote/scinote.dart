@@ -519,6 +519,10 @@ class SciNote implements NotebookInterface {
     };
   }
 
+  Future<bool> syncProtocolsWithServer(ExperimentModel experimentModel) async {
+    throw "UNIMPLEMENTED";
+  }
+
   @override
   Future<void> sendNotesToServer(ExperimentModel experimentModel) async {
     // SORT ALL THE NOTES BY PROTOCOL STEP ID (SO PROTOCOL NAME + ID FOR US)

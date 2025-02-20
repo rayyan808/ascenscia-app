@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:ascenscia/app/modules/experiment/views/components/highlighted_text/highlighted_changable.dart';
 import 'package:ascenscia/app/modules/help/controllers/help_controller.dart';
 import 'package:ascenscia/app/ui_constants.dart';
 import 'package:flutter/material.dart';
@@ -109,6 +110,81 @@ class ExperimentHelp extends StatelessWidget {
                           color: UiConstants.primaryColor)),
                   TextSpan(
                       text: '"',
+                      style: Theme.of(context).textTheme.displaySmall!.copyWith(
+                          color: Theme.of(context).colorScheme.secondary)),
+                ])),
+                SizedBox(
+              height: 20,
+            ),
+            RichText(
+                textAlign: TextAlign.center,
+                text: TextSpan(children: [
+                  TextSpan(
+                      text:
+                          '${UiConstants.UIElementsLanguage['change_a'][helpController.language]}',
+                      style: Theme.of(context).textTheme.displaySmall!.copyWith(
+                          color: Theme.of(context).colorScheme.secondary)),
+                  WidgetSpan(child: HighlightedChangeable(label: "changable value", isSingleView: true)),
+                  TextSpan(
+                      text:
+                          ' ${UiConstants.UIElementsLanguage['by_saying'][helpController.language]}\n',
+                      style: Theme.of(context).textTheme.displaySmall!.copyWith(
+                          color: Theme.of(context).colorScheme.secondary)), 
+                  TextSpan(
+                      text:
+                          '"${UiConstants.UIElementsLanguage['change_value'][helpController.language]}"',
+                      style: Theme.of(context).textTheme.displaySmall!.copyWith(
+                          fontWeight: FontWeight.bold,
+                          color: UiConstants.primaryColor)),
+                  TextSpan(
+                      text:
+                          '\n${UiConstants.UIElementsLanguage["or_directly_input_a_value_by_saying"][helpController.language]} \n',
+                      style: Theme.of(context).textTheme.displaySmall!.copyWith(
+                          color: Theme.of(context).colorScheme.secondary)),
+                  TextSpan(
+                      text:
+                          "${UiConstants.UIElementsLanguage['change_the_value_to'][helpController.language]}",
+                      style: Theme.of(context).textTheme.displaySmall!.copyWith(
+                          fontWeight: FontWeight.bold,
+                          color: UiConstants.primaryColor)),
+                ])),
+            SizedBox(
+              height: 20,
+            ),
+                        RichText(
+                textAlign: TextAlign.center,
+                text: TextSpan(children: [
+                  TextSpan(
+                      text:
+                          '${UiConstants.UIElementsLanguage['sync_changes_with_eln_by_saying'][helpController.language]} \n',
+                      style: Theme.of(context).textTheme.displaySmall!.copyWith(
+                          color: Theme.of(context).colorScheme.secondary)),
+                  TextSpan(
+                      text:
+                          '"${UiConstants.UIElementsLanguage['sync_protocol'][helpController.language]}"',
+                      style: Theme.of(context).textTheme.displaySmall!.copyWith(
+                          fontWeight: FontWeight.bold,
+                          color: UiConstants.primaryColor)),
+                  TextSpan(
+                      text:
+                          '\n${UiConstants.UIElementsLanguage["or_use_the"][helpController.language]} \n',
+                      style: Theme.of(context).textTheme.displaySmall!.copyWith(
+                          color: Theme.of(context).colorScheme.secondary)),
+                  WidgetSpan(child:  Container(
+                                                  margin: EdgeInsets.only(left: 4),
+                                                  padding: EdgeInsets.symmetric(horizontal: 4, vertical: 1), // Minimized padding
+                                                  decoration: BoxDecoration(
+                                                    color: Colors.redAccent.withOpacity(0.2), // Light red background
+                                                    borderRadius: BorderRadius.circular(3),
+                                                  ),
+                                                  child: Text(
+                                                    "SYNC NOW",
+                                                    style: TextStyle(fontSize: 10, color: Colors.redAccent, fontWeight: FontWeight.bold),
+                                                  ),
+                                                ),),
+                  TextSpan(
+                      text:
+                          '\n${UiConstants.UIElementsLanguage["button"][helpController.language]}',
                       style: Theme.of(context).textTheme.displaySmall!.copyWith(
                           color: Theme.of(context).colorScheme.secondary)),
                 ])),

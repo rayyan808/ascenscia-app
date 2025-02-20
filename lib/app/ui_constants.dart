@@ -701,8 +701,81 @@ class UiConstants {
       "fi-FI": "Etsi näytteesi sanomalla",
     },
 
+    "change_a": {
+      "en-US": "Edit a ",
+      "es-ES": "Cambia un ",
+      "fr-FR": "Changez un ",
+      "de-DE": "Ändere ein",
+      "fi-FI": "Muuta",
+    },
+
+    "by_saying": {
+      "en-US": " by saying",
+      "es-ES": " diciendo",
+      "fr-FR": " en disant",
+      "de-DE": " indem du sagst",
+      "fi-FI": " sanomalla",
+    },
+
+
+    "change_value": {
+      "en-US": "Change value",
+      "es-ES": "Cambiar valor",
+      "fr-FR": "Changer la valeur",
+      "de-DE": "Wert ändern",
+      "fi-FI": "Muuta arvoa",
+    },
+
+    "or_directly_input_a_value_by_saying": {
+      "en-US": "Or directly input a value by saying",
+      "es-ES": "O ingresa directamente un valor diciendo",
+      "fr-FR": "Ou entrez directement une valeur en disant",
+      "de-DE": "Oder geben Sie direkt einen Wert ein, indem Sie sagen",
+      "fi-FI": "Tai anna arvo suoraan sanomalla",
+    },
+
+
+    "change_the_value_to": {
+      "en-US": "Change the value to [NEW VALUE]",
+      "es-ES": "Cambiar el valor a ..",
+      "fr-FR": "Changer la valeur en ..",
+      "de-DE": "Wert ändern zu ..",
+      "fi-FI": "Muuta arvo ..",
+    },
+
+    "sync_changes_with_eln_by_saying": {
+      "en-US": "Sync changes in your protocol with the ELN by saying",
+      "es-ES": "Sincroniza los cambios en tu protocolo con el ELN diciendo",
+      "fr-FR": "Synchronisez les modifications de votre protocole avec l'ELN en disant",
+      "de-DE": "Synchronisieren Sie Änderungen in Ihrem Protokoll mit dem ELN, indem Sie sagen",
+      "fi-FI": "Synkronoi muutokset protokollassasi ELN:ään sanomalla",
+    },
+
+    "sync_protocol": {
+      "en-US": "Sync protocol",
+      "es-ES": "Sincronizar protocolo",
+      "fr-FR": "Synchroniser le protocole",
+      "de-DE": "Protokoll synchronisieren",
+      "fi-FI": "Synkronoi protokolla",
+    },
+
+     "or_use_the": {
+    "en-US": "Or use the",
+    "es-ES": "O usa el",
+    "fr-FR": "Ou utilisez le",
+    "de-DE": "Oder benutzen Sie",
+    "fi-FI": "Tai käytä",
+  },
+    "button": {
+      "en-US": "button",
+      "es-ES": "botón",
+      "fr-FR": "bouton",
+      "de-DE": "Taste",
+      "fi-FI": "painiketta",
+    },
+
     "find_sample": {
-      "en-US": "Find sample ..",
+      "en-US": "Find sample [NUMBER]",
       "es-ES": "Buscar muestra ..",
       "fr-FR": "Trouvez l'échantillon ..",
       "de-DE": "finde Muster",
@@ -727,7 +800,7 @@ class UiConstants {
     },
 
     "set_a_timer": {
-      "en-US": "Set a timer for .. ",
+      "en-US": "Set a timer for [TIME] ",
       "es-ES": "Establece temporizador de .. ",
       "fr-FR": "Réglez une minuterie pour .. ",
       "de-DE": "Starte einen Timer für .. ",
@@ -742,7 +815,7 @@ class UiConstants {
       "fi-FI": "Tai luo nimetty ajastin sanomalla",
     },
     "set_timer_with_name": {
-      "en-US": "Set a timer for .. called ..",
+      "en-US": "Set a timer for [TIME] called [TIMER NAME]",
       "es-ES": "Establecer temporizador de .. con nombre ..",
       "fr-FR": "Réglez le minuteur pour .. un nom ..",
       "de-DE": "Timer fur .. mit Namen .. einstellen",
@@ -757,7 +830,7 @@ class UiConstants {
       "fi-FI": "Tai peruuta nimetty ajastin sanomalla",
     },
     "cancel_timer_with_name": {
-      "en-US": "Cancel timer .. [NAME]",
+      "en-US": "Cancel timer [TIMER NAME]",
       "es-ES": "Cancela el temporizador  ..",
       "fr-FR": "Annulez le minuteur ..",
       "de-DE": "Timer .. abbrechen",
@@ -811,7 +884,7 @@ class UiConstants {
       "fi-FI": "Peruuta ajastin sanomalla",
     },
     "cancel_timer": {
-      "en-US": "Cancel timer .. [TIMER NUMBER]",
+      "en-US": "Cancel timer [TIMER NUMBER]",
       "es-ES": "Cancelar temporizador",
       "fr-FR": "Annuler minuteur",
       "de-DE": "Timer abbrechen",
@@ -843,7 +916,7 @@ class UiConstants {
     },
 
     "switch_to_protocol": {
-      "en-US": "Switch to protocol ..",
+      "en-US": "Switch to protocol [NUMBER]",
       "es-ES": "Cambiar al protocolo ..",
       "fr-FR": "Passage au protocole ..",
       "de-DE": "Umschalten auf protokoll ..",

@@ -27,12 +27,11 @@ extension RSpaceHelper on RSpace {
   }
 
   String getFinalContentFromExperimentModel(
-      dynamic originalSection, ExperimentModel experimentModel) {
+      dynamic originalSection, ExperimentModel experimentModel, int protocolNumber) {
     String generalNotesContent = "";
-    print(experimentModel.protocols[0].containerID);
     var sections = originalSection.data['fields'];
     int sectionNumber =
-        experimentModel.protocols[0].containerID['sectionNumber'];
+        experimentModel.protocols[protocolNumber].containerID['sectionNumber'];
     // Parse the HTML content
     Document document = parse(sections[sectionNumber - 1]['content']);
     String contentBeforeArrow = getContentBeforeFirstArrow(document);
@@ -67,6 +66,7 @@ extension RSpaceHelper on RSpace {
     }
     // GO OVER SECTIONS, COMPARE WITH STEPNOTES
     for (var note in notes) {
+      if(note.protocolNumber == protocolNumber){
       if (note.isUnsentTextNote()) {
         if (note.isStepNote) {
           // CHANGE THE SECTION WITH THE CORRESPODING NUMBER
@@ -77,11 +77,69 @@ extension RSpaceHelper on RSpace {
           generalNotesContent = generalNotesContent +
               ''' \n <p style="color: #e03e2d;"><strong> Ascenscia General Note taken at ${note.timeStamp.substring(0, 17).replaceAll("T", " ")} ${note.description} ${note.translation} </strong></p>''';
         }
+        }
       }
     }
-    // ADD LAST SECTION WITH STEP AND GENERAL NOTES
-    localSections[localSections.length - 1] =
-        localSections[localSections.length - 1] + generalNotesContent;
+      // ADD LAST SECTION WITH STEP AND GENERAL NOTES
+      localSections[localSections.length - 1] =
+          localSections[localSections.length - 1] + generalNotesContent;
+    // ADD EVERYTHING INCLUDING OTHER STUFF IN HTML
+    return contentBeforeArrow +
+        localSections.join() +
+        "<p>⊗</p>" +
+        contentAfterExitIcon;
+  }
+
+
+  String getFinalContentFromExperimentModelSync(
+      dynamic originalSection, ExperimentModel experimentModel, int protocolNumber) {
+    RegExp inTagRegex = RegExp(r'&lt;in&gt;(.*?)&lt;\/in&gt;');
+    var sections = originalSection.data['fields'];
+    int sectionNumber =
+        experimentModel.protocols[protocolNumber].containerID['sectionNumber'];
+    
+    // Parse the HTML content
+    Document document = parse(sections[sectionNumber - 1]['content']);
+    String contentBeforeArrow = getContentBeforeFirstArrow(document);
+    String contentAfterExitIcon = getContentAfterExitIcon(document);
+    List<String> localSections = [];
+    StringBuffer currentSection = StringBuffer();
+    bool collecting = false;
+    // Function to add the current section to the list if it's not empty
+    void addCurrentSection() {
+      if (currentSection.isNotEmpty) {
+        localSections.add(currentSection.toString());
+        currentSection = StringBuffer();
+      }
+    }
+
+    // Traverse the document and process elements
+    for (Element element in document.body!.children) {
+      if (element.text.contains('⇒')) {
+        if (collecting) {
+          addCurrentSection(); // Start a new section
+        }
+        collecting = true; // Start collecting elements
+      }
+      if (element.text.contains('⊗')) {
+        addCurrentSection(); // End the current section
+        collecting = false; // Stop collecting elements
+      }
+      if (collecting) {
+        currentSection
+            .write(element.outerHtml); // Add element to the current section
+      }
+    }
+
+      // GO OVER SECTIONS, PUT IN NEW STEPS
+      for (int index = 0; index < localSections.length; index++) {
+        // IF IT CONTAINS THE IN /IN REGEX, UPDATE THAT PART ONLY
+        localSections[index] = localSections[index].replaceFirstMapped(
+          inTagRegex,
+          (match) => '&lt;in&gt;${experimentModel.protocols[protocolNumber].descriptions[index].changeValue}&lt;/in&gt;',
+        );
+      }
+   
     // ADD EVERYTHING INCLUDING OTHER STUFF IN HTML
     return contentBeforeArrow +
         localSections.join() +

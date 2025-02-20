@@ -792,6 +792,30 @@ class ExperimentController extends ChangeNotifier {
     ActivityService.activityChannel.invokeMethod("stopASR");
   }
 
+  void syncProtocolsWithServer() async {
+    try {
+        experimentState.value.protocolSyncedState = LoadingState.syncing;
+        notifyListeners();
+        bool jobDone = await notebookAPI
+            .syncProtocolsWithServer(experimentState.value.experimentModel);
+        if (jobDone == true) {
+          print("DONE");
+          experimentState.value.protocolSyncedState = LoadingState.done;
+          notificationService.notifyClientSuccess(context, "Protocol synced!");
+        } else {
+          print("Failed to upload..");
+          experimentState.value.protocolSyncedState = LoadingState.error;
+          notificationService.notifyClientError(context, "Protocol failed syncing!");
+        }
+      } on PlatformException catch (ex) {
+        print(ex.message);
+        experimentState.value.protocolSyncedState = LoadingState.error;
+        notificationService.notifyClientError(context, "Protocol failed syncing!");
+      } finally {
+        notifyListeners();
+      }
+  }
+
   void sendToEln() async {
     var allNotesSent = notesService.checkIfAllNotesSent();
     if (!allNotesSent) {

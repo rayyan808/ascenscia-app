@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'dart:convert';
+import 'dart:math';
 import 'package:ascenscia/app/data/api/notebooks/rspace/helper.dart';
 import 'package:ascenscia/app/utilities/regex_parsers.dart';
 import 'package:ascenscia/main.dart';
@@ -119,7 +121,7 @@ class RSpace implements NotebookInterface {
     bool containsExit = false;
     try {
       x = await networkService.get(
-          sprintf(rootURL + RSpaceAPI.protocols, [experimentID]),
+          sprintf(rootURL + RSpaceAPI.experiment, [experimentID]),
           headers: {'apiKey': token});
     } catch (e) {
       if (e is DioException) {
@@ -137,7 +139,7 @@ class RSpace implements NotebookInterface {
     // Find the right fields that contain the 'protocol step' title, and convert them in to protocol steps
     var sections = x.data['fields'];
 
-    if (sections[0]['name'] == 'Data') {
+    if (sections[0]['name'] == 'Data') {//There is only one section
       // Parse the HTML content
       Document document = parse(sections[0]['content']);
 
@@ -191,6 +193,7 @@ class RSpace implements NotebookInterface {
       if (protocolSteps.isNotEmpty) {
         dynamic protocolMeta = {"id": sections[0]['id'], "sectionNumber": 1};
         var z = new ProtocolModel(
+          name: sections[0]['name'] ?? "Untitled",
             descriptions: protocolSteps, containerID: protocolMeta);
         if (!properlyFormatted) {
           z.hasCorrectProtocolStructure = false;
@@ -201,10 +204,7 @@ class RSpace implements NotebookInterface {
       int sectionNumber = 0;
       for (var section in sections) {
         sectionNumber++;
-        print("section number $sectionNumber");
         var localSections = sectionContainsProperlyFormattedProtocol(section);
-        print("LOCALSECTIONS");
-        print(localSections);
         if (localSections.isNotEmpty) {
           dynamic protocolMeta = {
             "id": section['id'],
@@ -214,6 +214,7 @@ class RSpace implements NotebookInterface {
           protocolSteps = analyzeSections(localSections);
           if (protocolSteps.isNotEmpty) {
             var z = new ProtocolModel(
+              name: section['name'],
                 descriptions: protocolSteps, containerID: protocolMeta);
             z.hasCorrectProtocolStructure = true;
             protocolList.add(z);
@@ -233,7 +234,8 @@ class RSpace implements NotebookInterface {
   List<ProtocolStepModel> analyzeSections(List<String> sections) {
     List<ProtocolStepModel> protocolSteps = [];
     int tableCount = 0; // Ensure this is initialized properly
-
+    RegExp regex = RegExp(r'<in>(.*?)<\/in>'); // find changable values
+    
     for (String section in sections) {
       Document sectionDocument = parse(section);
       StringBuffer stepText = StringBuffer(); // Accumulate text content
@@ -241,6 +243,12 @@ class RSpace implements NotebookInterface {
 
       // Extract text content and handle tables
       for (Element element in sectionDocument.body!.children) {
+        // check for input elements
+        // Find all <in> elements and extract their text
+        List<String> inValues = regex.allMatches(element.text.replaceAll("&lt;", "<").replaceAll("&gt;", ">")).map((match) => match.group(1) ?? "").toList();
+        if(inValues.isNotEmpty){
+           protocolStep.changeValue = inValues[0];
+        }
         if (element.localName == 'table') {
           // Handle tables
           tableCount++;
@@ -419,7 +427,7 @@ class RSpace implements NotebookInterface {
       // Get the complete HTML
       var response = await networkService.get(
           sprintf(
-              rootURL + RSpaceAPI.protocols, [experimentModel.experimentID]),
+              rootURL + RSpaceAPI.experiment, [experimentModel.experimentID]),
           headers: {'apiKey': token});
       if (response.statusCode != 200) {
         return false;
@@ -554,7 +562,7 @@ class RSpace implements NotebookInterface {
   dynamic getOriginalSections(dynamic experimentID) async {
     try {
       return await networkService.get(
-          sprintf(rootURL + RSpaceAPI.protocols, [experimentID]),
+          sprintf(rootURL + RSpaceAPI.experiment, [experimentID]),
           headers: {'apiKey': token});
     } catch (e) {
       if (e is DioException) {
@@ -571,33 +579,74 @@ class RSpace implements NotebookInterface {
     }
   }
 
+  Future<bool> syncProtocolsWithServer(ExperimentModel experimentModel) async {
+    dynamic experimentID = experimentModel.experimentID;
+    String finalContent = "";
+    List<Map> finalList = [];
+    var originalSections = await getOriginalSections(experimentID);
+    for (int i = 0; i < experimentModel.protocols.length; i++) {
+          bool isProtocolStructureCorrect =
+        experimentModel.protocols[i].hasCorrectProtocolStructure;
+
+    if (isProtocolStructureCorrect) {
+      finalContent =
+          getFinalContentFromExperimentModelSync(originalSections, experimentModel, i);
+    } else {
+      finalContent = getFinalContent(originalSections);
+    }
+
+    var newSectionMapping = new Map();
+    newSectionMapping['id'] =
+        experimentModel.protocols[i].containerID['id'].toString();
+    newSectionMapping['content'] = finalContent;   
+    finalList.add({'id': newSectionMapping['id'], 'content': newSectionMapping['content']});
+    }
+    try {
+      var uploaded = await uploadNotes(experimentID, finalList);
+      if(!uploaded){
+        print("[RSpace] Failed syncing protocol");
+        return false;
+      }
+    } catch (e) {
+      print("[RSpace] Failed syncing protocol");
+      print(e);
+      return false;
+    }
+    return true;
+  }
+
   Future<bool> sendNotesToServer(ExperimentModel experimentModel) async {
     dynamic experimentID = experimentModel.experimentID;
     String finalContent = "";
+    List<Map> finalList = [];
 
     sendPhotoNotes();
     var originalSection = await getOriginalSections(experimentID);
     if (checkLengthNotesRSpace() == 0) return false;
 
-    bool isProtocolStructureCorrect =
-        experimentModel.protocols[0].hasCorrectProtocolStructure;
+    for (int i = 0; i < experimentModel.protocols.length; i++) {
+      bool isProtocolStructureCorrect =
+          experimentModel.protocols[i].hasCorrectProtocolStructure;
 
-    if (isProtocolStructureCorrect) {
-      finalContent =
-          getFinalContentFromExperimentModel(originalSection, experimentModel);
-    } else {
-      finalContent = getFinalContent(originalSection);
+      if (isProtocolStructureCorrect) {
+        finalContent =
+            getFinalContentFromExperimentModel(originalSection, experimentModel, i);
+      } else {
+        finalContent = getFinalContent(originalSection);
+      }
+
+      var newSectionMapping = new Map();
+      newSectionMapping['id'] =
+          experimentModel.protocols[i].containerID['id'].toString();
+      newSectionMapping['content'] = finalContent;
+      finalList.add({'id': newSectionMapping['id'], 'content': newSectionMapping['content']});
     }
 
-    var newSectionMapping = new Map();
-    newSectionMapping['id'] =
-        experimentModel.protocols[0].containerID['id'].toString();
-    newSectionMapping['content'] = finalContent;
-
     try {
-      var response = await uploadNotes(experimentID, newSectionMapping);
-      print(response);
-
+      var uploaded = await uploadNotes(experimentID, finalList);
+      if(!uploaded){
+        return false;
+      }
       for (var note in notes) {
         if (note.serverState == NoteModelServerState.editedNotSent) {
           note.serverState = NoteModelServerState.editedSent;
@@ -623,15 +672,14 @@ class RSpace implements NotebookInterface {
   }
 
   Future<bool> uploadNotes(experimentID, updateNotes) async {
-    await networkService
+    var response = await networkService
         .put(sprintf(rootURL + 'documents/%s', [experimentID]), body: {
-      "fields": [
-        {'id': updateNotes['id'], 'content': updateNotes['content']}
-      ]
+      "fields": updateNotes
     }, headers: {
       'apiKey': token,
       'Content-type': 'application/json'
     });
+    print(response);
     return true;
   }
 

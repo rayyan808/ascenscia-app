@@ -113,6 +113,7 @@ class ExperimentControllerState extends ChangeNotifier {
   LoadingState _genericNotesLoadingState = LoadingState.done;
   SelectingState _selectingState = SelectingState.single;
   LoadingState _protocolizingState = LoadingState.waiting;
+  LoadingState _protocolSyncedState = LoadingState.done;
   bool _spinnerState = false;
   bool _stopButton = false;
   bool _speechActive = false;
@@ -322,6 +323,12 @@ class ExperimentControllerState extends ChangeNotifier {
     notifyListeners();
   }
 
+  LoadingState get protocolSyncedState => _protocolSyncedState;
+  set protocolSyncedState(LoadingState value) {
+    _protocolSyncedState = value;
+    notifyListeners();
+  }
+
   LoadingState get sendToElnState => _sendToElnState;
   set sendToElnState(LoadingState value) {
     _sendToElnState = value;
@@ -423,6 +430,7 @@ class ExperimentControllerState extends ChangeNotifier {
       'genericNotesLoadingState': genericNotesLoadingState.index,
       'selectingState': selectingState.index,
       'protocolizingState': protocolizingState.index,
+      'protocolSyncedState': protocolSyncedState.index,
       'spinnerState': spinnerState,
       'stopButton': stopButton,
       'speechActive': speechActive,
@@ -473,6 +481,7 @@ class ExperimentControllerState extends ChangeNotifier {
       ..genericNotesLoadingState = LoadingState.values[json['genericNotesLoadingState']!]
       ..selectingState = SelectingState.values[json['selectingState']!]
       ..protocolizingState = LoadingState.values[json['protocolizingState']!]
+      ..protocolSyncedState = LoadingState.values[json['protocolSyncedState']!]
       ..spinnerState = json['spinnerState']!
       ..stopButton = json['stopButton']!
       ..speechActive = json['speechActive']!

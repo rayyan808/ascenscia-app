@@ -338,13 +338,53 @@ class _ExperimentTabWithState extends State<ExperimentTab>
                       TextSpan(
                         children: [
                             TextSpan(
-                              text: ' ${widget.protocol.name}',
+                              text: ' ${widget.protocol.name} ',
                               style: GoogleFonts.openSans(
                                       color: Colors.white,
                                       fontSize: 16,
                                       fontWeight: FontWeight.w500,
                                     ),
                                       ),
+                                      if(experimentState.value.protocolSyncedState == LoadingState.syncing)
+                                      WidgetSpan(child: Padding(
+                                        padding: const EdgeInsets.fromLTRB(10, 2, 0, 3),
+                                        child: Container(height:12, width: 12, child: CircularProgressIndicator(strokeWidth: 2.0, color: UiConstants.successColor,)),
+                                      ))
+                                      else if (experimentState.value.protocolSyncedState == LoadingState.error)
+                                        WidgetSpan(
+                                          alignment: PlaceholderAlignment.middle, // Aligns with text
+                                          child: Row(
+                                             mainAxisSize: MainAxisSize.min, // Ensures minimal space
+                                            children: [
+                                              Icon(Icons.cloud_off_rounded, size: 16.0, color: UiConstants.whiteColor,),
+                                              GestureDetector(
+                                                onTap: () {
+                                                  // Call your sync function
+                                                  experimentController.syncProtocolsWithServer();
+                                                },
+                                                child: Container(
+                                                  margin: EdgeInsets.only(left: 4),
+                                                  padding: EdgeInsets.symmetric(horizontal: 4, vertical: 1), // Minimized padding
+                                                  decoration: BoxDecoration(
+                                                    color: Colors.redAccent.withOpacity(0.2), // Light red background
+                                                    borderRadius: BorderRadius.circular(3),
+                                                  ),
+                                                  child: Text(
+                                                    "SYNC NOW",
+                                                    style: TextStyle(fontSize: 10, color: Colors.redAccent, fontWeight: FontWeight.bold),
+                                                  ),
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        )
+                                    else if(experimentState.value.protocolSyncedState == LoadingState.done)
+                                       WidgetSpan(
+                                      child: Padding(
+                                        padding: const EdgeInsets.fromLTRB(10, 0, 0, 0),
+                                        child: Icon(Icons.cloud_done, size: 16.0, color: UiConstants.successColor),
+                                      ),
+                                    ),
                                       if (widget.settingsService.muteProtocolSteps())
                                     WidgetSpan(
                                       child: Icon(Icons.volume_off, size: 16.0, color: Colors.white,),

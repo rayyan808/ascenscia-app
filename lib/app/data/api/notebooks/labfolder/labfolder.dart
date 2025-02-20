@@ -308,6 +308,10 @@ class LabFolder implements NotebookInterface {
     return await [];
   }
 
+    Future<bool> syncProtocolsWithServer(ExperimentModel experimentModel) async {
+    throw "UNIMPLEMENTED";
+  }
+
   @override
   Future<bool> sendNotesToServer(ExperimentModel experimentModel) async {
     try {

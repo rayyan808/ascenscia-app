@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-enum LoadingState { done, waiting, error, empty, noInternet, paused }
+enum LoadingState { done, waiting, error, empty, noInternet, paused, syncing }
 
 enum NoteState { normal, edit, loading }
 
@@ -74,5 +74,5 @@ enum DeviceType {
 
 enum FilterType { group, team, project, study, experiment }
 
-enum HighlightCategory { timer, temperature, liquidAmount, mass, other }
+enum HighlightCategory { timer, temperature, liquidAmount, mass, changable, other }
 
