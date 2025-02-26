@@ -27,6 +27,9 @@ class AppStateHandler extends StatelessWidget {
     if (state == LoadingState.empty) {
       return EmptyStateWidget(onRetry: onRetry);
     }
+    if (state == LoadingState.protocolError) {
+      return EmptyProtocolWidget();
+    }
     if (state == LoadingState.noInternet) {
       return NotConnectionStateWidget(onRetry: onRetry);
     }
@@ -179,6 +182,30 @@ class EmptyStateWidget extends StatelessWidget {
             style: Theme.of(context).textTheme.labelLarge,
           ),
         )
+      ],
+    );
+  }
+}
+
+class EmptyProtocolWidget extends StatelessWidget {
+  EmptyProtocolWidget();
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      // mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Container(
+            height: 200,
+            width: 200,
+            child: Lottie.asset('assets/lottie/empty.json')),
+        SizedBox(
+          height: 30,
+        ),
+        Text(
+          "Your protocol seems to be malformed or empty, please check your ELN",
+          textAlign: TextAlign.center,
+          style: Theme.of(context).textTheme.displayLarge,
+        ),
       ],
     );
   }
