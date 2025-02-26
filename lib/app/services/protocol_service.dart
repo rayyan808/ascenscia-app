@@ -259,7 +259,7 @@ class ProtocolAPIService {
             if(customEntity.toString().toLowerCase() == "yes"){
               List<int>? timer = experimentState.value.protocolModel.descriptions[experimentState.value.selectedStep].timer;
               String outputString = buildTimerString(timer!);
-              var timerResult = timerController.setTimer(timer[0], timer[1], timer[2], 'Timer for step ${experimentState.value.selectedStep + 1}');
+              var timerResult = timerController.setTimer(timer[0], timer[1], timer[2], 'for step ${experimentState.value.selectedStep + 1}');
                timerResult
               ? speakTTS(sprintf(
                   AppConstants.starting_timer[currentTTSLanguage]!,
@@ -371,7 +371,7 @@ class ProtocolAPIService {
           if(experimentState.value.protocolModel.descriptions[experimentState.value.selectedStep].timer!.isNotEmpty){
            List<int>? timer = experimentState.value.protocolModel.descriptions[experimentState.value.selectedStep].timer;
               String outputString = buildTimerString(timer!);
-              var timerResult = timerController.setTimer(timer[0], timer[1], timer[2], 'Timer for step ${experimentState.value.selectedStep + 1}');
+              var timerResult = timerController.setTimer(timer[0], timer[1], timer[2], 'for step ${experimentState.value.selectedStep + 1}');
                timerResult
               ? speakTTS(sprintf(
                   AppConstants.starting_timer[currentTTSLanguage]!,

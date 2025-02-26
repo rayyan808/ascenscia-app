@@ -71,7 +71,7 @@ class EnrichedText extends StatelessWidget {
 
                     if (timerList != null && timerList.isNotEmpty) {
                       timerController.setTimer(timerList[0], timerList[1],
-                          timerList[2], 'Timer for step $protocolStepIndex');
+                          timerList[2], 'for step $protocolStepIndex');
                     }
                   }),
             ),

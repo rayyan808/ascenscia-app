@@ -1178,9 +1178,10 @@ class _ExperimentViewWithState extends State<ExperimentView>
                           constraints: BoxConstraints(
                               maxWidth: 60), // Set the maximum width
                           child: Text(
+                            timerModel.name.startsWith("for step") ? "Timer ${timerModel.name} \n":
                             isNotNumeric(timerModel.name)
                                 ? "${timerModel.name}\n"
-                                : "Timer ${timerModel.name} \n",
+                                :  "Timer ${timerModel.name} \n",
                             overflow: TextOverflow.ellipsis,
                             maxLines: 2,
                             style: Theme.of(context)
