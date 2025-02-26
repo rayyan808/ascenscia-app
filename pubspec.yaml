@@ -66,6 +66,7 @@ dependencies:
   # FIREBASE PRODUCTS
   firebase_analytics: ^10.1.0
   firebase_crashlytics: ^3.0.11
+  vpn_connection_detector: ^1.0.8
   excel: ^4.0.6
   mobile_scanner: 3.5.2
   flutter_dotenv: ^5.0.2
