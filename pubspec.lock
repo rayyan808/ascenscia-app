@@ -1110,6 +1110,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "2.1.4"
+  vpn_connection_detector:
+    dependency: "direct main"
+    description:
+      name: vpn_connection_detector
+      sha256: "75986e17adf6f8821f38bd6d86e2d6c4d955bbfb1ed76a7a1953ccdd4fa01a6c"
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.0.8"
   wakelock:
     dependency: "direct main"
     description:

@@ -19,6 +19,7 @@ import 'package:ascenscia/main.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:internet_connection_checker_plus/internet_connection_checker_plus.dart';
+import 'package:vpn_connection_detector/vpn_connection_detector.dart';
 
 import '/app/app_config.dart';
 
@@ -78,6 +79,7 @@ class HomeController extends ChangeNotifier {
   String voiceSensitivity = "aggressive";
   String bluetoothProfile = "Normal";
   bool bluetoothManagerBooted = false;
+  final vpnDetector = VpnConnectionDetector();
 
 /*This function handles the Callback between Native Code and Dart  */
   Future<dynamic> bluetoothMethodCallHandler(MethodCall methodCall) async {
@@ -602,6 +604,14 @@ class HomeController extends ChangeNotifier {
   }
 
   onExperimentTap(ExperimentModel experimentModel) async {
+    // CHECK FOR VPN
+    bool isVpnConnected = await VpnConnectionDetector.isVpnActive();
+    if(isVpnConnected){
+      notificationService.notifyClientError(context, "You seem to be using a VPN. Please turn it off before you continue");
+      return;
+    } else{
+      debugPrint("No vpn connected, continuing");
+    }
     loadingState = LoadingState.waiting;
     notifyListeners();
     resetPageData();
