@@ -462,6 +462,10 @@ class ExperimentController extends ChangeNotifier {
     if (index != null) experimentState.value.protocolIndex = index;
     experimentState.value.protocolModel = experimentState
         .value.experimentModel.protocols[experimentState.value.protocolIndex];
+    if(experimentState.value.protocolModel.descriptions.isEmpty){
+       experimentState.value.loadingState = LoadingState.protocolError;
+       notifyListeners();
+    } else {
     experimentState.value.emptyProtocol =
         experimentState.value.protocolModel.descriptions[0].textContent ==
             "NO PROTOCOL FOUND";
@@ -470,6 +474,7 @@ class ExperimentController extends ChangeNotifier {
 
     experimentState.value.selectedStep =
         experimentState.value.protocolModel.selectedProtocolStep;
+    }
   }
 
   void saveableQueryExecuted(bool value) async {

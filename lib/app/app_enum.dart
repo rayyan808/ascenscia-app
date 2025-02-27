@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-enum LoadingState { done, waiting, error, empty, noInternet, paused, syncing }
+enum LoadingState { done, waiting, error, empty, protocolError, noInternet, paused, syncing }
 
 enum NoteState { normal, edit, loading }
 
