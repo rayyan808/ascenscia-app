@@ -294,8 +294,8 @@ class ElabJournal implements NotebookInterface {
       return protocolList;
     }
 
-    for (var element in listedProcs) {
-      // var element = listedProcs[i];
+    for (int index = 0; index < listedProcs.length; index++) {
+      var element = listedProcs[index];
       var expJournalID = element["expJournalID"];
       var response = await networkService.get(
           sprintf(rootURL + ElabJournalAPI.sectionContent, [expJournalID]),
@@ -304,11 +304,12 @@ class ElabJournal implements NotebookInterface {
       if (response.data["contents"] != null) {
         // CHECK IF THE NAME WAS "ASCENSCIA PROTOCOL" -> ARROW SYSTEM
         if(element["sectionHeader"].toString().startsWith("Ascenscia Protocol")){
+          print(response.data["contents"]);
           var contents = response.data["contents"]
             .replaceAll('&#9658;', '►') // Decode black right-pointing triangle
             .replaceAll('&#9830;', '♦')
             .replaceAll('&diams;', '♦'); // Decode black diamond
-           List<ProtocolStepModel> protocolStepList = convertForArrows(contents, true);
+           List<ProtocolStepModel> protocolStepList = convertForArrows(contents, true, index);
              ProtocolModel y = ProtocolModel(descriptions: protocolStepList);
              var expName = element['sectionHeader'].toString().split("-");
             y.name = expName[1];
@@ -802,10 +803,36 @@ class ElabJournal implements NotebookInterface {
 
   Future<bool> sendTableToServer(
       ExperimentModel experimentModel, TableModel tableModel) async {
+    print("TABLE SENDING");
+    print(tableModel.name);
     try {
       if (tableModel.isExcel == true) {
         return sendExcelToServer(experimentModel, tableModel);
-      } else {
+      } else if(tableModel.name.contains("Protocol Step")){
+        if(tableModel.protocolNumber != null){
+        var expjournalID = experimentModel.protocols[tableModel.protocolNumber!].expJournalID;
+        int tableNumber = _getTableNumber(tableModel);
+        // get original html steps
+            var response = await networkService.get(
+              sprintf(rootURL + ElabJournalAPI.sectionContent, [expjournalID]),
+              headers: {'Authorization': token});
+            var contents = response.data["contents"]
+            .replaceAll('&#9658;', '►') // Decode black right-pointing triangle
+            .replaceAll('&#9830;', '♦')
+            .replaceAll('&diams;', '♦'); // Decode black diamond
+
+        // parse and replace
+        Document document = parse(contents);
+        document = _updateTableInDocument(document, tableModel, tableNumber);
+        String updatedHtml = document.outerHtml.replaceAll('►', '&#9658;').replaceAll('♦', '&diams;');
+        // Send updated protocol back to server
+        var uploaded = await createArrowStepNotes(
+                expjournalID, updatedHtml, "");
+        
+        }
+        return false;
+      }
+        else {
         Response response = await networkService.put(
             sprintf(rootURL + ElabJournalAPI.tables, [tableModel.elnReference]),
             body: json.encode(tableModel.matrix),
@@ -822,6 +849,65 @@ class ElabJournal implements NotebookInterface {
     } catch (e) {
       throw ELNTableSendingFailed(e.toString());
     }
+  }
+
+  int _getTableNumber(TableModel tableModel) {
+    print(tableModel.name);
+    return int.parse(tableModel.name[tableModel.name.length - 1]);
+  }
+
+  Document _updateTableInDocument(
+      Document document, TableModel tableModel, int tableNumber) {
+    int tableIndex = 0;
+    for (Element element in document.body!.children) {
+      if (element.localName == 'table') {
+        if (tableIndex == tableNumber - 1) {
+          // Update the table as needed
+          Element newTable = generateHtmlTable(
+              tableModel.matrix.expand((element) => element).toList(),
+              tableModel.numberOfColumns,
+              tableModel.changedCells);
+          element.replaceWith(newTable);
+        }
+        tableIndex++;
+      }
+    }
+    return document;
+  }
+
+  Element generateHtmlTable(
+      List<dynamic> data, int columns, List<int> highlightIndexes) {
+    Element table = Element.tag('table');
+    Element row = Element.tag('tr');
+    for (int i = 0; i < data.length; i++) {
+      Element cell;
+      // Determine if the element is in the header row or data row
+      if (i < columns) {
+        cell = Element.tag('th')..text = data[i].toString();
+      } else {
+        cell = Element.tag('td')..text = data[i].toString();
+      }
+
+      // Add border styling to each cell
+      cell.attributes['style'] = 'border: 1px solid black;';
+
+      if (highlightIndexes.contains(i)) {
+        cell.attributes['style'] =
+            'background-color: yellow; border: 1px solid black;';
+      }
+
+      row.append(cell);
+      // If the current row is complete, append it to the table and start a new row
+      if ((i + 1) % columns == 0) {
+        table.append(row);
+        row = Element.tag('tr');
+      }
+    }
+    // Append the last row if it's not already appended
+    if (row.children.isNotEmpty) {
+      table.append(row);
+    }
+    return table;
   }
 
   List<List<String>> createListOfLists(List<dynamic> singleList, int columns) {
@@ -1101,10 +1187,14 @@ Future<void> sendNotesToServer(ExperimentModel experimentModel) async {
   }
 
 
-List<ProtocolStepModel> convertForArrows(String content, [bool? removeHTMLFormatting]) {
+List<ProtocolStepModel> convertForArrows(dynamic content, [bool? removeHTMLFormatting, int? protocolIndex]) {
   // Extract the relevant portion between the first '►' and the last '♦'
   int startIndex = content.indexOf('►');
   int endIndex = content.lastIndexOf('♦');
+  RegExp tableRegex = RegExp(r'(<table.*?</table>)', dotAll: true);
+  int tableCount = 0;
+
+
 
   // Ensure the start and end markers existr
   if (startIndex == -1 || endIndex == -1 || startIndex >= endIndex) {
@@ -1131,23 +1221,69 @@ List<ProtocolStepModel> convertForArrows(String content, [bool? removeHTMLFormat
   List<String> sections = cleanedContent.split('►');
   List<ProtocolStepModel> protocolSteps = [];
 
+
+
   for (var section in sections) {
+    ProtocolStepModel protocolStep = ProtocolStepModel(textContent: "");
+    print("SECTION");
+    print(section);
+    
+    if(removeHTMLFormatting != null){ // re-use this for table syncing
+    try{
+      var match = tableRegex.firstMatch(section);
+      if (match != null) {
+        String tableHtml = match.group(1)!;
+        Document document = parse(tableHtml);
+        Element tableElement = document.querySelector("table")!;
+        var rawTableMatrix = getTableData(tableElement);
+        tableCount++;
+        protocolStep.tableData = TableModel(
+            protocolNumber: protocolIndex,
+            matrix: rawTableMatrix,
+            name: 'Protocol Step Table $tableCount',
+            isReadOnly: false,
+            numberOfColumns: rawTableMatrix[0].length,
+            numberOfRows: rawTableMatrix.length,
+            serverState: TableModelServerState.unsent,
+          );
+      section = section.replaceAll(tableHtml, "").trim();
+      }
+    } catch(e){
+      print(e);
+    }
+    }
+
     if (section.trim().isEmpty) continue;
 
     String finalText;
     if (removeHTMLFormatting == true) {
       // Remove all HTML tags and clean up the text
-      finalText = section.replaceAll(RegExp(r'<[^>]*>'), '').trim();
+      finalText = section.replaceAll("&nbsp;", " ").replaceAll("&amp;", "&").replaceAll("&gt;", ">").replaceAll("&lt;", "<").replaceAll(RegExp(r'<[^>]*>'), '').trim();
+      print(finalText);
     } else {
       // Keep the raw HTML
       finalText = section.trim();
     }
-
-    protocolSteps.add(ProtocolStepModel(textContent: finalText));
+    protocolStep.textContent = finalText;
+    protocolSteps.add(protocolStep);
   }
 
   return protocolSteps;
 }
+
+
+ List<List<String>> getTableData(Element element) {
+    if (element.localName == 'table') {
+      final rows = element.querySelectorAll('tr');
+      var tableData = rows.map((row) {
+        final cells = row.querySelectorAll('th, td');
+        return cells.map((cell) => cell.text.trim()).toList();
+      }).toList();
+      return tableData;
+    } else {
+      return [];
+    }
+  }
 
 
   Future<List<ProtocolStepModel>> convert(contents) async {

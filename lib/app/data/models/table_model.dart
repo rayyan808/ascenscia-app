@@ -21,6 +21,7 @@ class TableModel {
   Direction movementDirection;
   TableModelServerState serverState;
   bool? isExcel;
+  int? protocolNumber;
 
   TableModel({
     this.name = "Unnamed table",
@@ -40,6 +41,7 @@ class TableModel {
     this.movementDirection = Direction.downwards,
     this.serverState = TableModelServerState.unsent,
     this.isExcel,
+    this.protocolNumber
   });
 
   Map<String, dynamic> toJson() {
@@ -60,6 +62,7 @@ class TableModel {
       'movementDirection': movementDirection.toString(),
       'serverState': serverState.toString(),
       'isExcel': isExcel,
+      'protocolNumber': protocolNumber
     };
   }
 
@@ -71,6 +74,7 @@ class TableModel {
         numberOfColumns: json['numberOfColumns'] ?? 1,
         numberOfRows: json['numberOfRows'] ?? 1,
         elnReference: json['elnReference'],
+        protocolNumber: json['protocolNumber'],
         elnStepReference: json['elnStepReference'],
         matrix: List<List<dynamic>>.from(
             json['matrix'] ?? []), // Assumes a valid 2D list structure
