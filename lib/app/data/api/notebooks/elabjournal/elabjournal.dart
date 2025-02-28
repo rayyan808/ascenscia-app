@@ -803,8 +803,6 @@ class ElabJournal implements NotebookInterface {
 
   Future<bool> sendTableToServer(
       ExperimentModel experimentModel, TableModel tableModel) async {
-    print("TABLE SENDING");
-    print(tableModel.name);
     try {
       if (tableModel.isExcel == true) {
         return sendExcelToServer(experimentModel, tableModel);

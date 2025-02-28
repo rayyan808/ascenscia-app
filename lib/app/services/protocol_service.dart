@@ -181,13 +181,15 @@ class ProtocolAPIService {
           "switchProtocol": "switch to protocol 3"
           "changeValue": "change the value", "change the value to {changeValueEntity}
           "syncProtocol" : "sync protocol", "sink protocol", "sync with eln"
+          "protocolStepQuery":  Questions about a protocol step, such as: "How many milliliters?", "How many microgram?", "How long should i wait?". If your recognize this command put the question customEntity as {stepQuery}.
+
 
           Response Format:
           {
             "command": "[COMMAND OR NONE]",
             "number": "[FIRST NUMBER OR NONE]",
             "secondNumber": "[SECOND NUMBER OR NONE]",
-            "customEntity": "[YES/NO/LATER, TIMERNAME, CHANGEVALUEENTITY OR EMPTY]"
+            "customEntity": "[YES/NO/LATER, TIMERNAME, CHANGEVALUEENTITY, STEPQUERY OR EMPTY]"
           }
           If unsure, return "None" as command. Support all languages.
           Respond with the JSON data only, and ensure no extra text, code blocks, or formatting characters are included.
@@ -239,6 +241,62 @@ class ProtocolAPIService {
     } catch (e) {
       print('Error sending request: $e');
       handleIntentResponse("None", number, secondNumber, "No");
+    }
+  }
+
+  Future<String> sendProtocolStepQuestionToOpenAI(String text, String step) async {
+    String currentTTSLanguage = settingsService.getTTSLanguage();
+    // Request headers
+    final headers = {
+      'Content-Type': 'application/json',
+      "api-key": "${EnvironmentVariables.azureOpenAIKey}",
+    };
+
+    // Improved prompt
+    var prompt = {
+      "messages": [
+        {
+          "role": "system",
+          "content": [
+            {
+              "type": "text",
+              "text": '''
+            The user will send a protocolstep and a question. Your job is to return the quantities and the entities they belong to. Keep your answers short. If you find multiple return them all. If unsure return "I can't find what you are asking for".
+          '''
+            }
+          ]
+        },
+        {
+          "role": "user",
+          "content": [
+            {"type": "text", "text": "Protocolstep: $step, question: $text"}
+          ]
+        }
+      ],
+      "temperature": 0.7,
+      "top_p": 0.95,
+      "max_tokens": 50
+    };
+
+    try {
+      final response = await networkService.post(
+        AIConfig.endpoint,
+        headers: headers,
+        body: prompt,
+      );
+
+      if (response.statusCode == 200) {
+        final answer = response.data['choices'][0]['message']['content'];
+        return answer;
+      } 
+      else {
+        print(
+            'Failed to get answer. Status code: ${response.statusCode}');
+        return AppConstants.sorry_i_didnt_get_that[currentTTSLanguage]!;
+      }
+    } catch (e) {
+      print('Error sending request: $e');
+      return AppConstants.sorry_i_didnt_get_that[currentTTSLanguage]!;
     }
   }
 
@@ -565,6 +623,20 @@ class ProtocolAPIService {
             speakTTS(AppConstants.protocol_already_synced[currentTTSLanguage]!);
           }    
           break;
+        case "protocolStepQuery":
+           if(customEntity != null){
+                if (experimentState.value.selectedStep < 0) {
+              speakTTS(AppConstants.you_did_not_start_the_protocol[currentTTSLanguage]!
+                  .toString());
+              return;
+            } else {
+              speakTTS(await sendProtocolStepQuestionToOpenAI(customEntity, experimentState.value.protocolModel
+        .descriptions[experimentState.value.selectedStep].textContent));
+            }
+           } else{
+            speakTTS(AppConstants.sorry_i_didnt_get_that[currentTTSLanguage]!);
+           }
+           break;
         case "None":
           methodChannel.invokeMethod("None");
           break;
