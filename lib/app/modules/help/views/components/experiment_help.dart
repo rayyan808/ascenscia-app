@@ -2,11 +2,14 @@ import 'dart:io';
 
 import 'package:ascenscia/app/modules/experiment/views/components/highlighted_text/highlighted_changable.dart';
 import 'package:ascenscia/app/modules/help/controllers/help_controller.dart';
+import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/app/ui_constants.dart';
+import 'package:ascenscia/main.dart';
 import 'package:flutter/material.dart';
 
 class ExperimentHelp extends StatelessWidget {
   final HelpController helpController;
+  SettingsService settingsService = getIt<SettingsService>();
 
   ExperimentHelp({super.key, required this.helpController});
 
@@ -116,6 +119,38 @@ class ExperimentHelp extends StatelessWidget {
                 SizedBox(
               height: 20,
             ),
+            settingsService.getDataPrivacy()?
+              Column(children: [
+              RichText(
+                  textAlign: TextAlign.center,
+                  text: TextSpan(children: [
+                    TextSpan(
+                        text:
+                            '${UiConstants.UIElementsLanguage['ask_about_your_protocol_step'][helpController.language]}\n',
+                        style: Theme.of(context).textTheme.displaySmall!.copyWith(
+                            color: Theme.of(context).colorScheme.secondary)),
+                    TextSpan(
+                        text:
+                            '${UiConstants.UIElementsLanguage['examples_of_questions'][helpController.language]}\n',
+                        style: Theme.of(context).textTheme.displaySmall!.copyWith(
+                            color: Theme.of(context).colorScheme.secondary)),
+                    TextSpan(
+                        text:
+                            '"${UiConstants.UIElementsLanguage['how_many_milliliters'][helpController.language]}", \n',
+                        style: Theme.of(context).textTheme.displaySmall!.copyWith(
+                            fontWeight: FontWeight.bold,
+                            color: UiConstants.primaryColor)),
+                    TextSpan(
+                        text:
+                            '"${UiConstants.UIElementsLanguage['how_much_do_i_need'][helpController.language]}"',
+                        style: Theme.of(context).textTheme.displaySmall!.copyWith(
+                            fontWeight: FontWeight.bold,
+                            color: UiConstants.primaryColor)),
+                  ])),
+              SizedBox(
+                height: 20,
+              ),
+            ]) :Container(), 
             RichText(
                 textAlign: TextAlign.center,
                 text: TextSpan(children: [

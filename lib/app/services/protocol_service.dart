@@ -630,7 +630,7 @@ class ProtocolAPIService {
                   .toString());
               return;
             } else {
-              speakTTS(await sendProtocolStepQuestionToOpenAI(customEntity, experimentState.value.protocolModel
+              speakSSML(await sendProtocolStepQuestionToOpenAI(customEntity, experimentState.value.protocolModel
         .descriptions[experimentState.value.selectedStep].textContent));
             }
            } else{

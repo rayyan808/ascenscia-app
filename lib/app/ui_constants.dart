@@ -701,6 +701,41 @@ class UiConstants {
       "fi-FI": "Etsi näytteesi sanomalla",
     },
 
+    "ask_about_your_protocol_step": {
+    "en-US": "Need more details about a specific step in your protocol? You can ask questions to get precise information! Simply say your question while at the step.",
+    "es-ES": "¿Necesitas más detalles sobre un paso específico en tu protocolo? ¡Puedes hacer preguntas para obtener información precisa! Simplemente di tu pregunta mientras estés en el paso.",
+    "fr-FR": "Besoin de plus de détails sur une étape spécifique de votre protocole ? Vous pouvez poser des questions pour obtenir des informations précises ! Dites simplement votre question pendant l'étape.",
+    "de-DE": "Brauchen Sie mehr Details zu einem bestimmten Schritt in Ihrem Protokoll? Sie können Fragen stellen, um genaue Informationen zu erhalten! Sagen Sie einfach Ihre Frage, während Sie sich im Schritt befinden.",
+    "fi-FI": "Tarvitsetko tarkempia tietoja tietystä protokollan vaiheesta? Voit esittää kysymyksiä saadaksesi tarkkaa tietoa! Sano kysymyksesi ollessasi vaiheessa."
+  },
+
+  "examples_of_questions": {
+    "en-US": "Here are some examples of what you can ask:",
+    "es-ES": "Aquí tienes algunos ejemplos de lo que puedes preguntar:",
+    "fr-FR": "Voici quelques exemples de questions que vous pouvez poser :",
+    "de-DE": "Hier sind einige Beispiele für Fragen, die Sie stellen können:",
+    "fi-FI": "Tässä on joitakin esimerkkejä kysymyksistä, joita voit esittää:"
+  },
+
+    "how_many_milliliters": {
+    "en-US": "How many milliliters?",
+    "es-ES": "¿Cuántos mililitros?",
+    "fr-FR": "Combien de millilitres ?",
+    "de-DE": "Wie viele Milliliter?",
+    "fi-FI": "Kuinka monta millilitraa?"
+  },
+
+  "how_much_do_i_need": {
+    "en-US": "How much do I need?",
+    "es-ES": "¿Cuánto necesito?",
+    "fr-FR": "De combien ai-je besoin ?",
+    "de-DE": "Wie viel brauche ich?",
+    "fi-FI": "Kuinka paljon tarvitsen?"
+  },
+
+
+
+
     "change_a": {
       "en-US": "Edit a ",
       "es-ES": "Cambia un ",
