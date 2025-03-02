@@ -232,9 +232,12 @@ class TimerController extends ChangeNotifier {
       }
     }
 
+    if(candidates.length == 1){
+      treshold = 25.0;
+    }
+
     if (highestSimilarity >= treshold) {
       debugPrint("high enough!");
-      print(closestMatch);
       return closestMatch;
     } else {
       debugPrint("not high enough");

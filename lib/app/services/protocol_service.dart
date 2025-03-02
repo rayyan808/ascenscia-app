@@ -175,7 +175,7 @@ class ProtocolAPIService {
           "setTimerHoursWithName": "set a timer for 2 hours called {TimerName}", "set a timer for 1 hour and 20 minutes named {TimerName}"
           "setTimerHours": "set a timer for 2 hours", "set a timer for 1 hour and 20 minutes"
           "stopTimer": "stop timer 1", "cancel timer 3"
-          "cancelTimerByName": "cancel timer {TimerName}
+          "cancelTimerByName": "cancel timer {TimerName}". If the user says "cancel timer for step 1" also use this one and not stopTimer  
           "jump": "jump to step 4", "jump to 10"
           "confirmYesNo": "yes", "no", "later"
           "switchProtocol": "switch to protocol 3"
@@ -579,6 +579,7 @@ class ProtocolAPIService {
           speakTTS(timerController.getTimerUpdates(currentTTSLanguage));
           break;
         case "stopTimer":
+          print(customEntity);
           var model = timerController.timerState.value.timers.firstWhereOrNull(
               (m) => m.name == number.toString() && m.active == true);
           if (model != null) {
