@@ -105,6 +105,7 @@ class ProtocolAPIService {
         if (entities["YesNoLater"] != null) {
           customEntity = entities["YesNoLater"][0][0];
         } else {
+          if(intent != "changeValue"){
           if (entities["number"] != null) {
             if (entities["number"].length == 1) {
               number = entities == null || entities.isEmpty
@@ -119,6 +120,7 @@ class ProtocolAPIService {
                   ? {}
                   : entities["number"][1];
             }
+          }
           }
         }
         if (entities["TimerName"] != null) {
