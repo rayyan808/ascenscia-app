@@ -1330,12 +1330,6 @@ List<ProtocolStepModel> convertForArrows(dynamic content, [bool? removeHTMLForma
             // Send updated protocol back to server
             var uploaded = await createArrowStepNotes(
                 protocol.expJournalID, updatedContent, "Synced Protocol");
-
-            if(uploaded == true){
-              return true;
-            } else{
-              return false;
-            }
         }        
      }
       return false;
