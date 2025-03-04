@@ -659,11 +659,21 @@ class ProtocolAPIService {
       if(experimentState.value.protocolModel
             .descriptions[experimentState.value.selectedStep].changeValue != null){
           // check if there was an entity
-          if(changeValueEntity != "empty"){
-              return(changeValueFromInput(changeValueEntity));
-            } else{
-              return(AppConstants.what_is_the_new_value[settingsService.getTTSLanguage()]!);
-            }
+            if(changeValueEntity.toLowerCase().removeAllWhitespace != "empty"){
+                if(changeValueEntity.toLowerCase().removeAllWhitespace != ""){
+                  if(changeValueEntity.toLowerCase().removeAllWhitespace != "."){
+                     return(changeValueFromInput(changeValueEntity));
+                    }  else{
+                      return(AppConstants.what_is_the_new_value[settingsService.getTTSLanguage()]!);
+                    }
+                }
+               else{
+                  return(AppConstants.what_is_the_new_value[settingsService.getTTSLanguage()]!);
+                }
+              }
+          else{
+            return(AppConstants.what_is_the_new_value[settingsService.getTTSLanguage()]!);
+          }
         }
     else{
       return("this step does not contain a changeable value");
