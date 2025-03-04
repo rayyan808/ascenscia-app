@@ -2,6 +2,16 @@ import 'package:ascenscia/app/ui_constants.dart';
 
 class RegexParsers{  
 
+  static String replaceWrittenNumbers(String text) {
+    String pattern = r'\b(' + numberMap.keys.join('|') + r')\b';
+    RegExp regex = RegExp(pattern, caseSensitive: false);
+
+    return text.replaceAllMapped(regex, (match) {
+      String word = match.group(0)!.toLowerCase();
+      return numberMap[word] ?? word;
+    });
+  }
+
 
   List<String> extractTimerStrings(String text) {
         final matches = TextChecks().timeUnitRegExp.allMatches(text);

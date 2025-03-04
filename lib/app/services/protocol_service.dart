@@ -15,6 +15,7 @@ import 'package:ascenscia/app/services/platform_service.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/app/services/timeline_service.dart';
 import 'package:ascenscia/app/services/user_stats_service.dart';
+import 'package:ascenscia/app/utilities/regex_parsers.dart';
 import 'package:ascenscia/main.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -660,10 +661,13 @@ class ProtocolAPIService {
     if(experimentState.value.selectedStep >= 0){
       if(experimentState.value.protocolModel
             .descriptions[experimentState.value.selectedStep].changeValue != null){
+
           // check if there was an entity
             if(changeValueEntity.toLowerCase().removeAllWhitespace != "empty"){
                 if(changeValueEntity.toLowerCase().removeAllWhitespace != ""){
                   if(changeValueEntity.toLowerCase().removeAllWhitespace != "."){
+                    // clean for numbers written out
+                    changeValueEntity = RegexParsers.replaceWrittenNumbers(changeValueEntity);
                      return(changeValueFromInput(changeValueEntity));
                     }  else{
                       return(AppConstants.what_is_the_new_value[settingsService.getTTSLanguage()]!);

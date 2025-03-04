@@ -4,6 +4,7 @@ import 'package:ascenscia/app/services/network_service.dart';
 import 'package:ascenscia/app/services/platform_service.dart';
 import 'package:ascenscia/app/services/service_helpers.dart/table_helper.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
+import 'package:ascenscia/app/utilities/regex_parsers.dart';
 import 'package:ascenscia/main.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -47,6 +48,8 @@ class TableService {
       case "inputCellValue":
         debugPrint("Input cell value called");
         var inputValue = methodCall.arguments as String;
+        // clean for numbers written out
+        inputValue = RegexParsers.replaceWrittenNumbers(inputValue);
         var completed = await tableController.changeCellValue(inputValue);
         if (tableController.isAutoMode) {
           debugPrint("INSIDE AUTOMODE");
