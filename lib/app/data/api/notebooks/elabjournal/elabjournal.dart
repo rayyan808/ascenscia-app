@@ -928,9 +928,6 @@ class ElabJournal implements NotebookInterface {
     return listOfLists;
   }
 
-  Future<bool> syncProtocolsWithServer(ExperimentModel experimentModel) async {
-    throw "UNIMPLEMENTED";
-  }
 
 Future<void> sendNotesToServer(ExperimentModel experimentModel) async {
   dynamic experimentID = experimentModel.experimentID;
@@ -1190,6 +1187,7 @@ List<ProtocolStepModel> convertForArrows(dynamic content, [bool? removeHTMLForma
   int startIndex = content.indexOf('►');
   int endIndex = content.lastIndexOf('♦');
   RegExp tableRegex = RegExp(r'(<table.*?</table>)', dotAll: true);
+  RegExp changableValueRegex = RegExp(r'<in>(.*?)<\/in>'); // find changable values
   int tableCount = 0;
 
 
@@ -1249,15 +1247,42 @@ List<ProtocolStepModel> convertForArrows(dynamic content, [bool? removeHTMLForma
     } catch(e){
       print(e);
     }
+    try {
+      List<String> inValues = changableValueRegex.allMatches(section.replaceAll("&lt;", "<").replaceAll("&gt;", ">")).map((match) => match.group(1) ?? "").toList();
+        if(inValues.isNotEmpty){
+           protocolStep.changeValue = inValues[0];
+           print("GOT CHANGABLE VALUE");
+           print(inValues[0]);
+        }
+    } catch (e) {
+      
+    }
     }
 
     if (section.trim().isEmpty) continue;
 
     String finalText;
     if (removeHTMLFormatting == true) {
-      // Remove all HTML tags and clean up the text
-      finalText = section.replaceAll("&nbsp;", " ").replaceAll("&amp;", "&").replaceAll("&gt;", ">").replaceAll("&lt;", "<").replaceAll(RegExp(r'<[^>]*>'), '').trim();
-      print(finalText);
+      // Preserve values inside <in>...</in>
+      List<String> preserved = [];
+      String tempText = section.replaceAll("&gt;", ">")
+          .replaceAll("&lt;", "<").replaceAllMapped(RegExp(r'<in>.*?<\/in>'), (match) {
+        preserved.add(match.group(0)!);
+        return "~PRESERVE_${preserved.length - 1}~"; // Temporary placeholder
+      });
+
+      finalText = tempText
+          .replaceAll("&nbsp;", " ")
+          .replaceAll("&amp;", "&")
+          .replaceAll("&gt;", ">")
+          .replaceAll("&lt;", "<")
+          .replaceAll(RegExp(r'<[^>]*>'), '') // Remove all other HTML tags
+          .trim();
+
+      // Restore <in>...</in> values
+      for (int i = 0; i < preserved.length; i++) {
+        finalText = finalText.replaceAll("~PRESERVE_$i~", preserved[i]);
+      }
     } else {
       // Keep the raw HTML
       finalText = section.trim();
@@ -1268,6 +1293,54 @@ List<ProtocolStepModel> convertForArrows(dynamic content, [bool? removeHTMLForma
 
   return protocolSteps;
 }
+
+  Future<bool> syncProtocolsWithServer(ExperimentModel experimentModel) async {
+    for(var protocol in experimentModel.protocols){
+        var expjournalID = protocol.expJournalID;
+        // get original html steps
+            var response = await networkService.get(
+              sprintf(rootURL + ElabJournalAPI.sectionContent, [expjournalID]),
+              headers: {'Authorization': token});
+            var contents = response.data["contents"]
+            .replaceAll('&#9658;', '►') // Decode black right-pointing triangle
+            .replaceAll('&#9830;', '♦')
+            .replaceAll('&diams;', '♦'); // Decode black diamond
+
+        List<ProtocolStepModel> originalProtocolSteps =
+                convertForArrows(contents); // Use arrow-style parser
+        
+        for (var i = 0; i < protocol.descriptions.length; i++) {
+          // check for changeable value
+          if(protocol.descriptions[i].changeValue != null){
+             RegExp inTagRegex = RegExp(r'&lt;in&gt;(.*?)&lt;\/in&gt;');
+            // Replace &lt;in&gt;1&lt;/in&gt 
+            print(protocol.descriptions[i].textContent);
+            print(originalProtocolSteps[i].textContent);
+            originalProtocolSteps[i].textContent = originalProtocolSteps[i].textContent.replaceFirstMapped(inTagRegex,
+            (match) => '&lt;in&gt;${protocol.descriptions[i].changeValue}&lt;/in&gt;',
+            );
+          }
+          print(originalProtocolSteps[i].textContent);
+          // Convert steps back to string for server submission
+            String updatedContent = originalProtocolSteps
+                .map((step) => '► ${step.textContent}')
+                .join('\n') +
+                '♦';
+            updatedContent = updatedContent.replaceAll('►', '&#9658;').replaceAll('♦', '&diams;');
+
+            // Send updated protocol back to server
+            var uploaded = await createArrowStepNotes(
+                protocol.expJournalID, updatedContent, "Synced Protocol");
+
+            if(uploaded == true){
+              return true;
+            } else{
+              return false;
+            }
+        }        
+     }
+      return false;
+  }
 
 
  List<List<String>> getTableData(Element element) {
