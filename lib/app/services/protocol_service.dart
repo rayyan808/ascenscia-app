@@ -105,7 +105,7 @@ class ProtocolAPIService {
         if (entities["YesNoLater"] != null) {
           customEntity = entities["YesNoLater"][0][0];
         } else {
-          if(intent != "changeValue"){
+          if(intent != "changeValue"){ // ignore change value for numbers to avoid parsing floats
           if (entities["number"] != null) {
             if (entities["number"].length == 1) {
               number = entities == null || entities.isEmpty
