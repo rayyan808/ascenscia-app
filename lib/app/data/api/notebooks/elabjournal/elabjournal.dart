@@ -304,7 +304,6 @@ class ElabJournal implements NotebookInterface {
       if (response.data["contents"] != null) {
         // CHECK IF THE NAME WAS "ASCENSCIA PROTOCOL" -> ARROW SYSTEM
         if(element["sectionHeader"].toString().startsWith("Ascenscia Protocol")){
-          print(response.data["contents"]);
           var contents = response.data["contents"]
             .replaceAll('&#9658;', '►') // Decode black right-pointing triangle
             .replaceAll('&#9830;', '♦')

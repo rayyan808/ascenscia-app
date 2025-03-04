@@ -316,7 +316,6 @@ class ProtocolAPIService {
         debugPrint("confirm yes no intent filter");
         if (intent == "confirmYesNo") {
           if(experimentState.value.lastIntent == "startTimer"){
-            print(customEntity.toString().toLowerCase());
             if(customEntity.toString().toLowerCase() == "yes"){
               List<int>? timer = experimentState.value.protocolModel.descriptions[experimentState.value.selectedStep].timer;
               String outputString = buildTimerString(timer!);
@@ -582,7 +581,6 @@ class ProtocolAPIService {
           speakTTS(timerController.getTimerUpdates(currentTTSLanguage));
           break;
         case "stopTimer":
-          print(customEntity);
           var model = timerController.timerState.value.timers.firstWhereOrNull(
               (m) => m.name == number.toString() && m.active == true);
           if (model != null) {
@@ -661,25 +659,12 @@ class ProtocolAPIService {
     if(experimentState.value.selectedStep >= 0){
       if(experimentState.value.protocolModel
             .descriptions[experimentState.value.selectedStep].changeValue != null){
-
-          // check if there was an entity
-            if(changeValueEntity.toLowerCase().removeAllWhitespace != "empty"){
-                if(changeValueEntity.toLowerCase().removeAllWhitespace != ""){
-                  if(changeValueEntity.toLowerCase().removeAllWhitespace != "."){
-                    // clean for numbers written out
-                    changeValueEntity = RegexParsers.replaceWrittenNumbers(changeValueEntity);
-                     return(changeValueFromInput(changeValueEntity));
-                    }  else{
-                      return(AppConstants.what_is_the_new_value[settingsService.getTTSLanguage()]!);
-                    }
-                }
-               else{
-                  return(AppConstants.what_is_the_new_value[settingsService.getTTSLanguage()]!);
-                }
-              }
-          else{
-            return(AppConstants.what_is_the_new_value[settingsService.getTTSLanguage()]!);
-          }
+            if(customEntityIsValid(changeValueEntity)){
+                  changeValueEntity = RegexParsers.replaceWrittenNumbers(changeValueEntity);
+                    return(changeValueFromInput(changeValueEntity));
+            } else {
+              return(AppConstants.what_is_the_new_value[settingsService.getTTSLanguage()]!);
+            }
         }
     else{
       return("this step does not contain a changeable value");
@@ -1064,6 +1049,24 @@ class ProtocolAPIService {
 String ignoreInputTags(String text){
   return text.replaceAll("<in>", "").replaceAll("</in>", "");
 }
+
+bool customEntityIsValid(String entity){
+  entity = entity.toLowerCase().removeAllWhitespace;
+   if(entity != "empty"){
+      if(entity != ""){
+        if(entity != "."){
+            return true;
+          } else {
+            return false;
+          }
+        }
+      else {
+        return false;
+      }
+    } else{
+      return false;
+    }
+  }
 
   /* Notifies Intent Recognizer to only accept _intent */
   void setIntentFilter(String _intent) {
