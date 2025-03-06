@@ -190,7 +190,7 @@ class TableController extends ChangeNotifier {
         _tableModel = experimentState.value.experimentModel.tables[experimentState.value.selectedTableIndex];
       } else {
         // TAKE THE NORMAL TABLE
-         _tableModel = experimentState.value.experimentModel.protocols[0].descriptions[experimentState.value.selectedTableIndex].tableData;
+         _tableModel = experimentState.value.experimentModel.protocols[experimentState.value.protocolIndex].descriptions[experimentState.value.selectedTableIndex].tableData;
       }
 
         tableList =

@@ -127,46 +127,48 @@ class _ProtocolCardState extends State<ProtocolCard> {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Container(
-          padding: const EdgeInsets.all(5),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(3),
-            color: widget.isActive
-                ? Theme.of(context).colorScheme.primary
-                : isBefore
-                    ? UiConstants.successColor
-                    : Theme.of(context).colorScheme.secondary,
-          ),
-          child: Row(
-            children: [
-              Text(
-                text,
-                style: GoogleFonts.openSans(
-                  color: widget.isActive || isBefore
-                      ? Colors.white
-                      : Theme.of(context).colorScheme.background,
-                  fontWeight: FontWeight.w400,
-                  fontSize: 16,
-                ),
-              ),
-              if (isBefore && text != "Table") ...[
-                const SizedBox(width: 2),
-                const Icon(Icons.check, color: Colors.white, size: 16),
-              ],
-              if (showDropdown == true)
-                GestureDetector(
-                  child: Icon(
-                    _expandTable ? Icons.expand_less : Icons.expand_more,
-                    color: Colors.white,
-                    size: 16,
+        GestureDetector(
+          onTap: () =>{
+            if(showDropdown == true){
+              setState(() {
+                        _expandTable = !_expandTable;
+                })
+            } 
+          },
+          child: Container(
+            padding: const EdgeInsets.all(5),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(3),
+              color: widget.isActive
+                  ? Theme.of(context).colorScheme.primary
+                  : isBefore
+                      ? UiConstants.successColor
+                      : Theme.of(context).colorScheme.secondary,
+            ),
+            child: Row(
+              children: [
+                Text(
+                  text,
+                  style: GoogleFonts.openSans(
+                    color: widget.isActive || isBefore
+                        ? Colors.white
+                        : Theme.of(context).colorScheme.background,
+                    fontWeight: FontWeight.w400,
+                    fontSize: 16,
                   ),
-                  onTap: () {
-                    setState(() {
-                      _expandTable = !_expandTable;
-                    });
-                  },
                 ),
-            ],
+                if (isBefore && text != "Table") ...[
+                  const SizedBox(width: 2),
+                  const Icon(Icons.check, color: Colors.white, size: 16),
+                ],
+                showDropdown == true? 
+                    Icon(
+                      _expandTable ? Icons.expand_less : Icons.expand_more,
+                      color: Colors.white,
+                      size: 16,
+                    ) : Container(),
+              ],
+            ),
           ),
         ),
       ],
@@ -192,7 +194,7 @@ class _ProtocolCardState extends State<ProtocolCard> {
           if (widget.protocolStep.tableData != null)
             Column(
               children: [
-                _buildTag(context, "Table", true, true),
+                _buildTag(context, "Table", false, true),
                 const SizedBox(height: 5),
                 _expandTable
                     ? ProtocolCardTable(

@@ -228,8 +228,25 @@ class RSpace implements NotebookInterface {
       ]);
       protocolList.add(protocolModel);
     }
+    for(int index = 0; index < protocolList.length; index++){
+      assignProtocolnumbersToTables(protocolList[index], index);
+    }
     return protocolList;
   }
+
+  assignProtocolnumbersToTables(ProtocolModel protocolModel, int index){
+    try {
+      protocolModel.descriptions.forEach((step) {
+      if(step.tableData != null){
+        // found table, assigning protocolnumber
+        step.tableData!.protocolNumber = index;
+      }
+    });
+    } catch (e) {
+      print(e);
+    }
+  }
+    
 
   List<ProtocolStepModel> analyzeSections(List<String> sections) {
     List<ProtocolStepModel> protocolSteps = [];
@@ -435,16 +452,15 @@ class RSpace implements NotebookInterface {
       // Extract and print table number
       int tableNumber = _getTableNumber(tableModel);
       var sections = response.data['fields'];
-      var id = experimentModel.protocols[0].containerID['id'];
+      var id = experimentModel.protocols[tableModel.protocolNumber!].containerID['id'];
       var sectionNumber =
-          experimentModel.protocols[0].containerID['sectionNumber'];
+          experimentModel.protocols[tableModel.protocolNumber!].containerID['sectionNumber'];
       // Parse the HTML content
       Document document = parse(sections[sectionNumber - 1]['content']);
       document = _updateTableInDocument(document, tableModel, tableNumber);
 
       // Convert the updated document back to HTML
       String updatedHtml = document.outerHtml;
-
       // MAKE A NEW MAPPING
       var newSectionMapping = new Map();
       newSectionMapping['id'] = id.toString();
@@ -452,7 +468,7 @@ class RSpace implements NotebookInterface {
 
       // Send the updated HTML back to the server
       var success =
-          await uploadNotes(experimentModel.experimentID, newSectionMapping);
+          await uploadNotes(experimentModel.experimentID, [newSectionMapping]);
       return success;
     } catch (e) {
       print('Error: $e');

@@ -15,6 +15,7 @@ import 'package:ascenscia/app/services/platform_service.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/app/services/timeline_service.dart';
 import 'package:ascenscia/app/services/user_stats_service.dart';
+import 'package:ascenscia/app/utilities/regex_parsers.dart';
 import 'package:ascenscia/main.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -105,6 +106,7 @@ class ProtocolAPIService {
         if (entities["YesNoLater"] != null) {
           customEntity = entities["YesNoLater"][0][0];
         } else {
+          if(intent != "changeValue"){ // ignore change value for numbers to avoid parsing floats
           if (entities["number"] != null) {
             if (entities["number"].length == 1) {
               number = entities == null || entities.isEmpty
@@ -119,6 +121,7 @@ class ProtocolAPIService {
                   ? {}
                   : entities["number"][1];
             }
+          }
           }
         }
         if (entities["TimerName"] != null) {
@@ -175,19 +178,21 @@ class ProtocolAPIService {
           "setTimerHoursWithName": "set a timer for 2 hours called {TimerName}", "set a timer for 1 hour and 20 minutes named {TimerName}"
           "setTimerHours": "set a timer for 2 hours", "set a timer for 1 hour and 20 minutes"
           "stopTimer": "stop timer 1", "cancel timer 3"
-          "cancelTimerByName": "cancel timer {TimerName}
+          "cancelTimerByName": "cancel timer {TimerName}". If the user says "cancel timer for step 1" also use this one and not stopTimer  
           "jump": "jump to step 4", "jump to 10"
           "confirmYesNo": "yes", "no", "later"
           "switchProtocol": "switch to protocol 3"
           "changeValue": "change the value", "change the value to {changeValueEntity}
           "syncProtocol" : "sync protocol", "sink protocol", "sync with eln"
+          "protocolStepQuery":  Questions about a protocol step, such as: "How many milliliters?", "How many microgram?", "How long should i wait?". If your recognize this command put the question customEntity as {stepQuery}.
+
 
           Response Format:
           {
             "command": "[COMMAND OR NONE]",
             "number": "[FIRST NUMBER OR NONE]",
             "secondNumber": "[SECOND NUMBER OR NONE]",
-            "customEntity": "[YES/NO/LATER, TIMERNAME, CHANGEVALUEENTITY OR EMPTY]"
+            "customEntity": "[YES/NO/LATER, TIMERNAME, CHANGEVALUEENTITY, STEPQUERY OR EMPTY]"
           }
           If unsure, return "None" as command. Support all languages.
           Respond with the JSON data only, and ensure no extra text, code blocks, or formatting characters are included.
@@ -242,6 +247,62 @@ class ProtocolAPIService {
     }
   }
 
+  Future<String> sendProtocolStepQuestionToOpenAI(String text, String step) async {
+    String currentTTSLanguage = settingsService.getTTSLanguage();
+    // Request headers
+    final headers = {
+      'Content-Type': 'application/json',
+      "api-key": "${EnvironmentVariables.azureOpenAIKey}",
+    };
+
+    // Improved prompt
+    var prompt = {
+      "messages": [
+        {
+          "role": "system",
+          "content": [
+            {
+              "type": "text",
+              "text": '''
+            The user will send a protocolstep and a question. Your job is to return the quantities and the entities they belong to. Keep your answers short. If you find multiple return them all. If unsure return "I can't find what you are asking for".
+          '''
+            }
+          ]
+        },
+        {
+          "role": "user",
+          "content": [
+            {"type": "text", "text": "Protocolstep: $step, question: $text"}
+          ]
+        }
+      ],
+      "temperature": 0.7,
+      "top_p": 0.95,
+      "max_tokens": 50
+    };
+
+    try {
+      final response = await networkService.post(
+        AIConfig.endpoint,
+        headers: headers,
+        body: prompt,
+      );
+
+      if (response.statusCode == 200) {
+        final answer = response.data['choices'][0]['message']['content'];
+        return answer;
+      } 
+      else {
+        print(
+            'Failed to get answer. Status code: ${response.statusCode}');
+        return AppConstants.sorry_i_didnt_get_that[currentTTSLanguage]!;
+      }
+    } catch (e) {
+      print('Error sending request: $e');
+      return AppConstants.sorry_i_didnt_get_that[currentTTSLanguage]!;
+    }
+  }
+
   void handleIntentResponse(String intent, int? number, int? secondNumber,
       dynamic? customEntity) async {
     String currentTTSLanguage = settingsService.getTTSLanguage();
@@ -255,7 +316,6 @@ class ProtocolAPIService {
         debugPrint("confirm yes no intent filter");
         if (intent == "confirmYesNo") {
           if(experimentState.value.lastIntent == "startTimer"){
-            print(customEntity.toString().toLowerCase());
             if(customEntity.toString().toLowerCase() == "yes"){
               List<int>? timer = experimentState.value.protocolModel.descriptions[experimentState.value.selectedStep].timer;
               String outputString = buildTimerString(timer!);
@@ -565,6 +625,20 @@ class ProtocolAPIService {
             speakTTS(AppConstants.protocol_already_synced[currentTTSLanguage]!);
           }    
           break;
+        case "protocolStepQuery":
+           if(customEntity != null){
+                if (experimentState.value.selectedStep < 0) {
+              speakTTS(AppConstants.you_did_not_start_the_protocol[currentTTSLanguage]!
+                  .toString());
+              return;
+            } else {
+              speakSSML(await sendProtocolStepQuestionToOpenAI(customEntity, experimentState.value.protocolModel
+        .descriptions[experimentState.value.selectedStep].textContent));
+            }
+           } else{
+            speakTTS(AppConstants.sorry_i_didnt_get_that[currentTTSLanguage]!);
+           }
+           break;
         case "None":
           methodChannel.invokeMethod("None");
           break;
@@ -585,10 +659,10 @@ class ProtocolAPIService {
     if(experimentState.value.selectedStep >= 0){
       if(experimentState.value.protocolModel
             .descriptions[experimentState.value.selectedStep].changeValue != null){
-          // check if there was an entity
-          if(changeValueEntity != "empty"){
-              return(changeValueFromInput(changeValueEntity));
-            } else{
+            if(customEntityIsValid(changeValueEntity)){
+                  changeValueEntity = RegexParsers.replaceWrittenNumbers(changeValueEntity);
+                    return(changeValueFromInput(changeValueEntity));
+            } else {
               return(AppConstants.what_is_the_new_value[settingsService.getTTSLanguage()]!);
             }
         }
@@ -975,6 +1049,24 @@ class ProtocolAPIService {
 String ignoreInputTags(String text){
   return text.replaceAll("<in>", "").replaceAll("</in>", "");
 }
+
+bool customEntityIsValid(String entity){
+  entity = entity.toLowerCase().removeAllWhitespace;
+   if(entity != "empty"){
+      if(entity != ""){
+        if(entity != "."){
+            return true;
+          } else {
+            return false;
+          }
+        }
+      else {
+        return false;
+      }
+    } else{
+      return false;
+    }
+  }
 
   /* Notifies Intent Recognizer to only accept _intent */
   void setIntentFilter(String _intent) {
