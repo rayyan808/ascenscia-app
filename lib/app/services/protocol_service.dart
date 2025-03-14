@@ -185,14 +185,14 @@ class ProtocolAPIService {
           "changeValue": "change the value", "change the value to {changeValueEntity}
           "syncProtocol" : "sync protocol", "sink protocol", "sync with eln"
           "protocolStepQuery":  Questions about a protocol step, such as: "How many milliliters?", "How many microgram?", "How long should i wait?". If your recognize this command put the question customEntity as {stepQuery}.
-
+          "scientificCalculation": Requests for scientific calculations, such as "calculate the molarity of 5 grams of NaCl in 500 milliliters", "convert 5 milliliters to microliters", "prepare 200 milliliters of 1X solution from 5X stock". Calculate it, be clear with your answer. Put the answer sentence(s) in the {customEntity} field as {calculationAnswer} 
 
           Response Format:
           {
             "command": "[COMMAND OR NONE]",
             "number": "[FIRST NUMBER OR NONE]",
             "secondNumber": "[SECOND NUMBER OR NONE]",
-            "customEntity": "[YES/NO/LATER, TIMERNAME, CHANGEVALUEENTITY, STEPQUERY OR EMPTY]"
+            "customEntity": "[YES/NO/LATER, TIMERNAME, CHANGEVALUEENTITY, STEPQUERY, CALCULATIONANSWER OR EMPTY]"
           }
           If unsure, return "None" as command. Support all languages.
           Respond with the JSON data only, and ensure no extra text, code blocks, or formatting characters are included.
@@ -625,6 +625,14 @@ class ProtocolAPIService {
             speakTTS(AppConstants.protocol_already_synced[currentTTSLanguage]!);
           }    
           break;
+        case "scientificCalculation":
+           if(customEntity != null){
+            speakSSML(customEntity);
+           } else {
+            debugPrint('something went wrong');
+            speakTTS(AppConstants.sorry_i_didnt_get_that[currentTTSLanguage]!);
+           }
+           break;
         case "protocolStepQuery":
            if(customEntity != null){
                 if (experimentState.value.selectedStep < 0) {
