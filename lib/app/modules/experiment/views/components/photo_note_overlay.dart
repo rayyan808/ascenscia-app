@@ -1,13 +1,15 @@
 import 'dart:io';
 
+import 'package:ascenscia/app/services/protocol_service.dart';
 import 'package:ascenscia/app/ui_constants.dart';
+import 'package:ascenscia/main.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:path/path.dart' as Path;
 import 'package:path_provider/path_provider.dart';
 
 class PhotoNoteOverlay extends StatefulWidget {
+
   @override
   State<StatefulWidget> createState() {
     return _PhotoNoteOverlayWithState();
@@ -18,14 +20,19 @@ class _PhotoNoteOverlayWithState extends State<PhotoNoteOverlay> {
   File? image;
   String caption = "No caption";
   bool addOCRTextNote = false;
+  ProtocolAPIService protocolService = getIt<ProtocolAPIService>();
 
   Future pickImage(ImageSource source) async {
     try {
+      // Prepare filename
+      String experimentName = protocolService.experimentState.value.experimentModel.name;
+      String timeStamp = DateTime.now().toString().substring(0, 16).replaceAll('T', '_');
+      experimentName = experimentName.replaceAll(" ", "_") + "_" + timeStamp;
       final XFile? image = await ImagePicker().pickImage(source: source);
       if (image == null) return;
       final String path = (await getApplicationDocumentsDirectory()).path;
       final imageTemporary = File(image.path);
-      String filename = Path.basename(image.path);
+      String filename = "${experimentName.replaceAll(" ", "_")}.jpg";
       final File persistentImage = await imageTemporary.copy("$path/$filename");
       setState(() {
         this.image = persistentImage;

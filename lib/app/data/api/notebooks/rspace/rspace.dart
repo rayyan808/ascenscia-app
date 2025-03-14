@@ -555,25 +555,34 @@ class RSpace implements NotebookInterface {
     return listOfLists;
   }
 
-  void sendPhotoNotes() async {
-    try {
-      var unsentPhotoNotes = notes.where((note) =>
-          note.serverState != NoteModelServerState.sent && note.isImage);
+  Future<bool> sendPhotoNotes() async {
+  bool anySuccess = false; // Track if at least one upload succeeds
 
-      for (var note in unsentPhotoNotes) {
-        try {
-          await uploadImageNote(note);
+  try {
+    var unsentPhotoNotes = notes.where((note) =>
+        note.serverState != NoteModelServerState.sent && note.isImage);
+
+    for (var note in unsentPhotoNotes) {
+      try {
+        bool uploaded = await uploadImageNote(note);
+        if (uploaded) {
+          anySuccess = true; // Mark that at least one upload was successful
           note.serverState = NoteModelServerState.sent;
           controller.add(note);
-        } catch (e) {
-          print(e);
+        } else {
           note.serverState = NoteModelServerState.failed;
         }
+      } catch (e) {
+        print("Error uploading note: $e");
+        note.serverState = NoteModelServerState.failed;
       }
-    } on PlatformException catch (ex) {
-      print(ex.message);
     }
+  } on PlatformException catch (ex) {
+    print("PlatformException: ${ex.message}");
   }
+
+  return anySuccess; // Return true if at least one note was successfully uploaded
+}
 
   dynamic getOriginalSections(dynamic experimentID) async {
     try {
@@ -636,7 +645,7 @@ class RSpace implements NotebookInterface {
     String finalContent = "";
     List<Map> finalList = [];
 
-    sendPhotoNotes();
+    await sendPhotoNotes();
     var originalSection = await getOriginalSections(experimentID);
     if (checkLengthNotesRSpace() == 0) return false;
 
@@ -699,16 +708,22 @@ class RSpace implements NotebookInterface {
     return true;
   }
 
-  Future<void> uploadImageNote(NoteModel note) async {
+  Future<bool> uploadImageNote(NoteModel note) async {
     try {
-      await networkService.postMultiPart(
+      var response = await networkService.postMultiPart(
           sprintf(rootURL + RSpaceAPI.images, []),
           note.audioFile,
           note.imageCaption,
           headers: {'apiKey': token});
+      if(response.statusCode == 201){
+        return true;
+      } else {
+        print("UPLOAD NOTE ERROR: ${response.statusMessage}");
+        return false;
+      }
     } catch (e) {
       print(e);
-      throw e;
+      return false;
     }
   }
 
