@@ -4,6 +4,7 @@ import 'dart:core';
 import 'dart:io' as io;
 import 'dart:io';
 import 'dart:math';
+import 'package:ascenscia/app/modules/experiment/views/components/calculation_overlay.dart';
 import 'package:http/http.dart' as http;
 
 import 'package:ascenscia/app/app_config.dart';
@@ -863,6 +864,10 @@ class ExperimentController extends ChangeNotifier {
     } else {
       return true;
     }
+  }
+
+  openCalculationOverlay(String text) async {
+    showDialog(context: context, builder: (context) => CalculationOverlay(experimentController: this, calculationText:text));
   }
 
   Future<void> willMakePhoto() async {
