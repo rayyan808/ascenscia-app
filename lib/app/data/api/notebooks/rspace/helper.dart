@@ -39,11 +39,19 @@ extension RSpaceHelper on RSpace {
     List<String> localSections = [];
     StringBuffer currentSection = StringBuffer();
     bool collecting = false;
+    String photoIDsString = "";
     // Function to add the current section to the list if it's not empty
     void addCurrentSection() {
       if (currentSection.isNotEmpty) {
         localSections.add(currentSection.toString());
         currentSection = StringBuffer();
+      }
+    }
+
+    // Create photo notes if any
+    if(photoIDs.isNotEmpty){
+      for(var photoID in photoIDs){
+        photoIDsString = photoIDsString + ''' \n Ascenscia Image: <fileId=$photoID>''';
       }
     }
 
@@ -83,6 +91,9 @@ extension RSpaceHelper on RSpace {
       // ADD LAST SECTION WITH STEP AND GENERAL NOTES
       localSections[localSections.length - 1] =
           localSections[localSections.length - 1] + generalNotesContent;
+      // ADD PHOTO NOTES
+      localSections[localSections.length - 1] =
+          localSections[localSections.length - 1] + photoIDsString;
     // ADD EVERYTHING INCLUDING OTHER STUFF IN HTML
     return contentBeforeArrow +
         localSections.join() +

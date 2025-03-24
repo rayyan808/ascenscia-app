@@ -34,6 +34,7 @@ class RSpace implements NotebookInterface {
   NotificationService notificationService = getIt<NotificationService>();
   /*=================== NOTEBOOK OVERRIDES =================*/
   int tableCount = 0;
+  List<int> photoIDs = [];
   @override
   late dynamic token;
   @override
@@ -429,6 +430,9 @@ class RSpace implements NotebookInterface {
 
   int checkLengthNotesRSpace() {
     var count = 0;
+    if(photoIDs.isNotEmpty){
+      count = 1;
+    }
     for (var note in notes) {
       if (note.isUnsentTextNote()) {
         count++;
@@ -557,15 +561,15 @@ class RSpace implements NotebookInterface {
 
   Future<bool> sendPhotoNotes() async {
   bool anySuccess = false; // Track if at least one upload succeeds
-
   try {
     var unsentPhotoNotes = notes.where((note) =>
         note.serverState != NoteModelServerState.sent && note.isImage);
 
     for (var note in unsentPhotoNotes) {
       try {
-        bool uploaded = await uploadImageNote(note);
-        if (uploaded) {
+        int imageID = await uploadImageNote(note);
+        if (imageID != -1) {
+          photoIDs.add(imageID);
           anySuccess = true; // Mark that at least one upload was successful
           note.serverState = NoteModelServerState.sent;
           controller.add(note);
@@ -670,6 +674,7 @@ class RSpace implements NotebookInterface {
     try {
       var uploaded = await uploadNotes(experimentID, finalList);
       if(!uploaded){
+        photoIDs = [];
         return false;
       }
       for (var note in notes) {
@@ -685,6 +690,7 @@ class RSpace implements NotebookInterface {
     } catch (e) {
       print("[RSpace] Failed sending notes");
       print(e);
+      photoIDs = [];
       for (var note in notes) {
         if (!note.isImage) {
           note.serverState = NoteModelServerState.failed;
@@ -693,6 +699,7 @@ class RSpace implements NotebookInterface {
       }
       return false;
     }
+    photoIDs = [];
     return true;
   }
 
@@ -708,7 +715,7 @@ class RSpace implements NotebookInterface {
     return true;
   }
 
-  Future<bool> uploadImageNote(NoteModel note) async {
+  Future<int> uploadImageNote(NoteModel note) async {
     try {
       var response = await networkService.postMultiPart(
           sprintf(rootURL + RSpaceAPI.images, []),
@@ -716,14 +723,15 @@ class RSpace implements NotebookInterface {
           note.imageCaption,
           headers: {'apiKey': token});
       if(response.statusCode == 201){
-        return true;
+        
+        return response.data['id'];
       } else {
         print("UPLOAD NOTE ERROR: ${response.statusMessage}");
-        return false;
+        return -1;
       }
     } catch (e) {
       print(e);
-      return false;
+      return -1;
     }
   }
 
