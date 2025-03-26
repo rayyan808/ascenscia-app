@@ -9,6 +9,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
 
 class PhotoNoteOverlay extends StatefulWidget {
+ const PhotoNoteOverlay({Key? key}) : super(key: key);
 
   @override
   State<StatefulWidget> createState() {
@@ -26,7 +27,7 @@ class _PhotoNoteOverlayWithState extends State<PhotoNoteOverlay> {
     try {
       // Prepare filename
       String experimentName = protocolService.experimentState.value.experimentModel.name;
-      String timeStamp = DateTime.now().toString().substring(0, 16).replaceAll('T', '_');
+      String timeStamp = DateTime.now().toString().substring(0, 19).replaceAll('T', '_');
       experimentName = experimentName.replaceAll(" ", "_") + "_" + timeStamp;
       final XFile? image = await ImagePicker().pickImage(source: source);
       if (image == null) return;
@@ -46,6 +47,14 @@ class _PhotoNoteOverlayWithState extends State<PhotoNoteOverlay> {
   Future<String> imgPath() async {
     print('${this.image!.absolute.path}');
     return this.image!.absolute.path;
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    image = null;
+    caption = "No caption";
+    addOCRTextNote = false;
   }
 
   @override
