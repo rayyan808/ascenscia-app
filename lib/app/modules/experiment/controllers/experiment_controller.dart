@@ -874,7 +874,7 @@ class ExperimentController extends ChangeNotifier {
     var response = await showDialog(
       context: context,
       barrierDismissible: false,
-      builder: (context) => PhotoNoteOverlay(),
+      builder: (context) => PhotoNoteOverlay(key: UniqueKey()),
     );
     if (response != "fail") {
       debugPrint("Picture captured.");
