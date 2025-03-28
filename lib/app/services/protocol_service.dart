@@ -4,6 +4,7 @@ import 'package:ascenscia/app/app_config.dart';
 import 'package:ascenscia/app/app_constants.dart';
 import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/config/protocol_config.dart';
+import 'package:ascenscia/app/data/models/note_model.dart';
 import 'package:ascenscia/app/data/models/protocol_model.dart';
 import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
 import 'package:ascenscia/app/modules/experiment/controllers/timer_controller.dart';
@@ -187,7 +188,7 @@ class ProtocolAPIService {
           "changeValue": "change the value", "change the value to {changeValueEntity}
           "syncProtocol" : "sync protocol", "sink protocol", "sync with eln"
           "protocolStepQuery":  Questions about a protocol step, such as: "How many milliliters?", "How many microgram?", "How long should i wait?". If your recognize this command put the question customEntity as {stepQuery}.
-          "scientificCalculation": Requests for scientific calculations, such as "calculate the molarity of 5 grams of NaCl in 500 milliliters", "convert 5 milliliters to microliters", "prepare 200 milliliters of 1X solution from 5X stock". Calculate it, be clear with your answer. Only return the used formula and result, no extra text or explanation. Put the formula in the {customEntity} field, and put the result in {calculationAnswer} 
+          "scientificCalculation": Requests for scientific calculations, such as "calculate the molarity of 5 grams of NaCl in 500 milliliters", "convert 5 milliliters to microliters", "prepare 200 milliliters of 1X solution from 5X stock". Calculate it, be clear with your answer. Only return the used formula and result, no extra text or explanation. Put the formula plus the result in the {customEntity} field, and put only the result in {calculationAnswer}. Do not fill anything in the {number} or {secondNubmer}! 
 
           Response Format:
           {
@@ -229,10 +230,14 @@ class ProtocolAPIService {
 
         // get extra params if not none
         if (jsonCommand['number'].toString().toLowerCase() != "none") {
-          number = int.parse(jsonCommand['number']);
+          if(jsonCommand['command'] != "scientificCalculation"){
+             number = int.parse(jsonCommand['number']);
+          }
         }
         if (jsonCommand['secondNumber'].toString().toLowerCase() != "none") {
-          secondNumber = int.parse(jsonCommand['secondNumber']);
+          if(jsonCommand['command'] != "scientificCalculation"){
+            secondNumber = int.parse(jsonCommand['secondNumber']);
+          }
         }
         if (jsonCommand['customEntity'].toString().toLowerCase() != "none") {
           customEntity = jsonCommand['customEntity'];
@@ -639,6 +644,15 @@ class ProtocolAPIService {
             }
             //speakSSML(customEntity);
             // Open overlay in experimentController
+            NoteModel calculationNote = new NoteModel.fromText("CALCULATION NOTE: $customEntity");
+            calculationNote.protocolNumber = experimentState.value.protocolIndex;
+            calculationNote.protocolName = experimentState.value.experimentModel
+            .protocols[experimentState.value.protocolIndex].name;
+            if(experimentState.value.selectedStep > -1){
+              calculationNote.isStepNote = true;
+              calculationNote.stepNumber = experimentState.value.selectedStep;
+            } 
+            notesService.addNote(calculationNote);
             experimentController.openCalculationOverlay(customEntity);
            } else {
             debugPrint('something went wrong');

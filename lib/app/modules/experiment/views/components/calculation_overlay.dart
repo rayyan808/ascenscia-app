@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
 import 'package:ascenscia/app/services/elementa_service.dart';
 import 'package:ascenscia/app/services/notes_service.dart';
@@ -18,16 +20,26 @@ class CalculationOverlay extends StatefulWidget {
 
 
 class _CalculationOverlayState extends State<CalculationOverlay> {
-
+  int _secondsLeft = 15;
+  
    @override
   void initState() {
     super.initState();
-    // Close the overlay after 5 seconds
-    Future.delayed(Duration(seconds: 5), () {
-      if (mounted) {
-        Navigator.of(context).pop();
-      }
+    // Countdown logic
+  Timer.periodic(Duration(seconds: 1), (timer) {
+    if (!mounted) {
+      timer.cancel();
+      return;
+    }
+    setState(() {
+      _secondsLeft--;
     });
+
+    if (_secondsLeft <= 0) {
+      timer.cancel();
+      Navigator.of(context).pop(); // Auto-close
+    }
+  });
   }
   @override
   Widget build(BuildContext context) {
@@ -51,6 +63,16 @@ class _CalculationOverlayState extends State<CalculationOverlay> {
                       children: [
                         SizedBox(
                           height: 15,
+                        ),
+                        Text(
+                          "Message will close in $_secondsLeft seconds",
+                          style: Theme.of(context)
+                              .textTheme
+                              .displayLarge!
+                              .copyWith(color: Colors.white, fontSize: 12),
+                        ),
+                        SizedBox(
+                          height: 2,
                         ),
                         Text(
                           "Your calculation",
