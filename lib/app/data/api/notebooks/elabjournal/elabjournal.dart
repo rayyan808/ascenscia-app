@@ -960,8 +960,32 @@ Future<void> sendNotesToServer(ExperimentModel experimentModel) async {
   }
 
   // Handle photo notes
+  var photoNotesExpJournalID = -1;
+  var photoResponse = await networkService.get(
+        sprintf(
+            rootURL + ElabJournalAPI.sections, [experimentModel.experimentID]),
+        headers: {'Authorization': token});
+  var sections = photoResponse.data["data"] as List;
+  // Find section with type IMAGE and header starting with "Ascenscia Photo Notes"
+  var photoSection = sections.firstWhere(
+    (element) =>
+        element['sectionType'] == "IMAGE" &&
+        element['sectionHeader'].toString().startsWith("Ascenscia Photo Notes"),
+    orElse: () => null,
+  );
+
+  if (photoSection != null) {
+    photoNotesExpJournalID = photoSection['expJournalID'];
+  } else {
+    print("No Ascenscia Photo Notes found. Making one");
+    var newPhotoSection = await networkService.post(
+        sprintf(rootURL + ElabJournalAPI.sections, [experimentID]),
+        body: {"sectionType": "IMAGE", "sectionHeader": "Ascenscia Photo Notes"},
+        headers: {"contentType": 'application/json', 'Authorization': token});
+    photoNotesExpJournalID = newPhotoSection.data;
+  }
   for (var note in photoNotes) {
-    var uploaded = await createImageNote(note, experimentID);
+    var uploaded = await createImageNote(note, experimentID, photoNotesExpJournalID);
     if (uploaded) {
       note.serverState = NoteModelServerState.sent;
     } else {
@@ -1105,16 +1129,11 @@ Future<void> sendNotesToServer(ExperimentModel experimentModel) async {
     elementaService.createEvent(eventName, params);
   }
 
-  Future<bool> createImageNote(NoteModel note, experimentID) async {
+  Future<bool> createImageNote(NoteModel note, experimentID, photoNotesExpJournalID) async {
     List<int> postData = File(note.audioFile).readAsBytesSync();
-    var response = await networkService.post(
-        sprintf(rootURL + ElabJournalAPI.sections, [experimentID]),
-        body: {"sectionType": "IMAGE", "sectionHeader": "Ascenscia Photo Note"},
-        headers: {"contentType": 'application/json', 'Authorization': token});
-
     var uploadStatus = await networkService.postImg(
         sprintf(rootURL + ElabJournalAPI.images, [
-          response.data,
+          photoNotesExpJournalID,
           note.audioFile.substring(note.audioFile.lastIndexOf('/') + 1),
           note.imageCaption
         ]),
