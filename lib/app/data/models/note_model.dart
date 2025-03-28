@@ -99,10 +99,13 @@ class NoteModel {
     serverState = NoteModelServerState.unsent;
     timeStamp = DateTime.now().toString().substring(0, 16).replaceAll("T", " ");
   }
-  NoteModel.fromText(String text) {
+  NoteModel.fromText(String text, [bool? isStepNoteGiven]) {
     audioFile = "";
     description = text;
     isTextOnly = true;
+    if (isStepNoteGiven != null) {
+      this.isStepNote = isStepNoteGiven;
+    }
     transcriptState = NoteModelTranscriptState.done;
     serverState = NoteModelServerState.unsent;
     timeStamp = DateTime.now().toString();

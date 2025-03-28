@@ -4,6 +4,7 @@ import 'package:ascenscia/app/app_config.dart';
 import 'package:ascenscia/app/app_constants.dart';
 import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/config/protocol_config.dart';
+import 'package:ascenscia/app/data/models/note_model.dart';
 import 'package:ascenscia/app/data/models/protocol_model.dart';
 import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
 import 'package:ascenscia/app/modules/experiment/controllers/timer_controller.dart';
@@ -86,6 +87,7 @@ class ProtocolAPIService {
     var number = -1;
     var secondNumber = -1;
     var customEntity = "empty";
+    var calculationAnswer = "empty";
     var onPremiseMode = settingsService.getOnPremiseMode();
     try {
       var url = sprintf(
@@ -131,11 +133,11 @@ class ProtocolAPIService {
           customEntity = entities["changeValueEntity"][0];
         }
       }
-      handleIntentResponse(intent, number, secondNumber, customEntity);
+      handleIntentResponse(intent, number, secondNumber, customEntity, calculationAnswer);
     } catch (e) {
       print(
           "There was an error while obtaining a prediction from LUIS ${e.toString()}. Forcing intent: None");
-      handleIntentResponse("None", null, null, null);
+      handleIntentResponse("None", null, null, null, null);
     }
   }
 
@@ -143,6 +145,7 @@ class ProtocolAPIService {
     var number = -1;
     var secondNumber = -1;
     var customEntity = "empty";
+    var calculationAnswer = "empty";
     // Request headers
     final headers = {
       'Content-Type': 'application/json',
@@ -185,14 +188,15 @@ class ProtocolAPIService {
           "changeValue": "change the value", "change the value to {changeValueEntity}
           "syncProtocol" : "sync protocol", "sink protocol", "sync with eln"
           "protocolStepQuery":  Questions about a protocol step, such as: "How many milliliters?", "How many microgram?", "How long should i wait?". If your recognize this command put the question customEntity as {stepQuery}.
-
+          "scientificCalculation": Requests for scientific calculations, such as "calculate the molarity of 5 grams of NaCl in 500 milliliters", "convert 5 milliliters to microliters", "prepare 200 milliliters of 1X solution from 5X stock". Calculate it, be clear with your answer. Only return the used formula and result, no extra text or explanation. Put the formula plus the result in the {customEntity} field, and put only the result in {calculationAnswer}. Do not fill anything in the {number} or {secondNubmer}! 
 
           Response Format:
           {
             "command": "[COMMAND OR NONE]",
             "number": "[FIRST NUMBER OR NONE]",
             "secondNumber": "[SECOND NUMBER OR NONE]",
-            "customEntity": "[YES/NO/LATER, TIMERNAME, CHANGEVALUEENTITY, STEPQUERY OR EMPTY]"
+            "customEntity": "[YES/NO/LATER, TIMERNAME, CHANGEVALUEENTITY, STEPQUERY, CALCULATIONANSWER OR EMPTY]"
+            "calculationAnswer": "[CALCULATIONANSWER OR NONE]"
           }
           If unsure, return "None" as command. Support all languages.
           Respond with the JSON data only, and ensure no extra text, code blocks, or formatting characters are included.
@@ -209,7 +213,7 @@ class ProtocolAPIService {
       ],
       "temperature": 0.7,
       "top_p": 0.95,
-      "max_tokens": 50
+      "max_tokens": 250
     };
 
     try {
@@ -218,6 +222,7 @@ class ProtocolAPIService {
         headers: headers,
         body: prompt,
       );
+      print("Raw API Response: ${response.data}");
 
       if (response.statusCode == 200) {
         final command = response.data['choices'][0]['message']['content'];
@@ -225,25 +230,32 @@ class ProtocolAPIService {
 
         // get extra params if not none
         if (jsonCommand['number'].toString().toLowerCase() != "none") {
-          number = int.parse(jsonCommand['number']);
+          if(jsonCommand['command'] != "scientificCalculation"){
+             number = int.parse(jsonCommand['number']);
+          }
         }
         if (jsonCommand['secondNumber'].toString().toLowerCase() != "none") {
-          secondNumber = int.parse(jsonCommand['secondNumber']);
+          if(jsonCommand['command'] != "scientificCalculation"){
+            secondNumber = int.parse(jsonCommand['secondNumber']);
+          }
         }
         if (jsonCommand['customEntity'].toString().toLowerCase() != "none") {
           customEntity = jsonCommand['customEntity'];
         }
+        if (jsonCommand['calculationAnswer'].toString().toLowerCase() != "none") {
+          calculationAnswer = jsonCommand['calculationAnswer'];
+        }
 
         handleIntentResponse(
-            jsonCommand['command'], number, secondNumber, customEntity);
+            jsonCommand['command'], number, secondNumber, customEntity, calculationAnswer);
       } else {
         print(
             'Failed to classify command. Status code: ${response.statusCode}');
-        handleIntentResponse("None", number, secondNumber, "No");
+        handleIntentResponse("None", number, secondNumber, "None", "None");
       }
     } catch (e) {
       print('Error sending request: $e');
-      handleIntentResponse("None", number, secondNumber, "No");
+      handleIntentResponse("None", number, secondNumber, "None", "None");
     }
   }
 
@@ -304,7 +316,7 @@ class ProtocolAPIService {
   }
 
   void handleIntentResponse(String intent, int? number, int? secondNumber,
-      dynamic? customEntity) async {
+      dynamic? customEntity, dynamic? calculationAnswer) async {
     String currentTTSLanguage = settingsService.getTTSLanguage();
 
     if (experimentState.value.intentFilter != "") {
@@ -625,6 +637,28 @@ class ProtocolAPIService {
             speakTTS(AppConstants.protocol_already_synced[currentTTSLanguage]!);
           }    
           break;
+        case "scientificCalculation":
+           if(customEntity != null){
+            if(calculationAnswer != null){
+              speakSSML(calculationAnswer);
+            }
+            //speakSSML(customEntity);
+            // Open overlay in experimentController
+            NoteModel calculationNote = new NoteModel.fromText("CALCULATION NOTE: $customEntity");
+            calculationNote.protocolNumber = experimentState.value.protocolIndex;
+            calculationNote.protocolName = experimentState.value.experimentModel
+            .protocols[experimentState.value.protocolIndex].name;
+            if(experimentState.value.selectedStep > -1){
+              calculationNote.isStepNote = true;
+              calculationNote.stepNumber = experimentState.value.selectedStep;
+            } 
+            notesService.addNote(calculationNote);
+            experimentController.openCalculationOverlay(customEntity);
+           } else {
+            debugPrint('something went wrong');
+            speakTTS(AppConstants.sorry_i_didnt_get_that[currentTTSLanguage]!);
+           }
+           break;
         case "protocolStepQuery":
            if(customEntity != null){
                 if (experimentState.value.selectedStep < 0) {
