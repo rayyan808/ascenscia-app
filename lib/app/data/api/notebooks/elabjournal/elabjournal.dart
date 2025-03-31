@@ -1239,8 +1239,12 @@ List<ProtocolStepModel> convertForArrows(dynamic content, [bool? removeHTMLForma
 
   for (var section in sections) {
     ProtocolStepModel protocolStep = ProtocolStepModel(textContent: "");
-    print("SECTION");
-    print(section);
+    // Check for timers
+    var timerList = RegexParsers().extractTimerStrings(section.toString());
+        if(timerList.isNotEmpty){
+          List<int>? timerTimes = RegexParsers().parseTimeStringToList(timerList[0]);
+          protocolStep.timer = timerTimes;
+    }
     
     if(removeHTMLFormatting != null){ // re-use this for table syncing
     try{
