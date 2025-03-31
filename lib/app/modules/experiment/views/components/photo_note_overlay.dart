@@ -34,6 +34,7 @@ class _PhotoNoteOverlayWithState extends State<PhotoNoteOverlay> {
       final String path = (await getApplicationDocumentsDirectory()).path;
       final imageTemporary = File(image.path);
       String filename = "${experimentName.replaceAll(" ", "_")}.jpg";
+      filename = filename.replaceAll(":", "");
       final File persistentImage = await imageTemporary.copy("$path/$filename");
       setState(() {
         this.image = persistentImage;
