@@ -1210,7 +1210,7 @@ class VoiceService : Service() {
         val cellInput = speechRecognitionEventArgs.result.text
         recordingAudio = false
         if(cellInput == null || cellInput == ""){
-            if(emptyVoiceInputCounter == 0){
+            if(emptyVoiceInputCounter < 2){
                 logger.i(logTag, "[Short Speech Recognizer] No speech detected, retrying...")
                 emptyVoiceInputCounter++
                 playBleep = PipelineState.recordSpeech

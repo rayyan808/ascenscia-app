@@ -157,7 +157,7 @@ class TableMode : VoiceSystemImplementer {
         //Call Flutter with Cell input
         print("Detected cell value \(cellInput ?? "NO SPEECH INPUT RECOGNIZED")")
         if(cellInput == nil || cellInput == ""){
-                if(emptyVoiceInputCounter == 0){
+                if(emptyVoiceInputCounter < 2){
                     emptyVoiceInputCounter += 1
                     voiceSystem.playBleep = PipelineState.recordSpeech
                     audioSystem.playBleep(positive: true, callback: audioPlayerDidFinishPlaying)
