@@ -38,47 +38,53 @@ class _LiveDatatableState extends State<LiveDatatable> {
   Widget build(BuildContext context) {
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       if (tableController.tableMode != TableMode.readMode)
-        Padding(
-          padding: const EdgeInsets.only(bottom: 10),
-          child: Container(
-              height: 24,
-              // padding: EdgeInsets.all(5),
-              decoration: BoxDecoration(
-                  color: tableController.tableServerState ==
-                          TableModelServerState.sent
-                      ? Colors.green
-                      : tableController.tableServerState ==
-                              TableModelServerState.failed
-                          ? UiConstants.redAccent
+        Row(
+          children: [
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: Container(
+                  height: 24,
+                  // padding: EdgeInsets.all(5),
+                  decoration: BoxDecoration(
+                      color: tableController.tableServerState ==
+                              TableModelServerState.sent
+                          ? Colors.green
                           : tableController.tableServerState ==
-                                  TableModelServerState.editedNotSent
+                                  TableModelServerState.failed
                               ? UiConstants.redAccent
                               : tableController.tableServerState ==
-                                      TableModelServerState.editedSent
-                                  ? Colors.green
-                                  : UiConstants.informationTextColor,
-                  borderRadius: BorderRadius.circular(5)),
-              child: Center(
-                widthFactor: 1.2,
-                child: Text(
-                  tableController.tableServerState == TableModelServerState.sent
-                      ? "Table synced"
-                      : tableController.tableServerState ==
-                              TableModelServerState.failed
-                          ? "Table syncing failed"
+                                      TableModelServerState.editedNotSent
+                                  ? UiConstants.redAccent
+                                  : tableController.tableServerState ==
+                                          TableModelServerState.editedSent
+                                      ? Colors.green
+                                      : UiConstants.informationTextColor,
+                      borderRadius: BorderRadius.circular(5)),
+                  child: Center(
+                    widthFactor: 1.2,
+                    child: Text(
+                      tableController.tableServerState == TableModelServerState.sent
+                          ? "Table synced"
                           : tableController.tableServerState ==
-                                  TableModelServerState.editedNotSent
-                              ? "Table edited, not synced"
+                                  TableModelServerState.failed
+                              ? "Table syncing failed"
                               : tableController.tableServerState ==
-                                      TableModelServerState.editedSent
-                                  ? "Table edited, synced"
-                                  : "Table in sync with ELN",
-                  style: Theme.of(context).textTheme.displayLarge!.copyWith(
-                      fontSize: 12,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.white),
-                ),
-              )),
+                                      TableModelServerState.editedNotSent
+                                  ? "Table edited, not synced"
+                                  : tableController.tableServerState ==
+                                          TableModelServerState.editedSent
+                                      ? "Table edited, synced"
+                                      : "Table in sync with ELN",
+                      style: Theme.of(context).textTheme.displayLarge!.copyWith(
+                          fontSize: 12,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.white),
+                    ),
+                  )),
+            ),
+          if(tableController.tableServerState == TableModelServerState.editedNotSent || tableController.tableServerState == TableModelServerState.failed)
+          syncButton(),
+          ],
         ),
       DataTable(
           horizontalMargin: 0,
@@ -142,6 +148,33 @@ class _LiveDatatableState extends State<LiveDatatable> {
                   }).toList()))
               .toList()),
     ]);
+  }
+
+  Widget syncButton(){
+    return Row(
+                mainAxisSize: MainAxisSize.min, // Ensures minimal space
+                children: [
+                 
+                  GestureDetector(
+                    onTap: () {
+                      // Call your sync function
+                      tableController.syncTableWithELN();
+                    },
+                    child: Container(
+                      margin: EdgeInsets.only(left: 4, bottom: 8),
+                      padding: EdgeInsets.symmetric(horizontal: 4, vertical: 4), // Minimized padding
+                      decoration: BoxDecoration(
+                        color: Colors.redAccent.withOpacity(0.2), // Light red background
+                        borderRadius: BorderRadius.circular(3),
+                      ),
+                      child: Text(
+                        "SYNC NOW",
+                        style: TextStyle(fontSize: 10, color: Colors.redAccent, fontWeight: FontWeight.bold),
+                      ),
+                    ),
+                  ),
+                ],
+            );
   }
 
   Color checkColors(int index) {
