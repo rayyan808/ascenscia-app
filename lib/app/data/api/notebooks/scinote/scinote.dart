@@ -318,6 +318,7 @@ class SciNote implements NotebookInterface {
     List<ProtocolModel> protocolList = [];
     List<String> steps = [];
     List<dynamic> stepIDs = [];
+    RegExp changableValueRegex = RegExp(r'<in>(.*?)<\/in>'); // find changable values
 
     // GET PROTOCOL ID URL
     var requestUrlProtocol =
@@ -353,9 +354,20 @@ class SciNote implements NotebookInterface {
                   [stepTexts.data['data'].length - 1]['attributes'][
               'text']; // TAKE THE LAST ELEMENT SINCE THAT WAS THE FIRST IN SCINOTE AND WILL IGNORE THE NOTES
           String cleanedString =
-              protocolStepContent.replaceAll(RegExp(r'<[^>]*>'), '');
+              protocolStepContent.replaceAll(RegExp(r'<[^>]*>'), '').replaceAll("&lt;", "<").replaceAll("&gt;", ">").replaceAll("&deg;", "°");
           ProtocolStepModel protocolStep = ProtocolStepModel(
               textContent: "$protocolStepHeader: $cleanedString");
+          // CHECK FOR CHANGABLE VALUES HERE
+           try {
+              List<String> inValues = changableValueRegex.allMatches(cleanedString).map((match) => match.group(1) ?? "").toList();
+                if(inValues.isNotEmpty){
+                  protocolStep.changeValue = inValues[0];
+                  print("GOT CHANGABLE VALUE");
+                  print(inValues[0]);
+                }
+            } catch (e) {
+              print(e);
+            }
           // Check for timers
           var timerList = RegexParsers().extractTimerStrings(protocolStep.textContent.toString());
             if(timerList.isNotEmpty){
