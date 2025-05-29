@@ -357,9 +357,8 @@ class SciNote implements NotebookInterface {
           ProtocolStepModel protocolStep = ProtocolStepModel(
               textContent: "$protocolStepHeader: $cleanedString");
           // Check for timers
-          var timerList = RegexParsers().extractTimerStrings(protocolStep.toString());
+          var timerList = RegexParsers().extractTimerStrings(protocolStep.textContent.toString());
             if(timerList.isNotEmpty){
-              print(timerList[0]);
               List<int>? timerTimes = RegexParsers().parseTimeStringToList(timerList[0]);
               protocolStep.timer = timerTimes;
             }
