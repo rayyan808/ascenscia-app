@@ -5,7 +5,7 @@ import 'package:ascenscia/app/data/models/table_model.dart';
 class ExperimentModel {
   dynamic studyID = "0";
   dynamic projectID = 0;
-  int groupID = 1;
+  dynamic groupID = 1;
   int experimentID = 0;
   String groupName = "noGroupFound";
   String name = "";
