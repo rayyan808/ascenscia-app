@@ -475,6 +475,7 @@ class ExperimentController extends ChangeNotifier {
 
     experimentState.value.selectedStep =
         experimentState.value.protocolModel.selectedProtocolStep;
+    experimentState.value.currentSubStep = experimentState.value.protocolModel.selectedProtocolSubStep;
     }
   }
 
@@ -717,6 +718,7 @@ class ExperimentController extends ChangeNotifier {
     }).toList();
     await box.write("${AppConstants.expirementStorage}-$experimentReference", {
       "protocolStep": experimentState.value.selectedStep,
+      "protocolSubStep": experimentState.value.currentSubStep,
       "notes": notesJson,
       "timeline": timelineJson,
       "uploaded": experimentState.value.experimentUploaded
@@ -732,6 +734,7 @@ class ExperimentController extends ChangeNotifier {
         box.read("${AppConstants.expirementStorage}-$experimentReference");
     if (experiment != null) {
       experimentState.value.selectedStep = experiment["protocolStep"];
+      experimentState.value.currentSubStep = experiment["protocolSubStep"];
 
       notesService.notes = (experiment["notes"] as List)
           .map((e) => NoteModel.fromJson(e))

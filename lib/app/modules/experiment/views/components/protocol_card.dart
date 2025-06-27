@@ -1,4 +1,5 @@
 import 'package:ascenscia/app/data/models/protocol_step_model.dart';
+import 'package:ascenscia/app/data/models/protocol_sub_step_model.dart';
 import 'package:ascenscia/app/modules/experiment/controllers/experiment_controller.dart';
 import 'package:ascenscia/app/modules/experiment/controllers/timer_controller.dart';
 import 'package:ascenscia/app/modules/experiment/views/components/enriched_text.dart';
@@ -12,6 +13,7 @@ import 'package:google_fonts/google_fonts.dart';
 class ProtocolCard extends StatefulWidget {
   final int index;
   final int activeIndex;
+  final int activeSubIndex;
   final ProtocolStepModel protocolStep;
   final bool isActive;
   final ExperimentController experimentController;
@@ -21,6 +23,7 @@ class ProtocolCard extends StatefulWidget {
 
   ProtocolCard({
     required this.activeIndex,
+    required this.activeSubIndex,
     required this.index,
     required this.protocolStep,
     required this.isActive,
@@ -79,15 +82,15 @@ class _ProtocolCardState extends State<ProtocolCard> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               // Vertical Line
-              Container(
-                width: 5,
-                color: widget.isActive
-                    ? Theme.of(context).primaryColor
-                    : isBefore
-                        ? UiConstants.successColor
-                        : Theme.of(context).colorScheme.secondary,
-              ),
-              const SizedBox(width: 10), // Space between line and content
+              // Container(
+              //   width: 5,
+              //   color: widget.isActive
+              //       ? Theme.of(context).primaryColor
+              //       : isBefore
+              //           ? UiConstants.successColor
+              //           : Theme.of(context).colorScheme.secondary,
+              // ),
+              // const SizedBox(width: 10), // Space between line and content
               // Step Content
               Expanded(
                 child: _isExpanded || widget.isActive
@@ -97,17 +100,24 @@ class _ProtocolCardState extends State<ProtocolCard> {
               // Dropdown Icon Button
               if (!widget.isActive)
                 isBefore
-                    ? IconButton(
-                        icon: Icon(
-                          _isExpanded ? Icons.expand_less : Icons.expand_more,
-                          color: Theme.of(context).iconTheme.color,
+                    ? Container(
+                      color: widget.isActive
+                  ? Theme.of(context).colorScheme.primary
+                  : isBefore
+                      ? UiConstants.successColor
+                      : Theme.of(context).colorScheme.secondary,
+                      child: IconButton(
+                          icon: Icon(
+                            _isExpanded ? Icons.expand_less : Icons.expand_more,
+                            color: Theme.of(context).iconTheme.color,
+                          ),
+                          onPressed: () {
+                            setState(() {
+                              _isExpanded = !_isExpanded;
+                            });
+                          },
                         ),
-                        onPressed: () {
-                          setState(() {
-                            _isExpanded = !_isExpanded;
-                          });
-                        },
-                      )
+                    )
                     : Container(),
             ],
           ),
@@ -117,9 +127,15 @@ class _ProtocolCardState extends State<ProtocolCard> {
   }
 
   Widget _buildCollapsedContent(BuildContext context, bool isBefore) {
+  
     return Container(
         padding: const EdgeInsets.symmetric(vertical: 10),
-        child: _buildTag(context, "Step ${widget.index + 1}", isBefore));
+                     color: widget.isActive
+                  ? Theme.of(context).colorScheme.primary
+                  : isBefore
+                      ? UiConstants.successColor
+                      : Theme.of(context).colorScheme.secondary,
+        child: _buildTag(context, "${widget.protocolStep.textContent}", isBefore));
   }
 
   Widget _buildTag(BuildContext context, String text, bool isBefore,
@@ -175,21 +191,99 @@ class _ProtocolCardState extends State<ProtocolCard> {
     );
   }
 
-  Widget _buildExpandedContent(BuildContext context, bool isBefore) {
+ Widget _buildExpandedContent(BuildContext context, bool isBefore) {
     return Container(
-      padding: const EdgeInsets.all(10),
+      //padding: const EdgeInsets.symmetric(vertical: 10),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _buildTag(context, "Step ${widget.index + 1}", isBefore),
+          // 1) The step “tag” (header with background color + step number)
+          Container(
+        padding: const EdgeInsets.symmetric(vertical: 10),
+                     color: widget.isActive
+                  ? Theme.of(context).colorScheme.primary
+                  : isBefore
+                      ? UiConstants.successColor
+                      : Theme.of(context).colorScheme.secondary,
+        child: _buildTag(context, "${widget.protocolStep.textContent}", isBefore)),
           const SizedBox(height: 5),
-          // Step Description
-          EnrichedText(
-            timerController: widget.timerController,
-            text: widget.protocolStep.textContent,
-            protocolStepIndex: int.tryParse('${widget.index + 1}') ?? 0,
-          ),
+
+          // 2) The step’s main description (possibly containing timer tags, rich text, etc.)
+          // EnrichedText(
+          //   timerController: widget.timerController,
+          //   text: widget.protocolStep.textContent,
+          //   protocolStepIndex: widget.index + 1,
+          // ),
+
+          if (widget.protocolStep.substeps != null &&
+              widget.protocolStep.substeps!.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            Padding(
+              padding: const EdgeInsets.only(left: 4.0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: widget.protocolStep.substeps!
+                    .asMap()
+                    .entries
+                    .map((entry) {
+                  final int subIndex = entry.key; // 0-based
+                  final ProtocolSubStepModel sub = entry.value;
+
+                  // Determine the same “isBefore” logic you used for the parent step:
+                  final bool isBefore =
+                      widget.index < widget.activeIndex; // same as in the main build
+                  
+
+                  return Padding(
+                    padding: const EdgeInsets.symmetric(vertical:10.0),
+                    child: Column(
+                      children: [
+                        
+                        IntrinsicHeight(
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              // 1) Vertical line (5px wide), same color logic as the step indicator
+                              Container(
+                                width: 5,
+                                color: widget.isActive
+                                    ? Theme.of(context).primaryColor
+                                    : isBefore
+                                        ? UiConstants.successColor
+                                        : Theme.of(context).colorScheme.secondary,
+                              ),
+                          
+                              // 2) A small gap between the line and the text
+                              const SizedBox(width: 8),
+                          
+                              // 3) The substep text itself
+                              Expanded(
+                                child: Column(
+                                  children: [
+                                    _buildTag(context, "Step ${subIndex + 1}", isBefore),
+                                    SizedBox(height: 5,),
+                                    EnrichedText(
+                                      timerController: widget.timerController,
+                                      text: sub.textContent,
+                                      // For “protocolStepIndex” you can choose any scheme that keeps IDs unique:
+                                      protocolStepIndex:
+                                          int.tryParse("${widget.index + 1}${subIndex + 1}") ??
+                                              0,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                }).toList(),
+              ),
+            ),
+          ],
           // Optional Table
           if (widget.protocolStep.tableData != null)
             Column(

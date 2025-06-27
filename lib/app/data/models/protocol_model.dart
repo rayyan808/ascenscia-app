@@ -8,6 +8,7 @@ class ProtocolModel {
   dynamic expJournalID;
   dynamic id;
   int selectedProtocolStep;
+  int selectedProtocolSubStep;
   List<dynamic> stepIDs;
   bool hasCorrectProtocolStructure;
 
@@ -18,6 +19,7 @@ class ProtocolModel {
     this.expJournalID = "",
     this.id = "",
     this.selectedProtocolStep = -1,
+    this.selectedProtocolSubStep = 0,
     this.stepIDs = const [],
     this.hasCorrectProtocolStructure = true,
   });
@@ -45,6 +47,7 @@ class ProtocolModel {
       expJournalID: json['expJournalID'] ?? "",
       id: json['id'] ?? "",
       selectedProtocolStep: json['selectedProtocolStep'] ?? -1,
+      selectedProtocolSubStep: json['selectedProtocolSubStep'] ?? 0,
       stepIDs: List<dynamic>.from(json['stepIDs'] ?? []),
       hasCorrectProtocolStructure: json['hasCorrectProtocolStructure'] ?? true,
     );

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
 import 'package:ascenscia/app/data/api/notebooks/rspace/helper.dart';
+import 'package:ascenscia/app/data/models/protocol_sub_step_model.dart';
 import 'package:ascenscia/app/utilities/regex_parsers.dart';
 import 'package:ascenscia/main.dart';
 import 'package:html/dom.dart';
@@ -143,6 +144,13 @@ class RSpace implements NotebookInterface {
     if (sections[0]['name'] == 'Data') {//There is only one section
       // Parse the HTML content
       Document document = parse(sections[0]['content']);
+
+      // CHECK FOR THE PLUGIN STYLE
+      final Element? protocolDiv = document.querySelector('.ascenscia-protocol');
+      if (protocolDiv != null) {
+        protocolList.add(getStepsFromPlugin(protocolDiv));
+      }
+      
 
       List<String> localSections = [];
       StringBuffer currentSection = StringBuffer();
@@ -345,7 +353,73 @@ class RSpace implements NotebookInterface {
     return subprotocolSteps;
   }
 
-  // Check if section is properly formatted
+  ProtocolModel getStepsFromPlugin(Element protocolDiv) {
+  // 1. Create an (initially empty) ProtocolModel
+  var protocolModel = ProtocolModel(
+    name: "",
+    descriptions: [],
+    containerID: "",
+  );
+
+  // 2. Extract the “title” (first non‐empty TEXT_NODE) from protocolDiv
+  for (final node in protocolDiv.nodes) {
+    if (node.nodeType == Node.TEXT_NODE) {
+      final text = node.text?.trim();
+      if (text != null && text.isNotEmpty) {
+        protocolModel.name = text;
+        break;
+      }
+    }
+  }
+
+  // 3. Find all <div class="ascenscia-step"> elements under protocolDiv
+  final stepElements = protocolDiv.querySelectorAll('.ascenscia-step');
+  List<ProtocolStepModel> steps = [];
+
+  for (final stepElement in stepElements) {
+    // 3a. Extract the step’s own headline text (only once)
+    String stepText = "";
+    for (final node in stepElement.nodes) {
+      if (node.nodeType == Node.TEXT_NODE) {
+        final t = node.text?.trim();
+        if (t != null && t.isNotEmpty) {
+          stepText = t;
+          break;
+        }
+      }
+    }
+
+    // 3b. Now collect all nested <div class="ascenscia-substep">…</div>
+    List<ProtocolSubStepModel> substeps = [];
+    final substepElements = stepElement.querySelectorAll('.ascenscia-substep');
+    for (final subEl in substepElements) {
+      final subText = subEl.text.trim();
+      if (subText.isNotEmpty) {
+        substeps.add(ProtocolSubStepModel(
+          textContent: subText,
+          tableData: null,
+          timer: null,
+          changeValue: null,
+          action: '',
+        ));
+      }
+    }
+
+    // 3c. **Only now**, after gathering stepText + substeps, add a single ProtocolStepModel
+    steps.add(ProtocolStepModel(
+      textContent: stepText,
+      tableData: null,
+      substeps: substeps,
+      timer: null,
+      changeValue: null,
+      action: '',
+    ));
+  }
+
+  // 4. Assign the built‐up steps list to protocolModel.descriptions
+  protocolModel.descriptions = steps;
+  return protocolModel;
+}
 
   @override
   Future<String> getOriginalProtocol(ExperimentModel model) async {

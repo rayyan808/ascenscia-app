@@ -38,7 +38,7 @@ class OnPremiseConfig {
 class AzureConfig {
   static String region = "westeurope";
   static String subscriptionKey =
-      "8a490f415de745bd86b0ba8edb8b1e6e"; //@TODO: Security Fix: Move this to ENV
+      "9249a1ca5ff94f66909ebfce91c921d2"; //@TODO: Security Fix: Move this to ENV
   static String luisSubscriptionKey = "580ca395d1d84ed09b6a2ea92b942bf3";
   static String luisV3Query =
       "luis/prediction/v3.0/apps/%s/slots/production/predict?verbose=true&show-all-intents=false&log=true&subscription-key=$luisSubscriptionKey&query=%s";

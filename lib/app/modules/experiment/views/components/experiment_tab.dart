@@ -206,6 +206,7 @@ class _ExperimentTabWithState extends State<ExperimentTab>
                               return ProtocolCard(
                                 timerController: widget.timerController,
                                 activeIndex: widget.selectedProtocolStep,
+                                activeSubIndex: 0,
                                 isActive: index == widget.selectedProtocolStep,
                                 protocolStep:
                                     widget.protocol.descriptions[index],
