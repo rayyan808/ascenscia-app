@@ -190,6 +190,25 @@ class NoteModel {
     return noteDescription;
   }
 
+
+   htmlSciNoteFormatting() {
+    String noteDescription = "";
+    if (isStepNote) {
+      noteDescription += "<b>Ascenscia Stepnote</b>";
+      noteDescription += "$stepDescription<br>";
+    }
+    noteDescription +=
+        "<b>Taken at: </b> ${timeStamp.substring(0, 16).replaceAll("T", " ")}<br>";
+    noteDescription += "<b>Note: </b> ";
+    noteDescription += "$description <br>";
+    translation != ""
+        ? noteDescription += "$translation<br>"
+        : noteDescription += "";
+    noteDescription += "<br>";
+
+    return noteDescription;
+  }
+
   htmlElabJournalArrowsFormatting() {
     String noteDescription = "";
     noteDescription += "<div class=\"note\" style=\"color: #e03e2d;\">";

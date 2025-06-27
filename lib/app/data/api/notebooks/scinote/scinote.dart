@@ -149,8 +149,6 @@ class SciNote implements NotebookInterface {
     try {
       var projects =
           await apiService.get(requestUrl, headers: {'Api-key': token});
-      print("IN GET PROJECTS");
-      print(projects.data['data']);
       for (var p in projects.data['data']) {
         projectRegister.addAll({p['id']: p['attributes']['name']});
       }
@@ -172,7 +170,6 @@ class SciNote implements NotebookInterface {
       debugPrint("GETTING SCINOTE EXPERIMENTS");
       sciNoteExperimentRegister = {};
       var query = rootURL + SciNoteApi.v1;
-      print(currentProject);
       if (currentProject != null && currentTeam != null) {
         query += "teams/$currentTeam/projects/$currentProject/";
       }
@@ -213,7 +210,6 @@ class SciNote implements NotebookInterface {
     var res = await apiService.get(
         experimentQuery + "?page[number]=$currentPage&page[size]=10",
         headers: {'Api-key': token});
-    print(res.data['data']);
     if (experimentCollection == null) {
       experimentCollection = ExperimentCollection.fromSciNoteJson(
           res.data['data'], currentProjectName, currentSciNoteExperimentName);
@@ -348,7 +344,6 @@ class SciNote implements NotebookInterface {
   @override
   Future<List<ProtocolModel>> getProtocols(
       ExperimentModel experimentModel) async {
-    print("getProtocols() was on SciNote instance: ${identityHashCode(this)}");
     print(
         "[SCINOTE] Getting all protocols for experiment ${experimentModel.experimentID}");
     //Reset the experiment models protocols and make new list
@@ -365,9 +360,6 @@ class SciNote implements NotebookInterface {
     _savedExperimentIDForProtocols = currentSciNoteExperiment;
     experimentModel.groupID = currentProject;
     experimentModel.studyID = currentSciNoteExperiment;
-
-    print("🔖 Saved project: $_savedProjectIDForProtocols");
-    print("🔖 Saved experiment: $_savedExperimentIDForProtocols");
     var response = await apiService.get(
         requestUrlProtocol + SciNoteApi.protocolID,
         headers: {'Api-key': token});
@@ -390,10 +382,6 @@ class SciNote implements NotebookInterface {
       var protocolStepHeader = p['attributes']['name'];
       requestUrl = buildProtocolQuery(
           false, true, true, false, false, experimentModel, protocolID, stepID);
-      print("REQUEST URL AFTER BUILD PROTOCOL QUERY");
-      print(requestUrl);
-      print(currentProject);
-      print(currentSciNoteExperiment);
       var stepTexts =
           await apiService.get(requestUrl, headers: {'Api-key': token});
 
@@ -403,7 +391,7 @@ class SciNote implements NotebookInterface {
                   [stepTexts.data['data'].length - 1]['attributes'][
               'text']; // TAKE THE LAST ELEMENT SINCE THAT WAS THE FIRST IN SCINOTE AND WILL IGNORE THE NOTES
           String cleanedString =
-              protocolStepContent.replaceAll(RegExp(r'<[^>]*>'), '').replaceAll("&lt;", "<").replaceAll("&gt;", ">").replaceAll("&deg;", "°");
+              protocolStepContent.replaceAll(RegExp(r'<[^>]*>'), '').replaceAll("&lt;", "<").replaceAll("&gt;", ">").replaceAll("&deg;", "°").replaceAll("&nbsp;", " ").replaceAll("&amp;", "&");
           ProtocolStepModel protocolStep = ProtocolStepModel(
               textContent: "$protocolStepHeader: $cleanedString");
           // CHECK FOR CHANGABLE VALUES HERE
@@ -412,7 +400,6 @@ class SciNote implements NotebookInterface {
                 if(inValues.isNotEmpty){
                   protocolStep.changeValue = inValues[0];
                   print("GOT CHANGABLE VALUE");
-                  print(inValues[0]);
                 }
             } catch (e) {
               print(e);
@@ -460,8 +447,6 @@ class SciNote implements NotebookInterface {
       // TOP LEVEL, ASCENSCIA PROTOCOL (FOR SCINOTE CALLED STEPS)
       var requestUrl = buildProtocolQuery(
           true, true, false, false, false, experimentModel, protocolID);
-      print("REQUEST URL");
-      print(requestUrl);
       var protocols =
           await apiService.get(requestUrl, headers: {'Api-key': token});
       print("CHECK FOR TABLES");
@@ -592,7 +577,6 @@ class SciNote implements NotebookInterface {
       final step = protocol.descriptions[i];
       if (step.changeValue == null) continue;  // only update changed ones
       final stepID = protocol.stepIDs[i];
-      // get steptext id 
       await patchProtocolStep(experimentModel, protocolID, stepID, step.textContent);
     }
   }
@@ -601,6 +585,7 @@ class SciNote implements NotebookInterface {
 
   @override
   Future<void> sendNotesToServer(ExperimentModel experimentModel) async {
+      await resetSciNoteParams(experimentModel); // GROUP ID IS PROJECT ID, STUDY ID IS SCINOTEEXPERIMENT
     // SORT ALL THE NOTES BY PROTOCOL STEP ID (SO PROTOCOL NAME + ID FOR US)
     dynamic experimentID = experimentModel.experimentID;
     DateTime currentDate = DateTime.now();
@@ -677,9 +662,8 @@ class SciNote implements NotebookInterface {
             'Api-key': token
           });
 
-
-       var stepTextID = res.data['data']['relationships']['step_texts']['data'][0]['id'];
-
+    var lastOne =  res.data['data']['relationships']['step_texts']['data'].length -1;
+    var stepTextID = res.data['data']['relationships']['step_texts']['data'][lastOne]['id'];
     String requestUrl = postUrl +
         "/" +
         stepID.toString() +
@@ -720,7 +704,7 @@ class SciNote implements NotebookInterface {
     var data = '''{"data": {
             "type": "step_texts",
               "attributes": {
-                  "text": "${note.htmlFormatting("scinote")}"
+                  "text": "${note.htmlSciNoteFormatting()}"
               }
           }}''';
     try {
