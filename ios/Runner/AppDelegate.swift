@@ -3,7 +3,7 @@ import Flutter
 import AVFoundation
 import MicrosoftCognitiveServicesSpeech
 import Network
-@UIApplicationMain
+@main
 @objc class AppDelegate: FlutterAppDelegate {
     /*==============     PLATFORM CONFIGURATIONS     ==================*/
     private var silenceWindowLimit : Float = 2.0;

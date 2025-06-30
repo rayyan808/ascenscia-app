@@ -1,33 +1,29 @@
 import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/modules/elnlogin/controllers/eln_login_controller.dart';
 import 'package:ascenscia/app/routes/app_routes.dart';
-import 'package:ascenscia/main.dart';
 import 'package:flutter/material.dart';
 import 'package:lottie/lottie.dart';
-import 'package:mobile_scanner/mobile_scanner.dart';
+import 'package:qr_code_scanner_plus/qr_code_scanner_plus.dart';
 
 class QRScanner extends StatefulWidget {
   final ElnLoginController elnLoginController;
 
-  const QRScanner(this.elnLoginController);
+  const QRScanner(this.elnLoginController, {Key? key}) : super(key: key);
 
   @override
   State<StatefulWidget> createState() => _QRScannerState();
 }
 
 class _QRScannerState extends State<QRScanner> {
-  final qrKey = GlobalKey(debugLabel: 'QR');
+  final GlobalKey qrKey = GlobalKey(debugLabel: 'QR');
   late ElnLoginController elnLoginController;
-  MobileScannerController controller = MobileScannerController(
-      detectionSpeed: DetectionSpeed.noDuplicates, detectionTimeoutMs: 1500);
-  Barcode? barcode;
-  bool loggedIn = false;
+  late QRViewController controller;
   bool loadingQR = false;
 
   @override
   void initState() {
-    elnLoginController = widget.elnLoginController;
     super.initState();
+    elnLoginController = widget.elnLoginController;
   }
 
   @override
@@ -37,47 +33,52 @@ class _QRScannerState extends State<QRScanner> {
   }
 
   @override
-  Widget build(BuildContext context) => SafeArea(
-        child: Scaffold(
-          body: Stack(
-            alignment: Alignment.center,
-            children: [
-              MobileScanner(
-                  controller: controller,
-                  onDetect: (capture) {
-                    final List<Barcode> barcodes = capture.barcodes;
-                    if (barcodes[0].rawValue == null) {
-                      Navigator.restorablePushNamedAndRemoveUntil(
-                          context, Routes.ELEMENTALOGIN, (route) => false);
-                    } else {
-                      final String code = barcodes[0].rawValue!;
-                      if (code.contains(';')) {
-                        elnLoginController.qrCode = code;
-                        elnLoginController.login(Eln.ElabJournal, context);
-                      }
-                    }
-                  }),
+  Widget build(BuildContext context) {
+    return SafeArea(
+      child: Scaffold(
+        body: Stack(
+          alignment: Alignment.center,
+          children: [
+            QRView(
+              key: qrKey,
+              onQRViewCreated: _onQRViewCreated,
+            ),
+            if (loadingQR)
               Container(
-                  child: barcode != null && loadingQR
-                      ? Container(
-                          width: MediaQuery.of(context).size.width * 0.7,
-                          height: MediaQuery.of(context).size.height * 0.35,
-                          alignment: Alignment.center,
-                          padding: EdgeInsets.all(10),
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(8),
-                            //color: Colors.green,
-                          ),
-                          child: Lottie.asset('assets/lottie/loading.json'),
-
-                          //Text(
-                          //     barcode != null ? 'Result : ${barcode!.code}' :'',
-                          //     maxLines: 3,
-                          // )
-                        )
-                      : Container())
-            ],
-          ),
+                width: MediaQuery.of(context).size.width * 0.7,
+                height: MediaQuery.of(context).size.height * 0.35,
+                alignment: Alignment.center,
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Lottie.asset('assets/lottie/loading.json'),
+              ),
+          ],
         ),
-      );
+      ),
+    );
+  }
+
+  void _onQRViewCreated(QRViewController qrController) {
+    controller = qrController;
+    controller.scannedDataStream.listen((Barcode scanData) {
+      final code = scanData.code;
+      if (code == null) {
+        Navigator.restorablePushNamedAndRemoveUntil(
+          context,
+          Routes.ELEMENTALOGIN,
+          (route) => false,
+        );
+      } else if (code.contains(';') && !loadingQR) {
+        setState(() => loadingQR = true);
+        elnLoginController.qrCode = code;
+        elnLoginController.login(Eln.ElabJournal, context);
+        // After invoking login, clear loading state
+        if (mounted) {
+          setState(() => loadingQR = false);
+        }
+      }
+    });
+  }
 }

@@ -77,7 +77,7 @@ class ConfirmDialog extends StatelessWidget {
                         },
                         child: Text(
                           (proceedAction ?? "Ok").toUpperCase(),
-                          style: Theme.of(context).textTheme.button,
+                          style: Theme.of(context).textTheme.bodyMedium,
                         ),
                       ),
                     ),

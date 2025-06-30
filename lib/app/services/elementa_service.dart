@@ -302,7 +302,7 @@ class ElementaService {
 
   void createEvent(String eventName, Map<String, dynamic> params) {
     print(" $eventName  | $params");
-    analytics?.logEvent(name: eventName, parameters: params);
+    //analytics?.logEvent(name: eventName, parameters: params);
   }
 
   Future<void> uploadNoteAudio(String filePath, String transcript) async {

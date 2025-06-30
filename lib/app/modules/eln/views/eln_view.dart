@@ -140,7 +140,7 @@ class ElnView extends StatelessWidget {
                                       ),
                                       ElevatedButton(
                                         style: ElevatedButton.styleFrom(
-                                          primary: Theme.of(context)
+                                          foregroundColor: Theme.of(context)
                                               .colorScheme
                                               .primary,
                                         ),
@@ -159,7 +159,7 @@ class ElnView extends StatelessWidget {
                                           "Return to login".toUpperCase(),
                                           style: Theme.of(context)
                                               .textTheme
-                                              .button,
+                                              .bodyMedium,
                                         ),
                                       )
                                     ]),

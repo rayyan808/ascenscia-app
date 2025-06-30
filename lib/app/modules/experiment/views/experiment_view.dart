@@ -32,7 +32,8 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:lottie/lottie.dart';
 import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
-import 'package:wakelock/wakelock.dart';
+import 'package:wakelock_plus/wakelock_plus.dart';
+
 
 class ExperimentView extends StatefulWidget {
   @override
@@ -721,7 +722,7 @@ class _ExperimentViewWithState extends State<ExperimentView>
                             IconButton(
                               onPressed: () {
                                 experimentState.value.screenLocked = true;
-                                Wakelock.enable();
+                                WakelockPlus.enable();
                                 showDialog(
                                   context: context,
                                   barrierDismissible: false,

@@ -2,7 +2,7 @@ import 'package:ascenscia/app/app_constants.dart';
 import 'package:ascenscia/app/modules/eln/controllers/eln_controller.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/app/ui_constants.dart';
-import 'package:carousel_slider/carousel_slider.dart';
+import 'package:carousel_slider/carousel_slider.dart' as slider;
 import 'package:dots_indicator/dots_indicator.dart';
 import 'package:flutter/material.dart';
 
@@ -51,8 +51,8 @@ class _CarouselWithIndicatorState extends State<Carousel>
           height: 20,
         ),
         Expanded(
-            child: CarouselSlider.builder(
-          options: CarouselOptions(
+            child: slider.CarouselSlider.builder(
+          options: slider.CarouselOptions(
             onPageChanged: (index, reason) {
               setState(() {
                 activeIndex.value = index;
@@ -64,7 +64,7 @@ class _CarouselWithIndicatorState extends State<Carousel>
             },
             height: 400,
             enlargeCenterPage: true,
-            enlargeStrategy: CenterPageEnlargeStrategy.height,
+            enlargeStrategy: slider.CenterPageEnlargeStrategy.height,
             enableInfiniteScroll: false,
           ),
           itemCount: AppConstants.elnTitles.length,

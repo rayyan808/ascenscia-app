@@ -16,7 +16,7 @@ import 'package:ascenscia/app/utilities/type_extensions.dart';
 import 'package:ascenscia/main.dart';
 import 'package:flutter/material.dart';
 import 'package:get_storage/get_storage.dart';
-import 'package:wakelock/wakelock.dart';
+import 'package:wakelock_plus/wakelock_plus.dart';
 
 class TableController extends ChangeNotifier {
   PlatformService platformService = getIt<PlatformService>();
@@ -165,7 +165,7 @@ class TableController extends ChangeNotifier {
       }
       currentCellStatus();
       if (screenLocked) {
-        Wakelock.enable();
+        WakelockPlus.enable();
         showDialog(
             context: context,
             builder: (context) => LockedScreenOverlayTable(

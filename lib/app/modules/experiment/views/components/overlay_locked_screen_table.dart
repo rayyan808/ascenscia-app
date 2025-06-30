@@ -2,7 +2,7 @@ import 'package:ascenscia/app/modules/table/controllers/table_controller.dart';
 import 'package:ascenscia/app/ui_constants.dart';
 import 'package:flutter/material.dart';
 import 'package:slide_to_act/slide_to_act.dart';
-import 'package:wakelock/wakelock.dart';
+import 'package:wakelock_plus/wakelock_plus.dart';
 
 class LockedScreenOverlayTable extends StatefulWidget {
   final TableController tableController;
@@ -69,13 +69,13 @@ class _LockedScreenOverlayTableWithState
                               SlideAction(
                                 onSubmit: () async {
                                   tableController.screenLocked = false;
-                                  Wakelock.disable();
+                                  WakelockPlus.disable();
                                   Navigator.pop(context);;
                                 },
                                 elevation: 0,
                                 textStyle: Theme.of(context)
                                     .textTheme
-                                    .headline2!
+                                    .headlineMedium!
                                     .copyWith(color: Colors.grey, fontSize: 16),
                                 text: "slide to unlock",
                                 innerColor:
