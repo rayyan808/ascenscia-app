@@ -16,12 +16,13 @@ import 'package:ascenscia/app/ui_constants.dart';
 import 'package:ascenscia/main.dart';
 import 'package:flutter/material.dart';
 import 'package:sprintf/sprintf.dart';
-import 'package:uni_links/uni_links.dart';
+import 'package:app_links/app_links.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 // To make a new connection, add
 
 class ElnLoginController extends ChangeNotifier {
+  final AppLinks _appLinks = AppLinks();
   NotebookAPI notebookAPI = getIt<NotebookAPI>();
   SettingsService settingsService = getIt<SettingsService>();
   NetworkService networkService = getIt<NetworkService>();
@@ -104,15 +105,26 @@ class ElnLoginController extends ChangeNotifier {
       EnvironmentVariables.labOperatorClientID,
       NativeConfigs.callBackSchema
     ]);
+    await launchUrl(
+      Uri.parse(sprintf(LabOperatorAPI.oAuthLogin, [
+        EnvironmentVariables.labOperatorClientID,
+        NativeConfigs.callBackSchema
+      ])),
+      mode: LaunchMode.externalApplication,
+    );
 
-    await launchUrl(Uri.parse(requestUrl),
-        mode: LaunchMode.externalApplication);
-    await for (Uri? link in uriLinkStream) {
-      if (link != null) {
-        print("DEEP LINK: $link");
-        print(link.queryParameters.toString());
-        uriLinkStream.drain();
-        final authCode = link.queryParameters["code"]!;
+   Uri? link;
+    try {
+      link = await _appLinks.uriLinkStream.firstWhere((u) => u != null).timeout(
+        const Duration(seconds: 60),
+        onTimeout: () => throw "Timed out waiting for auth callback",
+      );
+    } catch (e) {
+      loginFailed(product, token, LabOperatorAPI.oAuthExchange, context);
+      rethrow;
+    }
+
+      final authCode = link!.queryParameters['code']!;
         params['code'] = authCode;
         try {
           var response = await networkService.post(LabOperatorAPI.oAuthExchange,
@@ -133,8 +145,6 @@ class ElnLoginController extends ChangeNotifier {
           loginFailed(product, token, LabOperatorAPI.oAuthExchange, context);
           print("CAUGHT EXCEPTION HERE.");
         }
-      }
-    }
     return ("failure", "failure");
   }
 
@@ -178,7 +188,6 @@ class ElnLoginController extends ChangeNotifier {
       (Route<dynamic> route) => false, // Remove all previous routes
     );
     settingsService.saveCredentials();
-    uriLinkStream.drain();
   }
 
   void loginFailed(

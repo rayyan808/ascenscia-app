@@ -66,7 +66,7 @@ class _InAppWebViewerState extends State<InAppWebViewer> {
               InAppWebView(
                 key: webViewKey,
                 initialUrlRequest: URLRequest(
-                    url: Uri.parse(widget.url),
+                    url: WebUri.uri(Uri.parse(widget.url)),
                     headers: widget.headers != null ? widget.headers : null),
                 initialOptions: options,
                 pullToRefreshController: pullToRefreshController,
@@ -119,7 +119,7 @@ class _InAppWebViewerState extends State<InAppWebViewer> {
                     setState(() {
                       webViewController?.loadUrl(
                         urlRequest: URLRequest(
-                            url: Uri.parse(widget.url),
+                            url: WebUri.uri(Uri.parse(widget.url)),
                             headers:
                                 widget.headers != null ? widget.headers : null),
                       );
