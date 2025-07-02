@@ -33,6 +33,8 @@ class _ProtocolCardTableState extends State<ProtocolCardTable> {
   void initState() {
     tableModel = widget.tableModel!;
     headers = List<String>.from(widget.tableModel!.matrix[0]);
+    print("HEADERS");
+    print(headers);
     rows = tableModel!.matrix
         .sublist(1)
         .map((row) => List<String>.from(row))

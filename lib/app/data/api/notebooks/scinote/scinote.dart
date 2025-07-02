@@ -248,6 +248,22 @@ class SciNote implements NotebookInterface {
     return experimentQuery;
   }
 
+
+  Future<dynamic> getProtocolIDFromSciNote(ExperimentModel experimentModel) async {
+    try{
+      var requestUrlProtocol =
+        buildProtocolQuery(false, false, false, false, false, experimentModel);
+      var response = await apiService.get(
+          requestUrlProtocol + SciNoteApi.protocolID,
+          headers: {'Api-key': token});
+      protocolID = response.data['data'][0]["id"];
+      return protocolID;
+    } catch(e){
+      print(e);
+      return 0;
+    }
+  }
+
   String buildProtocolQuery(bool useV2, bool getProtocolID, bool stepText,
       bool checklistItems, bool usePage, ExperimentModel experimentModel,
       [dynamic protocolID, dynamic stepID, dynamic checklistID]) {
@@ -307,6 +323,10 @@ class SciNote implements NotebookInterface {
     return "/$stepID/${SciNoteApi.stepText}";
   }
 
+    String _buildTablesQuery(dynamic stepID) {
+    return "/$stepID/${SciNoteApi.tables}";
+  }
+
   String _buildChecklistItemsQuery(dynamic checklistID) {
     return "/$checklistID/${SciNoteApi.checklistItems}";
   }
@@ -321,6 +341,28 @@ class SciNote implements NotebookInterface {
         "/" +
         sprintf(
             SciNoteApi.protocols, [experimentModel.experimentID.toString()]);
+
+    if (table) {
+      // RETURNS ALL CHECKLISTS
+      tablesQuery += "/" + stepID + "/" + SciNoteApi.tables;
+    }
+
+    if (tableID != null) {
+      tablesQuery += "/" + tableID;
+    }
+    return tablesQuery;
+  }
+
+    String buildTablesQuerySending(
+      bool useV2, bool table, ExperimentModel experimentModel,
+      [dynamic stepID, dynamic tableID, dynamic protocolID]) {
+    // Build basic query
+    buildExperimentQuery(useV2);
+    var tablesQuery = experimentQuery;
+    tablesQuery += experimentModel.experimentID.toString() +
+        "/" +
+        sprintf(
+            SciNoteApi.protocols, [protocolID]);
 
     if (table) {
       // RETURNS ALL CHECKLISTS
@@ -380,6 +422,34 @@ class SciNote implements NotebookInterface {
     for (var p in protocols.data['data']) {
       var stepID = p['id'];
       var protocolStepHeader = p['attributes']['name'];
+      ProtocolStepModel protocolStep = ProtocolStepModel(
+              textContent: "$protocolStepHeader: ");
+      // check if it has a table
+          var tablesData = p['relationships']?['tables']?['data'];
+          if (tablesData is List && tablesData.isNotEmpty) {
+            var stepID = p['id'];
+            var tablesUrl = buildProtocolQuery(false, true, false, false, false, experimentModel, protocolID, stepID);
+            tablesUrl += _buildTablesQuery(stepID);
+            var tables = await apiService.get(tablesUrl, headers: {'Api-key': token});
+            if (tables.data['data'] != []) {
+              var table = tables.data['data'][0];
+              List<List> tableData = [];
+              var tableJson = json.decode(table['attributes']['contents']);
+              tableJson['data'].forEach((row) {
+                tableData.add(row.map((cell) => cell.toString()).toList());
+              });
+              var finalTable = TableModel(
+                  numberOfRows: tableData.length,
+                  numberOfColumns: tableData.first.length,
+                  matrix: tableData,
+                  name: table['attributes']['name'],
+                  isReadOnly: false,
+                  serverState: TableModelServerState.unsent,
+                  elnReference: table['id'],
+                  elnStepReference: int.parse(stepID));
+              protocolStep.tableData = finalTable;
+            }
+          }
       requestUrl = buildProtocolQuery(
           false, true, true, false, false, experimentModel, protocolID, stepID);
       var stepTexts =
@@ -392,14 +462,12 @@ class SciNote implements NotebookInterface {
               'text']; // TAKE THE LAST ELEMENT SINCE THAT WAS THE FIRST IN SCINOTE AND WILL IGNORE THE NOTES
           String cleanedString =
               protocolStepContent.replaceAll(RegExp(r'<[^>]*>'), '').replaceAll("&lt;", "<").replaceAll("&gt;", ">").replaceAll("&deg;", "°").replaceAll("&nbsp;", " ").replaceAll("&amp;", "&");
-          ProtocolStepModel protocolStep = ProtocolStepModel(
-              textContent: "$protocolStepHeader: $cleanedString");
+          protocolStep.textContent = protocolStep.textContent + cleanedString;
           // CHECK FOR CHANGABLE VALUES HERE
            try {
               List<String> inValues = changableValueRegex.allMatches(cleanedString).map((match) => match.group(1) ?? "").toList();
                 if(inValues.isNotEmpty){
                   protocolStep.changeValue = inValues[0];
-                  print("GOT CHANGABLE VALUE");
                 }
             } catch (e) {
               print(e);
@@ -440,48 +508,10 @@ class SciNote implements NotebookInterface {
     return empty;
   }
 
+
   @override
   Future<List<TableModel>> getTables(ExperimentModel experimentModel) async {
     List<TableModel> tableList = [];
-    try {
-      // TOP LEVEL, ASCENSCIA PROTOCOL (FOR SCINOTE CALLED STEPS)
-      var requestUrl = buildProtocolQuery(
-          true, true, false, false, false, experimentModel, protocolID);
-      var protocols =
-          await apiService.get(requestUrl, headers: {'Api-key': token});
-      print("CHECK FOR TABLES");
-      for (var p in protocols.data['data']) {
-
-        if (p['relationships']['tables']['data'].toString() != "[]") {
-          // IT HAS A TABLE
-          var stepID = p['id'];
-                print("HAS A TABLE");
-          requestUrl = buildTablesQuery(true, true, experimentModel, stepID);
-          var tables =
-              await apiService.get(requestUrl, headers: {'Api-key': token});
-
-          for (var table in tables.data['data']) {
-            List<List> tableData = [];
-            var tableJson = json.decode(table['attributes']['contents']);
-            tableJson['data'].forEach((row) => {tableData.add(row.toList())});
-
-            var finalTable = TableModel(
-                numberOfRows: tableData.length,
-                numberOfColumns: tableData.first.length,
-                matrix: tableData,
-                name: table['attributes']['name'],
-                isReadOnly: false,
-                serverState: TableModelServerState.unsent,
-                elnReference: table['id'],
-                elnStepReference: int.parse(stepID));
-
-            tableList.add(finalTable);
-          }
-        }
-      }
-    } catch (e) {
-      throw ELNTableLoadingException(e.toString());
-    }
     return tableList;
   }
 
@@ -521,19 +551,13 @@ class SciNote implements NotebookInterface {
   Future<bool> sendTableToServer(
       ExperimentModel experimentModel, TableModel tableModel) async {
     try {
-      var requestUrl = buildTablesQuery(
-          true,
-          true,
-          experimentModel,
-          tableModel.elnStepReference.toString(),
-          tableModel.elnReference.toString());
-
+      await resetSciNoteParams(experimentModel);
+      protocolID = await getProtocolIDFromSciNote(experimentModel);
+      var tablesUrl = buildProtocolQuery(
+          true, true, false, false, false, experimentModel, protocolID, tableModel.elnStepReference.toString(),);
       Map<String, dynamic> body = transformTableContent(tableModel);
-
       var response = await apiService
-          .patch(requestUrl, body: body, headers: {'Api-key': token});
-      print(response.statusCode.toString());
-
+          .patch(tablesUrl + "/${tableModel.elnStepReference}/tables/${tableModel.elnReference}", body: body, headers: {'Api-key': token});
       if (response.statusCode == 200) {
         return true;
       } else {
