@@ -30,7 +30,7 @@ class _SelectionDatatableState extends State<SelectionDatatable> {
   @override
   void initState() {
     tableController = widget.tableController;
-    _headers = tableController.getHeaders();
+    _headers = tableController.getHeaders();  
     _table = tableController.tableMatrix;
     super.initState();
   }

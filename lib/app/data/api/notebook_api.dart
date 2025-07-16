@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:ascenscia/app/app_errors.dart';
 import 'package:ascenscia/app/data/api/notebooks/biovia/biovia.dart';
+import 'package:ascenscia/app/data/api/notebooks/clickup/clickup.dart';
 import 'package:ascenscia/app/data/api/notebooks/elabftw/elabftw.dart';
 import 'package:ascenscia/app/data/api/notebooks/labfolder/labfolder.dart';
 import 'package:ascenscia/app/data/api/notebooks/labguru/labguru.dart';
@@ -61,6 +62,9 @@ class NotebookAPI {
         break;
       case "LabGuru":
         notebookInterface = LabGuru();
+        break;
+      case "ClickUp":
+        notebookInterface = ClickUp();
         break;
       default:
         throw ("[EXPERIMENT API] [ERROR] No matching API was found.");

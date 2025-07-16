@@ -10,6 +10,8 @@ class BioviaAPI {
       "experiments/api/v1/experiments/%s/sections?\$format=json\&\$expand=sectiondata";
   static String sections =
       "experiments/api/v1/experiments/%s/sections?\$format=json\&\$expand=sectiondata";
+    static String protocolOverwrite =
+      "experiments/api/v1/sections/%s?overwriteSectionData=true";
   static final Map<String, dynamic> noteObject = {
     "sectiontypeid": "32",
     "title": "Ascenscia Notes",

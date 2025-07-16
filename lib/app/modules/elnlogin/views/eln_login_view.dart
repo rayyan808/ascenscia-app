@@ -1,5 +1,6 @@
 import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/data/api/notebooks/biovia/constants.dart';
+import 'package:ascenscia/app/data/api/notebooks/clickup/constants.dart';
 import 'package:ascenscia/app/data/api/notebooks/labguru/constants.dart';
 import 'package:ascenscia/app/modules/eln/controllers/eln_controller.dart';
 import 'package:ascenscia/app/modules/elnlogin/controllers/eln_login_controller.dart';
@@ -115,6 +116,21 @@ class ElnLoginView extends StatelessWidget {
                 elnLoginController: elnLoginController,
                 formItems: null,
               );
+            case Eln.ClickUp:
+              elnLoginController.inputURL = ClickUpAPI.defaultURL;
+              return ElnLogin(
+                title: ElnTitles.clickUp,
+                eln: elnType,
+                imageUrl: ElnImages.clickUp,
+                elnLoginController: elnLoginController,
+                formItems: [
+                  FormItem(
+                      hintText: 'ClickUp API Key',
+                      onChanged: (value) {
+                        elnLoginController.token = value!.removeAllWhitespace;
+                      }),
+                ]
+              );
             case Eln.LabOperator:
               return ElnLogin(
                 title: ElnTitles.labOperator,
@@ -194,7 +210,7 @@ class ElnLoginView extends StatelessWidget {
                       hintText: "Server name",
                       onChanged: (value) {
                         elnLoginController.domainPrefix =
-                            value!.removeAllWhitespace;
+                            value!.removeAllWhitespace.toLowerCase();
                         elnLoginController.inputURL =
                             elnLoginController.inputURL = "https://" +
                                 elnLoginController.domainPrefix +

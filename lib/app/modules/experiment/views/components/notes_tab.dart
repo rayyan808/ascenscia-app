@@ -92,9 +92,10 @@ class NotesTab extends StatelessWidget {
       return ListView.builder(
           itemCount: notesService.notes.length,
           itemBuilder: (context, index) {
+            final reversedIndex = notesService.notes.length - 1 - index;
             return NoteCard(
                 isSingleNote: false,
-                note: notesService.notes[index],
+                note: notesService.notes[reversedIndex],
                 experimentController: experimentController,
                 settingsService: settingsService);
           });

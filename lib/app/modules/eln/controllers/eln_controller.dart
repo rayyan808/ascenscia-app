@@ -75,6 +75,8 @@ class ElnController extends ChangeNotifier {
           return await loginSciNote(isTokenValid, rootUrl);
         case "LabGuru":
           return await loginLabGuru(isTokenValid, rootUrl);
+        case "ClickUp":
+          return await loginClickUp(isTokenValid, rootUrl);
         default:
           print("Logical error, callAPILogin with $selectedAPI");
           return false;
@@ -101,6 +103,17 @@ class ElnController extends ChangeNotifier {
       debugPrint("Attempting to verify previous access token..");
       var auth = await notebookAPI.loadAPI(
           "Biovia", rootUrl, settingsService.getAccessToken());
+
+      return auth ? true : false;
+    }
+    return false;
+  }
+
+   Future<bool> loginClickUp(bool isTokenValid, String rootUrl) async {
+    if (isTokenValid) {
+      debugPrint("Attempting to verify previous access token..");
+      var auth = await notebookAPI.loadAPI(
+          "ClickUp", rootUrl, settingsService.getAccessToken());
 
       return auth ? true : false;
     }

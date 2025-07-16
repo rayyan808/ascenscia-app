@@ -442,7 +442,7 @@ class SciNote implements NotebookInterface {
                   numberOfRows: tableData.length,
                   numberOfColumns: tableData.first.length,
                   matrix: tableData,
-                  name: table['attributes']['name'],
+                  name: "Protocol Step Table: + ${table['attributes']['name']}",
                   isReadOnly: false,
                   serverState: TableModelServerState.unsent,
                   elnReference: table['id'],
@@ -461,7 +461,7 @@ class SciNote implements NotebookInterface {
                   [stepTexts.data['data'].length - 1]['attributes'][
               'text']; // TAKE THE LAST ELEMENT SINCE THAT WAS THE FIRST IN SCINOTE AND WILL IGNORE THE NOTES
           String cleanedString =
-              protocolStepContent.replaceAll(RegExp(r'<[^>]*>'), '').replaceAll("&lt;", "<").replaceAll("&gt;", ">").replaceAll("&deg;", "°").replaceAll("&nbsp;", " ").replaceAll("&amp;", "&");
+              protocolStepContent.replaceAll(RegExp(r'<[^>]*>'), '').replaceAll("&lt;", "<").replaceAll("&gt;", ">").replaceAll("&deg;", "°").replaceAll("&nbsp;", " ").replaceAll("&amp;", "&").replaceAll("&mu;", "μ");
           protocolStep.textContent = protocolStep.textContent + cleanedString;
           // CHECK FOR CHANGABLE VALUES HERE
            try {

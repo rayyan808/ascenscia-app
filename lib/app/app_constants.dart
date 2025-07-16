@@ -128,6 +128,7 @@ class AppConstants {
     "assets/images/connection_logos/biovia_logo.png",
     "assets/images/connection_logos/elabftw-logo.png",
     "assets/images/connection_logos/scinote-logo.png",
+    "assets/images/connection_logos/clickup.png"
     // "assets/images/connection_logos/labguru.png",
   ];
 
@@ -139,6 +140,7 @@ class AppConstants {
     "Notebook",
     "ElabFTW",
     "SciNote",
+    "ClickUp",
     // "LabGuru"
   ];
   static Map<String, String> speakers = {
@@ -157,6 +159,7 @@ class AppConstants {
     "by BIOVIA",
     "by ElabFTW",
     "by SciNote",
+    "by ClickUp",
     "by LabGuru",
   ];
 

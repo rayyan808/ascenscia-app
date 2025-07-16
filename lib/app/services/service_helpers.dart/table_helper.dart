@@ -46,6 +46,30 @@ extension TableHelper on TableService {
             TableService.activityChannel.invokeMethod("recordCellValue");
           }
           break;
+        case "changeValue":
+          if (tableController.tableMode == TableMode.readMode) {
+            speakTTS("You can not change a table in read mode");
+          } else {
+            if(customEntity != "empty"){
+              if(customEntity != "none"){
+              tableController.changeCellValue(customEntity.toString());
+              int nextCell = await tableController.nextCell();
+              tableController.selectCell(nextCell);
+              if(tableController.isMutedTable){
+                speakTTS("Moving to next cell");
+              } else {
+                  speakTTS("I got $customEntity, moving to next cell ${tableController.currentCellStatus()}");
+              }
+            }
+             else{
+              speakTTS("Sorry, I did not get the value");
+            }
+            }
+            else{
+              speakTTS("Sorry, I did not get the value");
+            }
+          }
+          break;
         case "check":
           debugPrint("Adding checklist value");
           tableController.changeCellValue("X");
@@ -99,6 +123,8 @@ extension TableHelper on TableService {
         case "resume":
           if (tableController.isPaused) {
             resumeTable();
+          } else{
+            speakTTS("Table was not paused");
           }
           break;
         case "syncTable":
@@ -216,7 +242,7 @@ extension TableHelper on TableService {
   }
 
   Future<void> sendPromptToOpenAI(String text) async {
-    var number = -1;
+    int number = -1;
     var secondNumber = -1;
     var customEntity = "empty";
     // Request headers
@@ -244,20 +270,21 @@ extension TableHelper on TableService {
           "nextRow": "next row"
           "nextColumn": "next column"
           "previousCell": "previous cell"
+          "repeat" : "repeat cell", "repeat"
           "previousRow": "previous row"
           "previousColumn": "previous column"
-          "noteValue": "change value", "change cell"
           "skipCells": "skip 5 cells"
           "check": "check"
           "syncTable": "sink table", "sync table"
-          "confirmYesNo": "yes", "no"
+          "confirmYesNo": "yes", "no",
+          "changeValue": "note value", "change value", "change the value to {changeValueEntity}". //IF YOU HEAR A NUMBER HERE PUT IT IN {changeValueEntity} AS WELL. (E.G. "25 ml, 20.1, 103.5") If the query contains a number followed by a written number, please correct it (e.g. 45 five -> 45.5)
 
           Response Format:
           {
             "command": "[COMMAND OR NONE]",
-            "number": "[FIRST NUMBER OR NONE]",
+            "number": "[FIRST NUMBER OR NONE]", //IN THE CHANGEVALUE COMMAND, PUT THE NUMBER IN CUSTOM ENTITY!
             "secondNumber": "[SECOND NUMBER OR NONE]",
-            "confirm": "[YES/NO/LATER OR NONE]"
+            "customEntity": "[YES/NO/LATER, TIMERNAME, CHANGEVALUEENTITY, OR NONE]"
           }
           If unsure, return "None" as command. Support all languages.
           Respond with the JSON data only, and ensure no extra text, code blocks, or formatting characters are included.
@@ -294,15 +321,14 @@ extension TableHelper on TableService {
         var jsonCommand = json.decode(command);
         if (jsonCommand['number'].toString().toLowerCase() != "none") {
           print(jsonCommand['number'].toString().toLowerCase());
-          number = int.parse(jsonCommand['number']);
+          number = int.tryParse(jsonCommand['number']) ?? -1;
         }
         if (jsonCommand['secondNumber'].toString().toLowerCase() != "none") {
           print(jsonCommand['secondNumber'].toString().toLowerCase());
           secondNumber = int.parse(jsonCommand['secondNumber']);
         }
-        if (jsonCommand['confirm'].toString().toLowerCase() != "none") {
-          print(jsonCommand['confirm'].toString().toLowerCase());
-          customEntity = jsonCommand['confirm'];
+         if (jsonCommand['customEntity'].toString().toLowerCase() != "none") {
+          customEntity = jsonCommand['customEntity'];
         }
         handleIntentResponse(
             jsonCommand['command'], number, secondNumber, customEntity);

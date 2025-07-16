@@ -28,11 +28,17 @@ class TableService {
         break;
       case "predictLUIS":
         String query = methodCall.arguments as String;
-        if (settingsService.getDataPrivacy()) {
-          sendPromptToOpenAI(query);
+        if(query.toLowerCase() == "pause" || query.toLowerCase() == "pause table" || query.toLowerCase() == "stop"){
+          if (tableController.isAutoMode && !tableController.isPaused) {
+            pauseTable();
+          }
         } else {
+          if (settingsService.getDataPrivacy()) {
+          sendPromptToOpenAI(query);
+          } else {
           predictLUIS(query,
               "519cf9a1-6394-40ae-aa20-a3ab11009b2d" /*settingsService.getLuisAppID()*/);
+        }
         }
         break;
       case "pause":
@@ -61,7 +67,11 @@ class TableService {
             debugPrint("going to next cell");
             int nextCell = await tableController.nextCell();
             tableController.selectCell(nextCell);
-            speakTTS("♕ " + tableController.currentCellStatus().toString());
+            if(tableController.isMutedTable){
+               speakTTS("♕ ");
+            } else {
+               speakTTS("♕ " + tableController.currentCellStatus().toString());
+            }
           }
         } else {
           debugPrint("NOT INSIDE AUTOMODE");
@@ -73,8 +83,13 @@ class TableService {
           } else {
             int nextCell = await tableController.nextCell();
             tableController.selectCell(nextCell);
-            speakTTS(
+            if(tableController.isMutedTable){
+              speakTTS("Moving to next cell");
+            } else {
+               speakTTS(
                 "I got $inputValue, moving to next cell ${tableController.currentCellStatus()}");
+            }
+           
           }
 
           await activityChannel.invokeMethod("startWakeword");

@@ -128,6 +128,7 @@ class Biovia implements NotebookInterface {
     List<ProtocolModel> protocolList = [];
     dynamic experimentID = experimentModel.experimentID;
     List<String> steps = [];
+    RegExp changableValueRegex = RegExp(r'<in>(.*?)<\/in>'); // find changable values
     var x = await networkService.get(
         sprintf(rootURL + BioviaAPI.protocols, [experimentID]),
         headers: {'Authorization': 'Basic $token'});
@@ -158,11 +159,22 @@ class Biovia implements NotebookInterface {
       var element = listedProcs[i];
       if (element['sectiondata'] != "") {
         var rawSteps = element['sectiondata'][0]['Formats'][0]['Content'];
+        print("RAW STEPS");
+        print(element['sectiondata'][0]);
         var splitted = rawSteps.split(RegExp(r'~(\d+):'));
         splitted.forEach((step) {
               if (step != "")
                 {
                   var protocolStep = ProtocolStepModel(textContent: step);
+                  // Check for changeable values
+                  try {
+                    List<String> inValues = changableValueRegex.allMatches(step).map((match) => match.group(1) ?? "").toList();
+                      if(inValues.isNotEmpty){
+                        protocolStep.changeValue = inValues[0];
+                      }
+                  } catch (e) {
+                    print(e);
+                  }
                  // Check for timers
                   var timerList = RegexParsers().extractTimerStrings(step.toString());
                   if(timerList.isNotEmpty){
@@ -183,6 +195,8 @@ class Biovia implements NotebookInterface {
 
       ProtocolModel y = new ProtocolModel(descriptions: protocolSteps);
       try {
+        print("ELEMENTS");
+        y.id = element['id'];
         String name = element['title'].split('- ')[1];
         y.name = name;
       } catch (error) {
@@ -229,7 +243,130 @@ class Biovia implements NotebookInterface {
   }
 
   Future<bool> syncProtocolsWithServer(ExperimentModel experimentModel) async {
-    throw "UNIMPLEMENTED";
+    // GO OVER PROTOCOLS, IF IT HAS A CHANGABLE VALUE GET THE STEP NUMBER
+    List<Map<String, dynamic>> changableList = [];
+    final stepRegex = RegExp(r'<p.*?>.*?~\d+: Step \d+\..*?<\/p>', dotAll: true);
+    
+    for(var protocol in experimentModel.protocols){
+      var counter = 0;
+      for(var step in protocol.descriptions){
+        counter = counter + 1;
+        if(step.changeValue != null){
+          changableList.add({
+            'protocolId': protocol.id,
+            'stepIndex': counter - 1,
+            'newValue': step.changeValue  // <-- this is your new value
+          });
+        }
+      }
+    }
+    // GET ORIGINAL HTMLS
+    var x = await networkService.get(
+        sprintf(rootURL + BioviaAPI.protocols, [experimentModel.experimentID]),
+        headers: {'Authorization': 'Basic $token'});
+    var sections = x.data;
+    var protocolSections = sections.where((element) =>
+        element['title'].toString().contains('Ascenscia Protocol')).toList();
+
+    print(protocolSections);
+    for(var protocol in protocolSections){
+      String contentBeforeProtocol = "";
+      var counter = 0;
+      // SPLIT
+      var rawSteps = protocol['sectiondata'][0]['Formats'][1]['Content'];
+      final startOfFirstStep = rawSteps.indexOf('~1: Step 1.');
+        if (startOfFirstStep > 0) {
+          final preamble = rawSteps.substring(0, startOfFirstStep).trim();
+          if (preamble.isNotEmpty) {
+             contentBeforeProtocol = preamble;
+          }
+        }
+      print("BEFORE ITS $contentBeforeProtocol");
+
+      final steps = stepRegex.allMatches(rawSteps);
+
+      print(protocol['id']);
+      List<String> updatedSteps = [];
+
+      for (var step in steps) {
+        counter++;
+        String stepHtml = step.group(0)!;
+
+        for (var item in changableList) {
+          if (item['protocolId'].toString() == protocol['id'].toString() &&
+              item['stepIndex'].toString() == (counter - 1).toString()) {
+            stepHtml = replaceEscapedInTag(stepHtml, item['newValue']);
+            print("✅ Replaced Step HTML:");
+            print(stepHtml);
+            break; // break inner loop since we already matched and replaced
+          }
+        }
+
+        updatedSteps.add(stepHtml);
+      }
+      print(updatedSteps);
+      print(sprintf(rootURL + BioviaAPI.protocolOverwrite, [protocol['id']]));
+      final payload = {
+        "id": protocol['id'],
+        "sectiontypeid": protocol['sectiontypeid'],
+        "documentid": protocol['documentid'],
+        "submitted": null,
+        "lastedited": protocol['lastedited'],
+        "lasteditedutcoffset": 0.0,
+        "created": protocol['created'],
+        "indexindocument": protocol['indexindocument'],
+        "authorid": protocol['authorid'],
+        "released": null,
+        "releasedutcoffset": 0.0,
+        "locked": null,
+        "lockedutcoffset": 0.0,
+        "lasteditedby": protocol['lasteditedby'],
+        "sharingtypeid": protocol['sharingtypeid'],
+        "renditionid": null,
+        "signed": null,
+        "countersigned": null,
+        "title": protocol['title'],
+        "sectionblockertype": protocol['sectionblockertype'],
+        "multipleauthors": protocol['multipleauthors'],
+        "lastindexinsection": protocol['lastindexinsection'],
+        "Isreadonly": false,
+        "Ismandatory": false,
+        "Isfixed": false,
+        "sectiondata": [
+          {
+            "datatypeid": 30,
+            "Formats": [
+              {
+                "Mimetype": "text/html",
+                "Content": updatedSteps.join("\n")
+              }
+            ]
+          }
+        ]
+      };
+      print(payload);
+
+
+      var response = await networkService.put(
+        sprintf(rootURL + BioviaAPI.protocolOverwrite, [protocol['id']]),
+        body: payload,
+        headers: {'Authorization': 'Basic $token', "X-Requested-With": "HTTP Client"});
+      print(response);
+    }
+    return false;
+  }
+
+  String replaceEscapedInTag(String html, String newValue) {
+    final inTagRegex = RegExp(r'&lt;in&gt;(.*?)&lt;\/in&gt;');
+
+    int replaceCount = 0;
+    return html.replaceAllMapped(inTagRegex, (match) {
+      if (replaceCount == 0) {
+        replaceCount++;
+        return '&lt;in&gt;$newValue&lt;/in&gt;';
+      }
+      return match.group(0)!; // leave the rest unchanged
+    });
   }
 
   Future<bool> sendNotesToServer(ExperimentModel experimentModel) async {

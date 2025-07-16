@@ -75,6 +75,8 @@ class ElnLoginController extends ChangeNotifier {
       case Eln.LabGuru:
         (accessToken, rootURL) = await authenticateLabGuru();
         break;
+       case Eln.ClickUp:
+        break;
     }
     loginEln(elnType.name, accessToken, rootURL, context);
   }

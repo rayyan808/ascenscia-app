@@ -83,11 +83,16 @@ class TableController extends ChangeNotifier {
   int tableDirectionIndex = 2;
   // Check & filling mode
   bool isAutoMode = false;
+  int autoModeSilenceCycles = 3;
+  int autoModeSilenceCyclesIndex = 2;
   // Read-only mode
   bool showColumnGuidanceCells = false;
   bool showRowGuidanceCells = false;
   // Not used
   bool isOnlyNumbers = false;
+
+  // Mute table
+  bool isMutedTable = false;
 
   // Loading screens
   LoadingState sendToElnState = LoadingState.done;
@@ -116,54 +121,55 @@ class TableController extends ChangeNotifier {
       controllers = List.generate(tableMatrix.length * tableMatrix.first.length,
           (i) => TextEditingController());
 
-      if (!experimentState.value.selectedTableIsNormalTable) {
-        debugPrint("AUTOLOAD TABLE");
+      // if (!experimentState.value.selectedTableIsNormalTable) {
+      //   debugPrint("AUTOLOAD TABLE");
 
-        // SET DIRECTION AND MODE
-        tableDirection = TableDirection.topToBottom;
-        tableMode = TableMode.fillingMode;
+      //   // SET DIRECTION AND MODE
+      //   tableDirection = TableDirection.topToBottom;
+      //   tableMode = TableMode.fillingMode;
 
-        // Find all cells containing '{changeData}' using `where`
-        List<int> foundIndices = tableList
-            .asMap()
-            .entries
-            .where((entry) => entry.value.contains('{changeData}'))
-            .map((entry) => entry.key)
-            .toList();
+      //   // Find all cells containing '{changeData}' using `where`
+      //   List<int> foundIndices = tableList
+      //       .asMap()
+      //       .entries
+      //       .where((entry) => entry.value.contains('{changeData}'))
+      //       .map((entry) => entry.key)
+      //       .toList();
 
-        List<int> foundGuidanceIndices = tableList
-            .asMap()
-            .entries
-            .where((entry) => !entry.value.contains('{changeData}'))
-            .map((entry) => entry.key)
-            .toList();
+      //   List<int> foundGuidanceIndices = tableList
+      //       .asMap()
+      //       .entries
+      //       .where((entry) => !entry.value.contains('{changeData}'))
+      //       .map((entry) => entry.key)
+      //       .toList();
 
-        if (foundIndices.isNotEmpty) {
-          debugPrint('Filling cells specified, loading in FillingMode');
+      //   if (foundIndices.isNotEmpty) {
+      //     debugPrint('Filling cells specified, loading in FillingMode');
 
-          // Handle all cells that have '{changeData}'
-          foundIndices.forEach((index) {
-            handleLongPress(index, -1, CellType.fillingCell);
-          });
+      //     // Handle all cells that have '{changeData}'
+      //     foundIndices.forEach((index) {
+      //       handleLongPress(index, -1, CellType.fillingCell);
+      //     });
 
-          // Handle guidance cells (those without '{changeData}')
-          selectCells(CellType.guidanceCells, foundGuidanceIndices);
-          currentCell = fillingCells[1];
-        } else {
-          debugPrint(
-              'No filling cells specified, loading with all guidance cells');
-          tableMode = TableMode.readMode;
-          setShowColumnGuidanceCells(false);
+      //     // Handle guidance cells (those without '{changeData}')
+      //     selectCells(CellType.guidanceCells, foundGuidanceIndices);
+      //     currentCell = fillingCells[1];
+      //   } else {
+      //     debugPrint(
+      //         'No filling cells specified, loading with all guidance cells');
+      //     tableMode = TableMode.readMode;
+      //     setShowColumnGuidanceCells(false);
 
-          // Since no filling cells were found, all cells are guidance cells
-          List<int> allCells =
-              List<int>.generate(tableList.length, (index) => index);
-          selectCells(CellType.guidanceCells, allCells);
-        }
-        // SET MODE
-        navigateTabs(3);
-      }
+      //     // Since no filling cells were found, all cells are guidance cells
+      //     List<int> allCells =
+      //         List<int>.generate(tableList.length, (index) => index);
+      //     selectCells(CellType.guidanceCells, allCells);
+      //   }
+      //   // SET MODE
+      //   navigateTabs(3);
+      // }
       currentCellStatus();
+      
       if (screenLocked) {
         WakelockPlus.enable();
         showDialog(
@@ -285,9 +291,11 @@ class TableController extends ChangeNotifier {
   Future<void> navigateTabs(int step) async {
     this.selectedIndex = selectedIndex + step;
     if (selectedIndex == 3) {
-      if(fillingCells.isNotEmpty && experimentState.value.selectedTableIsNormalTable){
+      if(fillingCells.isNotEmpty){
           print("FILLING CELLS NOT EMPTY");
           currentCell = fillingCells[0];
+      } else {
+        currentCell = 0;
       }
       var wakewordCancelled = await platformService.stopProtocolMode();
       debugPrint("[Table Controller] Wakeword Cancelled: $wakewordCancelled");
@@ -441,14 +449,18 @@ class TableController extends ChangeNotifier {
     List<int> _currentGuidanceCells = [];
 
     int cellToCheck = -1;
+    print("EXAMPLE");
+    print(example);
     if (example != null) {
       if (TableMode.readMode != tableMode && fillingCells.isNotEmpty) {
         print("THIS SHOULD BE CELL TO CHECK");
         cellToCheck = fillingCells[0];
       } else if (TableMode.readMode == tableMode && guidanceCells.isNotEmpty) {
+        print("ITS FIRING THIS ");
         cellToCheck = guidanceCells[0];
       }
     } else {
+      print("THIS??");
       cellToCheck = currentCell;
     }
     List<int> columnIndices = [];

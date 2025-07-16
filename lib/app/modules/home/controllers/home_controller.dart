@@ -606,12 +606,12 @@ class HomeController extends ChangeNotifier {
   onExperimentTap(ExperimentModel experimentModel) async {
     // CHECK FOR VPN
     bool isVpnConnected = await VpnConnectionDetector.isVpnActive();
-    if(isVpnConnected){
-      notificationService.notifyClientError(context, "You seem to be using a VPN. Please turn it off before you continue");
-      return;
-    } else{
-      debugPrint("No vpn connected, continuing");
-    }
+    // if(isVpnConnected){
+    //   notificationService.notifyClientError(context, "You seem to be using a VPN. Please turn it off before you continue");
+    //   return;
+    // } else{
+    //   debugPrint("No vpn connected, continuing");
+    // }
     loadingState = LoadingState.waiting;
     notifyListeners();
     resetPageData();

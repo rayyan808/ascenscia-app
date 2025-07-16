@@ -10,6 +10,7 @@ import 'package:ascenscia/app/modules/experiment/state/experiment_state.dart';
 import 'package:ascenscia/app/services/activity_service.dart';
 import 'package:ascenscia/app/services/elementa_service.dart';
 import 'package:ascenscia/app/services/network_service.dart';
+import 'package:ascenscia/app/services/notification_service.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/app/services/timeline_service.dart';
 import 'package:ascenscia/app/services/user_stats_service.dart';
@@ -28,6 +29,7 @@ class NotesService extends ChangeNotifier {
   List<NoteModel> notes = [];
   late StreamController<NoteModel> streamController;
   SettingsService settingsService = getIt<SettingsService>();
+  NotificationService notificationService = getIt<NotificationService>();
 
   int transcribeCount = 1;
   int transcribedNotesCount = 0;
@@ -261,6 +263,19 @@ class NotesService extends ChangeNotifier {
     List<NoteModel> deleteNotes =
         notes.where((note) => note.isMultiSelected).toList();
     deleteNotes.forEach((note) => deleteNote(note));
+    experimentState.value.selectingState = SelectingState.single;
+  }
+
+  void deleteSentNotes(BuildContext context) {
+    List<NoteModel> deleteNotes =
+        notes.where((note) => note.serverState == NoteModelServerState.editedSent || note.serverState == NoteModelServerState.sent).toList();
+    print(deleteNotes);
+    if(deleteNotes.isEmpty){
+      notificationService.notifyClient(context, "No sent notes found!");
+    } else {
+      deleteNotes.forEach((note) => deleteNote(note));
+      notificationService.notifyClientSuccess(context, "All sent notes deleted!");
+    }
     experimentState.value.selectingState = SelectingState.single;
   }
 

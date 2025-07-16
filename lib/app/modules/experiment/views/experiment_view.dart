@@ -915,6 +915,14 @@ class _ExperimentViewWithState extends State<ExperimentView>
                               Theme.of(context).colorScheme.secondary,
                           onTap: () => {notesService.summarizeNotes()})
                   ],
+                  if (notesService.notes.length > 1)
+                  SpeedDialChild(
+                          child: Icon(Icons.delete),
+                          label: 'Delete sent notes',
+                          labelStyle: Theme.of(context).textTheme.bodyMedium,
+                          foregroundColor:
+                              Theme.of(context).colorScheme.secondary,
+                          onTap: () => {notesService.deleteSentNotes(context)})
                 ])));
   }
 

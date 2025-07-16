@@ -139,6 +139,16 @@ class VoiceSystem {
             });
         }
     }
+
+    @objc
+    func stopShortSpeechRecognizer() {
+        do {
+            try speechRecognizer?.stopContinuousRecognition()
+            print("Stopped continuous recognition")
+        } catch {
+            print("Failed to stop continuous recognition: \(error.localizedDescription)")
+        }
+    }
         
     @objc
     func startWakeword(flutterResult: (@escaping FlutterResult)) throws -> Void {

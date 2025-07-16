@@ -117,6 +117,8 @@ class VoiceService : Service() {
     private var pendingSpinnerUpdateValue : Boolean? = null
     private var pendingStopButtonUpdateValue : Boolean = false
     var voiceAssistantMode : String = "protocolMode"
+    var emptyVoiceInputCounter = 0
+    var emptyVoiceInputCounterLimit = 2;
     /*==================== METHOD CHANNELS ==============*/
     lateinit var voiceChannel: MethodChannel
     lateinit var uiChannel: MethodChannel
@@ -208,6 +210,10 @@ class VoiceService : Service() {
                 keywordRecognizer!!.recognizeOnceAsync(wakewordModel)
                 isWakewordActive = true
               //  audioEngine!!.releaseAudioFocus()
+            } else if(intent == "setEmptyVoiceInputCounter"){
+                 val counter = call.arguments as Int
+                 logger.i(logTag, "[Table Mode] Setting counter to $counter")
+                 emptyVoiceInputCounterLimit = counter
             }
     }
     fun protocolChannelHandler(call: MethodCall, result: MethodChannel.Result) {
@@ -1201,16 +1207,17 @@ class VoiceService : Service() {
         logger.i(logTag, "[Speech Recognizer] Recording Short Speech..")
         speechRecognizer = SpeechRecognizer(speechRecognitionConfig)
         speechRecognizer!!.recognized.addEventListener(shortSpeechRecognizedEventListener)
-        speechRecognizer!!.recognizeOnceAsync()
+        speechRecognizer!!.startContinuousRecognitionAsync()
         playBleep = PipelineState.listenForWakeword
     }
-    var emptyVoiceInputCounter = 0
+
 
     private fun handleShortSpeechRecognized(speechRecognitionEventArgs: SpeechRecognitionEventArgs){
+        speechRecognizer!!.stopContinuousRecognitionAsync()
         val cellInput = speechRecognitionEventArgs.result.text
         recordingAudio = false
         if(cellInput == null || cellInput == ""){
-            if(emptyVoiceInputCounter < 2){
+            if(emptyVoiceInputCounter < emptyVoiceInputCounterLimit){
                 logger.i(logTag, "[Short Speech Recognizer] No speech detected, retrying...")
                 emptyVoiceInputCounter++
                 playBleep = PipelineState.recordSpeech

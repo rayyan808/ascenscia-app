@@ -6,7 +6,7 @@ class ExperimentModel {
   dynamic studyID = "0";
   dynamic projectID = 0;
   dynamic groupID = 1;
-  int experimentID = 0;
+  dynamic experimentID = 0;
   String groupName = "noGroupFound";
   String name = "";
   bool visible = true;
@@ -38,6 +38,12 @@ class ExperimentModel {
       String? projectName, dynamic experimentID, int projectID) {
     this.name = projectName ?? "Untitled experiment";
     this.projectID = projectID;
+    this.experimentID = experimentID;
+  }
+
+  ExperimentModel.fromClickUpJson(
+      dynamic experimentID, String? projectName) {
+    this.name = projectName ?? "Untitled experiment";
     this.experimentID = experimentID;
   }
 

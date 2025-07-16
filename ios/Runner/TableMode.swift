@@ -18,6 +18,7 @@ class TableMode : VoiceSystemImplementer {
     var tableModeConfig : TableModeConfig = TableModeConfig()
     var autoMode : Bool = false
     var emptyVoiceInputCounter : Int = 0;
+    var emptyVoiceInputCounterLimit : Int = 2;
     
     init(voiceSystem : VoiceSystem, audioSystem: AudioSystem, methodChannel: FlutterMethodChannel, flutterUIChannel: UIFlutterChannel){
         self.voiceSystem = voiceSystem
@@ -78,6 +79,11 @@ class TableMode : VoiceSystemImplementer {
         case "startWakeword":
             voiceSystem.playBleep = PipelineState.listenForWakeword;
             try! voiceSystem.startWakeword(flutterResult: result);
+            break;
+        case "setEmptyVoiceInputCounter":
+            let counter = call.arguments as! Int
+            print("[Table Mode] Setting counter to \(counter)")
+            emptyVoiceInputCounterLimit = counter
             break;
         default:
             break;
@@ -157,14 +163,14 @@ class TableMode : VoiceSystemImplementer {
         //Call Flutter with Cell input
         print("Detected cell value \(cellInput ?? "NO SPEECH INPUT RECOGNIZED")")
         if(cellInput == nil || cellInput == ""){
-                if(emptyVoiceInputCounter < 2){
+                if(emptyVoiceInputCounter < emptyVoiceInputCounterLimit){
                     emptyVoiceInputCounter += 1
                     voiceSystem.playBleep = PipelineState.recordSpeech
                     audioSystem.playBleep(positive: true, callback: audioPlayerDidFinishPlaying)
                 } else {
                     emptyVoiceInputCounter = 0
                     DispatchQueue.main.async {
-                        self.tableChannel.invokeMethod("inputCellValue", arguments: cellInput)
+                        self.tableChannel.invokeMethod("pause", arguments: nil)
                     }
                 }
                 return

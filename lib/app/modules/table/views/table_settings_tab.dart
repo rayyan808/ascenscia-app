@@ -86,6 +86,7 @@ class _SettingsTabWithState extends State<TableSettingsTab>
                                 children: [
                                   buildSelectTableMode(),
                                   buildTableDirection(),
+                                  buildMuteTable(),
                                   tableController.tableMode !=
                                           TableMode.readMode
                                       ? buildAutoMode()
@@ -99,6 +100,7 @@ class _SettingsTabWithState extends State<TableSettingsTab>
                                       ? buildShowColumn()
                                       : Container(),
                                   // buildOnlyNumbersSettings()
+                                  tableController.isAutoMode ? buildSilenceCycles() : Container()
                                 ],
                               ))
                         ],
@@ -202,6 +204,23 @@ class _SettingsTabWithState extends State<TableSettingsTab>
         },
       );
 
+  Widget buildSilenceCycles() => SettingsDropDownTile<int>(
+        title: "Silence",
+        subtitle: "Cycles",
+        values: <int, String>{
+          2: '1 minute',
+          3: '1.5 minutes',
+          4: '2 minutes',
+          5: '3 minutes',
+        },
+        selected: tableController.getSilenceCycles(),
+        onChanged: (value) {
+          setState(() {
+            tableController.setSilenceCycles(value);
+          });
+        },
+      );
+
   Widget buildShowColumn() {
     return SettingsSwitchTile(
       title: 'Use columns',
@@ -210,6 +229,20 @@ class _SettingsTabWithState extends State<TableSettingsTab>
       onChanged: (bool value) async {
         setState(() {
           tableController.setShowColumnGuidanceCells(value);
+        });
+      },
+    );
+  }
+
+
+  Widget buildMuteTable() {
+    return SettingsSwitchTile(
+      title: TableSettingsTitle.muteTable,
+      subtitle: TableSettingsSubtitle.muteTable,
+      value: tableController.getMutedTable(),
+      onChanged: (bool value) async {
+        setState(() {
+          tableController.setMutedTable(value);
         });
       },
     );

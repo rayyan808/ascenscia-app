@@ -49,7 +49,8 @@ enum Eln {
   LabOperator("LabOperator"),
   Biovia("Biovia"),
   ElabFTW("ElabFTW"),
-  SciNote("SciNote");
+  SciNote("SciNote"),
+  ClickUp("ClickUp");
 
   const Eln(this.name);
 

@@ -1,5 +1,6 @@
 import 'package:ascenscia/app/app_enum.dart';
 import 'package:ascenscia/app/modules/table/controllers/table_controller.dart';
+import 'package:ascenscia/app/services/table_service.dart';
 
 extension TableSettings on TableController {
   void setTableMode(int tableModeIndex) {
@@ -49,6 +50,30 @@ extension TableSettings on TableController {
     return this.tableDirectionIndex;
   }
 
+  int getSilenceCycles(){
+    return this.autoModeSilenceCyclesIndex;
+  }
+
+  void setSilenceCycles(int index){
+
+    box.write('autoModeSilenceCyclesIndex', index);
+    switch (index) {
+      case 2:
+       this.autoModeSilenceCyclesIndex = 2;
+       this.autoModeSilenceCycles = 3; // 1 minute
+      case 3:
+      this.autoModeSilenceCyclesIndex = 3;
+       this.autoModeSilenceCycles = 5; // 1 minute 30 seconds
+      case 4:
+      this.autoModeSilenceCyclesIndex = 4;
+       this.autoModeSilenceCycles = 7; // 2 minutes
+      case 5:
+      this.autoModeSilenceCyclesIndex = 5;
+      this.autoModeSilenceCycles = 12; // 3 minutes
+    }
+     TableService.activityChannel.invokeMethod("setEmptyVoiceInputCounter", this.autoModeSilenceCycles);
+  }
+
   void setAutoMode(bool autoMode) {
     this.isAutoMode = autoMode;
     box.write('autoMode', autoMode);
@@ -56,6 +81,10 @@ extension TableSettings on TableController {
 
   bool getAutoMode() {
     return this.isAutoMode;
+  }
+
+  bool getMutedTable(){
+    return this.isMutedTable;
   }
 
   void setOnlyNumbers(bool onlyNumbers) {
@@ -80,6 +109,11 @@ extension TableSettings on TableController {
     box.write('showColumn', showColumn);
   }
 
+  void setMutedTable(bool mutedTable) {
+    this.isMutedTable = mutedTable;
+    box.write('mutedTable', mutedTable);
+  }
+
   bool getShowColumnGuidanceCells() {
     return this.showColumnGuidanceCells;
   }
@@ -95,6 +129,10 @@ extension TableSettings on TableController {
     setShowColumnGuidanceCells(showColumnGuidanceCells);
     showRowGuidanceCells = box.read('showRow') ?? false;
     setShowColumnGuidanceCells(showRowGuidanceCells);
+    isMutedTable = box.read('mutedTable') ?? false;
+    setMutedTable(isMutedTable);
+    autoModeSilenceCyclesIndex = box.read('autoModeSilenceCyclesIndex') ?? 2;
+    setSilenceCycles(autoModeSilenceCyclesIndex);
   }
 
   Future<void> saveSettings() async {

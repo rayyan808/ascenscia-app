@@ -127,6 +127,40 @@ class NetworkService {
         options: Options(headers: headers));
   }
 
+
+  Future<Response> postMultiPartClickUp(
+      String url, String img, String caption,
+      {body, headers, query}) async {
+    try {
+      _dio!.options.headers.addAll({'Content-Type': 'multipart/form-data'});
+      print("📤 Headers: $headers");
+      print("📤 URL: $url");
+      print("📤 File: $img");
+
+      var formData = FormData.fromMap({
+        'attachment': await MultipartFile.fromFile(
+          img,
+          filename: caption,
+          contentType: MediaType("image", "jpeg"),
+        ),
+      });
+
+      var response = await _dio!.post(url,
+          data: formData,
+          queryParameters: query,
+          options: Options(headers: headers));
+
+      print("📥 Response status: ${response.statusCode}");
+      print("📥 Response data: ${response.statusMessage}");
+
+      return response;
+    } catch (e, stack) {
+      print("❌ postMultiPartClickUp failed: $e");
+      print("Stack: $stack");
+      rethrow;
+    }
+  }
+
   Future<Response> postMultiPartLabGuru(
       url, String img, String caption, String token, String elementUUID,
       {body, headers, query}) async {
@@ -172,6 +206,7 @@ class NetworkService {
   Future<Response> get(url, {headers, query}) async {
     try {
       print(url);
+      print(headers);
       return await _dio!
           .get(url, queryParameters: query, options: Options(headers: headers));
     } catch (e) {
