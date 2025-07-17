@@ -205,8 +205,14 @@ class HomeController extends ChangeNotifier {
       bluetoothAvailable = await platformService.startBluetoothManager();
       bluetoothManagerBooted = true;
     }
-    resetPageData();
-    getExperiments(null);
+    if(currentAPI == "ClickUp"){
+      await Future.delayed(Duration(seconds: 3));
+      resetPageData();
+      getExperiments(null);
+    } else {
+      resetPageData();
+      getExperiments(null);
+    }
   }
 
   void getSettings() async {
