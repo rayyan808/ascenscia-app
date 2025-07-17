@@ -22,6 +22,7 @@ func cleanUpTextForSSML(inputText: String) -> String {
     // Define replacements for number + space + unit format
     let replacements: [String: String] = [
         #"(\d+)\sµl"# : "$1 microliters",
+        #"(\d+)\sµL"# : "$1 microliters",
         #"(\d+)\s°C"# : "$1 degrees Celsius",
         #"(\d+)\smg"# : "$1 milligrams",
         #"(\d+)\sml"# : "$1 milliliters",

@@ -20,6 +20,8 @@ import 'package:ascenscia/main.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:sprintf/sprintf.dart';
+import 'package:html/parser.dart' show parse;
+import 'package:html/dom.dart';
 
 import '../../../models/experiment_model.dart';
 import '../../../models/protocol_model.dart';
@@ -128,7 +130,6 @@ class Biovia implements NotebookInterface {
     List<ProtocolModel> protocolList = [];
     dynamic experimentID = experimentModel.experimentID;
     List<String> steps = [];
-    RegExp changableValueRegex = RegExp(r'<in>(.*?)<\/in>'); // find changable values
     var x = await networkService.get(
         sprintf(rootURL + BioviaAPI.protocols, [experimentID]),
         headers: {'Authorization': 'Basic $token'});
@@ -158,33 +159,10 @@ class Biovia implements NotebookInterface {
       steps = [];
       var element = listedProcs[i];
       if (element['sectiondata'] != "") {
-        var rawSteps = element['sectiondata'][0]['Formats'][0]['Content'];
+        var rawSteps = element['sectiondata'][0]['Formats'][1]['Content'];
         print("RAW STEPS");
-        print(element['sectiondata'][0]);
-        var splitted = rawSteps.split(RegExp(r'~(\d+):'));
-        splitted.forEach((step) {
-              if (step != "")
-                {
-                  var protocolStep = ProtocolStepModel(textContent: step);
-                  // Check for changeable values
-                  try {
-                    List<String> inValues = changableValueRegex.allMatches(step).map((match) => match.group(1) ?? "").toList();
-                      if(inValues.isNotEmpty){
-                        protocolStep.changeValue = inValues[0];
-                      }
-                  } catch (e) {
-                    print(e);
-                  }
-                 // Check for timers
-                  var timerList = RegexParsers().extractTimerStrings(step.toString());
-                  if(timerList.isNotEmpty){
-                    print(timerList[0]);
-                    List<int>? timerTimes = RegexParsers().parseTimeStringToList(timerList[0]);
-                    protocolStep.timer = timerTimes;
-                  }
-                  protocolSteps.add(protocolStep);
-                  }
-            });
+        print(rawSteps);
+        protocolSteps = parseHtmlStepsWithTables(rawSteps, protocolNumber: i);
       }
       if (protocolSteps.length == 0) {
         protocolList.add(new ProtocolModel(descriptions: [
@@ -206,6 +184,76 @@ class Biovia implements NotebookInterface {
     }
     return protocolList;
   }
+
+
+List<ProtocolStepModel> parseHtmlStepsWithTables(String rawHtml, {required int protocolNumber}) {
+  final document = parse(rawHtml);
+  final children = document.body?.children ?? [];
+  final stepRegex = RegExp(r'^~\d+: Step \d+\.', caseSensitive: false);
+  final changeableRegex = RegExp(r'&lt;in&gt;(.*?)&lt;\/in&gt;', caseSensitive: false);
+
+  List<ProtocolStepModel> steps = [];
+  ProtocolStepModel? currentStep;
+    int stepCounter = 0;
+
+  for (int i = 0; i < children.length; i++) {
+    final element = children[i];
+
+    if (element.localName == 'p' && stepRegex.hasMatch(element.text.trim())) {
+      if (currentStep != null) steps.add(currentStep);
+
+      final plainText = element.text.trim().replaceFirst(RegExp(r'^~\d+:\s*'), '');
+      currentStep = ProtocolStepModel(textContent: plainText);
+
+      final inMatch = changeableRegex.firstMatch(element.innerHtml);
+      if (inMatch != null) {
+        currentStep.changeValue = inMatch.group(1);
+      }
+
+      // Check for timers
+      var timerList = RegexParsers().extractTimerStrings(element.innerHtml.toString());
+      if(timerList.isNotEmpty){
+        print(timerList[0]);
+        List<int>? timerTimes = RegexParsers().parseTimeStringToList(timerList[0]);
+        currentStep.timer = timerTimes;
+      }
+
+
+      stepCounter++; // Count each step
+    }
+
+    if (element.localName == 'figure' && currentStep != null) {
+      final table = element.querySelector('table');
+      if (table != null) {
+        final matrix = getTableData(table);
+        currentStep.tableData = TableModel(
+          matrix: matrix,
+          name: 'Protocol Step Table $stepCounter',
+          isReadOnly: false,
+          numberOfColumns: matrix[0].length,
+          numberOfRows: matrix.length,
+          elnStepReference: stepCounter - 1, // Store the index!
+          serverState: TableModelServerState.unsent,
+           protocolNumber: protocolNumber,
+        );
+      }
+    }
+  }
+
+  // Don't forget the last step
+  if (currentStep != null) steps.add(currentStep);
+
+  return steps;
+}
+
+  List<List<String>> getTableData(Element table) {
+    final rows = table.querySelectorAll('tr');
+    return rows.map((row) {
+      final cells = row.querySelectorAll('th, td');
+      return cells.map((cell) => cell.text.trim()).toList();
+    }).toList();
+  }
+
 
   @override
   Future<String> getOriginalProtocol(ExperimentModel model) async {
@@ -238,7 +286,105 @@ class Biovia implements NotebookInterface {
   }
 
   Future<bool> sendTableToServer(
-      ExperimentModel experimentModel, TableModel tableModel) async {
+    ExperimentModel experimentModel, TableModel tableModel) async {
+    try {
+      // Step 1: Fetch full HTML from Biovia
+      var x = await networkService.get(
+        sprintf(rootURL + BioviaAPI.protocols, [experimentModel.experimentID]),
+        headers: {'Authorization': 'Basic $token'}
+      );
+
+      var sections = x.data;
+      var protocolSections = sections.where((element) =>
+        element['title'].toString().contains('Ascenscia Protocol')).toList();
+
+      for (var protocol in protocolSections) {
+        // Step 2: Match protocol by ID
+        if (protocol['id'].toString() == experimentModel.protocols[tableModel.protocolNumber!].id.toString()) {
+          var rawSteps = protocol['sectiondata'][0]['Formats'][1]['Content'];
+          final stepRegex = RegExp(r'<p.*?>.*?~\d+: Step \d+\..*?<\/p>', dotAll: true);
+          final matches = stepRegex.allMatches(rawSteps).toList();
+
+          int stepIndex = 0;
+          List<String> updatedSteps = [];
+          for (var step in matches) {
+            String stepHtml = step.group(0)!;
+
+            // If current step contains the table we want to update
+            if (stepIndex == tableModel.elnStepReference) {
+              // Inject new table HTML
+              final updatedTableHtml = generateHtmlTable(tableModel);
+              if (stepHtml.contains("</p>")) {
+                // Inject directly after the <p> step
+                stepHtml = stepHtml + updatedTableHtml;
+              } else {
+                stepHtml = stepHtml + "<p>" + updatedTableHtml + "</p>";
+              }
+            }
+
+            updatedSteps.add(stepHtml);
+            stepIndex++;
+          }
+
+          // Step 3: Build payload and push update to Biovia
+          final payload = {
+            "id": protocol['id'],
+            "sectiontypeid": protocol['sectiontypeid'],
+            "documentid": protocol['documentid'],
+            "submitted": null,
+            "lastedited": protocol['lastedited'],
+            "lasteditedutcoffset": 0.0,
+            "created": protocol['created'],
+            "indexindocument": protocol['indexindocument'],
+            "authorid": protocol['authorid'],
+            "released": null,
+            "releasedutcoffset": 0.0,
+            "locked": null,
+            "lockedutcoffset": 0.0,
+            "lasteditedby": protocol['lasteditedby'],
+            "sharingtypeid": protocol['sharingtypeid'],
+            "renditionid": null,
+            "signed": null,
+            "countersigned": null,
+            "title": protocol['title'],
+            "sectionblockertype": protocol['sectionblockertype'],
+            "multipleauthors": protocol['multipleauthors'],
+            "lastindexinsection": protocol['lastindexinsection'],
+            "Isreadonly": false,
+            "Ismandatory": false,
+            "Isfixed": false,
+            "sectiondata": [
+              {
+                "datatypeid": 30,
+                "Formats": [
+                  {
+                    "Mimetype": "text/html",
+                    "Content": updatedSteps.join("\n")
+                  }
+                ]
+              }
+            ]
+          };
+
+          // Push updated section
+          final response = await networkService.put(
+            sprintf(rootURL + BioviaAPI.protocolOverwrite, [protocol['id']]),
+            body: payload,
+            headers: {
+              'Authorization': 'Basic $token',
+              "X-Requested-With": "HTTP Client"
+            }
+          );
+
+          print("[BIOVIA] Table synced to protocol step.");
+          return response.statusCode == 200;
+        }
+      }
+    } catch (e) {
+      print("[BIOVIA] Failed to send table: $e");
+      return false;
+    }
+
     return false;
   }
 
@@ -283,26 +429,41 @@ class Biovia implements NotebookInterface {
         }
       print("BEFORE ITS $contentBeforeProtocol");
 
-      final steps = stepRegex.allMatches(rawSteps);
+    final document = parse(rawSteps);
+    final children = document.body?.children ?? [];
+    final stepRegex = RegExp(r'^~\d+: Step \d+\.', caseSensitive: false);
+    final inTagRegex = RegExp(r'&lt;in&gt;(.*?)&lt;\/in&gt;');
 
-      print(protocol['id']);
-      List<String> updatedSteps = [];
+    List<String> updatedSteps = [];
+    int stepCounter = 0;
 
-      for (var step in steps) {
-        counter++;
-        String stepHtml = step.group(0)!;
+    for (int i = 0; i < children.length; i++) {
+      final element = children[i];
 
+      if (element.localName == 'p' && stepRegex.hasMatch(element.text.trim())) {
+        String stepHtml = element.outerHtml;
+        stepCounter++;
+
+        // Replace value if it's in changableList
         for (var item in changableList) {
           if (item['protocolId'].toString() == protocol['id'].toString() &&
-              item['stepIndex'].toString() == (counter - 1).toString()) {
-            stepHtml = replaceEscapedInTag(stepHtml, item['newValue']);
-            print("✅ Replaced Step HTML:");
-            print(stepHtml);
-            break; // break inner loop since we already matched and replaced
+              item['stepIndex'].toString() == (stepCounter - 1).toString()) {
+            stepHtml = stepHtml.replaceAllMapped(inTagRegex, (match) {
+              return '&lt;in&gt;${item['newValue']}&lt;/in&gt;';
+            });
+            break;
           }
-        }
+    }
 
-        updatedSteps.add(stepHtml);
+    // Check if next element is a figure (table)
+    if (i + 1 < children.length &&
+        children[i + 1].localName == 'figure') {
+      stepHtml += children[i + 1].outerHtml;
+      i++; // Skip table in next iteration
+    }
+
+    updatedSteps.add(stepHtml);
+  }
       }
       print(updatedSteps);
       print(sprintf(rootURL + BioviaAPI.protocolOverwrite, [protocol['id']]));
@@ -457,6 +618,20 @@ class Biovia implements NotebookInterface {
 
   Future<bool> createStepNote(experimentID, updateNotes) async {
     throw "UNINPLEMENTED";
+  }
+
+  String generateHtmlTable(TableModel tableModel) {
+    StringBuffer buffer = StringBuffer();
+    buffer.write('<figure class="table"><table border="1"><tbody>');
+    for (int i = 0; i < tableModel.matrix.length; i++) {
+      buffer.write('<tr>');
+      for (int j = 0; j < tableModel.matrix[i].length; j++) {
+        buffer.write('<td>${tableModel.matrix[i][j]}</td>');
+      }
+      buffer.write('</tr>');
+    }
+    buffer.write('</tbody></table></figure>');
+    return buffer.toString();
   }
 
   Future<bool> createImageNote(NoteModel note, experimentID) async {
