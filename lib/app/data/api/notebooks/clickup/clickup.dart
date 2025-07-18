@@ -459,8 +459,8 @@ List<ProtocolModel> parseMarkdownToProtocols(String markdown) {
       var noteValue = aggregatedNotes[i].value;
       if (noteValue.isNotEmpty) {
         var keyValue = aggregatedNotes[i].key;
-        var uploaded = await createNote(experimentID, noteValue,
-            "Ascenscia Notes for $keyValue at $dayMonthYear");
+        var uploaded = await createNote(experimentID, "Ascenscia Notes at $dayMonthYear: $noteValue",
+            "");
         textNotes
             .where((n) =>
                 n.protocolName == keyValue ||
