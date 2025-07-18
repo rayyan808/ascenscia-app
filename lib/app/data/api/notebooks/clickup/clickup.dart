@@ -89,8 +89,6 @@ class ClickUp implements NotebookInterface {
       teamsRegister.addAll({g['id']: g['name']});
     }
     experimentCollection!.teams = teamsRegister;
-    print("TEAMS");
-    print(teamsRegister);
     return true;
   }
 
@@ -109,14 +107,11 @@ class ClickUp implements NotebookInterface {
       spaceRegister.addAll({g['id']: g['name']});
     }
     experimentCollection!.spaces = spaceRegister;
-    print("spaces");
-    print(spaceRegister);
     currentSpace = spaceRegister.entries.first.key;
     return true;
   }
 
   Future<bool> getFolders() async {
-    print(currentSpace);
     var folders = await networkService.get(
         sprintf(rootURL + ClickUpAPI.folder, [currentSpace]),
          headers: {'Authorization': token},
@@ -131,14 +126,10 @@ class ClickUp implements NotebookInterface {
     }
     experimentCollection!.folders = folderRegister;
     currentFolder = folderRegister.entries.first.key;
-    print("folders");
-    print(folderRegister);
     return true;
   }
 
   Future<bool> getLists() async {
-    print(currentSpace);
-    print(currentFolder);
     var lists = await networkService.get(
         sprintf(rootURL + ClickUpAPI.list, [currentFolder]),
          headers: {'Authorization': token},
@@ -152,8 +143,6 @@ class ClickUp implements NotebookInterface {
       listRegister.addAll({g['id']: g['name']});
     }
     experimentCollection!.lists = listRegister;
-    print("lists");
-    print(listRegister);
     return true;
   }
 
@@ -198,8 +187,6 @@ class ClickUp implements NotebookInterface {
           sprintf(rootURL + ClickUpAPI.experiments, [listID]),
           headers: {'Authorization': token},
         );
-
-    print(response);
 
     if (response.statusCode == 401) {
       return (await authenticate()
@@ -246,7 +233,6 @@ class ClickUp implements NotebookInterface {
 Future<List<ProtocolModel>> getProtocols(
     ExperimentModel experimentModel) async {
   print("GETTING PROTOCOL STEPS");
-  print(experimentModel.experimentID);
   experimentModel.protocols = [];
   List<ProtocolModel> protocolList = [];
   dynamic experimentID = experimentModel.experimentID;
@@ -254,8 +240,6 @@ Future<List<ProtocolModel>> getProtocols(
           sprintf(rootURL + ClickUpAPI.experiment, [experimentID]),
           headers: {'Authorization': token},
   );
-
-    print(response);
   
 
   if (response.data.isEmpty) {
@@ -264,8 +248,6 @@ Future<List<ProtocolModel>> getProtocols(
     ]));
     return protocolList;
   } else {
-    print(response.data);
-    print("GOT HERE");
     var jsonData = response.data['markdown_description'].toString();
     protocolList = parseMarkdownToProtocols(jsonData);
   }
@@ -433,7 +415,6 @@ List<ProtocolModel> parseMarkdownToProtocols(String markdown) {
       );
       var rawMarkdown = response.data['markdown_description'];
         var cleanedMarkdown = normalizeAscensciaNotes(rawMarkdown);
-        print(cleanedMarkdown);
         var injectedStepNotes = injectStepNotes(cleanedMarkdown);
       await createStepNote(experimentID, injectedStepNotes).then((value) {
           if (value) {
@@ -515,14 +496,12 @@ List<ProtocolModel> parseMarkdownToProtocols(String markdown) {
       experimentID, descriptions, String sectionHeader) async {
     var body = {
       "comment_text": descriptions};
-    print(body);
     var response = await networkService.post(
               sprintf(rootURL + ClickUpAPI.comment, [experimentID]),
               body: body,
               headers: {'Authorization': token,
               "Content-Type": "application/json"
               });
-    print(response);
     if (response.statusCode != 200) {
       return false;
     }
@@ -540,7 +519,6 @@ List<ProtocolModel> parseMarkdownToProtocols(String markdown) {
           headers: {'Authorization': token,
           "Content-Type": "application/json"
           });
-      print(response);
       if (response.statusCode != 200) {
         return false;
       } else {
@@ -562,7 +540,6 @@ List<ProtocolModel> parseMarkdownToProtocols(String markdown) {
             'content-type' : 'multipart/form-data',
             'Authorization': token
           });
-        print(response);
       if (response.statusCode != 201) {
         return false;
       } else {
@@ -621,7 +598,6 @@ List<ProtocolModel> parseMarkdownToProtocols(String markdown) {
 
 
   String injectStepNotes(String markdownText) {
-    print('injecting..');
     final lines = markdownText.split('\n');
 
     var textNotes = notes.where((n) =>
@@ -634,7 +610,6 @@ List<ProtocolModel> parseMarkdownToProtocols(String markdown) {
       if(note.isStepNote){
       final timestamp = note.timeStamp.substring(0, 16).replaceAll("T", " ");
       final markdownNote = ["**Ascenscia Step Note** ⏱️ *$timestamp* : _${note.description}_"];
-      print(markdownNote);
       notesByStep.putIfAbsent(note.stepNumber, () => []).addAll(markdownNote);
       }
     }

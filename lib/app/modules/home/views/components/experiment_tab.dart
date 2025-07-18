@@ -176,7 +176,8 @@ class _ExperimentTabState extends State<ExperimentTab> {
                   Visibility(
                     visible: homeController.currentAPI == "ElabJournal" ||
                             homeController.currentAPI == "SciNote" ||
-                            homeController.currentAPI == "LabGuru"
+                            homeController.currentAPI == "LabGuru" ||
+                             homeController.currentAPI == "ClickUp"
                         ? true
                         : false,
                     child: SizedBox(
@@ -198,6 +199,7 @@ class _ExperimentTabState extends State<ExperimentTab> {
                           borderRadius: BorderRadius.circular(10)),
                       child: IconButton(
                         onPressed: () {
+                          if(homeController.loadingState == LoadingState.done){
                           if (homeController.currentAPI == "ElabJournal") {
                             showDialog(
                               context: context,
@@ -263,7 +265,7 @@ class _ExperimentTabState extends State<ExperimentTab> {
                           } else {
                             print('No filters available for this connection');
                           }
-                        },
+                        }},
                         icon: Icon(
                           Icons.filter_list,
                           color: Theme.of(context).colorScheme.secondary,
