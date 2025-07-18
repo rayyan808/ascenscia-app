@@ -750,11 +750,13 @@ class VoiceService : Service() {
             // Define replacements for number + space + unit format
             val replacements = mapOf(
                 """(\d+)\sµl""" to """$1 microliters""",
+                """(\d+)\sµL""" to """$1 microliters""",
                 """(\d+)\sµM""" to """$1 micromolar""",
                 """(\d+)\s°C""" to """$1 degrees Celsius""",
                 """(\d+)\smg""" to """$1 milligrams""",
                 """(\d+)\sml""" to """$1 milliliters""",
                 """(\d+)\sµl""" to """$1 microliters""",
+                """(\d+)\sµL""" to """$1 microliters""",
                 """(\d+)\sμl""" to """$1 microliters """, // Alternative micro symbol
                 """(\d+)\sng""" to """$1 nanograms""",
                 """(\d+)\sµg""" to """$1 micrograms""",
