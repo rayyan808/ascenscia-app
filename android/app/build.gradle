@@ -51,8 +51,8 @@ defaultConfig {
     applicationId "com.ascenscia.ascenscia"
     minSdkVersion 31
     targetSdkVersion 35
-    versionCode Integer.parseInt(flutterVersionCode)
-    versionName flutterVersionName
+    versionCode 35
+    versionName "0.8.2"
     multiDexEnabled true
 }
 
