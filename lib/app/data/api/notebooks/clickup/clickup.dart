@@ -431,9 +431,10 @@ List<ProtocolModel> parseMarkdownToProtocols(String markdown) {
           sprintf(rootURL + ClickUpAPI.experiment, [experimentID]),
           headers: {'Authorization': token},
       );
-      var originalMarkdownSteps = response.data['markdown_description'].toString();
-      var injectedStepNotes = injectStepNotes(originalMarkdownSteps);
-      print(injectedStepNotes);
+      var rawMarkdown = response.data['markdown_description'];
+        var cleanedMarkdown = normalizeAscensciaNotes(rawMarkdown);
+        print(cleanedMarkdown);
+        var injectedStepNotes = injectStepNotes(cleanedMarkdown);
       await createStepNote(experimentID, injectedStepNotes).then((value) {
           if (value) {
              var unsentStepNotes = notes.where((n) =>
@@ -465,24 +466,8 @@ List<ProtocolModel> parseMarkdownToProtocols(String markdown) {
         });
     }
 
-    
-
-
     for (var note in textNotes) {
-      if (note.isStepNote) {
-        String content = updatedHTMLSteps[note.stepNumber]['title'];
-       final timestamp = note.timeStamp.substring(0, 16).replaceAll("T", " ");
-        final markdownNote = """
-        > **🧠 Ascenscia Step Note**  
-        > ⏱️ *$timestamp*  
-        > ${note.description}  
-        > ${note.translation}
-        """;
-
-        content = "$content\n\n$markdownNote";
-        updatedSteps = updateJsonTitle(updatedSteps, note.stepNumber, content);
-
-      } else {
+      if (!note.isStepNote) {
         noteCategories['General Ascenscia Notes'] =
             noteCategories['General Ascenscia Notes']! + note.noteformattingClickUp();
       }
@@ -588,27 +573,6 @@ List<ProtocolModel> parseMarkdownToProtocols(String markdown) {
     }
   }
 
-  String updateJsonTitle(String jsonString, int index, String newText) {
-    // Parse the JSON string into a List of dynamic objects (Maps)
-    List<Map<String, dynamic>> jsonArray =
-        List<Map<String, dynamic>>.from(jsonDecode(jsonString));
-
-    // Ensure the index is valid
-    if (index < 0 || index >= jsonArray.length) {
-      throw RangeError(
-          "Index out of range. Must be within the bounds of the JSON array.");
-    }
-
-    // Update the title of the specified item
-    Map<String, dynamic> item = jsonArray[index];
-
-    if (item.containsKey('title')) {
-      item['title'] = "$newText";
-    }
-
-    return jsonEncode(jsonArray);
-  }
-
   Future<List<Map<dynamic, dynamic>>?> getHtmlSteps(experimentID) async {
     var htmlStepsWithFieldID = <Map>[];
     // GET ALL ORIGINAL STEPS IN HTML AND PUT IN LIST
@@ -657,20 +621,20 @@ List<ProtocolModel> parseMarkdownToProtocols(String markdown) {
 
 
   String injectStepNotes(String markdownText) {
+    print('injecting..');
     final lines = markdownText.split('\n');
 
+    var textNotes = notes.where((n) =>
+        !n.isImage &&
+        n.serverState != NoteModelServerState.sent &&
+        n.serverState != NoteModelServerState.editedSent);
+
   final Map<int, List<String>> notesByStep = {};
-    for (final note in notes) {
-      if(!note.isImage || note.isStepNote){
+    for (final note in textNotes) {
+      if(note.isStepNote){
       final timestamp = note.timeStamp.substring(0, 16).replaceAll("T", " ");
-      final markdownNote = [
-        '',
-        '> **Ascenscia Step Note**',
-        '> ⏱️ *$timestamp*',
-        '> ${note.description}',
-        if (note.translation.isNotEmpty) '> ${note.translation}',
-        ''
-      ];
+      final markdownNote = ["**Ascenscia Step Note** ⏱️ *$timestamp* : _${note.description}_"];
+      print(markdownNote);
       notesByStep.putIfAbsent(note.stepNumber, () => []).addAll(markdownNote);
       }
     }
@@ -715,7 +679,58 @@ List<ProtocolModel> parseMarkdownToProtocols(String markdown) {
       updatedLines.addAll(notesByStep[currentStep]!);
     }
 
-    return updatedLines.join('\n');
+    return updatedLines.join('\n').trim();
+    }
+
+
+    String normalizeAscensciaNotes(String markdown) {
+      final lines = markdown.split('\n');
+      final List<String> output = [];
+      bool inNoteBlock = false;
+      List<String> currentNote = [];
+
+      for (var line in lines) {
+        if (line.trim().startsWith('> **Ascenscia Step Note**')) {
+          // Start of a new note block
+          if (inNoteBlock) {
+            // Commit the previous note before starting new one
+            output.addAll(_sanitizeNote(currentNote));
+            currentNote.clear();
+          }
+          inNoteBlock = true;
+        }
+
+        if (inNoteBlock && line.trim().isEmpty) {
+          // Skip empty lines within a note block
+          continue;
+        }
+
+        if (inNoteBlock) {
+          currentNote.add(line);
+          // End of note if next line is not a note or EOF
+          continue;
+        } else {
+          output.add(line);
+        }
+      }
+
+      // Final note block at EOF
+      if (inNoteBlock && currentNote.isNotEmpty) {
+        output.addAll(_sanitizeNote(currentNote));
+      }
+
+      return output.join('\n');
+    }
+
+    List<String> _sanitizeNote(List<String> noteLines) {
+      // Ensure clean, dense format without empty lines between entries
+      final sanitized = <String>[];
+      for (var line in noteLines) {
+        if (line.trim().isNotEmpty) {
+          sanitized.add(line.trimRight());
+        }
+      }
+      return [...sanitized, '']; // Add one empty line after note block
     }
 
     @override
@@ -736,17 +751,40 @@ List<ProtocolModel> parseMarkdownToProtocols(String markdown) {
     elementaService.createEvent(eventName, params);
   }
 
-  Future<void> setQueryParameters(Map<dynamic, String> params) async {
-    if (params['project'] == 'Any' || params['project'] == null) {
-      currentProject = null;
-    } else if (params['project'] != null &&
-        params['project'] != currentProject) {
-      currentProject = projectRegister.entries
-          .firstWhere((element) => element.value == params['project'],
-              orElse: null)
-          .value;
+  @override
+    Future<void> setQueryParameters(Map<dynamic, String> params) async {
+      // Update space if provided
+      if (params.containsKey('space')) {
+        currentSpace = spaceRegister.entries
+            .firstWhere((e) => e.value == params['space'])
+            .key;
+        if (currentSpace != null) {
+          await getFolders(); // Refresh folders for new space
+        }
+      }
+
+      // Update folder if provided
+      if (params.containsKey('folder')) {
+        currentFolder = folderRegister.entries
+            .firstWhere((e) => e.value == params['folder'])
+            .key;
+        if (currentFolder != null) {
+          await getLists(); // Refresh lists for new folder
+        }
+      }
+
+      // Update list if provided
+      if (params.containsKey('list')) {
+        var listID = listRegister.entries
+            .firstWhere((e) => e.value == params['list'])
+            .key;
+
+        // Override experiment query if we want to filter to specific list
+        if (listID != null) {
+          listRegister = {listID: params['list']!};
+        }
+      }
     }
-  }
 
   @override
   void resetPageData() {

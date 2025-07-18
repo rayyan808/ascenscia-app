@@ -37,12 +37,18 @@ class _NestedFilterOverlayState extends State<NestedFilterOverlay> {
   late List<String> studyList;
   late List<String> experimentList;
   late List<String> teamList;
+  late List<String> clickUpSpaceList;
+  late List<String> clickUpFolderList;
+  late List<String> clickUpListList;
 
   String projectFilter = "";
   String teamFilter = "";
   String groupFilter = "";
   String studyFilter = "";
   String experimentFilter = "";
+  String spaceFilter = "";
+  String folderFilter = "";
+  String listFilter = "";
 
   @override
   void initState() {
@@ -70,6 +76,15 @@ class _NestedFilterOverlayState extends State<NestedFilterOverlay> {
     } else if (currentFilter == FilterType.group) {
       groupList = experimentCollection.groups.values.toList();
       groupFilter = groupList.first;
+    } else if (currentFilter == FilterType.space) {
+        clickUpSpaceList = experimentCollection.spaces.values.toList();
+        spaceFilter = clickUpSpaceList.first;
+    } else if (currentFilter == FilterType.folder) {
+        clickUpFolderList = experimentCollection.folders.values.toList();
+        folderFilter = clickUpFolderList.first;
+    } else if (currentFilter == FilterType.list) {
+        clickUpListList = experimentCollection.lists.values.toList();
+        listFilter = clickUpListList.first;
     }
 
     super.initState();
@@ -154,6 +169,33 @@ class _NestedFilterOverlayState extends State<NestedFilterOverlay> {
                         onChanged: (String? filterValue) {
                           experimentFilter = filterValue!;
                         }),
+                  if (FilterType.space == filters.first)
+                    NestedFilterDropdown(
+                      dropDownitems: clickUpSpaceList,
+                      identifier: "Space",
+                      homeController: homeController,
+                      onChanged: (String? filterValue) {
+                        spaceFilter = filterValue!;
+                      },
+                    ),
+                  if (FilterType.folder == filters.first)
+                    NestedFilterDropdown(
+                      dropDownitems: clickUpFolderList,
+                      identifier: "Folder",
+                      homeController: homeController,
+                      onChanged: (String? filterValue) {
+                        folderFilter = filterValue!;
+                      },
+                    ),
+                  if (FilterType.list == filters.first)
+                    NestedFilterDropdown(
+                      dropDownitems: clickUpListList,
+                      identifier: "List",
+                      homeController: homeController,
+                      onChanged: (String? filterValue) {
+                        listFilter = filterValue!;
+                      },
+                    ),
                   SizedBox(
                     height: 20,
                   ),
@@ -209,6 +251,15 @@ class _NestedFilterOverlayState extends State<NestedFilterOverlay> {
                             case FilterType.experiment:
                               await homeController.setQueryParameters(
                                   {'experiment': experimentFilter});
+                              break;
+                            case FilterType.space:
+                              await homeController.setQueryParameters({'space': spaceFilter});
+                              break;
+                            case FilterType.folder:
+                              await homeController.setQueryParameters({'folder': folderFilter});
+                              break;
+                            case FilterType.list:
+                              await homeController.setQueryParameters({'list': listFilter});
                               break;
                             default:
                           }

@@ -186,7 +186,8 @@ class _ExperimentTabState extends State<ExperimentTab> {
                   Visibility(
                     visible: homeController.currentAPI == "ElabJournal" ||
                             homeController.currentAPI == "SciNote" ||
-                            homeController.currentAPI == "LabGuru"
+                            homeController.currentAPI == "LabGuru" ||
+                            homeController.currentAPI == "ClickUp"
                         ? true
                         : false,
                     child: Container(
@@ -225,6 +226,22 @@ class _ExperimentTabState extends State<ExperimentTab> {
                                     FilterType.team,
                                     FilterType.project,
                                     FilterType.experiment
+                                  ],
+                                );
+                              },
+                            );
+                          }else if (homeController.currentAPI == "ClickUp") {
+                            showDialog(
+                              context: context,
+                              builder: (BuildContext context) {
+                                return NestedFilterOverlay(
+                                  homeController: homeController,
+                                  notificationService: notificationService,
+                                  settingsService: settingsService,
+                                  filters: [
+                                    FilterType.space,
+                                    FilterType.folder,
+                                    FilterType.list
                                   ],
                                 );
                               },

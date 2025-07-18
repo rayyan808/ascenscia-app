@@ -73,7 +73,7 @@ enum DeviceType {
   }
 }
 
-enum FilterType { group, team, project, study, experiment }
+enum FilterType { group, team, project, study, experiment,  space, folder, list}
 
 enum HighlightCategory { timer, temperature, liquidAmount, mass, changable, other }
 
