@@ -52,10 +52,10 @@ class HighLightFactory {
     r'\b-?\d+([.,]\d+)?(?:-\d+([.,]\d+)?)?\s?(?:second|s|seconds|sec|secs|minute|minutes|min|mins|hour|hours|hr|hrs|h)\b');
 
   final RegExp temperatureRegExp = RegExp(
-      r'\b-?\d+([.,]\d+)?(?:-\d+([.,]\d+)?)?\s?(?:(°C|celsius|centigrade)|(°F|fahrenheit))\b');
+      r'\b-?\d+([.,]\d+)?(?:-\d+([.,]\d+)?)?\s?(?:(°C|celsius|centigrade|C)|(°F|fahrenheit))\b');
 
   final RegExp liquidRegExp = RegExp(
-      r'\b-?\d+([.,]\d+)?(?:-\d+([.,]\d+)?)?\s?(?:l|liter|liters|ml|milliliter|milliliters|μl|μL|µL|µl|microliter|microliters|gal|gallon|gallons|fl oz|fluid ounce|fluid ounces)\b');
+      r'\b-?\d+([.,]\d+)?(?:-\d+([.,]\d+)?)?\s?(?:l|liter|liters|ml|mL|milliliter|milliliters|μl|μL|µL|µl|microliter|microliters|gal|gallon|gallons|fl oz|fluid ounce|fluid ounces)\b');
 
   final RegExp massRegExp = RegExp(
       r'\b-?\d+([.,]\d+)?(?:-\d+([.,]\d+)?)?\s?(?:kg|kilogram|kilograms|g|gram|grams|mg|milligram|milligrams|μg|µg|microgram|micrograms|t|tonne|tonnes|metric ton|metric tons)\b');

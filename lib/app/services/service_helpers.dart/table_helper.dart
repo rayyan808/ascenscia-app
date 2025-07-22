@@ -52,7 +52,13 @@ extension TableHelper on TableService {
           } else {
             if(customEntity != "empty"){
               if(customEntity != "none"){
-              tableController.changeCellValue(customEntity.toString());
+                tableController.changeCellValue(customEntity.toString());
+                var x = tableController.hasFillingTableEnded();
+              if (x) {
+                speakTTS(
+                    "Table Complete, do you want to sync this table with the ELN and go back to the protocol?");
+                tableController.spinnerState = false; // stop spinner on complete
+              } else {
               int nextCell = await tableController.nextCell();
               tableController.selectCell(nextCell);
               if(tableController.isMutedTable){
@@ -60,6 +66,7 @@ extension TableHelper on TableService {
               } else {
                   speakTTS("I got $customEntity, moving to next cell ${tableController.currentCellStatus()}");
               }
+            }
             }
              else{
               speakTTS("Sorry, I did not get the value");
