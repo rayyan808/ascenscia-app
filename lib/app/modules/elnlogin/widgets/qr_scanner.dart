@@ -60,25 +60,28 @@ class _QRScannerState extends State<QRScanner> {
     );
   }
 
-  void _onQRViewCreated(QRViewController qrController) {
-    controller = qrController;
-    controller.scannedDataStream.listen((Barcode scanData) {
-      final code = scanData.code;
-      if (code == null) {
-        Navigator.restorablePushNamedAndRemoveUntil(
-          context,
-          Routes.ELEMENTALOGIN,
-          (route) => false,
-        );
-      } else if (code.contains(';') && !loadingQR) {
-        setState(() => loadingQR = true);
-        elnLoginController.qrCode = code;
-        elnLoginController.login(Eln.ElabJournal, context);
-        // After invoking login, clear loading state
-        if (mounted) {
-          setState(() => loadingQR = false);
-        }
+void _onQRViewCreated(QRViewController qrController) {
+  controller = qrController;
+  controller.scannedDataStream.listen((Barcode scanData) async {
+    final code = scanData.code;
+    if (code == null) {
+      Navigator.restorablePushNamedAndRemoveUntil(
+        context,
+        Routes.ELEMENTALOGIN,
+        (route) => false,
+      );
+    } else if (code.contains(';') && !loadingQR) {
+      setState(() => loadingQR = true);
+      await controller.pauseCamera(); // 🔒 Stop multiple triggers
+
+      elnLoginController.qrCode = code;
+      elnLoginController.login(Eln.ElabJournal, context);
+
+      if (mounted) {
+        setState(() => loadingQR = false);
+        await controller.resumeCamera(); // 🔓 Optionally resume
       }
-    });
-  }
+    }
+  });
+}
 }
