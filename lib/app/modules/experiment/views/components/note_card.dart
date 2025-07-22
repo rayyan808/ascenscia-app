@@ -284,8 +284,32 @@ class _NoteCardWithState extends State<NoteCard> with RestorationMixin {
         child: Stack(
           children: [
             Column(children: [
-              widget.note.isImage
-                  ? Image.file(File(widget.note.audioFile))
+             widget.note.isImage
+                  ? Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        ConstrainedBox(
+                          constraints: BoxConstraints(
+                            maxHeight: 300, // adjust as needed
+                            maxWidth: double.infinity,
+                          ),
+                          child: Image.file(
+                            File(widget.note.audioFile),
+                            fit: BoxFit.contain,
+                          ),
+                        ),
+                        if (widget.note.imageCaption.isNotEmpty) ...[
+                          const SizedBox(height: 8),
+                          Text(
+                            "Caption: ${widget.note.imageCaption}",
+                            style: Theme.of(context).textTheme.bodyMedium!.copyWith(
+                                  fontStyle: FontStyle.italic,
+                                  color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                                ),
+                          ),
+                        ],
+                      ],
+                    )
                   : Text(
                       widget.note.description,
                       style: Theme.of(context).textTheme.labelLarge!.copyWith(
