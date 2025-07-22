@@ -620,7 +620,7 @@ class TableController extends ChangeNotifier {
   // Editing table
   Future<bool> changeCellValue(String value) async {
     if(value != ""){
-          var useAI = settingsService.getDataPrivacy();
+          var useAI = settingsService.getAIMode();
     controllers[currentCell].text =
         useAI ? await cleanInputWithAI(value) : cleanInputLocally(value);
     _tableModel!.changedCells.add(currentCell);

@@ -226,7 +226,7 @@ class _NoteViewState extends State<NoteView> {
       foregroundColor: Theme.of(context).colorScheme.secondary,
       backgroundColor: Theme.of(context).colorScheme.surface,
       renderOverlay: false,
-      children: settingService.getDataPrivacy()
+      children: settingService.getAIMode()
           ? [
               SpeedDialChild(
                   child: Icon(Icons.edit),

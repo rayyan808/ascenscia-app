@@ -33,7 +33,7 @@ class TableService {
             pauseTable();
           }
         } else {
-          if (settingsService.getDataPrivacy()) {
+          if (settingsService.getAIMode()) {
           sendPromptToOpenAI(query);
           } else {
           predictLUIS(query,

@@ -1040,7 +1040,7 @@ final class SettingsTitle {
   static final String languageSettings = "Language settings";
   static final String generalTTSLanguage = "General TTS language";
   static final String protocolLanguage = "Protocol language";
-  static final String privateMode = "Private mode";
+  static final String privateMode = "AI Mode";
   static final String voice = "Voice";
   static final String sensitivity = "Sensitivity";
   static final String cutOffTime = "Cut off time";
@@ -1068,7 +1068,7 @@ final class SettingsSubtitle {
       "Language to translate your notes";
   static final String languageTTS = "Text-to-speech language";
   static final String privateTurnOff =
-      "Don't use AI for intents, protocolization, summerization, translation and cleaning text";
+      "Use AI for commands, protocolization, summerization, translation and cleaning text";
   static final String voiceSettings = "Sensitivity, Cut off, Gap, Voice Speed";
   static final String voiceSensitivity =
       "How strict the engine is in detecting speech";

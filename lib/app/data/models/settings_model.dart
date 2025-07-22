@@ -1,5 +1,5 @@
 class SettingsModel {
-  bool isDataPrivate = false;
+  bool isAIMode = true;
   bool smartProtocolStepsEnabled = true;
   bool darkMode = false;
   bool agreementSigned = false;
@@ -37,7 +37,7 @@ class SettingsModel {
   String organizationName = '';
 
   SettingsModel(
-      {required this.isDataPrivate,
+      {required this.isAIMode,
       required this.darkMode,
       required this.elementaUsername,
       required this.elementaToken,
@@ -100,6 +100,7 @@ class SettingsModel {
     this.ttsLanguage = json['ttsLanguage'];
     this.ssmlLanguage = json['ssmlLanguage'];
     this.agreementSigned = json['agreementSigned'];
+    this.isAIMode = json['isAIMode'];
     this.showLockscreenOverlay = json['showLockscreenOverlay'];
     this.elementaRefreshToken = json['elementaRefreshToken'];
     this.onPremiseMode = json['onPremiseMode'];
@@ -138,6 +139,7 @@ class SettingsModel {
     data['agreementSigned'] = this.agreementSigned;
     data['showLockscreenOverlay'] = this.showLockscreenOverlay;
     data['onPremiseMode'] = this.onPremiseMode;
+    data['isAIMode'] = this.isAIMode;
     return data;
   }
 }

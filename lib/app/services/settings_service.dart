@@ -11,7 +11,7 @@ class SettingsService {
   final box = GetStorage();
 
   late SettingsModel currentSettings = new SettingsModel(
-      isDataPrivate: false,
+      isAIMode: true,
       darkMode: false,
       muteProtocolSteps: false,
       smartProtocolStepsEnabled: true,
@@ -93,7 +93,7 @@ class SettingsService {
     this.currentSettings.darkMode = box.read('darkMode') ?? false;
     this.currentSettings.currentAPI =
         box.read('API') != null ? box.read('API') : "empty";
-    this.currentSettings.isDataPrivate = box.read('isDataPrivate') ?? false;
+    this.currentSettings.isAIMode = box.read('isAIMode') ?? true;
     this.currentSettings.voiceInputLanguage =
         box.read('voiceInputLanguage') ?? "en-US";
     this.currentSettings.ssmlSpeaker =
@@ -181,13 +181,13 @@ class SettingsService {
     return this.currentSettings.currentAPI;
   }
 
-  void setDataPrivacy(bool val) {
-    this.currentSettings.isDataPrivate = val;
-    box.write('isDataPrivate', val);
+  void setAIMode(bool val) {
+    this.currentSettings.isAIMode = val;
+    box.write('isAIMode', val);
   }
 
-  bool getDataPrivacy() {
-    return this.currentSettings.isDataPrivate;
+  bool getAIMode() {
+    return this.currentSettings.isAIMode;
   }
 
   void setElnOrganization(String val) {
@@ -372,7 +372,7 @@ class SettingsService {
     box.write('luisAppID', this.currentSettings.luisAppID);
     box.write('darkMode', this.currentSettings.darkMode);
     box.write('admin', this.currentSettings.admin);
-    box.write('isDataPrivate', this.currentSettings.isDataPrivate);
+    box.write('isAIMode', this.currentSettings.isAIMode);
     box.write('voiceInputLanguage', this.currentSettings.voiceInputLanguage);
     box.write('ttsLanguage', this.currentSettings.ttsLanguage);
 

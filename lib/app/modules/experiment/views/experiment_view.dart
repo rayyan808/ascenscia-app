@@ -906,7 +906,7 @@ class _ExperimentViewWithState extends State<ExperimentView>
                         onTap: () => {experimentController.willMakePhoto()}),
                   ...[
                     if (notesService.notes.length > 1 &&
-                        settingsService.getDataPrivacy())
+                        settingsService.getAIMode())
                       SpeedDialChild(
                           child: Icon(Icons.star),
                           label: 'Summarize notes',

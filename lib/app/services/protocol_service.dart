@@ -50,7 +50,7 @@ class ProtocolAPIService {
     switch (methodCall.method) {
       case "predictLUIS":
         var query = methodCall.arguments as String;
-        if (settingsService.getDataPrivacy()) {
+        if (settingsService.getAIMode()) {
           sendPromptToOpenAI(query);
         } else {
           predictLUIS(query);

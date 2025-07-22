@@ -119,7 +119,7 @@ class ExperimentHelp extends StatelessWidget {
                 SizedBox(
               height: 20,
             ),
-            settingsService.getDataPrivacy()?
+            settingsService.getAIMode()?
               Column(children: [
               RichText(
                   textAlign: TextAlign.center,

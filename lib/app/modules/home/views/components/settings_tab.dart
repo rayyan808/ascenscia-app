@@ -268,10 +268,10 @@ class _SettingsTabWithState extends State<SettingsTab> {
         title: SettingsTitle.privateMode,
         subtitle: SettingsSubtitle.privateTurnOff,
         isThreeLine: true,
-        value: !settingsService.getDataPrivacy(),
+        value: settingsService.getAIMode(),
         onChanged: (value) async {
           setState(() {
-            settingsService.setDataPrivacy(!value);
+            settingsService.setAIMode(value);
           });
         },
       );
