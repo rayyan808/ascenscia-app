@@ -642,7 +642,16 @@ class TableController extends ChangeNotifier {
         tableDirection == TableDirection.rightToLeft;
   }
 
+  String normalizeDecimal(String input) {
+      final regex = RegExp(r'\b0(\d+)\b');
+      return input.replaceAllMapped(regex, (match) {
+        final digits = match.group(1)!;
+        return '0.${digits}';
+  });
+  }
+
   String cleanInputLocally(String input) {
+    input = normalizeDecimal(input);
     if (input.contains("microliter") || input.contains("microliters") || input.contains("micro liter")) {
       input =
           input.replaceAll("microliters", "μl").replaceAll("microliter", "μl").replaceAll("mirco liter", "μl");
@@ -680,6 +689,7 @@ class TableController extends ChangeNotifier {
   }
 
   Future<String> cleanInputWithAI(String text) async {
+    text = normalizeDecimal(text);
     String apiKey = '5e045030e418478dac73fa26712f0f5a';
     String endpoint =
         'https://azureopenaiascenscia.openai.azure.com/openai/deployments/ascenscia-gpt4o/chat/completions?api-version=2024-02-15-preview';
