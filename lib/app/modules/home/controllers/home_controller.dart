@@ -206,7 +206,7 @@ class HomeController extends ChangeNotifier {
       bluetoothManagerBooted = true;
     }
     if(currentAPI == "ClickUp"){
-      await Future.delayed(Duration(seconds: 3));
+      await Future.delayed(Duration(seconds: 5));
       resetPageData();
       getExperiments(null);
     } else {

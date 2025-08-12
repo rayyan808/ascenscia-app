@@ -159,7 +159,7 @@ class ElnView extends StatelessWidget {
                                           "Return to login".toUpperCase(),
                                           style: Theme.of(context)
                                               .textTheme
-                                              .bodyMedium,
+                                              .bodyMedium!.copyWith(color: Colors.white)
                                         ),
                                       )
                                     ]),

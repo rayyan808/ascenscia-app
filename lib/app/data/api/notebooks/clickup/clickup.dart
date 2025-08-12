@@ -82,11 +82,13 @@ class ClickUp implements NotebookInterface {
       );
     if (teams.statusCode == 401) {
       reportEvent("AUTHORIZATION FAILED", {'api': 'ClickUp'});
+      print("Teams not authorized");
       return false;
     }
     teamsRegister = {};
     for (var g in teams.data['teams']) {
       teamsRegister.addAll({g['id']: g['name']});
+      print(teamsRegister);
     }
     experimentCollection!.teams = teamsRegister;
     return true;
@@ -104,11 +106,39 @@ class ClickUp implements NotebookInterface {
     }
     spaceRegister = {};
     for (var g in spaces.data['spaces']) {
-      spaceRegister.addAll({g['id']: g['name']});
+      var containsFolders = await checkForEmptyFolder(g['id']);
+      if(containsFolders){
+        spaceRegister.addAll({g['id']: g['name']});
+      } 
     }
     experimentCollection!.spaces = spaceRegister;
+    print("SPACES!");
+    print(experimentCollection!.spaces);
     currentSpace = spaceRegister.entries.first.key;
     return true;
+  }
+
+  Future<bool> checkForEmptyFolder(dynamic spaceNumber) async {
+    var folders = await networkService.get(
+        sprintf(rootURL + ClickUpAPI.folder, [spaceNumber]),
+         headers: {'Authorization': token},
+      );
+    if (folders.statusCode == 401) {
+      print("401 in check folder function!");
+      return false;
+    }
+    folderRegister = {};
+    for (var g in folders.data['folders']) {
+      folderRegister.addAll({g['id']: g['name']});
+    }
+    print(folderRegister);
+    if (folderRegister.isNotEmpty){
+      print("Folders wasnt empty, continuing");
+      return true;
+    } else {
+      print("Folder was empty, removing space");
+      return false;
+    } 
   }
 
   Future<bool> getFolders() async {
@@ -122,14 +152,46 @@ class ClickUp implements NotebookInterface {
     }
     folderRegister = {};
     for (var g in folders.data['folders']) {
-      folderRegister.addAll({g['id']: g['name']});
+      var containsList = await checkForEmptyList(g['id']);
+      if(containsList){
+         folderRegister.addAll({g['id']: g['name']});
+      }
+    }
+    if(folderRegister == {}){
+      // CHANGE CURRENT SPACE
     }
     experimentCollection!.folders = folderRegister;
+    print(folderRegister);
     currentFolder = folderRegister.entries.first.key;
     return true;
   }
 
+  Future<bool> checkForEmptyList(dynamic folderNumber) async {
+    var lists = await networkService.get(
+        sprintf(rootURL + ClickUpAPI.list, [folderNumber]),
+         headers: {'Authorization': token},
+      );
+    if (lists.statusCode == 401) {
+      print("401 in check folder function!");
+      return false;
+    }
+    listRegister = {};
+    for (var g in lists.data['lists']) {
+      listRegister.addAll({g['id']: g['name']});
+    }
+    if (listRegister.isNotEmpty){
+      print(listRegister);
+      print("Lists wasnt empty, continuing");
+      return true;
+    } else {
+      print("Lists was empty, removing folder");
+      return false;
+    } 
+  }
+
   Future<bool> getLists() async {
+    print("CURRENT FOLDER");
+    print(currentFolder);
     var lists = await networkService.get(
         sprintf(rootURL + ClickUpAPI.list, [currentFolder]),
          headers: {'Authorization': token},
@@ -140,6 +202,8 @@ class ClickUp implements NotebookInterface {
     }
     listRegister = {};
     for (var g in lists.data['lists']) {
+      print("LIST DATA");
+      print(g);
       listRegister.addAll({g['id']: g['name']});
     }
     experimentCollection!.lists = listRegister;
@@ -150,6 +214,7 @@ class ClickUp implements NotebookInterface {
 
   @override
   Future<ExperimentCollection> getExperiments([String? identifier]) async {
+    print("RUNNING EXPERIMENTS");
     await getLists();
 
     if (queryParameters == null) {

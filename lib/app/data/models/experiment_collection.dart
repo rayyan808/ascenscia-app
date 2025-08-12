@@ -133,7 +133,6 @@ class ExperimentCollection {
     ExperimentCollection.fromClickUpJson(List<dynamic> listOfProjects) {
     recordCount = listOfProjects.length;
     listOfProjects.forEach((projectData) {
-      print(projectData['id']);
       data.add(new ExperimentModel.fromClickUpJson(projectData['id'], projectData['name']));
     });
   }
