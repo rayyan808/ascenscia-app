@@ -18,8 +18,8 @@ extension TimelineTypeExtension on TIMELINE_EVENT_TYPE {
 }
 
 class AppConstants {
-  static const APP_VERSION_ANDROID = "0.8.3";
-  static const APP_VERSION_IOS = "0.8.3";
+  static const APP_VERSION_ANDROID = "0.8.4";
+  static const APP_VERSION_IOS = "0.8.4";
   static const RETRY_LIMIT = 2;
   static List<String> sentences = [
     "yes",
