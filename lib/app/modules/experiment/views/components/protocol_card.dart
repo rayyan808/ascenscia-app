@@ -128,12 +128,13 @@ class _ProtocolCardState extends State<ProtocolCard> {
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         GestureDetector(
-          onTap: () =>{
-            if(showDropdown == true){
-              setState(() {
-                        _expandTable = !_expandTable;
+          onTap: () => {
+            if (showDropdown == true)
+              {
+                setState(() {
+                  _expandTable = !_expandTable;
                 })
-            } 
+              }
           },
           child: Container(
             padding: const EdgeInsets.all(5),
@@ -161,12 +162,13 @@ class _ProtocolCardState extends State<ProtocolCard> {
                   const SizedBox(width: 2),
                   const Icon(Icons.check, color: Colors.white, size: 16),
                 ],
-                showDropdown == true? 
-                    Icon(
-                      _expandTable ? Icons.expand_less : Icons.expand_more,
-                      color: Colors.white,
-                      size: 16,
-                    ) : Container(),
+                showDropdown == true
+                    ? Icon(
+                        _expandTable ? Icons.expand_less : Icons.expand_more,
+                        color: Colors.white,
+                        size: 16,
+                      )
+                    : Container(),
               ],
             ),
           ),
@@ -194,6 +196,8 @@ class _ProtocolCardState extends State<ProtocolCard> {
           if (widget.protocolStep.tableData != null)
             Column(
               children: [
+                const SizedBox(
+                    height: 15), // Extra vertical space when table exists
                 _buildTag(context, "Table", false, true),
                 const SizedBox(height: 5),
                 _expandTable
