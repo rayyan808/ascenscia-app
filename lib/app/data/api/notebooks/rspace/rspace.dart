@@ -30,6 +30,16 @@ import '../../../models/experiment_model.dart';
 import '../../../models/protocol_model.dart';
 import '../../../models/sample_model.dart';
 
+class TableDataResult {
+  final List<List<String>> data;
+  final List<MergedCellInfo> mergedCells;
+
+  TableDataResult({
+    required this.data,
+    required this.mergedCells,
+  });
+}
+
 class RSpace implements NotebookInterface {
   NotificationService notificationService = getIt<NotificationService>();
   /*=================== NOTEBOOK OVERRIDES =================*/
@@ -140,7 +150,8 @@ class RSpace implements NotebookInterface {
     // Find the right fields that contain the 'protocol step' title, and convert them in to protocol steps
     var sections = x.data['fields'];
 
-    if (sections[0]['name'] == 'Data') {//There is only one section
+    if (sections[0]['name'] == 'Data') {
+      //There is only one section
       // Parse the HTML content
       Document document = parse(sections[0]['content']);
 
@@ -194,8 +205,9 @@ class RSpace implements NotebookInterface {
       if (protocolSteps.isNotEmpty) {
         dynamic protocolMeta = {"id": sections[0]['id'], "sectionNumber": 1};
         var z = new ProtocolModel(
-          name: sections[0]['name'] ?? "Untitled",
-            descriptions: protocolSteps, containerID: protocolMeta);
+            name: sections[0]['name'] ?? "Untitled",
+            descriptions: protocolSteps,
+            containerID: protocolMeta);
         if (!properlyFormatted) {
           z.hasCorrectProtocolStructure = false;
         }
@@ -215,8 +227,9 @@ class RSpace implements NotebookInterface {
           protocolSteps = analyzeSections(localSections);
           if (protocolSteps.isNotEmpty) {
             var z = new ProtocolModel(
-              name: section['name'],
-                descriptions: protocolSteps, containerID: protocolMeta);
+                name: section['name'],
+                descriptions: protocolSteps,
+                containerID: protocolMeta);
             z.hasCorrectProtocolStructure = true;
             protocolList.add(z);
           }
@@ -229,31 +242,30 @@ class RSpace implements NotebookInterface {
       ]);
       protocolList.add(protocolModel);
     }
-    for(int index = 0; index < protocolList.length; index++){
+    for (int index = 0; index < protocolList.length; index++) {
       assignProtocolnumbersToTables(protocolList[index], index);
     }
     return protocolList;
   }
 
-  assignProtocolnumbersToTables(ProtocolModel protocolModel, int index){
+  assignProtocolnumbersToTables(ProtocolModel protocolModel, int index) {
     try {
       protocolModel.descriptions.forEach((step) {
-      if(step.tableData != null){
-        // found table, assigning protocolnumber
-        step.tableData!.protocolNumber = index;
-      }
-    });
+        if (step.tableData != null) {
+          // found table, assigning protocolnumber
+          step.tableData!.protocolNumber = index;
+        }
+      });
     } catch (e) {
       print(e);
     }
   }
-    
 
   List<ProtocolStepModel> analyzeSections(List<String> sections) {
     List<ProtocolStepModel> protocolSteps = [];
     int tableCount = 0; // Ensure this is initialized properly
     RegExp regex = RegExp(r'<in>(.*?)<\/in>'); // find changable values
-    
+
     for (String section in sections) {
       Document sectionDocument = parse(section);
       StringBuffer stepText = StringBuffer(); // Accumulate text content
@@ -263,22 +275,31 @@ class RSpace implements NotebookInterface {
       for (Element element in sectionDocument.body!.children) {
         // check for input elements
         // Find all <in> elements and extract their text
-        List<String> inValues = regex.allMatches(element.text.replaceAll("&lt;", "<").replaceAll("&gt;", ">")).map((match) => match.group(1) ?? "").toList();
-        if(inValues.isNotEmpty){
-           protocolStep.changeValue = inValues[0];
+        List<String> inValues = regex
+            .allMatches(
+                element.text.replaceAll("&lt;", "<").replaceAll("&gt;", ">"))
+            .map((match) => match.group(1) ?? "")
+            .toList();
+        if (inValues.isNotEmpty) {
+          protocolStep.changeValue = inValues[0];
         }
         if (element.localName == 'table') {
           // Handle tables
           tableCount++;
-          var rawTableMatrix = getTableData(element);
+          var tableDataResult = getTableData(element);
           protocolStep.tableData = TableModel(
-            matrix: rawTableMatrix,
+            matrix: tableDataResult.data,
             name: 'Protocol Step Table $tableCount',
             isReadOnly: false,
-            numberOfColumns: rawTableMatrix[0].length,
-            numberOfRows: rawTableMatrix.length,
+            numberOfColumns: tableDataResult.data[0].length,
+            numberOfRows: tableDataResult.data.length,
             serverState: TableModelServerState.unsent,
           );
+
+          // Store merged cell information in the table model for later reconstruction
+          // We'll need to extend TableModel to store this information
+          // For now, we'll store it as a custom property
+          protocolStep.tableData!.mergedCells = tableDataResult.mergedCells;
         } else {
           // Skip spans with color #e03e2d (Ascenscia step notes)
           if (element.innerHtml.contains('Ascenscia step note') ||
@@ -314,16 +335,93 @@ class RSpace implements NotebookInterface {
     return protocolSteps;
   }
 
-  List<List<String>> getTableData(Element element) {
+  TableDataResult getTableData(Element element) {
     if (element.localName == 'table') {
       final rows = element.querySelectorAll('tr');
-      var tableData = rows.map((row) {
+      List<List<String>> tableData = [];
+      List<MergedCellInfo> mergedCells = [];
+
+      // Calculate the maximum number of columns needed
+      int maxColumns = 0;
+      for (final row in rows) {
         final cells = row.querySelectorAll('th, td');
-        return cells.map((cell) => cell.text.trim()).toList();
-      }).toList();
-      return tableData;
+        int rowColumns = 0;
+        for (final cell in cells) {
+          int colspan = int.tryParse(cell.attributes['colspan'] ?? '1') ?? 1;
+          rowColumns += colspan;
+        }
+        if (rowColumns > maxColumns) {
+          maxColumns = rowColumns;
+        }
+      }
+
+      // Initialize table data
+      for (int i = 0; i < rows.length; i++) {
+        tableData.add(List.filled(maxColumns, ''));
+      }
+
+      // Track which positions are occupied by rowspan cells from previous rows
+      List<List<bool>> occupiedByRowspan =
+          List.generate(rows.length, (i) => List.filled(maxColumns, false));
+
+      // Process each row
+      for (int rowIndex = 0; rowIndex < rows.length; rowIndex++) {
+        final row = rows[rowIndex];
+        final cells = row.querySelectorAll('th, td');
+        int currentCol = 0;
+
+        for (int cellIndex = 0; cellIndex < cells.length; cellIndex++) {
+          final cell = cells[cellIndex];
+          final cellText = cell.text.trim();
+          final isHeader = cell.localName == 'th';
+
+          int colspan = int.tryParse(cell.attributes['colspan'] ?? '1') ?? 1;
+          int rowspan = int.tryParse(cell.attributes['rowspan'] ?? '1') ?? 1;
+
+          // Skip positions that are occupied by rowspan cells from previous rows
+          while (currentCol < maxColumns &&
+              occupiedByRowspan[rowIndex][currentCol]) {
+            currentCol++;
+          }
+
+          if (currentCol >= maxColumns) break;
+
+          // Store merged cell info if needed
+          if (colspan > 1 || rowspan > 1) {
+            mergedCells.add(MergedCellInfo(
+              row: rowIndex,
+              col: currentCol,
+              rowspan: rowspan,
+              colspan: colspan,
+              value: cellText,
+              isHeader: isHeader,
+            ));
+          }
+
+          // Fill the cell data
+          for (int r = 0; r < rowspan; r++) {
+            for (int c = 0; c < colspan; c++) {
+              int targetRow = rowIndex + r;
+              int targetCol = currentCol + c;
+
+              if (targetRow < rows.length && targetCol < maxColumns) {
+                tableData[targetRow][targetCol] = cellText;
+
+                // Mark positions as occupied by rowspan (except for the first row of the cell)
+                if (r > 0) {
+                  occupiedByRowspan[targetRow][targetCol] = true;
+                }
+              }
+            }
+          }
+
+          currentCol += colspan;
+        }
+      }
+
+      return TableDataResult(data: tableData, mergedCells: mergedCells);
     } else {
-      return [];
+      return TableDataResult(data: [], mergedCells: []);
     }
   }
 
@@ -430,7 +528,7 @@ class RSpace implements NotebookInterface {
 
   int checkLengthNotesRSpace() {
     var count = 0;
-    if(photoIDs.isNotEmpty){
+    if (photoIDs.isNotEmpty) {
       count = 1;
     }
     for (var note in notes) {
@@ -456,9 +554,10 @@ class RSpace implements NotebookInterface {
       // Extract and print table number
       int tableNumber = _getTableNumber(tableModel);
       var sections = response.data['fields'];
-      var id = experimentModel.protocols[tableModel.protocolNumber!].containerID['id'];
-      var sectionNumber =
-          experimentModel.protocols[tableModel.protocolNumber!].containerID['sectionNumber'];
+      var id = experimentModel
+          .protocols[tableModel.protocolNumber!].containerID['id'];
+      var sectionNumber = experimentModel
+          .protocols[tableModel.protocolNumber!].containerID['sectionNumber'];
       // Parse the HTML content
       Document document = parse(sections[sectionNumber - 1]['content']);
       document = _updateTableInDocument(document, tableModel, tableNumber);
@@ -495,7 +594,8 @@ class RSpace implements NotebookInterface {
           Element newTable = generateHtmlTable(
               tableModel.matrix.expand((element) => element).toList(),
               tableModel.numberOfColumns,
-              tableModel.changedCells);
+              tableModel.changedCells,
+              tableModel.mergedCells);
           element.replaceWith(newTable);
         }
         tableIndex++;
@@ -504,38 +604,113 @@ class RSpace implements NotebookInterface {
     return document;
   }
 
-  Element generateHtmlTable(
-      List<dynamic> data, int columns, List<int> highlightIndexes) {
+  Element generateHtmlTable(List<dynamic> data, int columns,
+      List<int> highlightIndexes, List<MergedCellInfo>? mergedCells) {
     Element table = Element.tag('table');
-    Element row = Element.tag('tr');
-    for (int i = 0; i < data.length; i++) {
-      Element cell;
-      // Determine if the element is in the header row or data row
-      if (i < columns) {
-        cell = Element.tag('th')..text = data[i].toString();
-      } else {
-        cell = Element.tag('td')..text = data[i].toString();
-      }
 
-      // Add border styling to each cell
-      cell.attributes['style'] = 'border: 1px solid black;';
+    // Create a 2D grid to track which cells are part of merged cells
+    int rows = (data.length / columns).ceil();
+    List<List<bool>> isMergedCell =
+        List.generate(rows, (i) => List.filled(columns, false));
 
-      if (highlightIndexes.contains(i)) {
-        cell.attributes['style'] =
-            'background-color: yellow; border: 1px solid black;';
-      }
-
-      row.append(cell);
-      // If the current row is complete, append it to the table and start a new row
-      if ((i + 1) % columns == 0) {
-        table.append(row);
-        row = Element.tag('tr');
+    // Mark cells that are part of merged cells
+    if (mergedCells != null) {
+      for (var mergedCell in mergedCells) {
+        for (int r = mergedCell.row;
+            r < mergedCell.row + mergedCell.rowspan;
+            r++) {
+          for (int c = mergedCell.col;
+              c < mergedCell.col + mergedCell.colspan;
+              c++) {
+            if (r < rows && c < columns) {
+              isMergedCell[r][c] = true;
+            }
+          }
+        }
       }
     }
-    // Append the last row if it's not already appended
-    if (row.children.isNotEmpty) {
+
+    // Generate the table with merged cells
+    for (int rowIndex = 0; rowIndex < rows; rowIndex++) {
+      Element row = Element.tag('tr');
+
+      for (int colIndex = 0; colIndex < columns; colIndex++) {
+        // Skip if this cell is part of a merged cell that starts elsewhere
+        if (isMergedCell[rowIndex][colIndex]) {
+          // Check if this is the starting position of a merged cell
+          bool isStartOfMergedCell = false;
+          MergedCellInfo? currentMergedCell;
+
+          if (mergedCells != null) {
+            for (var mergedCell in mergedCells) {
+              if (mergedCell.row == rowIndex && mergedCell.col == colIndex) {
+                isStartOfMergedCell = true;
+                currentMergedCell = mergedCell;
+                break;
+              }
+            }
+          }
+
+          if (!isStartOfMergedCell) {
+            continue; // Skip this cell as it's part of a merged cell
+          }
+
+          // Create the merged cell
+          Element cell;
+          if (currentMergedCell!.isHeader) {
+            cell = Element.tag('th');
+          } else {
+            cell = Element.tag('td');
+          }
+
+          cell.text = currentMergedCell.value;
+
+          // Add colspan and rowspan attributes
+          if (currentMergedCell.colspan > 1) {
+            cell.attributes['colspan'] = currentMergedCell.colspan.toString();
+          }
+          if (currentMergedCell.rowspan > 1) {
+            cell.attributes['rowspan'] = currentMergedCell.rowspan.toString();
+          }
+
+          // Add styling
+          cell.attributes['style'] = 'border: 1px solid black;';
+
+          // Check if this cell was changed
+          int cellIndex = rowIndex * columns + colIndex;
+          if (highlightIndexes.contains(cellIndex)) {
+            cell.attributes['style'] =
+                'background-color: yellow; border: 1px solid black;';
+          }
+
+          row.append(cell);
+        } else {
+          // Regular cell
+          int cellIndex = rowIndex * columns + colIndex;
+          if (cellIndex < data.length) {
+            Element cell;
+            if (rowIndex == 0) {
+              cell = Element.tag('th');
+            } else {
+              cell = Element.tag('td');
+            }
+
+            cell.text = data[cellIndex].toString();
+            cell.attributes['style'] = 'border: 1px solid black;';
+
+            if (highlightIndexes.contains(cellIndex)) {
+              cell.attributes['style'] =
+                  'background-color: yellow; border: 1px solid black;';
+            }
+
+            row.append(cell);
+          }
+        }
+      }
+
       table.append(row);
     }
+
     return table;
   }
 
@@ -560,33 +735,33 @@ class RSpace implements NotebookInterface {
   }
 
   Future<bool> sendPhotoNotes() async {
-  bool anySuccess = false; // Track if at least one upload succeeds
-  try {
-    var unsentPhotoNotes = notes.where((note) =>
-        note.serverState != NoteModelServerState.sent && note.isImage);
+    bool anySuccess = false; // Track if at least one upload succeeds
+    try {
+      var unsentPhotoNotes = notes.where((note) =>
+          note.serverState != NoteModelServerState.sent && note.isImage);
 
-    for (var note in unsentPhotoNotes) {
-      try {
-        int imageID = await uploadImageNote(note);
-        if (imageID != -1) {
-          photoIDs.add(imageID);
-          anySuccess = true; // Mark that at least one upload was successful
-          note.serverState = NoteModelServerState.sent;
-          controller.add(note);
-        } else {
+      for (var note in unsentPhotoNotes) {
+        try {
+          int imageID = await uploadImageNote(note);
+          if (imageID != -1) {
+            photoIDs.add(imageID);
+            anySuccess = true; // Mark that at least one upload was successful
+            note.serverState = NoteModelServerState.sent;
+            controller.add(note);
+          } else {
+            note.serverState = NoteModelServerState.failed;
+          }
+        } catch (e) {
+          print("Error uploading note: $e");
           note.serverState = NoteModelServerState.failed;
         }
-      } catch (e) {
-        print("Error uploading note: $e");
-        note.serverState = NoteModelServerState.failed;
       }
+    } on PlatformException catch (ex) {
+      print("PlatformException: ${ex.message}");
     }
-  } on PlatformException catch (ex) {
-    print("PlatformException: ${ex.message}");
-  }
 
-  return anySuccess; // Return true if at least one note was successfully uploaded
-}
+    return anySuccess; // Return true if at least one note was successfully uploaded
+  }
 
   dynamic getOriginalSections(dynamic experimentID) async {
     try {
@@ -614,25 +789,28 @@ class RSpace implements NotebookInterface {
     List<Map> finalList = [];
     var originalSections = await getOriginalSections(experimentID);
     for (int i = 0; i < experimentModel.protocols.length; i++) {
-          bool isProtocolStructureCorrect =
-        experimentModel.protocols[i].hasCorrectProtocolStructure;
+      bool isProtocolStructureCorrect =
+          experimentModel.protocols[i].hasCorrectProtocolStructure;
 
-    if (isProtocolStructureCorrect) {
-      finalContent =
-          getFinalContentFromExperimentModelSync(originalSections, experimentModel, i);
-    } else {
-      finalContent = getFinalContent(originalSections);
-    }
+      if (isProtocolStructureCorrect) {
+        finalContent = getFinalContentFromExperimentModelSync(
+            originalSections, experimentModel, i);
+      } else {
+        finalContent = getFinalContent(originalSections);
+      }
 
-    var newSectionMapping = new Map();
-    newSectionMapping['id'] =
-        experimentModel.protocols[i].containerID['id'].toString();
-    newSectionMapping['content'] = finalContent;   
-    finalList.add({'id': newSectionMapping['id'], 'content': newSectionMapping['content']});
+      var newSectionMapping = new Map();
+      newSectionMapping['id'] =
+          experimentModel.protocols[i].containerID['id'].toString();
+      newSectionMapping['content'] = finalContent;
+      finalList.add({
+        'id': newSectionMapping['id'],
+        'content': newSectionMapping['content']
+      });
     }
     try {
       var uploaded = await uploadNotes(experimentID, finalList);
-      if(!uploaded){
+      if (!uploaded) {
         print("[RSpace] Failed syncing protocol");
         return false;
       }
@@ -658,8 +836,8 @@ class RSpace implements NotebookInterface {
           experimentModel.protocols[i].hasCorrectProtocolStructure;
 
       if (isProtocolStructureCorrect) {
-        finalContent =
-            getFinalContentFromExperimentModel(originalSection, experimentModel, i);
+        finalContent = getFinalContentFromExperimentModel(
+            originalSection, experimentModel, i);
       } else {
         finalContent = getFinalContent(originalSection);
       }
@@ -668,12 +846,15 @@ class RSpace implements NotebookInterface {
       newSectionMapping['id'] =
           experimentModel.protocols[i].containerID['id'].toString();
       newSectionMapping['content'] = finalContent;
-      finalList.add({'id': newSectionMapping['id'], 'content': newSectionMapping['content']});
+      finalList.add({
+        'id': newSectionMapping['id'],
+        'content': newSectionMapping['content']
+      });
     }
 
     try {
       var uploaded = await uploadNotes(experimentID, finalList);
-      if(!uploaded){
+      if (!uploaded) {
         photoIDs = [];
         return false;
       }
@@ -681,7 +862,7 @@ class RSpace implements NotebookInterface {
         if (note.serverState == NoteModelServerState.editedNotSent) {
           note.serverState = NoteModelServerState.editedSent;
         } else {
-          if(!note.isImage){
+          if (!note.isImage) {
             note.serverState = NoteModelServerState.sent;
           }
         }
@@ -704,13 +885,10 @@ class RSpace implements NotebookInterface {
   }
 
   Future<bool> uploadNotes(experimentID, updateNotes) async {
-    var response = await networkService
-        .put(sprintf(rootURL + 'documents/%s', [experimentID]), body: {
-      "fields": updateNotes
-    }, headers: {
-      'apiKey': token,
-      'Content-type': 'application/json'
-    });
+    var response = await networkService.put(
+        sprintf(rootURL + 'documents/%s', [experimentID]),
+        body: {"fields": updateNotes},
+        headers: {'apiKey': token, 'Content-type': 'application/json'});
     print(response);
     return true;
   }
@@ -722,8 +900,7 @@ class RSpace implements NotebookInterface {
           note.audioFile,
           note.imageCaption,
           headers: {'apiKey': token});
-      if(response.statusCode == 201){
-        
+      if (response.statusCode == 201) {
         return response.data['id'];
       } else {
         print("UPLOAD NOTE ERROR: ${response.statusMessage}");

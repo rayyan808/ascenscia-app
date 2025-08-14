@@ -3,6 +3,47 @@ import 'package:ascenscia/app/app_errors.dart';
 import 'package:ascenscia/app/data/converters/Matrix.dart';
 import 'package:flutter/foundation.dart';
 
+// Helper class to track merged cell information
+class MergedCellInfo {
+  final int row;
+  final int col;
+  final int rowspan;
+  final int colspan;
+  final String value;
+  final bool isHeader;
+
+  MergedCellInfo({
+    required this.row,
+    required this.col,
+    required this.rowspan,
+    required this.colspan,
+    required this.value,
+    required this.isHeader,
+  });
+
+  Map<String, dynamic> toJson() {
+    return {
+      'row': row,
+      'col': col,
+      'rowspan': rowspan,
+      'colspan': colspan,
+      'value': value,
+      'isHeader': isHeader,
+    };
+  }
+
+  factory MergedCellInfo.fromJson(Map<String, dynamic> json) {
+    return MergedCellInfo(
+      row: json['row'] ?? 0,
+      col: json['col'] ?? 0,
+      rowspan: json['rowspan'] ?? 1,
+      colspan: json['colspan'] ?? 1,
+      value: json['value'] ?? '',
+      isHeader: json['isHeader'] ?? false,
+    );
+  }
+}
+
 class TableModel {
   String name;
   bool isReadOnly;
@@ -22,6 +63,7 @@ class TableModel {
   TableModelServerState serverState;
   bool? isExcel;
   int? protocolNumber;
+  List<MergedCellInfo>? mergedCells; // Store merged cell information
 
   TableModel({
     this.name = "Unnamed table",
@@ -41,7 +83,8 @@ class TableModel {
     this.movementDirection = Direction.downwards,
     this.serverState = TableModelServerState.unsent,
     this.isExcel,
-    this.protocolNumber
+    this.protocolNumber,
+    this.mergedCells,
   });
 
   Map<String, dynamic> toJson() {
@@ -62,7 +105,8 @@ class TableModel {
       'movementDirection': movementDirection.toString(),
       'serverState': serverState.toString(),
       'isExcel': isExcel,
-      'protocolNumber': protocolNumber
+      'protocolNumber': protocolNumber,
+      'mergedCells': mergedCells?.map((cell) => cell.toJson()).toList(),
     };
   }
 
@@ -91,7 +135,10 @@ class TableModel {
           (e) => e.toString() == json['serverState'],
           orElse: () => TableModelServerState.unsent,
         ),
-        isExcel: json['isExcel'] ?? false);
+        isExcel: json['isExcel'] ?? false,
+        mergedCells: (json['mergedCells'] as List<dynamic>?)
+            ?.map((cell) => MergedCellInfo.fromJson(cell))
+            .toList());
   }
 
   List<List<dynamic>> getRows() {
