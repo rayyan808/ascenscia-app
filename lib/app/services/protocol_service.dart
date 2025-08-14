@@ -13,7 +13,9 @@ import 'package:ascenscia/app/services/network_service.dart';
 import 'package:ascenscia/app/services/notes_service.dart';
 import 'package:ascenscia/app/services/notification_service.dart';
 import 'package:ascenscia/app/services/platform_service.dart';
+import 'package:ascenscia/app/services/cycle_tracker_service.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
+import 'package:ascenscia/app/ui_constants.dart';
 import 'package:ascenscia/app/services/timeline_service.dart';
 import 'package:ascenscia/app/services/user_stats_service.dart';
 import 'package:ascenscia/app/utilities/regex_parsers.dart';
@@ -28,6 +30,7 @@ import 'package:sprintf/sprintf.dart';
 class ProtocolAPIService {
   SettingsService settingsService = getIt<SettingsService>();
   PlatformService platformService = getIt<PlatformService>();
+  CycleTrackerService cycleTrackerService = getIt<CycleTrackerService>();
   NetworkService networkService = getIt<NetworkService>();
   NotificationService notificationService = getIt<NotificationService>();
   ProtocolModeConfig protocolModeConfig = ProtocolModeConfig();
@@ -108,22 +111,23 @@ class ProtocolAPIService {
         if (entities["YesNoLater"] != null) {
           customEntity = entities["YesNoLater"][0][0];
         } else {
-          if(intent != "changeValue"){ // ignore change value for numbers to avoid parsing floats
-          if (entities["number"] != null) {
-            if (entities["number"].length == 1) {
-              number = entities == null || entities.isEmpty
-                  ? {}
-                  : entities["number"][0];
+          if (intent != "changeValue") {
+            // ignore change value for numbers to avoid parsing floats
+            if (entities["number"] != null) {
+              if (entities["number"].length == 1) {
+                number = entities == null || entities.isEmpty
+                    ? {}
+                    : entities["number"][0];
+              }
+              if (entities["number"].length == 2) {
+                number = entities == null || entities.isEmpty
+                    ? {}
+                    : entities["number"][0];
+                secondNumber = entities == null || entities.isEmpty
+                    ? {}
+                    : entities["number"][1];
+              }
             }
-            if (entities["number"].length == 2) {
-              number = entities == null || entities.isEmpty
-                  ? {}
-                  : entities["number"][0];
-              secondNumber = entities == null || entities.isEmpty
-                  ? {}
-                  : entities["number"][1];
-            }
-          }
           }
         }
         if (entities["TimerName"] != null) {
@@ -133,7 +137,8 @@ class ProtocolAPIService {
           customEntity = entities["changeValueEntity"][0];
         }
       }
-      handleIntentResponse(intent, number, secondNumber, customEntity, calculationAnswer);
+      handleIntentResponse(
+          intent, number, secondNumber, customEntity, calculationAnswer);
     } catch (e) {
       print(
           "There was an error while obtaining a prediction from LUIS ${e.toString()}. Forcing intent: None");
@@ -189,6 +194,9 @@ class ProtocolAPIService {
           "syncProtocol" : "sync protocol", "sink protocol", "sync with eln"
           "protocolStepQuery":  Questions about a protocol step, such as: "How many milliliters?", "How many microgram?", "How long should i wait?". If your recognize this command put the question customEntity as {stepQuery}.
           "scientificCalculation": Requests for scientific calculations, such as "calculate the molarity of 5 grams of NaCl in 500 milliliters", "convert 5 milliliters to microliters", "prepare 200 milliliters of 1X solution from 5X stock". Calculate it, be clear with your answer. Only return the used formula and result, no extra text or explanation. Put the formula plus the result in the {customEntity} field, and put only the result in {calculationAnswer}. Do not fill anything in the {number} or {secondNubmer}! 
+          "addCycle": "add a cycle", "add a cycle to the protocol", "complete a cycle"
+          "openCycleTracker": "open the cycle tracker", "open the cycle tracker", "start a cycle tracker"
+          "closeCycleTracker": "close the cycle tracker", "close the cycle tracker", "stop the cycle tracker"
 
           Response Format:
           {
@@ -230,24 +238,25 @@ class ProtocolAPIService {
 
         // get extra params if not none
         if (jsonCommand['number'].toString().toLowerCase() != "none") {
-          if(jsonCommand['command'] != "scientificCalculation"){
-             number = int.parse(jsonCommand['number']);
+          if (jsonCommand['command'] != "scientificCalculation") {
+            number = int.parse(jsonCommand['number']);
           }
         }
         if (jsonCommand['secondNumber'].toString().toLowerCase() != "none") {
-          if(jsonCommand['command'] != "scientificCalculation"){
+          if (jsonCommand['command'] != "scientificCalculation") {
             secondNumber = int.parse(jsonCommand['secondNumber']);
           }
         }
         if (jsonCommand['customEntity'].toString().toLowerCase() != "none") {
           customEntity = jsonCommand['customEntity'];
         }
-        if (jsonCommand['calculationAnswer'].toString().toLowerCase() != "none") {
+        if (jsonCommand['calculationAnswer'].toString().toLowerCase() !=
+            "none") {
           calculationAnswer = jsonCommand['calculationAnswer'];
         }
 
-        handleIntentResponse(
-            jsonCommand['command'], number, secondNumber, customEntity, calculationAnswer);
+        handleIntentResponse(jsonCommand['command'], number, secondNumber,
+            customEntity, calculationAnswer);
       } else {
         print(
             'Failed to classify command. Status code: ${response.statusCode}');
@@ -259,7 +268,8 @@ class ProtocolAPIService {
     }
   }
 
-  Future<String> sendProtocolStepQuestionToOpenAI(String text, String step) async {
+  Future<String> sendProtocolStepQuestionToOpenAI(
+      String text, String step) async {
     String currentTTSLanguage = settingsService.getTTSLanguage();
     // Request headers
     final headers = {
@@ -303,10 +313,8 @@ class ProtocolAPIService {
       if (response.statusCode == 200) {
         final answer = response.data['choices'][0]['message']['content'];
         return answer;
-      } 
-      else {
-        print(
-            'Failed to get answer. Status code: ${response.statusCode}');
+      } else {
+        print('Failed to get answer. Status code: ${response.statusCode}');
         return AppConstants.sorry_i_didnt_get_that[currentTTSLanguage]!;
       }
     } catch (e) {
@@ -327,27 +335,37 @@ class ProtocolAPIService {
       } else {
         debugPrint("confirm yes no intent filter");
         if (intent == "confirmYesNo") {
-          if(experimentState.value.lastIntent == "startTimer"){
-            if(customEntity.toString().toLowerCase() == "yes"){
-              List<int>? timer = experimentState.value.protocolModel.descriptions[experimentState.value.selectedStep].timer;
-              String outputString = buildTimerString(timer!);
-              var timerResult = timerController.setTimer(timer[0], timer[1], timer[2], 'for step ${experimentState.value.selectedStep + 1}');
-               timerResult
-              ? speakTTS(sprintf(
-                  AppConstants.starting_timer[currentTTSLanguage]!,
-                  [outputString]))
-              : speakTTS(
-                  AppConstants.maximum_timers_reached[currentTTSLanguage]!);
-            } else if(customEntity.toString().toLowerCase() == "later"){
-              speakTTS("Allright. when you are ready, wake me up and say start step timer!");
-              
+          if (experimentState.value.lastIntent == "openCycleTracker") {
+            if (customEntity.toString().toLowerCase() == "yes") {
+              speakTTS("Opening cycle tracker");
+              experimentController.openCycleTrackerOverlay();
             }
-            else{
+          }
+          if (experimentState.value.lastIntent == "startTimer") {
+            if (customEntity.toString().toLowerCase() == "yes") {
+              List<int>? timer = experimentState.value.protocolModel
+                  .descriptions[experimentState.value.selectedStep].timer;
+              String outputString = buildTimerString(timer!);
+              var timerResult = timerController.setTimer(
+                  timer[0],
+                  timer[1],
+                  timer[2],
+                  'for step ${experimentState.value.selectedStep + 1}');
+              timerResult
+                  ? speakTTS(sprintf(
+                      AppConstants.starting_timer[currentTTSLanguage]!,
+                      [outputString]))
+                  : speakTTS(
+                      AppConstants.maximum_timers_reached[currentTTSLanguage]!);
+            } else if (customEntity.toString().toLowerCase() == "later") {
+              speakTTS(
+                  "Allright. when you are ready, wake me up and say start step timer!");
+            } else {
               speakTTS("Ok, I won't start the timer");
             }
-          } else{
-             await openTableAndExitProtocolMode(
-              customEntity.toString().toLowerCase() == "yes");
+          } else {
+            await openTableAndExitProtocolMode(
+                customEntity.toString().toLowerCase() == "yes");
           }
           experimentState.value.intentFilter = "";
           return;
@@ -425,6 +443,17 @@ class ProtocolAPIService {
         case "repeat":
           await _performRepeatStep();
           break;
+        case "addCycle":
+          _performAddCycle();
+          break;
+        case "openCycleTracker":
+          speakTTS("Starting new cycle tracker");
+          experimentController.openCycleTrackerOverlay();
+          break;
+        case "closeCycleTracker":
+          speakTTS("Closing cycle tracker");
+          experimentController.closeCycleTrackerOverlay();
+          break;
         case "jump":
           await _performJump(number);
           break;
@@ -440,16 +469,23 @@ class ProtocolAPIService {
           speakTTS(await _performMakeAStepNote());
           break;
         case "startStepTimer":
-          if(experimentState.value.protocolModel.descriptions[experimentState.value.selectedStep].timer!.isNotEmpty){
-           List<int>? timer = experimentState.value.protocolModel.descriptions[experimentState.value.selectedStep].timer;
-              String outputString = buildTimerString(timer!);
-              var timerResult = timerController.setTimer(timer[0], timer[1], timer[2], 'for step ${experimentState.value.selectedStep + 1}');
-               timerResult
-              ? speakTTS(sprintf(
-                  AppConstants.starting_timer[currentTTSLanguage]!,
-                  [outputString]))
-              : speakTTS(
-                  AppConstants.maximum_timers_reached[currentTTSLanguage]!);
+          if (experimentState
+              .value
+              .protocolModel
+              .descriptions[experimentState.value.selectedStep]
+              .timer!
+              .isNotEmpty) {
+            List<int>? timer = experimentState.value.protocolModel
+                .descriptions[experimentState.value.selectedStep].timer;
+            String outputString = buildTimerString(timer!);
+            var timerResult = timerController.setTimer(timer[0], timer[1],
+                timer[2], 'for step ${experimentState.value.selectedStep + 1}');
+            timerResult
+                ? speakTTS(sprintf(
+                    AppConstants.starting_timer[currentTTSLanguage]!,
+                    [outputString]))
+                : speakTTS(
+                    AppConstants.maximum_timers_reached[currentTTSLanguage]!);
           } else {
             speakTTS("This step does not have a timer");
           }
@@ -630,49 +666,57 @@ class ProtocolAPIService {
           }
           break;
         case "syncProtocol":
-          if(experimentState.value.protocolSyncedState == LoadingState.error){
+          if (experimentState.value.protocolSyncedState == LoadingState.error) {
             speakTTS(AppConstants.syncing_your_protocol[currentTTSLanguage]!);
             experimentController.syncProtocolsWithServer();
-          } else{
+          } else {
             speakTTS(AppConstants.protocol_already_synced[currentTTSLanguage]!);
-          }    
+          }
           break;
         case "scientificCalculation":
-           if(customEntity != null){
-            if(calculationAnswer != null){
+          if (customEntity != null) {
+            if (calculationAnswer != null) {
               speakSSML(calculationAnswer);
             }
             //speakSSML(customEntity);
             // Open overlay in experimentController
-            NoteModel calculationNote = new NoteModel.fromText("CALCULATION NOTE: $customEntity");
-            calculationNote.protocolNumber = experimentState.value.protocolIndex;
+            NoteModel calculationNote =
+                new NoteModel.fromText("CALCULATION NOTE: $customEntity");
+            calculationNote.protocolNumber =
+                experimentState.value.protocolIndex;
             calculationNote.protocolName = experimentState.value.experimentModel
-            .protocols[experimentState.value.protocolIndex].name;
-            if(experimentState.value.selectedStep > -1){
+                .protocols[experimentState.value.protocolIndex].name;
+            if (experimentState.value.selectedStep > -1) {
               calculationNote.isStepNote = true;
               calculationNote.stepNumber = experimentState.value.selectedStep;
-            } 
+            }
             notesService.addNote(calculationNote);
             experimentController.openCalculationOverlay(customEntity);
-           } else {
+          } else {
             debugPrint('something went wrong');
             speakTTS(AppConstants.sorry_i_didnt_get_that[currentTTSLanguage]!);
-           }
-           break;
+          }
+          break;
         case "protocolStepQuery":
-           if(customEntity != null){
-                if (experimentState.value.selectedStep < 0) {
-              speakTTS(AppConstants.you_did_not_start_the_protocol[currentTTSLanguage]!
+          if (customEntity != null) {
+            if (experimentState.value.selectedStep < 0) {
+              speakTTS(AppConstants
+                  .you_did_not_start_the_protocol[currentTTSLanguage]!
                   .toString());
               return;
             } else {
-              speakSSML(await sendProtocolStepQuestionToOpenAI(customEntity, experimentState.value.protocolModel
-        .descriptions[experimentState.value.selectedStep].textContent));
+              speakSSML(await sendProtocolStepQuestionToOpenAI(
+                  customEntity,
+                  experimentState
+                      .value
+                      .protocolModel
+                      .descriptions[experimentState.value.selectedStep]
+                      .textContent));
             }
-           } else{
+          } else {
             speakTTS(AppConstants.sorry_i_didnt_get_that[currentTTSLanguage]!);
-           }
-           break;
+          }
+          break;
         case "None":
           methodChannel.invokeMethod("None");
           break;
@@ -690,26 +734,28 @@ class ProtocolAPIService {
 
   Future<String> _performChangeValue(String changeValueEntity) async {
     // check if the step contains a change value
-    if(experimentState.value.selectedStep >= 0){
-      if(experimentState.value.protocolModel
-            .descriptions[experimentState.value.selectedStep].changeValue != null){
-            if(customEntityIsValid(changeValueEntity)){
-                  changeValueEntity = RegexParsers.replaceWrittenNumbers(changeValueEntity);
-                    return(changeValueFromInput(changeValueEntity));
-            } else {
-              return(AppConstants.what_is_the_new_value[settingsService.getTTSLanguage()]!);
-            }
+    if (experimentState.value.selectedStep >= 0) {
+      if (experimentState.value.protocolModel
+              .descriptions[experimentState.value.selectedStep].changeValue !=
+          null) {
+        if (customEntityIsValid(changeValueEntity)) {
+          changeValueEntity =
+              RegexParsers.replaceWrittenNumbers(changeValueEntity);
+          return (changeValueFromInput(changeValueEntity));
+        } else {
+          return (AppConstants
+              .what_is_the_new_value[settingsService.getTTSLanguage()]!);
         }
-    else{
-      return("this step does not contain a changeable value");
+      } else {
+        return ("this step does not contain a changeable value");
       }
-    } 
-    else {
-      return("this step does not contain a changeable value");
+    } else {
+      return ("this step does not contain a changeable value");
     }
   }
 
-  Future<String> changeValueFromInput(String input, [int? protocolStepIndex]) async {
+  Future<String> changeValueFromInput(String input,
+      [int? protocolStepIndex]) async {
     // Cleaning
     String cleanedInput = notesService.cleanInputLocally(input);
     if (cleanedInput.endsWith(".") || cleanedInput.endsWith("?")) {
@@ -718,13 +764,15 @@ class ProtocolAPIService {
 
     int stepNumber = experimentState.value.selectedStep;
     // Used if people edit value whilst not in that step
-    if(protocolStepIndex != null){
-      stepNumber = protocolStepIndex -1;
+    if (protocolStepIndex != null) {
+      stepNumber = protocolStepIndex - 1;
     }
 
     // Scan old step with regex, replace the value between <in> and </in> with new input
-    String oldStep = experimentState.value.protocolModel.descriptions[stepNumber].textContent;
-    String oldValue = experimentState.value.protocolModel.descriptions[stepNumber].changeValue!;
+    String oldStep = experimentState
+        .value.protocolModel.descriptions[stepNumber].textContent;
+    String oldValue = experimentState
+        .value.protocolModel.descriptions[stepNumber].changeValue!;
 
     // Regex to find the first <in>...</in> and replace the content inside
     String newStep = oldStep.replaceFirstMapped(
@@ -732,9 +780,12 @@ class ProtocolAPIService {
       (match) => '<in>$cleanedInput</in>',
     );
 
-    experimentState.value.protocolModel.descriptions[stepNumber].textContent = newStep;
-    experimentState.value.protocolModel.descriptions[stepNumber].changeValue = cleanedInput;
-    timelineService.changedValue(experimentState.value.protocolModel.name, stepNumber, oldValue, cleanedInput);
+    experimentState.value.protocolModel.descriptions[stepNumber].textContent =
+        newStep;
+    experimentState.value.protocolModel.descriptions[stepNumber].changeValue =
+        cleanedInput;
+    timelineService.changedValue(experimentState.value.protocolModel.name,
+        stepNumber, oldValue, cleanedInput);
     experimentState.value.protocolSyncedState = LoadingState.error;
     // experimentController.syncProtocolsWithServer();
     return "Your new value was changed to $input";
@@ -818,9 +869,9 @@ class ProtocolAPIService {
       var speakText = experimentState.value.protocolModel
           .descriptions[experimentState.value.selectedStep].textContent;
       speakText = handleStepActions(speakText);
-      if(!settingsService.muteProtocolSteps()){
+      if (!settingsService.muteProtocolSteps()) {
         speakSSML(ignoreInputTags(speakText));
-      } else{
+      } else {
         speakSSML(".");
       }
     } else {
@@ -865,9 +916,9 @@ class ProtocolAPIService {
       var speakText = experimentState.value.protocolModel
           .descriptions[experimentState.value.selectedStep].textContent;
       speakText = handleStepActions(speakText);
-      if(!settingsService.muteProtocolSteps()){
+      if (!settingsService.muteProtocolSteps()) {
         speakSSML(ignoreInputTags(speakText));
-      } else{
+      } else {
         speakSSML(".");
       }
     }
@@ -905,9 +956,9 @@ class ProtocolAPIService {
       var speakText = experimentState.value.protocolModel
           .descriptions[experimentState.value.selectedStep].textContent;
       speakText = handleStepActions(speakText);
-      if(!settingsService.muteProtocolSteps()){
+      if (!settingsService.muteProtocolSteps()) {
         speakSSML(ignoreInputTags(speakText));
-      } else{
+      } else {
         speakSSML(".");
       }
     }
@@ -941,11 +992,11 @@ class ProtocolAPIService {
           .descriptions[experimentState.value.selectedStep].textContent;
       speakText = handleStepActions(speakText);
     }
-    if(!settingsService.muteProtocolSteps()){
-        speakSSML(ignoreInputTags(speakText));
-      } else{
-        speakSSML(".");
-      }
+    if (!settingsService.muteProtocolSteps()) {
+      speakSSML(ignoreInputTags(speakText));
+    } else {
+      speakSSML(".");
+    }
   }
 
   /*======= REPEAT STEP IN PROTOCOL =============*/
@@ -959,11 +1010,11 @@ class ProtocolAPIService {
     var speakText = experimentState.value.protocolModel
         .descriptions[experimentState.value.selectedStep].textContent;
     speakText = handleStepActions(speakText);
-    if(!settingsService.muteProtocolSteps()){
-        speakSSML(ignoreInputTags(speakText));
-      } else{
-        speakSSML(".");
-      }
+    if (!settingsService.muteProtocolSteps()) {
+      speakSSML(ignoreInputTags(speakText));
+    } else {
+      speakSSML(".");
+    }
   }
 
   /*======= HELP COMMAND =============*/
@@ -1000,6 +1051,16 @@ class ProtocolAPIService {
     }
   }
 
+  void _performAddCycle() {
+    if (cycleTrackerService.overlayOpen) {
+      cycleTrackerService.increment();
+      speakTTS("Cycle added");
+    } else {
+      speakTTS(
+          "There is no cycle tracker active, do you want me to open one now?");
+    }
+  }
+
   ProtocolAPIService() {
     print("Protocol Service Spooling..");
     methodChannel.setMethodCallHandler(methodCallHandler);
@@ -1018,13 +1079,14 @@ class ProtocolAPIService {
   }
 
   String handleStepActions(String speakText) {
-    if(settingsService.smartProtocolStepsEnabled()){
-      List<int> timer = experimentState.value.protocolModel.descriptions[experimentState.value.selectedStep].timer!;
-      if (timer != null && timer.isNotEmpty){
-          speakText +=
+    if (settingsService.smartProtocolStepsEnabled()) {
+      List<int> timer = experimentState.value.protocolModel
+          .descriptions[experimentState.value.selectedStep].timer!;
+      if (timer != null && timer.isNotEmpty) {
+        speakText +=
             "... This step contains a timer, do you want to start it now?";
-        return speakText; 
-        }  
+        return speakText;
+      }
       var hasTable = checkForProtocolStepTable();
       if (hasTable) {
         speakText +=
@@ -1032,10 +1094,9 @@ class ProtocolAPIService {
         return speakText;
       }
       return speakText;
-      }
+    }
     return speakText;
   }
-
 
   bool checkForProtocolStepTable() {
     if (experimentState.value.protocolModel
@@ -1065,39 +1126,38 @@ class ProtocolAPIService {
   }
 
   String buildTimerString(List<int> timer) {
-  List<String> parts = [];
+    List<String> parts = [];
 
-  if (timer[0] != 0) {
-    parts.add("${timer[0]} hours");
+    if (timer[0] != 0) {
+      parts.add("${timer[0]} hours");
+    }
+    if (timer[1] != 0) {
+      parts.add("${timer[1]} minutes");
+    }
+    if (timer[2] != 0) {
+      parts.add("${timer[2]} seconds");
+    }
+
+    return parts.join(', ');
   }
-  if (timer[1] != 0) {
-    parts.add("${timer[1]} minutes");
-  }
-  if (timer[2] != 0) {
-    parts.add("${timer[2]} seconds");
+
+  String ignoreInputTags(String text) {
+    return text.replaceAll("<in>", "").replaceAll("</in>", "");
   }
 
-  return parts.join(', ');
-}
-
-String ignoreInputTags(String text){
-  return text.replaceAll("<in>", "").replaceAll("</in>", "");
-}
-
-bool customEntityIsValid(String entity){
-  entity = entity.toLowerCase().removeAllWhitespace;
-   if(entity != "empty"){
-      if(entity != ""){
-        if(entity != "."){
-            return true;
-          } else {
-            return false;
-          }
+  bool customEntityIsValid(String entity) {
+    entity = entity.toLowerCase().removeAllWhitespace;
+    if (entity != "empty") {
+      if (entity != "") {
+        if (entity != ".") {
+          return true;
+        } else {
+          return false;
         }
-      else {
+      } else {
         return false;
       }
-    } else{
+    } else {
       return false;
     }
   }

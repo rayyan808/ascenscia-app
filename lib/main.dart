@@ -29,6 +29,7 @@ import 'package:ascenscia/app/services/network_service.dart';
 import 'package:ascenscia/app/services/notes_service.dart';
 import 'package:ascenscia/app/services/notification_service.dart';
 import 'package:ascenscia/app/services/platform_service.dart';
+import 'package:ascenscia/app/services/cycle_tracker_service.dart';
 import 'package:ascenscia/app/services/protocol_service.dart';
 import 'package:ascenscia/app/services/settings_service.dart';
 import 'package:ascenscia/app/services/table_service.dart';
@@ -197,6 +198,7 @@ void setupServiceLocator() {
   getIt.registerSingleton<PlatformService>(PlatformService());
   getIt.registerSingleton<FlutterUIService>(FlutterUIService());
   getIt.registerSingleton<NotesService>(NotesService());
+  getIt.registerSingleton<CycleTrackerService>(CycleTrackerService());
 
   // Singleton (non-permanent)
   getIt.registerSingleton<ProtocolAPIService>(ProtocolAPIService());

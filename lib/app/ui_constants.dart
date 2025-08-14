@@ -42,7 +42,7 @@ class UiConstants {
     "Biovia": 4,
     "ElabFTW": 5,
     "SciNote": 6,
-    "ClickUp" : 7,
+    "ClickUp": 7,
     // "LabGuru": 7,
   };
   static final Map<int, String> languageEncodingsTranslation = {
@@ -703,39 +703,41 @@ class UiConstants {
     },
 
     "ask_about_your_protocol_step": {
-    "en-US": "Need more details about a specific step in your protocol? You can ask questions to get precise information! Simply say your question while at the step.",
-    "es-ES": "¿Necesitas más detalles sobre un paso específico en tu protocolo? ¡Puedes hacer preguntas para obtener información precisa! Simplemente di tu pregunta mientras estés en el paso.",
-    "fr-FR": "Besoin de plus de détails sur une étape spécifique de votre protocole ? Vous pouvez poser des questions pour obtenir des informations précises ! Dites simplement votre question pendant l'étape.",
-    "de-DE": "Brauchen Sie mehr Details zu einem bestimmten Schritt in Ihrem Protokoll? Sie können Fragen stellen, um genaue Informationen zu erhalten! Sagen Sie einfach Ihre Frage, während Sie sich im Schritt befinden.",
-    "fi-FI": "Tarvitsetko tarkempia tietoja tietystä protokollan vaiheesta? Voit esittää kysymyksiä saadaksesi tarkkaa tietoa! Sano kysymyksesi ollessasi vaiheessa."
-  },
+      "en-US":
+          "Need more details about a specific step in your protocol? You can ask questions to get precise information! Simply say your question while at the step.",
+      "es-ES":
+          "¿Necesitas más detalles sobre un paso específico en tu protocolo? ¡Puedes hacer preguntas para obtener información precisa! Simplemente di tu pregunta mientras estés en el paso.",
+      "fr-FR":
+          "Besoin de plus de détails sur une étape spécifique de votre protocole ? Vous pouvez poser des questions pour obtenir des informations précises ! Dites simplement votre question pendant l'étape.",
+      "de-DE":
+          "Brauchen Sie mehr Details zu einem bestimmten Schritt in Ihrem Protokoll? Sie können Fragen stellen, um genaue Informationen zu erhalten! Sagen Sie einfach Ihre Frage, während Sie sich im Schritt befinden.",
+      "fi-FI":
+          "Tarvitsetko tarkempia tietoja tietystä protokollan vaiheesta? Voit esittää kysymyksiä saadaksesi tarkkaa tietoa! Sano kysymyksesi ollessasi vaiheessa."
+    },
 
-  "examples_of_questions": {
-    "en-US": "Here are some examples of what you can ask:",
-    "es-ES": "Aquí tienes algunos ejemplos de lo que puedes preguntar:",
-    "fr-FR": "Voici quelques exemples de questions que vous pouvez poser :",
-    "de-DE": "Hier sind einige Beispiele für Fragen, die Sie stellen können:",
-    "fi-FI": "Tässä on joitakin esimerkkejä kysymyksistä, joita voit esittää:"
-  },
+    "examples_of_questions": {
+      "en-US": "Here are some examples of what you can ask:",
+      "es-ES": "Aquí tienes algunos ejemplos de lo que puedes preguntar:",
+      "fr-FR": "Voici quelques exemples de questions que vous pouvez poser :",
+      "de-DE": "Hier sind einige Beispiele für Fragen, die Sie stellen können:",
+      "fi-FI": "Tässä on joitakin esimerkkejä kysymyksistä, joita voit esittää:"
+    },
 
     "how_many_milliliters": {
-    "en-US": "How many milliliters?",
-    "es-ES": "¿Cuántos mililitros?",
-    "fr-FR": "Combien de millilitres ?",
-    "de-DE": "Wie viele Milliliter?",
-    "fi-FI": "Kuinka monta millilitraa?"
-  },
+      "en-US": "How many milliliters?",
+      "es-ES": "¿Cuántos mililitros?",
+      "fr-FR": "Combien de millilitres ?",
+      "de-DE": "Wie viele Milliliter?",
+      "fi-FI": "Kuinka monta millilitraa?"
+    },
 
-  "how_much_do_i_need": {
-    "en-US": "How much do I need?",
-    "es-ES": "¿Cuánto necesito?",
-    "fr-FR": "De combien ai-je besoin ?",
-    "de-DE": "Wie viel brauche ich?",
-    "fi-FI": "Kuinka paljon tarvitsen?"
-  },
-
-
-
+    "how_much_do_i_need": {
+      "en-US": "How much do I need?",
+      "es-ES": "¿Cuánto necesito?",
+      "fr-FR": "De combien ai-je besoin ?",
+      "de-DE": "Wie viel brauche ich?",
+      "fi-FI": "Kuinka paljon tarvitsen?"
+    },
 
     "change_a": {
       "en-US": "Edit a ",
@@ -753,7 +755,6 @@ class UiConstants {
       "fi-FI": " sanomalla",
     },
 
-
     "change_value": {
       "en-US": "Change value",
       "es-ES": "Cambiar valor",
@@ -770,7 +771,6 @@ class UiConstants {
       "fi-FI": "Tai anna arvo suoraan sanomalla",
     },
 
-
     "change_the_value_to": {
       "en-US": "Change the value to [NEW VALUE]",
       "es-ES": "Cambiar el valor a ..",
@@ -782,8 +782,10 @@ class UiConstants {
     "sync_changes_with_eln_by_saying": {
       "en-US": "Sync changes in your protocol with the ELN by saying",
       "es-ES": "Sincroniza los cambios en tu protocolo con el ELN diciendo",
-      "fr-FR": "Synchronisez les modifications de votre protocole avec l'ELN en disant",
-      "de-DE": "Synchronisieren Sie Änderungen in Ihrem Protokoll mit dem ELN, indem Sie sagen",
+      "fr-FR":
+          "Synchronisez les modifications de votre protocole avec l'ELN en disant",
+      "de-DE":
+          "Synchronisieren Sie Änderungen in Ihrem Protokoll mit dem ELN, indem Sie sagen",
       "fi-FI": "Synkronoi muutokset protokollassasi ELN:ään sanomalla",
     },
 
@@ -795,13 +797,13 @@ class UiConstants {
       "fi-FI": "Synkronoi protokolla",
     },
 
-     "or_use_the": {
-    "en-US": "Or use the",
-    "es-ES": "O usa el",
-    "fr-FR": "Ou utilisez le",
-    "de-DE": "Oder benutzen Sie",
-    "fi-FI": "Tai käytä",
-  },
+    "or_use_the": {
+      "en-US": "Or use the",
+      "es-ES": "O usa el",
+      "fr-FR": "Ou utilisez le",
+      "de-DE": "Oder benutzen Sie",
+      "fi-FI": "Tai käytä",
+    },
     "button": {
       "en-US": "button",
       "es-ES": "botón",
@@ -843,7 +845,7 @@ class UiConstants {
       "fi-FI": "Käynnistä ajastin ... ",
     },
 
-   "set_a_timer_named_intro": {
+    "set_a_timer_named_intro": {
       "en-US": "Or create a named timer by saying",
       "es-ES": "O crea un temporizador con nombre diciendo",
       "fr-FR": "Ou créez un minuteur nommé en disant",
@@ -941,7 +943,65 @@ class UiConstants {
       "fi-FI": "Aloita vaiheen ajastin",
     },
 
+    "start_cycle_tracker_by_saying": {
+      "en-US": "Start cycle tracker by saying",
+      "es-ES": "Iniciar contador de ciclos diciendo",
+      "fr-FR": "Démarrer le compteur de cycles en disant",
+      "de-DE": "Zyklenzähler starten, indem Sie sagen",
+      "fi-FI": "Aloita syklilaskuri sanomalla",
+    },
 
+    "start_cycle_tracker": {
+      "en-US": "start cycle tracker",
+      "es-ES": "iniciar contador de ciclos",
+      "fr-FR": "démarrer le compteur de cycles",
+      "de-DE": "zyklus-zähler starten",
+      "fi-FI": "aloita syklilaskuri",
+    },
+
+    "add_cycle_by_saying": {
+      "en-US": "Add a cycle by saying",
+      "es-ES": "Añadir un ciclo diciendo",
+      "fr-FR": "Ajouter un cycle en disant",
+      "de-DE": "Einen Zyklus hinzufügen, indem Sie sagen",
+      "fi-FI": "Lisää sykli sanomalla",
+    },
+
+    "add_cycle": {
+      "en-US": "add cycle",
+      "es-ES": "añadir ciclo",
+      "fr-FR": "ajouter un cycle",
+      "de-DE": "zyklus hinzufügen",
+      "fi-FI": "lisää sykli",
+    },
+
+    "complete_cycle": {
+      "en-US": "complete cycle",
+      "es-ES": "completar ciclo",
+      "fr-FR": "compléter le cycle",
+      "de-DE": "zyklus abschließen",
+      "fi-FI": "täydennä sykli",
+    },
+
+    "or": {
+      "en-US": "or",
+      "es-ES": "o",
+      "fr-FR": "ou",
+      "de-DE": "oder",
+      "fi-FI": "tai",
+    },
+
+    "no_cycle_counter_active": {
+      "en-US":
+          "There is no cycle tracker active, do you want me to open one now?",
+      "es-ES":
+          "No hay un contador de ciclos activo, ¿quieres que abra uno ahora?",
+      "fr-FR":
+          "Il n'y a pas de compteur de cycles actif, voulez-vous que j'en ouvre un maintenant ?",
+      "de-DE": "Es ist kein Zyklenzähler aktiv, soll ich einen jetzt öffnen?",
+      "fi-FI":
+          "Ei ole aktiivista syklilaskuria, haluatko minun avaavan yhden nyt?",
+    },
 
     "switch_to_protocol_by_saying": {
       "en-US": "Switch to protocol by saying",
@@ -1017,7 +1077,6 @@ class DialogMessage {
       "This is a beta functionality, so we are testing it out. If you have feedback or suggestions please contact us at  support@ascenscia.ai. \n\n You are about to go to move to Table mode, which means that you will leave Protocol mode, do you still want to proceed?";
   static final String exitTableMode =
       "You are about to go to exit Table mode, which means that you will go to Protocol mode, do you still want to proceed?";
-
 }
 
 class DialogActions {
@@ -1080,7 +1139,8 @@ final class SettingsSubtitle {
   static final String bluetoothSettings = "Mode, profile";
   static final String bluetoothAdvanced = "Advanced";
   static final String muteProtocolSteps = "Don't speak out the protocol steps";
-  static final String smartProtocolSteps = "Automatically ask to set timers or open tables";
+  static final String smartProtocolSteps =
+      "Automatically ask to set timers or open tables";
 
   // Generic
   static final String available = "Available";
@@ -1141,34 +1201,110 @@ final class ElnTitles {
 
 final class TextChecks {
   final RegExp timeUnitRegExp = RegExp(
-        r'\b-?\d+(\.\d+)?(?:-\d+(\.\d+)?)?\s?(?:second|s|seconds|sec|secs|minute|minutes|min|mins|hour|hours|hr|hrs|h)\b');
+      r'\b-?\d+(\.\d+)?(?:-\d+(\.\d+)?)?\s?(?:second|s|seconds|sec|secs|minute|minutes|min|mins|hour|hours|hr|hrs|h)\b');
 }
 
 final Map<String, String> numberMap = {
-  "zero": "0", "one": "1", "two": "2", "three": "3", "four": "4", "five": "5",
-  "six": "6", "seven": "7", "eight": "8", "nine": "9", "ten": "10",
-  "eleven": "11", "twelve": "12", "thirteen": "13", "fourteen": "14",
-  "fifteen": "15", "sixteen": "16", "seventeen": "17", "eighteen": "18", "nineteen": "19",
-  "twenty": "20", "twenty one": "21", "twenty two": "22", "twenty three": "23",
-  "twenty four": "24", "twenty five": "25", "twenty six": "26", "twenty seven": "27",
-  "twenty eight": "28", "twenty nine": "29", "thirty": "30", "thirty one": "31",
-  "thirty two": "32", "thirty three": "33", "thirty four": "34", "thirty five": "35",
-  "thirty six": "36", "thirty seven": "37", "thirty eight": "38", "thirty nine": "39",
-  "forty": "40", "forty one": "41", "forty two": "42", "forty three": "43",
-  "forty four": "44", "forty five": "45", "forty six": "46", "forty seven": "47",
-  "forty eight": "48", "forty nine": "49", "fifty": "50", "fifty one": "51",
-  "fifty two": "52", "fifty three": "53", "fifty four": "54", "fifty five": "55",
-  "fifty six": "56", "fifty seven": "57", "fifty eight": "58", "fifty nine": "59",
-  "sixty": "60", "sixty one": "61", "sixty two": "62", "sixty three": "63",
-  "sixty four": "64", "sixty five": "65", "sixty six": "66", "sixty seven": "67",
-  "sixty eight": "68", "sixty nine": "69", "seventy": "70", "seventy one": "71",
-  "seventy two": "72", "seventy three": "73", "seventy four": "74", "seventy five": "75",
-  "seventy six": "76", "seventy seven": "77", "seventy eight": "78", "seventy nine": "79",
-  "eighty": "80", "eighty one": "81", "eighty two": "82", "eighty three": "83",
-  "eighty four": "84", "eighty five": "85", "eighty six": "86", "eighty seven": "87",
-  "eighty eight": "88", "eighty nine": "89", "ninety": "90", "ninety one": "91",
-  "ninety two": "92", "ninety three": "93", "ninety four": "94", "ninety five": "95",
-  "ninety six": "96", "ninety seven": "97", "ninety eight": "98", "ninety nine": "99"
+  "zero": "0",
+  "one": "1",
+  "two": "2",
+  "three": "3",
+  "four": "4",
+  "five": "5",
+  "six": "6",
+  "seven": "7",
+  "eight": "8",
+  "nine": "9",
+  "ten": "10",
+  "eleven": "11",
+  "twelve": "12",
+  "thirteen": "13",
+  "fourteen": "14",
+  "fifteen": "15",
+  "sixteen": "16",
+  "seventeen": "17",
+  "eighteen": "18",
+  "nineteen": "19",
+  "twenty": "20",
+  "twenty one": "21",
+  "twenty two": "22",
+  "twenty three": "23",
+  "twenty four": "24",
+  "twenty five": "25",
+  "twenty six": "26",
+  "twenty seven": "27",
+  "twenty eight": "28",
+  "twenty nine": "29",
+  "thirty": "30",
+  "thirty one": "31",
+  "thirty two": "32",
+  "thirty three": "33",
+  "thirty four": "34",
+  "thirty five": "35",
+  "thirty six": "36",
+  "thirty seven": "37",
+  "thirty eight": "38",
+  "thirty nine": "39",
+  "forty": "40",
+  "forty one": "41",
+  "forty two": "42",
+  "forty three": "43",
+  "forty four": "44",
+  "forty five": "45",
+  "forty six": "46",
+  "forty seven": "47",
+  "forty eight": "48",
+  "forty nine": "49",
+  "fifty": "50",
+  "fifty one": "51",
+  "fifty two": "52",
+  "fifty three": "53",
+  "fifty four": "54",
+  "fifty five": "55",
+  "fifty six": "56",
+  "fifty seven": "57",
+  "fifty eight": "58",
+  "fifty nine": "59",
+  "sixty": "60",
+  "sixty one": "61",
+  "sixty two": "62",
+  "sixty three": "63",
+  "sixty four": "64",
+  "sixty five": "65",
+  "sixty six": "66",
+  "sixty seven": "67",
+  "sixty eight": "68",
+  "sixty nine": "69",
+  "seventy": "70",
+  "seventy one": "71",
+  "seventy two": "72",
+  "seventy three": "73",
+  "seventy four": "74",
+  "seventy five": "75",
+  "seventy six": "76",
+  "seventy seven": "77",
+  "seventy eight": "78",
+  "seventy nine": "79",
+  "eighty": "80",
+  "eighty one": "81",
+  "eighty two": "82",
+  "eighty three": "83",
+  "eighty four": "84",
+  "eighty five": "85",
+  "eighty six": "86",
+  "eighty seven": "87",
+  "eighty eight": "88",
+  "eighty nine": "89",
+  "ninety": "90",
+  "ninety one": "91",
+  "ninety two": "92",
+  "ninety three": "93",
+  "ninety four": "94",
+  "ninety five": "95",
+  "ninety six": "96",
+  "ninety seven": "97",
+  "ninety eight": "98",
+  "ninety nine": "99"
 };
 
 final class ElnImages {
@@ -1183,10 +1319,8 @@ final class ElnImages {
       "assets/images/connection_logos/elabftw-logo.png";
   static final String sciNote =
       "assets/images/connection_logos/scinote-logo.png";
-  static final String labGuru=
-      "assets/images/connection_logos/labguru.png";
-   static final String clickUp=
-      "assets/images/connection_logos/clickup.png";
+  static final String labGuru = "assets/images/connection_logos/labguru.png";
+  static final String clickUp = "assets/images/connection_logos/clickup.png";
 }
 
 final class ElnHintText {

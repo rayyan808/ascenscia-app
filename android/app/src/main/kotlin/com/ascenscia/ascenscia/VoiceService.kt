@@ -93,7 +93,7 @@ class VoiceService : Service() {
     private var intentOverride : Boolean = false
     private var recordingChangeValue : Boolean = false
     //private var errorMessages = setOf<String>("Sorry I didn't get that", "You can't make a step note until you start the protocol.", "I can't recognize this number.", "I can't find a step with this number", "This experiment doesn't have a protocol", "There are no steps before this one.", "There are no steps after this one.", "Sorry I didn't get that")
-    private var questionPhrases : Set<String> = setOf("... This step contains a table, do you want to open it in table mode?", "do you want to sync this table with the ELN and go back to the protocol?", "... This step contains a timer, do you want to start it now?")
+    private var questionPhrases : Set<String> = setOf("... This step contains a table, do you want to open it in table mode?", "do you want to sync this table with the ELN and go back to the protocol?", "... This step contains a timer, do you want to start it now?", "There is no cycle tracker active, do you want me to open one now?")
     private var positivePhrases : Set<String> =
         setOf("How can I help?", "What is your note?", "What is your step note?", "¿Cuál es su nota?", "Wie lautet Ihre Notiz?", "Quelle est votre note?", "¿Cuál es su nota de paso?", "Wie lautet Ihre Schrittnotiz", "Quelle est votre note d'étape ?", "What is the new value?", "¿Cuál es el nuevo valor?", "Wie lautet der neue Wert?", "Quelle est la nouvelle valeur?")
     private var makeANotePhrases : Set<String> = setOf("What is your note?", "What is your step note?", "¿Cuál es su nota?", "Wie lautet Ihre Notiz?", "Quelle est votre note?", "¿Cuál es su nota de paso?", "Wie lautet Ihre Schrittnotiz", "Quelle est votre note d'étape ?");
@@ -853,6 +853,15 @@ class VoiceService : Service() {
                         if(foundQuestionPhrase == "... This step contains a timer, do you want to start it now?"){
                             runOnUiThread {
                                 protocolChannel.invokeMethod("intentFilter", mapOf("lastIntent" to "startTimer", "intentFilter" to "confirmYesNo"))
+                            }
+                            this.playBleep = PipelineState.listenForIntent
+                            lastSpoken = ""
+                            playBleep(true)
+                            return
+                        }
+                        if(foundQuestionPhrase == "There is no cycle tracker active, do you want me to open one now?"){
+                            runOnUiThread {
+                                protocolChannel.invokeMethod("intentFilter", mapOf("lastIntent" to "openCycleTracker", "intentFilter" to "confirmYesNo"))
                             }
                             this.playBleep = PipelineState.listenForIntent
                             lastSpoken = ""

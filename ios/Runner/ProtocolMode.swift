@@ -126,7 +126,17 @@ class ProtocolMode : VoiceSystemImplementer {
                     print("Playing Positive Beep..");
                     audioSystem.playBleep(positive: true, callback: audioPlayerDidFinishPlaying)
                     return;
-                } 
+                }
+               if foundQuestionPhrase == "There is no cycle tracker active, do you want me to open one now?" {
+                DispatchQueue.main.async {
+                        self.protocolChannel.invokeMethod("intentFilter", arguments: ["lastIntent": "openCycleTracker", "intentFilter": "confirmYesNo"])
+                    }
+                    voiceSystem.playBleep = PipelineState.listenForIntent;
+                    voiceSystem.lastSpoken = "";
+                    print("Playing Positive Beep..");
+                    audioSystem.playBleep(positive: true, callback: audioPlayerDidFinishPlaying)
+                    return;
+               }
                if foundQuestionPhrase == "... This step contains a timer, do you want to start it now?" {
                     DispatchQueue.main.async {
                         self.protocolChannel.invokeMethod("intentFilter", arguments: ["lastIntent": "startTimer", "intentFilter": "confirmYesNo"])

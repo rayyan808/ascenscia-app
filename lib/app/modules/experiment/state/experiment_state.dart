@@ -138,8 +138,6 @@ class ExperimentControllerState extends ChangeNotifier {
     _tableModeActive = value;
     notifyListeners();
   }
-  
-
 
   bool get didModifyExperiment => _didModifyExperiment;
   set didModifyExperiment(bool value) {
@@ -391,8 +389,8 @@ class ExperimentControllerState extends ChangeNotifier {
 
   Map<String, dynamic> toJson() {
     return {
-      'tableModeActive' : tableModeActive,
-      'selectedTableIndex' : selectedTableIndex,
+      'tableModeActive': tableModeActive,
+      'selectedTableIndex': selectedTableIndex,
       'selectedTableIsNormalTable': selectedTableIsNormalTable,
       'wasStepNote': wasStepNote,
       'screenLocked': screenLocked,
@@ -434,7 +432,7 @@ class ExperimentControllerState extends ChangeNotifier {
       'spinnerState': spinnerState,
       'stopButton': stopButton,
       'speechActive': speechActive,
-      'connectingToBTAttempt' : connectingToBTAttempt
+      'connectingToBTAttempt': connectingToBTAttempt
     };
   }
 
@@ -478,7 +476,8 @@ class ExperimentControllerState extends ChangeNotifier {
       ..loadingState = LoadingState.values[json['loadingState']!]
       ..sendToElnState = LoadingState.values[json['sendToElnState']!]
       ..transcriptionState = LoadingState.values[json['transcriptionState']!]
-      ..genericNotesLoadingState = LoadingState.values[json['genericNotesLoadingState']!]
+      ..genericNotesLoadingState =
+          LoadingState.values[json['genericNotesLoadingState']!]
       ..selectingState = SelectingState.values[json['selectingState']!]
       ..protocolizingState = LoadingState.values[json['protocolizingState']!]
       ..protocolSyncedState = LoadingState.values[json['protocolSyncedState']!]

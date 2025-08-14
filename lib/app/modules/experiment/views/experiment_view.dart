@@ -34,7 +34,6 @@ import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
-
 class ExperimentView extends StatefulWidget {
   @override
   State<StatefulWidget> createState() {
@@ -670,6 +669,26 @@ class _ExperimentViewWithState extends State<ExperimentView>
                                     },
                                   ),
                                   ListTile(
+                                    leading: Icon(Icons.repeat),
+                                    iconColor:
+                                        Theme.of(context).colorScheme.secondary,
+                                    title: Text('Cycle Tracker',
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .displaySmall!
+                                            .copyWith(
+                                              color: Theme.of(context)
+                                                  .colorScheme
+                                                  .secondary,
+                                            )),
+                                    onTap: () {
+                                      Navigator.pop(
+                                          context); // Close the drawer
+                                      experimentController
+                                          .openCycleTrackerOverlay();
+                                    },
+                                  ),
+                                  ListTile(
                                     leading: Icon(Icons.exit_to_app),
                                     iconColor:
                                         Theme.of(context).colorScheme.secondary,
@@ -916,13 +935,13 @@ class _ExperimentViewWithState extends State<ExperimentView>
                           onTap: () => {notesService.summarizeNotes()})
                   ],
                   if (notesService.notes.length > 1)
-                  SpeedDialChild(
-                          child: Icon(Icons.delete),
-                          label: 'Delete sent notes',
-                          labelStyle: Theme.of(context).textTheme.bodyMedium,
-                          foregroundColor:
-                              Theme.of(context).colorScheme.secondary,
-                          onTap: () => {notesService.deleteSentNotes(context)})
+                    SpeedDialChild(
+                        child: Icon(Icons.delete),
+                        label: 'Delete sent notes',
+                        labelStyle: Theme.of(context).textTheme.bodyMedium,
+                        foregroundColor:
+                            Theme.of(context).colorScheme.secondary,
+                        onTap: () => {notesService.deleteSentNotes(context)})
                 ])));
   }
 
@@ -963,7 +982,6 @@ class _ExperimentViewWithState extends State<ExperimentView>
         builder: (context) => Padding(
             padding: const EdgeInsets.only(bottom: 20.0),
             child: Visibility(
-
                 visible: experimentState.value.spinnerState == true ||
                         experimentState.value.connectingToBTAttempt == true
                     ? false
@@ -1187,10 +1205,11 @@ class _ExperimentViewWithState extends State<ExperimentView>
                           constraints: BoxConstraints(
                               maxWidth: 60), // Set the maximum width
                           child: Text(
-                            timerModel.name.startsWith("for step") ? "Timer ${timerModel.name} \n":
-                            isNotNumeric(timerModel.name)
-                                ? "${timerModel.name}\n"
-                                :  "Timer ${timerModel.name} \n",
+                            timerModel.name.startsWith("for step")
+                                ? "Timer ${timerModel.name} \n"
+                                : isNotNumeric(timerModel.name)
+                                    ? "${timerModel.name}\n"
+                                    : "Timer ${timerModel.name} \n",
                             overflow: TextOverflow.ellipsis,
                             maxLines: 2,
                             style: Theme.of(context)

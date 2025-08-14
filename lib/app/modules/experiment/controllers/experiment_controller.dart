@@ -5,6 +5,7 @@ import 'dart:io' as io;
 import 'dart:io';
 import 'dart:math';
 import 'package:ascenscia/app/modules/experiment/views/components/calculation_overlay.dart';
+import 'package:ascenscia/app/modules/experiment/views/components/cycle_tracker_overlay.dart';
 import 'package:http/http.dart' as http;
 
 import 'package:ascenscia/app/app_config.dart';
@@ -42,6 +43,7 @@ import 'package:get_storage/get_storage.dart';
 import 'package:internet_connection_checker_plus/internet_connection_checker_plus.dart';
 import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
 import 'package:sprintf/sprintf.dart';
+import 'package:ascenscia/app/services/cycle_tracker_service.dart';
 
 class ExperimentController extends ChangeNotifier {
   ActivityService voiceService = getIt<ActivityService>();
@@ -55,6 +57,7 @@ class ExperimentController extends ChangeNotifier {
   TimelineService timelineService = getIt<TimelineService>();
   ElementaService elementaService = getIt<ElementaService>();
   FlutterUIService flutterUIService = getIt<FlutterUIService>();
+  CycleTrackerService cycleTrackerService = getIt<CycleTrackerService>();
   AudioService audioService = getIt<AudioService>();
   GetStorage audioSession = GetStorage('AudioSession');
   LabOperatorInterceptor labOperatorInterceptor = new LabOperatorInterceptor();
@@ -463,18 +466,18 @@ class ExperimentController extends ChangeNotifier {
     if (index != null) experimentState.value.protocolIndex = index;
     experimentState.value.protocolModel = experimentState
         .value.experimentModel.protocols[experimentState.value.protocolIndex];
-    if(experimentState.value.protocolModel.descriptions.isEmpty){
-       experimentState.value.loadingState = LoadingState.protocolError;
-       notifyListeners();
+    if (experimentState.value.protocolModel.descriptions.isEmpty) {
+      experimentState.value.loadingState = LoadingState.protocolError;
+      notifyListeners();
     } else {
-    experimentState.value.emptyProtocol =
-        experimentState.value.protocolModel.descriptions[0].textContent ==
-            "NO PROTOCOL FOUND";
-    protocolAPIService.invokeMethod(
-        "setNoProtocolMode", experimentState.value.emptyProtocol);
+      experimentState.value.emptyProtocol =
+          experimentState.value.protocolModel.descriptions[0].textContent ==
+              "NO PROTOCOL FOUND";
+      protocolAPIService.invokeMethod(
+          "setNoProtocolMode", experimentState.value.emptyProtocol);
 
-    experimentState.value.selectedStep =
-        experimentState.value.protocolModel.selectedProtocolStep;
+      experimentState.value.selectedStep =
+          experimentState.value.protocolModel.selectedProtocolStep;
     }
   }
 
@@ -800,26 +803,28 @@ class ExperimentController extends ChangeNotifier {
 
   void syncProtocolsWithServer() async {
     try {
-        experimentState.value.protocolSyncedState = LoadingState.syncing;
-        notifyListeners();
-        bool jobDone = await notebookAPI
-            .syncProtocolsWithServer(experimentState.value.experimentModel);
-        if (jobDone == true) {
-          print("DONE");
-          experimentState.value.protocolSyncedState = LoadingState.done;
-          notificationService.notifyClientSuccess(context, "Protocol synced!");
-        } else {
-          print("Failed to upload..");
-          experimentState.value.protocolSyncedState = LoadingState.error;
-          notificationService.notifyClientError(context, "Protocol failed syncing!");
-        }
-      } on PlatformException catch (ex) {
-        print(ex.message);
+      experimentState.value.protocolSyncedState = LoadingState.syncing;
+      notifyListeners();
+      bool jobDone = await notebookAPI
+          .syncProtocolsWithServer(experimentState.value.experimentModel);
+      if (jobDone == true) {
+        print("DONE");
+        experimentState.value.protocolSyncedState = LoadingState.done;
+        notificationService.notifyClientSuccess(context, "Protocol synced!");
+      } else {
+        print("Failed to upload..");
         experimentState.value.protocolSyncedState = LoadingState.error;
-        notificationService.notifyClientError(context, "Protocol failed syncing!");
-      } finally {
-        notifyListeners();
+        notificationService.notifyClientError(
+            context, "Protocol failed syncing!");
       }
+    } on PlatformException catch (ex) {
+      print(ex.message);
+      experimentState.value.protocolSyncedState = LoadingState.error;
+      notificationService.notifyClientError(
+          context, "Protocol failed syncing!");
+    } finally {
+      notifyListeners();
+    }
   }
 
   void sendToEln() async {
@@ -867,7 +872,10 @@ class ExperimentController extends ChangeNotifier {
   }
 
   openCalculationOverlay(String text) async {
-    showDialog(context: context, builder: (context) => CalculationOverlay(experimentController: this, calculationText:text));
+    showDialog(
+        context: context,
+        builder: (context) => CalculationOverlay(
+            experimentController: this, calculationText: text));
   }
 
   Future<void> willMakePhoto() async {
@@ -973,5 +981,19 @@ class ExperimentController extends ChangeNotifier {
       barrierDismissible: false, // Prevents dismissing by tapping outside
       builder: (BuildContext context) => ConfirmGoBack(),
     );
+  }
+
+  void openCycleTrackerOverlay() {
+    showDialog(
+      context: context,
+      builder: (context) => const CycleTrackerOverlay(),
+    );
+  }
+
+  void closeCycleTrackerOverlay() {
+    if (cycleTrackerService.overlayOpen) {
+      cycleTrackerService.reset();
+      Navigator.of(context).pop();
+    }
   }
 }

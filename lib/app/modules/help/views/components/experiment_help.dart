@@ -116,41 +116,156 @@ class ExperimentHelp extends StatelessWidget {
                       style: Theme.of(context).textTheme.displaySmall!.copyWith(
                           color: Theme.of(context).colorScheme.secondary)),
                 ])),
-                SizedBox(
+            SizedBox(
               height: 20,
             ),
-            settingsService.getAIMode()?
-              Column(children: [
-              RichText(
-                  textAlign: TextAlign.center,
-                  text: TextSpan(children: [
-                    TextSpan(
-                        text:
-                            '${UiConstants.UIElementsLanguage['ask_about_your_protocol_step'][helpController.language]}\n',
-                        style: Theme.of(context).textTheme.displaySmall!.copyWith(
-                            color: Theme.of(context).colorScheme.secondary)),
-                    TextSpan(
-                        text:
-                            '${UiConstants.UIElementsLanguage['examples_of_questions'][helpController.language]}\n',
-                        style: Theme.of(context).textTheme.displaySmall!.copyWith(
-                            color: Theme.of(context).colorScheme.secondary)),
-                    TextSpan(
-                        text:
-                            '"${UiConstants.UIElementsLanguage['how_many_milliliters'][helpController.language]}", \n',
-                        style: Theme.of(context).textTheme.displaySmall!.copyWith(
-                            fontWeight: FontWeight.bold,
-                            color: UiConstants.primaryColor)),
-                    TextSpan(
-                        text:
-                            '"${UiConstants.UIElementsLanguage['how_much_do_i_need'][helpController.language]}"',
-                        style: Theme.of(context).textTheme.displaySmall!.copyWith(
-                            fontWeight: FontWeight.bold,
-                            color: UiConstants.primaryColor)),
-                  ])),
-              SizedBox(
-                height: 20,
-              ),
-            ]) :Container(), 
+            settingsService.getAIMode()
+                ? Column(children: [
+                    RichText(
+                        textAlign: TextAlign.center,
+                        text: TextSpan(children: [
+                          TextSpan(
+                              text:
+                                  '${UiConstants.UIElementsLanguage['ask_about_your_protocol_step'][helpController.language]}\n',
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .displaySmall!
+                                  .copyWith(
+                                      color: Theme.of(context)
+                                          .colorScheme
+                                          .secondary)),
+                          TextSpan(
+                              text:
+                                  '${UiConstants.UIElementsLanguage['examples_of_questions'][helpController.language]}\n',
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .displaySmall!
+                                  .copyWith(
+                                      color: Theme.of(context)
+                                          .colorScheme
+                                          .secondary)),
+                          TextSpan(
+                              text:
+                                  '"${UiConstants.UIElementsLanguage['how_many_milliliters'][helpController.language]}", \n',
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .displaySmall!
+                                  .copyWith(
+                                      fontWeight: FontWeight.bold,
+                                      color: UiConstants.primaryColor)),
+                          TextSpan(
+                              text:
+                                  '"${UiConstants.UIElementsLanguage['how_much_do_i_need'][helpController.language]}"',
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .displaySmall!
+                                  .copyWith(
+                                      fontWeight: FontWeight.bold,
+                                      color: UiConstants.primaryColor)),
+                        ])),
+                    SizedBox(
+                      height: 20,
+                    ),
+                    RichText(
+                        textAlign: TextAlign.center,
+                        text: TextSpan(children: [
+                          TextSpan(
+                              text:
+                                  '${UiConstants.UIElementsLanguage['start_cycle_tracker_by_saying'][helpController.language]}\n"',
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .displaySmall!
+                                  .copyWith(
+                                      color: Theme.of(context)
+                                          .colorScheme
+                                          .secondary)),
+                          TextSpan(
+                              text:
+                                  "${UiConstants.UIElementsLanguage['start_cycle_tracker'][helpController.language]}",
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .displaySmall!
+                                  .copyWith(
+                                      fontWeight: FontWeight.bold,
+                                      color: UiConstants.primaryColor)),
+                          TextSpan(
+                              text: '"',
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .displaySmall!
+                                  .copyWith(
+                                      color: Theme.of(context)
+                                          .colorScheme
+                                          .secondary)),
+                        ])),
+                    SizedBox(
+                      height: 20,
+                    ),
+                    RichText(
+                        textAlign: TextAlign.center,
+                        text: TextSpan(children: [
+                          TextSpan(
+                              text:
+                                  '${UiConstants.UIElementsLanguage['add_cycle_by_saying'][helpController.language]}\n"',
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .displaySmall!
+                                  .copyWith(
+                                      color: Theme.of(context)
+                                          .colorScheme
+                                          .secondary)),
+                          TextSpan(
+                              text:
+                                  "${UiConstants.UIElementsLanguage['add_cycle'][helpController.language]}",
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .displaySmall!
+                                  .copyWith(
+                                      fontWeight: FontWeight.bold,
+                                      color: UiConstants.primaryColor)),
+                          TextSpan(
+                              text: '"',
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .displaySmall!
+                                  .copyWith(
+                                      color: Theme.of(context)
+                                          .colorScheme
+                                          .secondary)),
+                          TextSpan(
+                              text:
+                                  ' ${UiConstants.UIElementsLanguage['or'][helpController.language]} "',
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .displaySmall!
+                                  .copyWith(
+                                      color: Theme.of(context)
+                                          .colorScheme
+                                          .secondary)),
+                          TextSpan(
+                              text:
+                                  "${UiConstants.UIElementsLanguage['complete_cycle'][helpController.language]}",
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .displaySmall!
+                                  .copyWith(
+                                      fontWeight: FontWeight.bold,
+                                      color: UiConstants.primaryColor)),
+                          TextSpan(
+                              text: '"',
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .displaySmall!
+                                  .copyWith(
+                                      color: Theme.of(context)
+                                          .colorScheme
+                                          .secondary)),
+                        ])),
+                    SizedBox(
+                      height: 20,
+                    ),
+                  ])
+                : Container(),
             RichText(
                 textAlign: TextAlign.center,
                 text: TextSpan(children: [
@@ -159,12 +274,14 @@ class ExperimentHelp extends StatelessWidget {
                           '${UiConstants.UIElementsLanguage['change_a'][helpController.language]}',
                       style: Theme.of(context).textTheme.displaySmall!.copyWith(
                           color: Theme.of(context).colorScheme.secondary)),
-                  WidgetSpan(child: HighlightedChangeable(label: "changable value", isSingleView: true)),
+                  WidgetSpan(
+                      child: HighlightedChangeable(
+                          label: "changable value", isSingleView: true)),
                   TextSpan(
                       text:
                           ' ${UiConstants.UIElementsLanguage['by_saying'][helpController.language]}\n',
                       style: Theme.of(context).textTheme.displaySmall!.copyWith(
-                          color: Theme.of(context).colorScheme.secondary)), 
+                          color: Theme.of(context).colorScheme.secondary)),
                   TextSpan(
                       text:
                           '"${UiConstants.UIElementsLanguage['change_value'][helpController.language]}"',
@@ -186,7 +303,7 @@ class ExperimentHelp extends StatelessWidget {
             SizedBox(
               height: 20,
             ),
-                        RichText(
+            RichText(
                 textAlign: TextAlign.center,
                 text: TextSpan(children: [
                   TextSpan(
@@ -205,18 +322,25 @@ class ExperimentHelp extends StatelessWidget {
                           '\n${UiConstants.UIElementsLanguage["or_use_the"][helpController.language]} \n',
                       style: Theme.of(context).textTheme.displaySmall!.copyWith(
                           color: Theme.of(context).colorScheme.secondary)),
-                  WidgetSpan(child:  Container(
-                                                  margin: EdgeInsets.only(left: 4),
-                                                  padding: EdgeInsets.symmetric(horizontal: 4, vertical: 1), // Minimized padding
-                                                  decoration: BoxDecoration(
-                                                    color: Colors.redAccent.withOpacity(0.2), // Light red background
-                                                    borderRadius: BorderRadius.circular(3),
-                                                  ),
-                                                  child: Text(
-                                                    "SYNC NOW",
-                                                    style: TextStyle(fontSize: 10, color: Colors.redAccent, fontWeight: FontWeight.bold),
-                                                  ),
-                                                ),),
+                  WidgetSpan(
+                    child: Container(
+                      margin: EdgeInsets.only(left: 4),
+                      padding: EdgeInsets.symmetric(
+                          horizontal: 4, vertical: 1), // Minimized padding
+                      decoration: BoxDecoration(
+                        color: Colors.redAccent
+                            .withOpacity(0.2), // Light red background
+                        borderRadius: BorderRadius.circular(3),
+                      ),
+                      child: Text(
+                        "SYNC NOW",
+                        style: TextStyle(
+                            fontSize: 10,
+                            color: Colors.redAccent,
+                            fontWeight: FontWeight.bold),
+                      ),
+                    ),
+                  ),
                   TextSpan(
                       text:
                           '\n${UiConstants.UIElementsLanguage["button"][helpController.language]}',
@@ -300,7 +424,7 @@ class ExperimentHelp extends StatelessWidget {
             SizedBox(
               height: 20,
             ),
-             RichText(
+            RichText(
                 textAlign: TextAlign.center,
                 text: TextSpan(children: [
                   TextSpan(
@@ -315,7 +439,7 @@ class ExperimentHelp extends StatelessWidget {
                           fontWeight: FontWeight.bold,
                           color: UiConstants.primaryColor)),
                 ])),
-              RichText(
+            RichText(
                 textAlign: TextAlign.center,
                 text: TextSpan(children: [
                   TextSpan(
@@ -329,11 +453,11 @@ class ExperimentHelp extends StatelessWidget {
                       style: Theme.of(context).textTheme.displaySmall!.copyWith(
                           fontWeight: FontWeight.bold,
                           color: UiConstants.primaryColor)),
-                ])),  // New Command: Set Timer with Name
+                ])), // New Command: Set Timer with Name
             SizedBox(
               height: 20,
             ),
-             RichText(
+            RichText(
               textAlign: TextAlign.center,
               text: TextSpan(
                 children: [
@@ -382,7 +506,7 @@ class ExperimentHelp extends StatelessWidget {
             SizedBox(
               height: 20,
             ),
-           
+
             SizedBox(
               height: 20,
             ),
