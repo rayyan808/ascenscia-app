@@ -51,8 +51,8 @@ defaultConfig {
     applicationId "com.ascenscia.ascenscia"
     minSdkVersion 31
     targetSdkVersion 35
-    versionCode 37
-    versionName "0.8.4"
+    versionCode 38
+    versionName "0.8.5"
     multiDexEnabled true
 }
 

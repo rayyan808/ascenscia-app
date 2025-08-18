@@ -18,8 +18,8 @@ extension TimelineTypeExtension on TIMELINE_EVENT_TYPE {
 }
 
 class AppConstants {
-  static const APP_VERSION_ANDROID = "0.8.4";
-  static const APP_VERSION_IOS = "0.8.4";
+  static const APP_VERSION_ANDROID = "0.8.5";
+  static const APP_VERSION_IOS = "0.8.5";
   static const RETRY_LIMIT = 2;
   static List<String> sentences = [
     "yes",
@@ -173,26 +173,25 @@ class AppConstants {
   };
 
   static final Map<String, String> syncing_your_protocol = {
-  "en-US": "All right, syncing your protocol",
-  "es-ES": "Muy bien, sincronizando su protocolo",
-  "de-DE": "Alles klar, synchronisiere Ihr Protokoll",
-  "fr-FR": "D'accord, synchronisation de votre protocole",
+    "en-US": "All right, syncing your protocol",
+    "es-ES": "Muy bien, sincronizando su protocolo",
+    "de-DE": "Alles klar, synchronisiere Ihr Protokoll",
+    "fr-FR": "D'accord, synchronisation de votre protocole",
   };
 
   static final Map<String, String> protocol_already_synced = {
-  "en-US": "Protocol already in sync",
-  "es-ES": "El protocolo ya está sincronizado",
-  "de-DE": "Protokoll bereits synchronisiert",
-  "fr-FR": "Le protocole est déjà synchronisé",
+    "en-US": "Protocol already in sync",
+    "es-ES": "El protocolo ya está sincronizado",
+    "de-DE": "Protokoll bereits synchronisiert",
+    "fr-FR": "Le protocole est déjà synchronisé",
   };
 
   static final Map<String, String> what_is_the_new_value = {
-  "en-US": "What is the new value?",
-  "es-ES": "¿Cuál es el nuevo valor?",
-  "de-DE": "Wie lautet der neue Wert?",
-  "fr-FR": "Quelle est la nouvelle valeur?"
+    "en-US": "What is the new value?",
+    "es-ES": "¿Cuál es el nuevo valor?",
+    "de-DE": "Wie lautet der neue Wert?",
+    "fr-FR": "Quelle est la nouvelle valeur?"
   };
-
 
   static final Map<String, String> what_is_your_step_note = {
     "en-US": "What is your step note?",
@@ -224,7 +223,8 @@ class AppConstants {
   static final Map<String, String> timer_update_hours = {
     "en-US": "Timer %s : There are  %s hours, %s minutes & %s seconds left. ",
     "es-ES": "Timer %s : Quedan %s horas, %s minutos & %s segundos. ",
-    "de-DE": "Timer %s : Es sind noch %s Stunden, %s Minuten & %s Sekunden übrig. ",
+    "de-DE":
+        "Timer %s : Es sind noch %s Stunden, %s Minuten & %s Sekunden übrig. ",
     "fr-FR": "Timer %s : Il reste %s heurs, %s minutes & %s secondes. "
   };
 
@@ -305,10 +305,10 @@ class AppConstants {
   };
 
   static final Map<String, String> sorry_i_didnt_get_that = {
-  "en-US": "Sorry, I didn't get that",
-  "es-ES": "Perdón, no lo entendí", 
-  "de-DE": "Entschuldigung, das habe ich nicht verstanden.",
-  "fr-FR": "Désolé, je n'ai pas compris.",
+    "en-US": "Sorry, I didn't get that",
+    "es-ES": "Perdón, no lo entendí",
+    "de-DE": "Entschuldigung, das habe ich nicht verstanden.",
+    "fr-FR": "Désolé, je n'ai pas compris.",
   };
 
   static final Map<String, String> name_not_recognized = {
