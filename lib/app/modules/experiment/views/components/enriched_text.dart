@@ -33,7 +33,10 @@ class EnrichedText extends StatelessWidget {
   final RegExp massRegExp = RegExp(
       r'\b-?\d+([.,]\d+)?(?:-\d+([.,]\d+)?)?\s?(?:kg|kilogram|kilograms|g|gram|grams|mg|milligram|milligrams|μg|µg|microgram|micrograms|t|tonne|tonnes|metric ton|metric tons)\b');
 
-  final RegExp changeableRegExp= RegExp(r'<in>(.*?)<\/in>');
+  final RegExp lengthRegExp = RegExp(
+      r'\b-?\d+([.,]\d+)?(?:-\d+([.,]\d+)?)?\s?(?:km|kilometer|kilometers|meter|meters|cm|centimeter|centimeters|mm|millimeter|millimeters|μm|µm|micron|microns|micrometer|micrometers|nm|nanometer|nanometers|inch|inches|ft|foot|feet|yd|yard|yards|mile|miles)\b');
+
+  final RegExp changeableRegExp = RegExp(r'<in>(.*?)<\/in>');
 
   @override
   Widget build(BuildContext context) {
@@ -41,7 +44,7 @@ class EnrichedText extends StatelessWidget {
 
     text.splitMapJoin(
       RegExp(
-          '(${changeableRegExp.pattern})|(${timeUnitRegExp.pattern})|(${liquidRegExp.pattern})|(${temperatureRegExp.pattern})|(${massRegExp.pattern})'),
+          '(${changeableRegExp.pattern})|(${timeUnitRegExp.pattern})|(${liquidRegExp.pattern})|(${temperatureRegExp.pattern})|(${massRegExp.pattern})|(${lengthRegExp.pattern})'),
       onMatch: (match) {
         final matchedText = match.group(0)!;
         textSpans.add(
@@ -63,9 +66,9 @@ class EnrichedText extends StatelessWidget {
                   context: context,
                   isSingleView: isSingleView,
                   onTap: () => {
-                    // OPEN MODAL TO CHANGE THE TEXT HERE
-                    _showEditModal(context, matchedText, protocolStepIndex!)
-                  },
+                        // OPEN MODAL TO CHANGE THE TEXT HERE
+                        _showEditModal(context, matchedText, protocolStepIndex!)
+                      },
                   onLongPress: () {
                     List<int>? timerList = parseTimeStringToList(matchedText);
 
@@ -148,54 +151,51 @@ class EnrichedText extends StatelessWidget {
   }
 }
 
-void _showEditModal(BuildContext context, String currentText, int protocolStep) {
-    TextEditingController controller = TextEditingController();
-    ProtocolAPIService protocolService = getIt<ProtocolAPIService>();
-    showDialog(
-      context: context,
-      builder: (BuildContext context) {
-        return AlertDialog(
-          backgroundColor: UiConstants.secondaryColor,
-          title: Text(
-                                      "Edit value",
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .displayLarge!
-                                          .copyWith(
-                                              color: Colors.white,
-                                              fontSize: 20),
-                                    ),
-          content: TextField(
-            controller: controller,
-            decoration: InputDecoration(
-              labelText: "New Value",
-              border: OutlineInputBorder(),
+void _showEditModal(
+    BuildContext context, String currentText, int protocolStep) {
+  TextEditingController controller = TextEditingController();
+  ProtocolAPIService protocolService = getIt<ProtocolAPIService>();
+  showDialog(
+    context: context,
+    builder: (BuildContext context) {
+      return AlertDialog(
+        backgroundColor: UiConstants.secondaryColor,
+        title: Text(
+          "Edit value",
+          style: Theme.of(context)
+              .textTheme
+              .displayLarge!
+              .copyWith(color: Colors.white, fontSize: 20),
+        ),
+        content: TextField(
+          controller: controller,
+          decoration: InputDecoration(
+            labelText: "New Value",
+            border: OutlineInputBorder(),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () {
+              Navigator.of(context).pop(); // Close the dialog
+            },
+            child: Text(
+              "Cancel",
+              style: Theme.of(context).textTheme.labelLarge,
             ),
           ),
-          actions: [
-            TextButton(
-              onPressed: () {
+          ElevatedButton(
+            onPressed: () {
+              String newValue = controller.text;
+              if (newValue.isNotEmpty) {
+                protocolService.changeValueFromInput(newValue, protocolStep);
                 Navigator.of(context).pop(); // Close the dialog
-              },
-              child:Text(
-                                            "Cancel",
-                                            style: Theme.of(context)
-                                                .textTheme
-                                                .labelLarge,
-                                          ),
-            ),
-            ElevatedButton(
-              onPressed: () {
-                String newValue = controller.text;
-                if (newValue.isNotEmpty) {
-                  protocolService.changeValueFromInput(newValue, protocolStep);
-                  Navigator.of(context).pop(); // Close the dialog
-                }
-              },
-              child: Text("Save"),
-            ),
-          ],
-        );
-      },
-    );
-  }
+              }
+            },
+            child: Text("Save"),
+          ),
+        ],
+      );
+    },
+  );
+}
