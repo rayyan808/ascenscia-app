@@ -84,26 +84,7 @@ class ExperimentController extends ChangeNotifier {
     experimentState.addListener(() {
       notifyListeners();
     });
-    if (experimentState.value.experimentModel.protocols.isEmpty) {
-      experimentState.value.loadingState = LoadingState.empty;
-      notifyListeners();
-      return;
-    }
-    audioSession.listenKey(
-        'currentSource',
-        (v) => {
-              currentSource = v,
-              this.notifyListeners(),
-              print("[Experiment Controller] Got source $v")
-            });
-    audioSession.listenKey(
-        'currentSink',
-        (v) => {
-              currentSink = v,
-              this.notifyListeners(),
-              print("[Experiment Controller] Got sink: $v")
-            });
-    onReady();
+
     /*================== Internet Listener Stream =============================*/
     listener = InternetConnection()
         .onStatusChange
@@ -120,6 +101,29 @@ class ExperimentController extends ChangeNotifier {
       }
     });
     /*===============================================*/
+
+    audioSession.listenKey(
+        'currentSource',
+        (v) => {
+              currentSource = v,
+              this.notifyListeners(),
+              print("[Experiment Controller] Got source $v")
+            });
+    audioSession.listenKey(
+        'currentSink',
+        (v) => {
+              currentSink = v,
+              this.notifyListeners(),
+              print("[Experiment Controller] Got sink: $v")
+            });
+
+    if (experimentState.value.experimentModel.protocols.isEmpty) {
+      experimentState.value.loadingState = LoadingState.empty;
+      notifyListeners();
+      return;
+    }
+
+    onReady();
   }
   Future<void> _handleInternetConnected() async {
     if (experimentState.value.loadingState == LoadingState.noInternet) {
@@ -197,7 +201,11 @@ class ExperimentController extends ChangeNotifier {
     flutterUIService.latchExperimentController(this);
 
     await initializeVoiceLibrary();
-    await loadProtocol(experimentState.value.protocolIndex);
+
+    // Only load protocol if experiment has protocols
+    if (experimentState.value.experimentModel.protocols.isNotEmpty) {
+      await loadProtocol(experimentState.value.protocolIndex);
+    }
 
     if (needsInitialization) {
       experimentState.value.currentAPI = settingsService.getAPI();
@@ -217,14 +225,25 @@ class ExperimentController extends ChangeNotifier {
       settingsService.setLuisAppID(LuisAppIDs().labOperatorAppID);
     }
     loadExperiment();
-    await startProtocolMode();
-    print("Voice mode turned on!");
+
+    // Only start protocol mode if experiment has protocols
+    if (experimentState.value.experimentModel.protocols.isNotEmpty) {
+      await startProtocolMode();
+      print("Voice mode turned on!");
+    } else {
+      print("Voice mode not started - no protocols available");
+    }
+
     experimentState.value.loadingState = LoadingState.done;
     notifyListeners();
   }
 
   void onClose() {
-    listener.cancel();
+    try {
+      listener.cancel();
+    } catch (e) {
+      print("Error canceling listener: $e");
+    }
   }
 
   TableModel getTableModel(int index) {
@@ -464,6 +483,20 @@ class ExperimentController extends ChangeNotifier {
   /* Traverse through the ExperimentModel to obtain the correct Protocol, either the first (and only) element or at the index provided*/
   Future<void> loadProtocol([int? index]) async {
     if (index != null) experimentState.value.protocolIndex = index;
+
+    // Check if protocols list is empty
+    if (experimentState.value.experimentModel.protocols.isEmpty) {
+      experimentState.value.loadingState = LoadingState.protocolError;
+      notifyListeners();
+      return;
+    }
+
+    // Check if protocol index is valid
+    if (experimentState.value.protocolIndex >=
+        experimentState.value.experimentModel.protocols.length) {
+      experimentState.value.protocolIndex = 0; // Reset to first protocol
+    }
+
     experimentState.value.protocolModel = experimentState
         .value.experimentModel.protocols[experimentState.value.protocolIndex];
     if (experimentState.value.protocolModel.descriptions.isEmpty) {

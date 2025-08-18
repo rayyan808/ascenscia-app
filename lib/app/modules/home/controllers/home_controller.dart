@@ -63,6 +63,7 @@ class HomeController extends ChangeNotifier {
   int bluetoothProfileIndex = 2;
 
   LoadingState loadingState = LoadingState.waiting;
+  LoadingState filterLoadingState = LoadingState.done;
   bool loadingExperimentsForNewPage = false;
   bool bluetoothToggleStatus = false;
   bool lockStudy = true;
@@ -205,7 +206,7 @@ class HomeController extends ChangeNotifier {
       bluetoothAvailable = await platformService.startBluetoothManager();
       bluetoothManagerBooted = true;
     }
-    if(currentAPI == "ClickUp"){
+    if (currentAPI == "ClickUp") {
       await Future.delayed(Duration(seconds: 5));
       resetPageData();
       getExperiments(null);
@@ -342,11 +343,11 @@ class HomeController extends ChangeNotifier {
     voiceReactivation = settingsService.getVoiceReactivation();
   }
 
-  void setSpeakProtocolSteps(value){
+  void setSpeakProtocolSteps(value) {
     settingsService.setSpeakProtocolSteps(value);
   }
 
-    void setSmartProtocolStepsEnabled(value){
+  void setSmartProtocolStepsEnabled(value) {
     settingsService.setSmartProtocolStepsEnabled(value);
   }
 
@@ -527,7 +528,18 @@ class HomeController extends ChangeNotifier {
   }
 
   Future<void> setQueryParameters(Map<dynamic, String> params) async {
-    await notebookAPI.setQueryParameters(params);
+    filterLoadingState = LoadingState.waiting;
+    notifyListeners();
+
+    try {
+      await notebookAPI.setQueryParameters(params);
+      filterLoadingState = LoadingState.done;
+    } catch (e) {
+      filterLoadingState = LoadingState.error;
+      print("Error setting query parameters: $e");
+    } finally {
+      notifyListeners();
+    }
   }
 
   void setDarkMode(bool darkMode) {

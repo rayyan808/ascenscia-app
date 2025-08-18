@@ -18,7 +18,6 @@ class ExperimentCollection {
   Map<dynamic, String> folders = {};
   Map<dynamic, String> spaces = {};
   Map<dynamic, String> lists = {};
-  
 
   String? identifier; //null for non-elab users as of 27 May
   ExperimentCollection(
@@ -130,10 +129,21 @@ class ExperimentCollection {
     });
   }
 
-    ExperimentCollection.fromClickUpJson(List<dynamic> listOfProjects) {
+  ExperimentCollection.fromClickUpJson(List<dynamic> listOfProjects) {
     recordCount = listOfProjects.length;
     listOfProjects.forEach((projectData) {
-      data.add(new ExperimentModel.fromClickUpJson(projectData['id'], projectData['name']));
+      // GET TAGS LIST
+      var tags = projectData['tags'] as List;
+      // check if the tags contain the tag with the name 'voice experiment'
+      var isVoiceExperiment =
+          tags.any((tag) => tag['name'] == 'voice experiment');
+      if (isVoiceExperiment) {
+        print("VOICE EXPERIMENT");
+        data.add(new ExperimentModel.fromClickUpJson(
+            projectData['id'], projectData['name']));
+      } else {
+        print("NOT VOICE EXPERIMENT");
+      }
     });
   }
 

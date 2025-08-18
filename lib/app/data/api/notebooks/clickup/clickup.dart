@@ -52,6 +52,7 @@ class ClickUp implements NotebookInterface {
   /*============= ELN Specific Parameters ==========*/
   Map<dynamic, String> projectRegister = {};
   dynamic currentProject;
+  dynamic currentTeam;
   dynamic currentSpace;
   dynamic currentFolder;
   String? queryParameters = null;
@@ -67,8 +68,10 @@ class ClickUp implements NotebookInterface {
   @override
   Future<bool> authenticate() async {
     try {
-      var authed = await getTeams(); 
-        return authed ? await getSpaces() && await getFolders() && await getLists() : false;
+      var authed = await getTeams();
+      return authed
+          ? await getSpaces() && await getFolders() && await getLists()
+          : false;
     } catch (e) {
       reportEvent("authenticaton-failure", {"Error": e.toString()});
       return false;
@@ -77,9 +80,9 @@ class ClickUp implements NotebookInterface {
 
   Future<bool> getTeams() async {
     var teams = await networkService.get(
-        sprintf(rootURL + ClickUpAPI.team, []),
-         headers: {'Authorization': token},
-      );
+      sprintf(rootURL + ClickUpAPI.team, []),
+      headers: {'Authorization': token},
+    );
     if (teams.statusCode == 401) {
       reportEvent("AUTHORIZATION FAILED", {'api': 'ClickUp'});
       print("Teams not authorized");
@@ -91,15 +94,16 @@ class ClickUp implements NotebookInterface {
       print(teamsRegister);
     }
     experimentCollection!.teams = teamsRegister;
+    currentTeam = teamsRegister.entries.first.key;
     return true;
   }
 
   Future<bool> getSpaces() async {
-    var teamID = teamsRegister.entries.first.key;
+    var teamID = currentTeam ?? teamsRegister.entries.first.key;
     var spaces = await networkService.get(
-        sprintf(rootURL + ClickUpAPI.space, [teamID]),
-         headers: {'Authorization': token},
-      );
+      sprintf(rootURL + ClickUpAPI.space, [teamID]),
+      headers: {'Authorization': token},
+    );
     if (spaces.statusCode == 401) {
       reportEvent("AUTHORIZATION FAILED", {'api': 'ClickUp'});
       return false;
@@ -107,9 +111,9 @@ class ClickUp implements NotebookInterface {
     spaceRegister = {};
     for (var g in spaces.data['spaces']) {
       var containsFolders = await checkForEmptyFolder(g['id']);
-      if(containsFolders){
+      if (containsFolders) {
         spaceRegister.addAll({g['id']: g['name']});
-      } 
+      }
     }
     experimentCollection!.spaces = spaceRegister;
     print("SPACES!");
@@ -120,9 +124,9 @@ class ClickUp implements NotebookInterface {
 
   Future<bool> checkForEmptyFolder(dynamic spaceNumber) async {
     var folders = await networkService.get(
-        sprintf(rootURL + ClickUpAPI.folder, [spaceNumber]),
-         headers: {'Authorization': token},
-      );
+      sprintf(rootURL + ClickUpAPI.folder, [spaceNumber]),
+      headers: {'Authorization': token},
+    );
     if (folders.statusCode == 401) {
       print("401 in check folder function!");
       return false;
@@ -132,20 +136,20 @@ class ClickUp implements NotebookInterface {
       folderRegister.addAll({g['id']: g['name']});
     }
     print(folderRegister);
-    if (folderRegister.isNotEmpty){
+    if (folderRegister.isNotEmpty) {
       print("Folders wasnt empty, continuing");
       return true;
     } else {
       print("Folder was empty, removing space");
       return false;
-    } 
+    }
   }
 
   Future<bool> getFolders() async {
     var folders = await networkService.get(
-        sprintf(rootURL + ClickUpAPI.folder, [currentSpace]),
-         headers: {'Authorization': token},
-      );
+      sprintf(rootURL + ClickUpAPI.folder, [currentSpace]),
+      headers: {'Authorization': token},
+    );
     if (folders.statusCode == 401) {
       reportEvent("AUTHORIZATION FAILED", {'api': 'ClickUp'});
       return false;
@@ -153,11 +157,11 @@ class ClickUp implements NotebookInterface {
     folderRegister = {};
     for (var g in folders.data['folders']) {
       var containsList = await checkForEmptyList(g['id']);
-      if(containsList){
-         folderRegister.addAll({g['id']: g['name']});
+      if (containsList) {
+        folderRegister.addAll({g['id']: g['name']});
       }
     }
-    if(folderRegister == {}){
+    if (folderRegister == {}) {
       // CHANGE CURRENT SPACE
     }
     experimentCollection!.folders = folderRegister;
@@ -168,9 +172,9 @@ class ClickUp implements NotebookInterface {
 
   Future<bool> checkForEmptyList(dynamic folderNumber) async {
     var lists = await networkService.get(
-        sprintf(rootURL + ClickUpAPI.list, [folderNumber]),
-         headers: {'Authorization': token},
-      );
+      sprintf(rootURL + ClickUpAPI.list, [folderNumber]),
+      headers: {'Authorization': token},
+    );
     if (lists.statusCode == 401) {
       print("401 in check folder function!");
       return false;
@@ -179,23 +183,23 @@ class ClickUp implements NotebookInterface {
     for (var g in lists.data['lists']) {
       listRegister.addAll({g['id']: g['name']});
     }
-    if (listRegister.isNotEmpty){
+    if (listRegister.isNotEmpty) {
       print(listRegister);
       print("Lists wasnt empty, continuing");
       return true;
     } else {
       print("Lists was empty, removing folder");
       return false;
-    } 
+    }
   }
 
   Future<bool> getLists() async {
     print("CURRENT FOLDER");
     print(currentFolder);
     var lists = await networkService.get(
-        sprintf(rootURL + ClickUpAPI.list, [currentFolder]),
-         headers: {'Authorization': token},
-      );
+      sprintf(rootURL + ClickUpAPI.list, [currentFolder]),
+      headers: {'Authorization': token},
+    );
     if (lists.statusCode == 401) {
       reportEvent("AUTHORIZATION FAILED", {'api': 'ClickUp'});
       return false;
@@ -209,8 +213,6 @@ class ClickUp implements NotebookInterface {
     experimentCollection!.lists = listRegister;
     return true;
   }
-
-
 
   @override
   Future<ExperimentCollection> getExperiments([String? identifier]) async {
@@ -249,9 +251,9 @@ class ClickUp implements NotebookInterface {
     print("GETTING ALL EXPERIMENT..");
     var listID = listRegister.entries.first.key;
     var response = await networkService.get(
-          sprintf(rootURL + ClickUpAPI.experiments, [listID]),
-          headers: {'Authorization': token},
-        );
+      sprintf(rootURL + ClickUpAPI.experiments, [listID]),
+      headers: {'Authorization': token},
+    );
 
     if (response.statusCode == 401) {
       return (await authenticate()
@@ -264,8 +266,8 @@ class ClickUp implements NotebookInterface {
           ExperimentCollection.fromClickUpJson(response.data['tasks']);
     } else {
       print("EXPERIMENT COLLECTION WAS NOT NULL");
-      experimentCollection!
-          .addPage(ExperimentCollection.fromClickUpJson(response.data['tasks']).data);
+      experimentCollection!.addPage(
+          ExperimentCollection.fromClickUpJson(response.data['tasks']).data);
     }
     return experimentCollection!;
   }
@@ -294,114 +296,110 @@ class ClickUp implements NotebookInterface {
     return experimentCollection!;
   }
 
- @override
-Future<List<ProtocolModel>> getProtocols(
-    ExperimentModel experimentModel) async {
-  print("GETTING PROTOCOL STEPS");
-  experimentModel.protocols = [];
-  List<ProtocolModel> protocolList = [];
-  dynamic experimentID = experimentModel.experimentID;
-  var response = await networkService.get(
-          sprintf(rootURL + ClickUpAPI.experiment, [experimentID]),
-          headers: {'Authorization': token},
-  );
-  
+  @override
+  Future<List<ProtocolModel>> getProtocols(
+      ExperimentModel experimentModel) async {
+    print("GETTING PROTOCOL STEPS");
+    experimentModel.protocols = [];
+    List<ProtocolModel> protocolList = [];
+    dynamic experimentID = experimentModel.experimentID;
+    var response = await networkService.get(
+      sprintf(rootURL + ClickUpAPI.experiment, [experimentID]),
+      headers: {'Authorization': token},
+    );
 
-  if (response.data.isEmpty) {
-    protocolList.add(ProtocolModel(descriptions: [
-      ProtocolStepModel(textContent: "NO PROTOCOL FOUND")
-    ]));
+    if (response.data.isEmpty) {
+      protocolList.add(ProtocolModel(
+          descriptions: [ProtocolStepModel(textContent: "NO PROTOCOL FOUND")]));
+      return protocolList;
+    } else {
+      var jsonData = response.data['markdown_description'].toString();
+      protocolList = parseMarkdownToProtocols(jsonData);
+    }
     return protocolList;
-  } else {
-    var jsonData = response.data['markdown_description'].toString();
-    protocolList = parseMarkdownToProtocols(jsonData);
   }
-  return protocolList;
-}
 
-List<ProtocolModel> parseMarkdownToProtocols(String markdown) {
-  final lines = markdown
-      .split('\n')
-      .map((line) => line.trim())
-      .where((line) => line.isNotEmpty)
-      .toList();
-  List<ProtocolModel> protocols = [];
-  List<ProtocolStepModel> currentSteps = [];
-  String? currentDay;
-  String? currentStepTitle;
-  List<String> currentStepActions = [];
+  List<ProtocolModel> parseMarkdownToProtocols(String markdown) {
+    final lines = markdown
+        .split('\n')
+        .map((line) => line.trim())
+        .where((line) => line.isNotEmpty)
+        .toList();
+    List<ProtocolModel> protocols = [];
+    List<ProtocolStepModel> currentSteps = [];
+    String? currentDay;
+    String? currentStepTitle;
+    List<String> currentStepActions = [];
 
-  void _commitStep() {
-    if (currentStepTitle != null) {
-      List<int>? timerTimes = [];
-      final fullText = (currentStepActions).join('\n');
-      
-      // Check for timers
-      var timerList = RegexParsers().extractTimerStrings(fullText);
-        if(timerList.isNotEmpty){
+    void _commitStep() {
+      if (currentStepTitle != null) {
+        List<int>? timerTimes = [];
+        final fullText = (currentStepActions).join('\n');
+
+        // Check for timers
+        var timerList = RegexParsers().extractTimerStrings(fullText);
+        if (timerList.isNotEmpty) {
           timerTimes = RegexParsers().parseTimeStringToList(timerList[0]);
-    }
-      currentSteps.add(
-        ProtocolStepModel(
-          textContent: fullText,
-          timer: timerTimes,
-          action: 'step',
-        ),
-      );
-    }
-    currentStepTitle = null;
-    currentStepActions.clear();
-  }
-
-  for (var line in lines) {
-    // Detect a Day header
-    final dayMatch = RegExp(r'\*\*Day\s+\d+\s+\(([^)]+)\)\*\*').firstMatch(line);
-    if (dayMatch != null) {
-      _commitStep();
-      if (currentDay != null && currentSteps.isNotEmpty) {
-        protocols.add(
-          ProtocolModel(
-            name: currentDay,
-            descriptions: List.from(currentSteps),
+        }
+        currentSteps.add(
+          ProtocolStepModel(
+            textContent: fullText,
+            timer: timerTimes,
+            action: 'step',
           ),
         );
       }
-      currentDay = line.replaceAll('**', '');
-      currentSteps.clear();
-      continue;
+      currentStepTitle = null;
+      currentStepActions.clear();
     }
 
-    // Detect Step title
-    final stepMatch = RegExp(r'\*\*Step\s+\d+\*\*').firstMatch(line);
-    if (stepMatch != null) {
-      _commitStep();
-      currentStepTitle = line.replaceAll('*', '').trim();
-      continue;
+    for (var line in lines) {
+      // Detect a Day header
+      final dayMatch =
+          RegExp(r'\*\*Day\s+\d+\s+\(([^)]+)\)\*\*').firstMatch(line);
+      if (dayMatch != null) {
+        _commitStep();
+        if (currentDay != null && currentSteps.isNotEmpty) {
+          protocols.add(
+            ProtocolModel(
+              name: currentDay,
+              descriptions: List.from(currentSteps),
+            ),
+          );
+        }
+        currentDay = line.replaceAll('**', '');
+        currentSteps.clear();
+        continue;
+      }
+
+      // Detect Step title
+      final stepMatch = RegExp(r'\*\*Step\s+\d+\*\*').firstMatch(line);
+      if (stepMatch != null) {
+        _commitStep();
+        currentStepTitle = line.replaceAll('*', '').trim();
+        continue;
+      }
+
+      // Detect action line under a step
+      final actionMatch = RegExp(r'^\*\s+(.+)').firstMatch(line);
+      if (actionMatch != null && currentStepTitle != null) {
+        currentStepActions.add(actionMatch.group(1)!);
+      }
     }
 
-    // Detect action line under a step
-    final actionMatch = RegExp(r'^\*\s+(.+)').firstMatch(line);
-    if (actionMatch != null && currentStepTitle != null) {
-      currentStepActions.add(actionMatch.group(1)!);
+    // Final commit
+    _commitStep();
+    if (currentDay != null && currentSteps.isNotEmpty) {
+      protocols.add(
+        ProtocolModel(
+          name: currentDay,
+          descriptions: List.from(currentSteps),
+        ),
+      );
     }
+
+    return protocols;
   }
-
-  // Final commit
-  _commitStep();
-  if (currentDay != null && currentSteps.isNotEmpty) {
-    protocols.add(
-      ProtocolModel(
-        name: currentDay,
-        descriptions: List.from(currentSteps),
-      ),
-    );
-  }
-
-  return protocols;
-}
-
-
-
 
   Future<bool> getProjects() async {
     try {
@@ -445,7 +443,7 @@ List<ProtocolModel> parseMarkdownToProtocols(String markdown) {
     return false;
   }
 
-    Future<bool> syncProtocolsWithServer(ExperimentModel experimentModel) async {
+  Future<bool> syncProtocolsWithServer(ExperimentModel experimentModel) async {
     throw "UNIMPLEMENTED";
   }
 
@@ -459,7 +457,6 @@ List<ProtocolModel> parseMarkdownToProtocols(String markdown) {
         '${currentDate.year}-${currentDate.month}-${currentDate.day}';
 
     Map<String, String> noteCategories = {"General Ascenscia Notes": ""};
-    
 
     experimentModel.protocols.forEach((element) {
       noteCategories[element.name] = "";
@@ -472,23 +469,23 @@ List<ProtocolModel> parseMarkdownToProtocols(String markdown) {
         n.serverState != NoteModelServerState.sent &&
         n.serverState != NoteModelServerState.editedSent);
 
-    if(containsUnsentStepNotes()){
+    if (containsUnsentStepNotes()) {
       print("GOT STEPNOTES");
       var response = await networkService.get(
-          sprintf(rootURL + ClickUpAPI.experiment, [experimentID]),
-          headers: {'Authorization': token},
+        sprintf(rootURL + ClickUpAPI.experiment, [experimentID]),
+        headers: {'Authorization': token},
       );
       var rawMarkdown = response.data['markdown_description'];
-        var cleanedMarkdown = normalizeAscensciaNotes(rawMarkdown);
-        var injectedStepNotes = injectStepNotes(cleanedMarkdown);
+      var cleanedMarkdown = normalizeAscensciaNotes(rawMarkdown);
+      var injectedStepNotes = injectStepNotes(cleanedMarkdown);
       await createStepNote(experimentID, injectedStepNotes).then((value) {
-          if (value) {
-             var unsentStepNotes = notes.where((n) =>
+        if (value) {
+          var unsentStepNotes = notes.where((n) =>
               !n.isImage &&
               n.isStepNote &&
               n.serverState != NoteModelServerState.sent &&
               n.serverState != NoteModelServerState.editedSent);
-           for(var note in unsentStepNotes){
+          for (var note in unsentStepNotes) {
             if (note.serverState == NoteModelServerState.editedNotSent) {
               note.serverState = NoteModelServerState.editedSent;
               controller.add(note);
@@ -497,25 +494,26 @@ List<ProtocolModel> parseMarkdownToProtocols(String markdown) {
               controller.add(note);
             }
           }
-          }
-        }).catchError((onError) {
-          var unsentStepNotes = notes.where((n) =>
-              !n.isImage &&
-              n.isStepNote &&
-              n.serverState != NoteModelServerState.sent &&
-              n.serverState != NoteModelServerState.editedSent);
-          for(var note in unsentStepNotes){
+        }
+      }).catchError((onError) {
+        var unsentStepNotes = notes.where((n) =>
+            !n.isImage &&
+            n.isStepNote &&
+            n.serverState != NoteModelServerState.sent &&
+            n.serverState != NoteModelServerState.editedSent);
+        for (var note in unsentStepNotes) {
           note.serverState = NoteModelServerState.failed;
           controller.add(note);
           throw new Exception(onError);
-          }
-        });
+        }
+      });
     }
 
     for (var note in textNotes) {
       if (!note.isStepNote) {
         noteCategories['General Ascenscia Notes'] =
-            noteCategories['General Ascenscia Notes']! + note.noteformattingClickUp();
+            noteCategories['General Ascenscia Notes']! +
+                note.noteformattingClickUp();
       }
     }
 
@@ -524,8 +522,8 @@ List<ProtocolModel> parseMarkdownToProtocols(String markdown) {
       var noteValue = aggregatedNotes[i].value;
       if (noteValue.isNotEmpty) {
         var keyValue = aggregatedNotes[i].key;
-        var uploaded = await createNote(experimentID, "Ascenscia Notes at $dayMonthYear: $noteValue",
-            "");
+        var uploaded = await createNote(
+            experimentID, "Ascenscia Notes at $dayMonthYear: $noteValue", "");
         textNotes
             .where((n) =>
                 n.protocolName == keyValue ||
@@ -559,14 +557,11 @@ List<ProtocolModel> parseMarkdownToProtocols(String markdown) {
 
   Future<bool> createNote(
       experimentID, descriptions, String sectionHeader) async {
-    var body = {
-      "comment_text": descriptions};
+    var body = {"comment_text": descriptions};
     var response = await networkService.post(
-              sprintf(rootURL + ClickUpAPI.comment, [experimentID]),
-              body: body,
-              headers: {'Authorization': token,
-              "Content-Type": "application/json"
-              });
+        sprintf(rootURL + ClickUpAPI.comment, [experimentID]),
+        body: body,
+        headers: {'Authorization': token, "Content-Type": "application/json"});
     if (response.statusCode != 200) {
       return false;
     }
@@ -574,15 +569,14 @@ List<ProtocolModel> parseMarkdownToProtocols(String markdown) {
   }
 
   Future<bool> createStepNote(experimentID, updateNotes) async {
-    var data = json.encode({
-      "markdown_content": updateNotes
-    });
+    var data = json.encode({"markdown_content": updateNotes});
     try {
       var response = await networkService.put(
           sprintf(rootURL + ClickUpAPI.experiment, [experimentID]),
           body: data,
-          headers: {'Authorization': token,
-          "Content-Type": "application/json"
+          headers: {
+            'Authorization': token,
+            "Content-Type": "application/json"
           });
       if (response.statusCode != 200) {
         return false;
@@ -602,7 +596,7 @@ List<ProtocolModel> parseMarkdownToProtocols(String markdown) {
           note.audioFile,
           note.imageCaption,
           headers: {
-            'content-type' : 'multipart/form-data',
+            'content-type': 'multipart/form-data',
             'Authorization': token
           });
       if (response.statusCode != 201) {
@@ -648,7 +642,7 @@ List<ProtocolModel> parseMarkdownToProtocols(String markdown) {
     return htmlStepsWithFieldID;
   }
 
-  bool containsUnsentStepNotes(){
+  bool containsUnsentStepNotes() {
     var textNotes = notes.where((n) =>
         !n.isImage &&
         n.serverState != NoteModelServerState.sent &&
@@ -656,11 +650,10 @@ List<ProtocolModel> parseMarkdownToProtocols(String markdown) {
     for (var note in textNotes) {
       if (note.isStepNote) {
         return true;
-        }
       }
-      return false;
+    }
+    return false;
   }
-
 
   String injectStepNotes(String markdownText) {
     final lines = markdownText.split('\n');
@@ -670,12 +663,14 @@ List<ProtocolModel> parseMarkdownToProtocols(String markdown) {
         n.serverState != NoteModelServerState.sent &&
         n.serverState != NoteModelServerState.editedSent);
 
-  final Map<int, List<String>> notesByStep = {};
+    final Map<int, List<String>> notesByStep = {};
     for (final note in textNotes) {
-      if(note.isStepNote){
-      final timestamp = note.timeStamp.substring(0, 16).replaceAll("T", " ");
-      final markdownNote = ["**Ascenscia Step Note** ⏱️ *$timestamp* : _${note.description}_"];
-      notesByStep.putIfAbsent(note.stepNumber, () => []).addAll(markdownNote);
+      if (note.isStepNote) {
+        final timestamp = note.timeStamp.substring(0, 16).replaceAll("T", " ");
+        final markdownNote = [
+          "**Ascenscia Step Note** ⏱️ *$timestamp* : _${note.description}_"
+        ];
+        notesByStep.putIfAbsent(note.stepNumber, () => []).addAll(markdownNote);
       }
     }
 
@@ -720,70 +715,69 @@ List<ProtocolModel> parseMarkdownToProtocols(String markdown) {
     }
 
     return updatedLines.join('\n').trim();
-    }
+  }
 
+  String normalizeAscensciaNotes(String markdown) {
+    final lines = markdown.split('\n');
+    final List<String> output = [];
+    bool inNoteBlock = false;
+    List<String> currentNote = [];
 
-    String normalizeAscensciaNotes(String markdown) {
-      final lines = markdown.split('\n');
-      final List<String> output = [];
-      bool inNoteBlock = false;
-      List<String> currentNote = [];
-
-      for (var line in lines) {
-        if (line.trim().startsWith('> **Ascenscia Step Note**')) {
-          // Start of a new note block
-          if (inNoteBlock) {
-            // Commit the previous note before starting new one
-            output.addAll(_sanitizeNote(currentNote));
-            currentNote.clear();
-          }
-          inNoteBlock = true;
-        }
-
-        if (inNoteBlock && line.trim().isEmpty) {
-          // Skip empty lines within a note block
-          continue;
-        }
-
+    for (var line in lines) {
+      if (line.trim().startsWith('> **Ascenscia Step Note**')) {
+        // Start of a new note block
         if (inNoteBlock) {
-          currentNote.add(line);
-          // End of note if next line is not a note or EOF
-          continue;
-        } else {
-          output.add(line);
+          // Commit the previous note before starting new one
+          output.addAll(_sanitizeNote(currentNote));
+          currentNote.clear();
         }
+        inNoteBlock = true;
       }
 
-      // Final note block at EOF
-      if (inNoteBlock && currentNote.isNotEmpty) {
-        output.addAll(_sanitizeNote(currentNote));
+      if (inNoteBlock && line.trim().isEmpty) {
+        // Skip empty lines within a note block
+        continue;
       }
 
-      return output.join('\n');
-    }
-
-    List<String> _sanitizeNote(List<String> noteLines) {
-      // Ensure clean, dense format without empty lines between entries
-      final sanitized = <String>[];
-      for (var line in noteLines) {
-        if (line.trim().isNotEmpty) {
-          sanitized.add(line.trimRight());
-        }
+      if (inNoteBlock) {
+        currentNote.add(line);
+        // End of note if next line is not a note or EOF
+        continue;
+      } else {
+        output.add(line);
       }
-      return [...sanitized, '']; // Add one empty line after note block
     }
 
-    @override
-    void initialize(TimelineService t, NetworkService x, ElementaService y,
-        NotesService z, String root, String accessToken,
-        [args]) {
-      timelineService = t;
-      networkService = x;
-      elementaService = y;
-      notesService = z;
-      rootURL = root;
-      token = accessToken;
+    // Final note block at EOF
+    if (inNoteBlock && currentNote.isNotEmpty) {
+      output.addAll(_sanitizeNote(currentNote));
     }
+
+    return output.join('\n');
+  }
+
+  List<String> _sanitizeNote(List<String> noteLines) {
+    // Ensure clean, dense format without empty lines between entries
+    final sanitized = <String>[];
+    for (var line in noteLines) {
+      if (line.trim().isNotEmpty) {
+        sanitized.add(line.trimRight());
+      }
+    }
+    return [...sanitized, '']; // Add one empty line after note block
+  }
+
+  @override
+  void initialize(TimelineService t, NetworkService x, ElementaService y,
+      NotesService z, String root, String accessToken,
+      [args]) {
+    timelineService = t;
+    networkService = x;
+    elementaService = y;
+    notesService = z;
+    rootURL = root;
+    token = accessToken;
+  }
 
   @override
   void reportEvent(String eventName, Map<String, dynamic> params) {
@@ -792,39 +786,66 @@ List<ProtocolModel> parseMarkdownToProtocols(String markdown) {
   }
 
   @override
-    Future<void> setQueryParameters(Map<dynamic, String> params) async {
-      // Update space if provided
-      if (params.containsKey('space')) {
-        currentSpace = spaceRegister.entries
-            .firstWhere((e) => e.value == params['space'])
-            .key;
-        if (currentSpace != null) {
-          await getFolders(); // Refresh folders for new space
-        }
-      }
+  Future<void> setQueryParameters(Map<dynamic, String> params) async {
+    // Update team if provided
+    if (params.containsKey('team')) {
+      currentTeam = teamsRegister.entries
+          .firstWhere((e) => e.value == params['team'])
+          .key;
+      if (currentTeam != null) {
+        // Clear existing spaces, folders, and lists since they belong to the previous team
+        spaceRegister.clear();
+        folderRegister.clear();
+        listRegister.clear();
+        experimentCollection!.spaces.clear();
+        experimentCollection!.folders.clear();
+        experimentCollection!.lists.clear();
 
-      // Update folder if provided
-      if (params.containsKey('folder')) {
-        currentFolder = folderRegister.entries
-            .firstWhere((e) => e.value == params['folder'])
-            .key;
-        if (currentFolder != null) {
-          await getLists(); // Refresh lists for new folder
-        }
-      }
-
-      // Update list if provided
-      if (params.containsKey('list')) {
-        var listID = listRegister.entries
-            .firstWhere((e) => e.value == params['list'])
-            .key;
-
-        // Override experiment query if we want to filter to specific list
-        if (listID != null) {
-          listRegister = {listID: params['list']!};
-        }
+        await getSpaces(); // Refresh spaces for new team
       }
     }
+
+    // Update space if provided
+    if (params.containsKey('space')) {
+      currentSpace = spaceRegister.entries
+          .firstWhere((e) => e.value == params['space'])
+          .key;
+      if (currentSpace != null) {
+        // Clear existing folders and lists since they belong to the previous space
+        folderRegister.clear();
+        listRegister.clear();
+        experimentCollection!.folders.clear();
+        experimentCollection!.lists.clear();
+
+        await getFolders(); // Refresh folders for new space
+      }
+    }
+
+    // Update folder if provided
+    if (params.containsKey('folder')) {
+      currentFolder = folderRegister.entries
+          .firstWhere((e) => e.value == params['folder'])
+          .key;
+      if (currentFolder != null) {
+        // Clear existing lists since they belong to the previous folder
+        listRegister.clear();
+        experimentCollection!.lists.clear();
+
+        await getLists(); // Refresh lists for new folder
+      }
+    }
+
+    // Update list if provided
+    if (params.containsKey('list')) {
+      var listID =
+          listRegister.entries.firstWhere((e) => e.value == params['list']).key;
+
+      // Override experiment query if we want to filter to specific list
+      if (listID != null) {
+        listRegister = {listID: params['list']!};
+      }
+    }
+  }
 
   @override
   void resetPageData() {

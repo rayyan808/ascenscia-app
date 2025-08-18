@@ -173,16 +173,8 @@ class _ExperimentTabState extends State<ExperimentTab> {
                       ),
                     ),
                   ),
-                  Visibility(
-                    visible: homeController.currentAPI == "ElabJournal" ||
-                            homeController.currentAPI == "SciNote" ||
-                            homeController.currentAPI == "LabGuru" ||
-                             homeController.currentAPI == "ClickUp"
-                        ? true
-                        : false,
-                    child: SizedBox(
-                      width: 10,
-                    ),
+                  SizedBox(
+                    width: 10,
                   ),
                   Visibility(
                     visible: homeController.currentAPI == "ElabJournal" ||
@@ -199,73 +191,80 @@ class _ExperimentTabState extends State<ExperimentTab> {
                           borderRadius: BorderRadius.circular(10)),
                       child: IconButton(
                         onPressed: () {
-                          if(homeController.loadingState == LoadingState.done){
-                          if (homeController.currentAPI == "ElabJournal") {
-                            showDialog(
-                              context: context,
-                              builder: (BuildContext context) {
-                                return NestedFilterOverlay(
-                                  homeController: homeController,
-                                  notificationService: notificationService,
-                                  settingsService: settingsService,
-                                  filters: [
-                                    FilterType.group,
-                                    FilterType.project,
-                                    FilterType.study
-                                  ],
-                                );
-                              },
-                            );
-                          } else if (homeController.currentAPI == "SciNote") {
-                            showDialog(
-                              context: context,
-                              builder: (BuildContext context) {
-                                return NestedFilterOverlay(
-                                  homeController: homeController,
-                                  notificationService: notificationService,
-                                  settingsService: settingsService,
-                                  filters: [
-                                    FilterType.team,
-                                    FilterType.project,
-                                    FilterType.experiment
-                                  ],
-                                );
-                              },
-                            );
-                          }else if (homeController.currentAPI == "ClickUp") {
-                            showDialog(
-                              context: context,
-                              builder: (BuildContext context) {
-                                return NestedFilterOverlay(
-                                  homeController: homeController,
-                                  notificationService: notificationService,
-                                  settingsService: settingsService,
-                                  filters: [
-                                    FilterType.space,
-                                    FilterType.folder,
-                                    FilterType.list
-                                  ],
-                                );
-                              },
-                            );
-                          } else if (homeController.currentAPI == "LabGuru") {
-                            showDialog(
-                              context: context,
-                              builder: (BuildContext context) {
-                                return NestedFilterOverlay(
-                                  homeController: homeController,
-                                  notificationService: notificationService,
-                                  settingsService: settingsService,
-                                  filters: [
-                                    FilterType.project,
-                                  ],
-                                );
-                              },
-                            );
-                          } else {
-                            print('No filters available for this connection');
+                          print(homeController.loadingState);
+                          print("PRESSED OVERLAY");
+                          if (homeController.loadingState ==
+                                  LoadingState.done ||
+                              homeController.loadingState ==
+                                  LoadingState.empty) {
+                            if (homeController.currentAPI == "ElabJournal") {
+                              showDialog(
+                                context: context,
+                                builder: (BuildContext context) {
+                                  return NestedFilterOverlay(
+                                    homeController: homeController,
+                                    notificationService: notificationService,
+                                    settingsService: settingsService,
+                                    filters: [
+                                      FilterType.group,
+                                      FilterType.project,
+                                      FilterType.study
+                                    ],
+                                  );
+                                },
+                              );
+                            } else if (homeController.currentAPI == "SciNote") {
+                              showDialog(
+                                context: context,
+                                builder: (BuildContext context) {
+                                  return NestedFilterOverlay(
+                                    homeController: homeController,
+                                    notificationService: notificationService,
+                                    settingsService: settingsService,
+                                    filters: [
+                                      FilterType.team,
+                                      FilterType.project,
+                                      FilterType.experiment
+                                    ],
+                                  );
+                                },
+                              );
+                            } else if (homeController.currentAPI == "ClickUp") {
+                              showDialog(
+                                context: context,
+                                builder: (BuildContext context) {
+                                  return NestedFilterOverlay(
+                                    homeController: homeController,
+                                    notificationService: notificationService,
+                                    settingsService: settingsService,
+                                    filters: [
+                                      FilterType.team,
+                                      FilterType.space,
+                                      FilterType.folder,
+                                      FilterType.list
+                                    ],
+                                  );
+                                },
+                              );
+                            } else if (homeController.currentAPI == "LabGuru") {
+                              showDialog(
+                                context: context,
+                                builder: (BuildContext context) {
+                                  return NestedFilterOverlay(
+                                    homeController: homeController,
+                                    notificationService: notificationService,
+                                    settingsService: settingsService,
+                                    filters: [
+                                      FilterType.project,
+                                    ],
+                                  );
+                                },
+                              );
+                            } else {
+                              print('No filters available for this connection');
+                            }
                           }
-                        }},
+                        },
                         icon: Icon(
                           Icons.filter_list,
                           color: Theme.of(context).colorScheme.secondary,
