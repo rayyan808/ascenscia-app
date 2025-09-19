@@ -1,15 +1,6 @@
 import 'package:flutter/material.dart';
 
-enum LoadingState {
-  done,
-  waiting,
-  error,
-  empty,
-  protocolError,
-  noInternet,
-  paused,
-  syncing
-}
+enum LoadingState { done, waiting, error, empty, protocolError, noInternet, paused, syncing }
 
 enum NoteState { normal, edit, loading }
 
@@ -40,9 +31,15 @@ enum TableDirection {
   bottomToTop;
 }
 
-enum TableMode { readMode, fillingMode }
+enum TableMode {
+  readMode,
+  fillingMode
+}
 
-enum CellType { fillingCell, guidanceCells }
+enum CellType {
+  fillingCell,
+  guidanceCells
+}
 
 enum Eln {
   ElabJournal("ElabJournal"),
@@ -76,14 +73,7 @@ enum DeviceType {
   }
 }
 
-enum FilterType { group, team, project, study, experiment, space, folder, list }
+enum FilterType { group, team, project, study, experiment,  space, folder, list}
 
-enum HighlightCategory {
-  timer,
-  temperature,
-  liquidAmount,
-  mass,
-  length,
-  changable,
-  other
-}
+enum HighlightCategory { timer, temperature, liquidAmount, mass, changable, other }
+

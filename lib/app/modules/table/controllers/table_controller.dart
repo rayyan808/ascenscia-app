@@ -101,10 +101,7 @@ class TableController extends ChangeNotifier {
   // Sync
   TableModelServerState tableServerState = TableModelServerState.unsent;
 
-  TableController(
-      BuildContext context,
-      RestorableExperimentState experimentState,
-      ExperimentController experimentController) {
+  TableController(BuildContext context, RestorableExperimentState experimentState, ExperimentController experimentController) {
     this.context = context;
     this.experimentController = experimentController;
     this.experimentState = experimentState;
@@ -172,7 +169,7 @@ class TableController extends ChangeNotifier {
       //   navigateTabs(3);
       // }
       currentCellStatus();
-
+      
       if (screenLocked) {
         WakelockPlus.enable();
         showDialog(
@@ -195,26 +192,20 @@ class TableController extends ChangeNotifier {
   // Table save & load
   bool loadTable(RestorableExperimentState experimentState) {
     try {
-      if (experimentState.value.selectedTableIsNormalTable) {
-        _tableModel = experimentState.value.experimentModel
-            .tables[experimentState.value.selectedTableIndex];
+      if(experimentState.value.selectedTableIsNormalTable){
+        _tableModel = experimentState.value.experimentModel.tables[experimentState.value.selectedTableIndex];
       } else {
         // TAKE THE NORMAL TABLE
-        _tableModel = experimentState
-            .value
-            .experimentModel
-            .protocols[experimentState.value.protocolIndex]
-            .descriptions[experimentState.value.selectedTableIndex]
-            .tableData;
+         _tableModel = experimentState.value.experimentModel.protocols[experimentState.value.protocolIndex].descriptions[experimentState.value.selectedTableIndex].tableData;
       }
 
-      tableList =
-          _tableModel?.matrix.expand((element) => element).toList() ?? [];
-      tableMatrix = _tableModel?.matrix ?? [];
-      numberOfColumns = _tableModel?.numberOfColumns ?? 0;
-      numberOfRows = _tableModel?.numberOfRows ?? 0;
-      _tableModel!.changedCells = [];
-      return true;
+        tableList =
+            _tableModel?.matrix.expand((element) => element).toList() ?? [];
+        tableMatrix = _tableModel?.matrix ?? [];
+        numberOfColumns = _tableModel?.numberOfColumns ?? 0;
+        numberOfRows = _tableModel?.numberOfRows ?? 0;
+        _tableModel!.changedCells = [];
+        return true;
     } catch (e) {
       debugPrint("ERROR LOADING TABLE IN TABLE MODE" +
           e.toString()); // TODO MAKE A WARNING
@@ -300,16 +291,16 @@ class TableController extends ChangeNotifier {
   Future<void> navigateTabs(int step) async {
     this.selectedIndex = selectedIndex + step;
     if (selectedIndex == 3) {
-      if (fillingCells.isNotEmpty) {
-        print("FILLING CELLS NOT EMPTY");
-        currentCell = fillingCells[0];
+      if(fillingCells.isNotEmpty){
+          print("FILLING CELLS NOT EMPTY");
+          currentCell = fillingCells[0];
       } else {
         currentCell = 0;
       }
       var wakewordCancelled = await platformService.stopProtocolMode();
       debugPrint("[Table Controller] Wakeword Cancelled: $wakewordCancelled");
       await startTableMode();
-      if (!experimentState.value.selectedTableIsNormalTable) {
+      if(!experimentState.value.selectedTableIsNormalTable){
         tableService.speakTTS("First row " + currentCellStatus().toString());
       }
     }
@@ -318,7 +309,7 @@ class TableController extends ChangeNotifier {
   }
 
   Future<void> startTableMode() async {
-    experimentState.value.tableModeActive = true;
+     experimentState.value.tableModeActive = true;
     setupLanguageValues();
     await platformService
         .startTableMode("519cf9a1-6394-40ae-aa20-a3ab11009b2d");
@@ -628,19 +619,14 @@ class TableController extends ChangeNotifier {
 
   // Editing table
   Future<bool> changeCellValue(String value) async {
-    return await changeCellValueAtIndex(value, currentCell);
-  }
-
-  // Editing table at specific index
-  Future<bool> changeCellValueAtIndex(String value, int cellIndex) async {
-    if (value != "" && cellIndex >= 0 && cellIndex < controllers.length) {
-      var useAI = settingsService.getAIMode();
-      controllers[cellIndex].text =
-          useAI ? await cleanInputWithAI(value) : cleanInputLocally(value);
-      _tableModel!.changedCells.add(cellIndex);
-      setTableHasBeenChanged();
-      saveTable();
-      notifyListeners();
+    if(value != ""){
+          var useAI = settingsService.getAIMode();
+    controllers[currentCell].text =
+        useAI ? await cleanInputWithAI(value) : cleanInputLocally(value);
+    _tableModel!.changedCells.add(currentCell);
+    setTableHasBeenChanged();
+    saveTable();
+    notifyListeners();
     }
     return true;
   }
@@ -657,30 +643,22 @@ class TableController extends ChangeNotifier {
   }
 
   String normalizeDecimal(String input) {
-    final regex = RegExp(r'\b0(\d+)\b');
-    return input.replaceAllMapped(regex, (match) {
-      final digits = match.group(1)!;
-      return '0.${digits}';
-    });
+      final regex = RegExp(r'\b0(\d+)\b');
+      return input.replaceAllMapped(regex, (match) {
+        final digits = match.group(1)!;
+        return '0.${digits}';
+  });
   }
 
   String cleanInputLocally(String input) {
     input = normalizeDecimal(input);
-    if (input.contains("microliter") ||
-        input.contains("microliters") ||
-        input.contains("micro liter")) {
-      input = input
-          .replaceAll("microliters", "μl")
-          .replaceAll("microliter", "μl")
-          .replaceAll("mirco liter", "μl");
+    if (input.contains("microliter") || input.contains("microliters") || input.contains("micro liter")) {
+      input =
+          input.replaceAll("microliters", "μl").replaceAll("microliter", "μl").replaceAll("mirco liter", "μl");
     }
-    if (input.contains("microgram") ||
-        input.contains("micrograms") ||
-        input.contains("micro gram")) {
-      input = input
-          .replaceAll("micrograms", "μg")
-          .replaceAll("microgram", "μg")
-          .replaceAll("micro gram", "μg");
+    if (input.contains("microgram") || input.contains("micrograms") ||  input.contains("micro gram")) {
+      input =
+          input.replaceAll("micrograms", "μg").replaceAll("microgram", "μg").replaceAll("micro gram", "μg");
     }
     if (input.contains("milliliter") || input.contains("milliliters")) {
       input =

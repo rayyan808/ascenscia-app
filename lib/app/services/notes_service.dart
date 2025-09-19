@@ -167,29 +167,15 @@ class NotesService extends ChangeNotifier {
     return true;
   }
 
-  String cleanInputLocally(String input) {
-    // Fix sentences that start with ".{word}" (period followed immediately by a word without proper spacing)
-    // This regex matches a period followed immediately by a word character, indicating a missing space
-    input = input.replaceAllMapped(
-      RegExp(r'\.([a-zA-Z])'),
-      (match) => '. ${match.group(1)}',
-    );
 
-    if (input.contains("microliter") ||
-        input.contains("microliters") ||
-        input.contains("micro liter")) {
-      input = input
-          .replaceAll("microliters", "μl")
-          .replaceAll("microliter", "μl")
-          .replaceAll("mirco liter", "μl");
+  String cleanInputLocally(String input) {
+    if (input.contains("microliter") || input.contains("microliters") || input.contains("micro liter")) {
+      input =
+          input.replaceAll("microliters", "μl").replaceAll("microliter", "μl").replaceAll("mirco liter", "μl");
     }
-    if (input.contains("microgram") ||
-        input.contains("micrograms") ||
-        input.contains("micro gram")) {
-      input = input
-          .replaceAll("micrograms", "μg")
-          .replaceAll("microgram", "μg")
-          .replaceAll("micro gram", "μg");
+    if (input.contains("microgram") || input.contains("micrograms") ||  input.contains("micro gram")) {
+      input =
+          input.replaceAll("micrograms", "μg").replaceAll("microgram", "μg").replaceAll("micro gram", "μg");
     }
     if (input.contains("milliliter") || input.contains("milliliters")) {
       input =
@@ -281,18 +267,14 @@ class NotesService extends ChangeNotifier {
   }
 
   void deleteSentNotes(BuildContext context) {
-    List<NoteModel> deleteNotes = notes
-        .where((note) =>
-            note.serverState == NoteModelServerState.editedSent ||
-            note.serverState == NoteModelServerState.sent)
-        .toList();
+    List<NoteModel> deleteNotes =
+        notes.where((note) => note.serverState == NoteModelServerState.editedSent || note.serverState == NoteModelServerState.sent).toList();
     print(deleteNotes);
-    if (deleteNotes.isEmpty) {
+    if(deleteNotes.isEmpty){
       notificationService.notifyClient(context, "No sent notes found!");
     } else {
       deleteNotes.forEach((note) => deleteNote(note));
-      notificationService.notifyClientSuccess(
-          context, "All sent notes deleted!");
+      notificationService.notifyClientSuccess(context, "All sent notes deleted!");
     }
     experimentState.value.selectingState = SelectingState.single;
   }
